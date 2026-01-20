@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id          String   @id @default(cuid())
+  username    String   @unique
+  password    String
+  roleId      String
+  role        Role     @relation(fields: [roleId], references: [id])
+  name        String
+  student     Student?
+  roomTeacherRombels Rombel[] @relation("HomeroomTeacher")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  name      String   // e.g., "2023/2024"
+  isActive  Boolean  @default(false)
+  semesters Semester[]
+  students  Student[]
+  feeDefinitions FeeDefinition[]
+  bosFunds BosFund[]
+}
+
+model Semester {
+  id             String       @id @default(cuid())
+  name           String       // I (Ganjil), II (Genap)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  isActive       Boolean      @default(false)
+  rombels        Rombel[]
+  bills          Bill[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model SchoolLevel {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  classes     Class[]
+  feeDefinitions FeeDefinition[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Class {
+  id            String      @id @default(cuid())
+  name          String      // e.g., "VII A", "X RPL"
+  schoolLevelId String
+  majorId       String?
+  schoolLevel   SchoolLevel @relation(fields: [schoolLevelId], references: [id])
+  rombels       Rombel[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  @@map("class")
+}
+
+model Rombel {
+  id                String   @id @default(cuid())
+  name              String   // e.g., "Kelas VII Semester 1 2025-2026"
+  classId           String
+  class             Class    @relation(fields: [classId], references: [id])
+  semesterId        String
+  semester          Semester @relation(fields: [semesterId], references: [id])
+  homeroomTeacherId String?
+  homeroomTeacher   User?    @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id])
+  students          Student[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Student {
+  id              String   @id @default(cuid())
+  nis             String   @unique
+  name            String
+  rombelId        String
+  rombel          Rombel   @relation(fields: [rombelId], references: [id])
+  academicYearId  String
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  transactions    Transaction[]
+  bills           Bill[]
+  sales           Sale[]
+  savingsBalance  Float    @default(0)
+}
+
+model FeeDefinition {
+  id             String       @id @default(cuid())
+  name           String       // SPP, Uang Gedung, Seragam
+  amount         Float
+  schoolLevelId  String
+  schoolLevel    SchoolLevel  @relation(fields: [schoolLevelId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  type           String       // MONTHLY, ONE_TIME, YEARLY
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Bill {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  semesterId  String?
+  semester    Semester? @relation(fields: [semesterId], references: [id])
+  title       String
+  amount      Float
+  paidAmount  Float    @default(0)
+  status      String   @default("UNPAID")
+  type        String   
+  dueDate     DateTime
+  createdAt   DateTime @default(now())
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  billId      String?
+  bill        Bill?    @relation(fields: [billId], references: [id])
+  studentId   String?
+  student     Student? @relation(fields: [studentId], references: [id])
+  saleId      String?  @unique
+  sale        Sale?    @relation(fields: [saleId], references: [id])
+  amount      Float
+  type        String
+  category    String
+  description String?
+  paymentMethod String
+  proofImage  String?
+  status      String   @default("PENDING")
+  verifiedBy  String?
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   // Seragam, Alat Tulis, Buku, dll
+  price       Float
+  stock       Int      @default(0)
+  saleDetails SaleDetail[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  studentId   String?  // Optional for General
+  student     Student? @relation(fields: [studentId], references: [id])
+  customerName String? // For general customers
+  totalAmount Float
+  paymentMethod String
+  date        DateTime @default(now())
+  details     SaleDetail[]
+  transaction Transaction?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SaleDetail {
+  id        String   @id @default(cuid())
+  saleId    String
+  sale      Sale     @relation(fields: [saleId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float    // Price at the time of sale
+  subtotal  Float
+}
+
+model BosFund {
+  id          String   @id @default(cuid())
+  amount      Float
+  receivedDate DateTime
+  stage       String
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SchoolProfile {
+  id          String   @id @default(cuid())
+  name        String   @default("School Cash App")
+  address     String?
+  phone       String?
+  email       String?
+  website     String?
+  logo        String? 
+  updatedAt   DateTime @updatedAt
+}
+
+model Major {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+

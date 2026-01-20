@@ -1,0 +1,80 @@
+import { z } from "zod"
+
+export const StudentSchema = z.object({
+    name: z.string().min(2, "Nama minimal 2 karakter"),
+    nis: z.string().min(3, "NIS minimal 3 karakter"),
+    rombelId: z.string().min(1, "Pilih Rombel"),
+    academicYearId: z.string().min(1, "Pilih Tahun Ajaran")
+})
+
+export const TransactionSchema = z.object({
+    amount: z.coerce.number().min(1, "Jumlah harus lebih dari 0"),
+    type: z.enum(["IN", "OUT"]),
+    category: z.string().min(1, "Kategori harus diisi"),
+    description: z.string().optional(),
+    paymentMethod: z.string(),
+    studentId: z.string().optional(),
+})
+
+export const GenerateBillSchema = z.object({
+    title: z.string().min(1),
+    amount: z.coerce.number().min(1),
+    dueDate: z.date(),
+    academicYearId: z.string().optional()
+})
+
+// Master Data Schemas
+export const SchoolLevelSchema = z.object({
+    name: z.string().min(2, "Nama minimal 2 karakter"),
+    description: z.string().optional()
+})
+
+export const ClassSchema = z.object({
+    name: z.string().min(1, "Nama kelas harus diisi"),
+    schoolLevelId: z.string().min(1, "Pilih Tingkatan"),
+    majorId: z.string().optional()
+})
+
+export const AcademicYearSchema = z.object({
+    name: z.string().regex(/^\d{4}\/\d{4}$/, "Format harus YYYY/YYYY (contoh: 2025/2026)"),
+    isActive: z.boolean()
+})
+
+export const SemesterSchema = z.object({
+    name: z.string().min(1, "Nama semester harus diisi"),
+    academicYearId: z.string().min(1, "Pilih Tahun Ajaran"),
+    isActive: z.boolean()
+})
+
+export const RombelSchema = z.object({
+    name: z.string().min(1, "Nama rombel harus diisi"),
+    classId: z.string().min(1, "Pilih Kelas"),
+    semesterId: z.string().min(1, "Pilih Semester"),
+    homeroomTeacherId: z.string().optional().nullable()
+})
+
+export const ProductSchema = z.object({
+    name: z.string().min(1, "Nama produk harus diisi"),
+    category: z.string().min(1, "Kategori harus diisi"),
+    price: z.coerce.number().min(0),
+    stock: z.coerce.number().min(0),
+})
+
+export const SaleSchema = z.object({
+    studentId: z.string().optional().nullable(),
+    customerName: z.string().optional().nullable(),
+    paymentMethod: z.string().min(1, "Pilih metode pembayaran"),
+    items: z.array(z.object({
+        productId: z.string(),
+        quantity: z.number().min(1),
+        price: z.number().min(0),
+    })).min(1, "Minimal 1 produk harus dipilih")
+})
+
+export const BosFundSchema = z.object({
+    amount: z.number().min(1, "Jumlah harus lebih dari 0"),
+    receivedDate: z.date(),
+    stage: z.string().min(1, "Tahap harus diisi"),
+    academicYearId: z.string().min(1, "Pilih Tahun Ajaran"),
+    description: z.string().optional()
+})

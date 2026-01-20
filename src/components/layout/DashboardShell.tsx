@@ -1,0 +1,36 @@
+"use client"
+
+import { Sidebar } from "@/components/layout/Sidebar"
+import { Navbar } from "@/components/layout/Navbar"
+import { useSidebar } from "./SidebarContext"
+import { cn } from "@/lib/utils"
+
+export function DashboardShell({ children, schoolName, schoolLogo }: { children: React.ReactNode, schoolName?: string, schoolLogo?: string }) {
+    const { isOpen } = useSidebar()
+
+    return (
+        <div className="flex h-screen w-full bg-background overflow-hidden relative">
+            <aside
+                className={cn(
+                    "hidden md:flex flex-col shrink-0 border-r shadow-sm transition-all duration-300 ease-in-out h-full overflow-hidden",
+                    isOpen ? "w-72 translate-x-0" : "w-0 -translate-x-full opacity-0"
+                )}
+            >
+                <div className="w-72 h-full">
+                    <Sidebar schoolName={schoolName} />
+                </div>
+            </aside>
+
+            <div className="flex flex-1 flex-col h-full min-w-0 transition-all duration-300">
+                <Navbar schoolName={schoolName} logo={schoolLogo} />
+                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-background/50 custom-scrollbar">
+                    <div className="mx-auto h-full w-full animate-in fade-in slide-in-from-bottom-3 duration-500">
+                        <div className="p-4 md:p-6 w-full h-full">
+                            {children}
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    )
+}
