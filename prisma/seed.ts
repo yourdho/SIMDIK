@@ -3,19 +3,22 @@ import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
+// --- Data Helpers ---
 const firstNames = [
     "Aditya", "Budi", "Cahyo", "Dewi", "Eko", "Fitri", "Guntur", "Hendra", "Indah", "Joko",
     "Kartika", "Laras", "Mulyono", "Nurul", "Oki", "Putra", "Rini", "Slamet", "Tuti", "Umar",
     "Vina", "Wawan", "Yanto", "Zainal", "Anisa", "Bambang", "Citra", "Dedi", "Eni", "Fajar",
     "Gita", "Haryanto", "Ika", "Junaedi", "Kusuma", "Lestari", "Maulana", "Novi", "Oscar", "Pratiwi",
-    "Rahmat", "Sari", "Taufik", "Utami", "Vicky", "Wahyu", "Yulia", "Zaki", "Ahmad", "Siti"
+    "Rahmat", "Sari", "Taufik", "Utami", "Vicky", "Wahyu", "Yulia", "Zaki", "Ahmad", "Siti",
+    "Rizky", "Bayu", "Dimas", "Fauzan", "Gilang", "Hana", "Iman", "Jasmine", "Kevin", "Luna"
 ]
 
 const lastNames = [
     "Saputra", "Wijaya", "Kusuma", "Pratama", "Hidayat", "Santoso", "Setiawan", "Lestari", "Purnama", "Sari",
     "Mulyadi", "Gunawan", "Rahayu", "Susanto", "Wahyudi", "Ramadhan", "Fitriani", "Utomo", "Nugroho", "Suryani",
     "Firmansyah", "Mahendra", "Wulandari", "Agustina", "Permana", "Nasution", "Siregar", "Pane", "Ginting", "Tarigan",
-    "Sembiring", "Pasaribu", "Simanjuntak", "Sitohang", "Lubis", "Hasibuan", "Harahap", "Sinaga", "Siahaan", "Manurung"
+    "Sembiring", "Pasaribu", "Simanjuntak", "Sitohang", "Lubis", "Hasibuan", "Harahap", "Sinaga", "Siahaan", "Manurung",
+    "Winata", "Adhitama", "Pradana", "Kurniawan", "Kurnia", "Salim", "Hartono", "Chandra", "Susanti", "Handayani"
 ]
 
 function getRandomName() {
@@ -24,31 +27,71 @@ function getRandomName() {
     return `${first} ${last}`
 }
 
+function getRandomInt(min: number, max: number) {
+    return Math.floor(Math.random() * (max - min + 1)) + min
+}
+
+async function cleanDatabase() {
+    console.log('Cleaning database...')
+    // Order matters due to foreign keys
+    await prisma.transaction.deleteMany()
+    await prisma.purchaseDetail.deleteMany()
+    await prisma.purchaseTransaction.deleteMany()
+    await prisma.saleDetail.deleteMany()
+    await prisma.sale.deleteMany()
+    await prisma.bill.deleteMany()
+    await prisma.student.deleteMany()
+    await prisma.rombel.deleteMany()
+    await prisma.class.deleteMany()
+    await prisma.semester.deleteMany()
+    await prisma.feeDefinition.deleteMany()
+    await prisma.bosFund.deleteMany()
+    await prisma.academicYear.deleteMany()
+    await prisma.schoolLevel.deleteMany()
+    await prisma.major.deleteMany() // Jurusan
+    await prisma.product.deleteMany()
+    await prisma.supplier.deleteMany()
+    await prisma.user.deleteMany()
+    await prisma.role.deleteMany()
+    await prisma.schoolProfile.deleteMany()
+    console.log('Database cleaned.')
+}
+
 async function main() {
+    await cleanDatabase()
     console.log('Start seeding...')
 
-    // 1. Seed Roles
-    const roles = ['ADMIN', 'STAFF', 'SISWA', 'OPERATOR']
+    // 1. Setup School Profile
+    await prisma.schoolProfile.create({
+        data: {
+            name: "SMK Nusa Bangsa",
+            address: "Jl. Pendidikan No. 123, Jakarta Selatan",
+            phone: "021-5556667",
+            email: "admin@smknusabangsa.sch.id",
+            website: "www.smknusabangsa.sch.id",
+            logo: "/images/logo-placeholder.png"
+        }
+    })
+    console.log('Created School Profile')
+
+    // 2. Roles
+    const roles = ['ADMIN', 'STAFF', 'SISWA', 'OPERATOR', 'WALIKELAS']
     const roleMap: Record<string, string> = {}
 
-    for (const roleName of roles) {
-        const role = await prisma.role.upsert({
-            where: { name: roleName },
-            update: {},
-            create: { name: roleName, description: `${roleName} role` }
+    for (const r of roles) {
+        const role = await prisma.role.create({
+            data: { name: r, description: `Role for ${r}` }
         })
-        roleMap[roleName] = role.id
+        roleMap[r] = role.id
     }
     console.log('Created Roles')
 
-    // 2. Seed Admin & Staff Users
-    const hashedPassword = await bcrypt.hash('password123', 10)
+    // 3. Users (Staff & Admin)
+    const hashedPassword = await bcrypt.hash('123456', 10)
 
-    // Default Admin
-    await prisma.user.upsert({
-        where: { username: 'admin' },
-        update: { password: hashedPassword, roleId: roleMap['ADMIN'] },
-        create: {
+    // Admin
+    await prisma.user.create({
+        data: {
             username: 'admin',
             password: hashedPassword,
             name: 'Administrator',
@@ -56,116 +99,155 @@ async function main() {
         }
     })
 
-    const staffRoles = ['STAFF', 'OPERATOR', 'STAFF', 'OPERATOR', 'ADMIN', 'STAFF', 'OPERATOR', 'STAFF', 'OPERATOR']
-    for (let i = 0; i < staffRoles.length; i++) {
-        const roleName = staffRoles[i]
-        const username = `${roleName.toLowerCase()}${i + 1}`
-        await prisma.user.upsert({
-            where: { username },
-            update: { roleId: roleMap[roleName] },
-            create: {
-                username,
+    // Staff & Operators
+    const staffNames = ["Budi Staff", "Siti Operator", "Joko Staff", "Rina Operator"]
+    const staffIds: string[] = []
+
+    for (let i = 0; i < staffNames.length; i++) {
+        const role = i % 2 === 0 ? 'STAFF' : 'OPERATOR'
+        const user = await prisma.user.create({
+            data: {
+                username: `staff${i + 1}`,
                 password: hashedPassword,
-                name: getRandomName(),
-                roleId: roleMap[roleName]
+                name: staffNames[i],
+                roleId: roleMap[role]
             }
         })
+        staffIds.push(user.id)
     }
-    console.log('Created Admin/Staff Users')
 
-    // 3. Seed Academic Year & Semesters (I, II)
-    const academicYear = await prisma.academicYear.upsert({
-        where: { id: 'year2025' },
-        update: { isActive: true },
-        create: {
-            id: 'year2025',
+    // Teachers (for Walikelas)
+    const teacherNames = [
+        "Pak Guru A", "Bu Guru B", "Pak Guru C", "Bu Guru D",
+        "Pak Guru E", "Bu Guru F", "Pak Guru G", "Bu Guru H"
+    ]
+    const teacherIds: string[] = []
+    for (let i = 0; i < teacherNames.length; i++) {
+        const user = await prisma.user.create({
+            data: {
+                username: `guru${i + 1}`,
+                password: hashedPassword,
+                name: teacherNames[i],
+                roleId: roleMap['STAFF'] // Assuming teachers are staff for now, or use specific Teacher role
+            }
+        })
+        teacherIds.push(user.id)
+    }
+    console.log('Created Staff, Operators, and Teachers')
+
+    // 4. Master Data: SchoolLevels, Majors, AcademicYear
+    const levelSMK = await prisma.schoolLevel.create({ data: { name: "SMK", description: "Sekolah Menengah Kejuruan" } })
+    const levelSMP = await prisma.schoolLevel.create({ data: { name: "SMP", description: "Sekolah Menengah Pertama" } })
+
+    const majorRPL = await prisma.major.create({ data: { name: "Rekayasa Perangkat Lunak", code: "RPL" } })
+    const majorTKJ = await prisma.major.create({ data: { name: "Teknik Komputer Jaringan", code: "TKJ" } })
+    const majorAKL = await prisma.major.create({ data: { name: "Akuntansi Keuangan Lembaga", code: "AKL" } })
+
+    const academicYear = await prisma.academicYear.create({
+        data: {
             name: "2025/2026",
             isActive: true
         }
     })
 
     const semester1 = await prisma.semester.create({
-        data: {
-            name: "I (Ganjil)",
-            academicYearId: academicYear.id,
-            isActive: true
-        }
+        data: { name: "Ganjil", academicYearId: academicYear.id, isActive: true }
     })
     const semester2 = await prisma.semester.create({
-        data: {
-            name: "II (Genap)",
-            academicYearId: academicYear.id,
-            isActive: false
-        }
+        data: { name: "Genap", academicYearId: academicYear.id, isActive: false }
     })
-    console.log('Created Academic Year and Semesters (I, II)')
 
-    // 4. Seed School Levels (Tingkatan: SMP, SMK)
-    const levels = [
-        { name: 'SMP', desc: 'Sekolah Menengah Pertama' },
-        { name: 'SMK', desc: 'Sekolah Menengah Kejuruan' }
-    ]
-    const levelMap: Record<string, string> = {}
-    for (const l of levels) {
-        const level = await prisma.schoolLevel.upsert({
-            where: { name: l.name },
-            update: {},
-            create: { name: l.name, description: l.desc }
-        })
-        levelMap[l.name] = level.id
+    console.log('Created School Levels, Majors, Academic Year')
+
+    // 5. Classes & Rombels
+    // SMK Classes (X, XI, XII with Majors)
+    const smkClasses = ["X", "XI", "XII"]
+    const majors = [majorRPL, majorTKJ, majorAKL]
+    const rombelIds: string[] = []
+
+    let teacherIdx = 0
+    for (const clsName of smkClasses) {
+        for (const maj of majors) {
+            // Create Class Definition (e.g. "X RPL")
+            const fullClassName = `${clsName} ${maj.code}`
+            const cls = await prisma.class.create({
+                data: {
+                    name: fullClassName,
+                    schoolLevelId: levelSMK.id,
+                    majorId: maj.id
+                }
+            })
+
+            // Create Rombel for current active semester
+            // e.g. "X RPL 1"
+            const rombelName = `${fullClassName} 1`
+            const rombel = await prisma.rombel.create({
+                data: {
+                    name: rombelName,
+                    classId: cls.id,
+                    semesterId: semester1.id,
+                    majorId: maj.id,
+                    homeroomTeacherId: teacherIds[teacherIdx % teacherIds.length]
+                }
+            })
+            rombelIds.push(rombel.id)
+            teacherIdx++
+        }
     }
-    console.log('Created School Levels (SMP, SMK)')
 
-    // 5. Seed Classes (VII, VIII, IX, X, XI, XII)
-    const classData = [
-        { name: "VII", level: "SMP" }, { name: "VIII", level: "SMP" }, { name: "IX", level: "SMP" },
-        { name: "X", level: "SMK" }, { name: "XI", level: "SMK" }, { name: "XII", level: "SMK" }
-    ]
-    const classMap: Record<string, string> = {}
-    for (const c of classData) {
+    // SMP Classes (VII, VIII, IX - No Major)
+    const smpClasses = ["VII", "VIII", "IX"]
+    for (const clsName of smpClasses) {
         const cls = await prisma.class.create({
             data: {
-                name: c.name,
-                schoolLevelId: levelMap[c.level]
+                name: clsName,
+                schoolLevelId: levelSMP.id
             }
         })
-        classMap[c.name] = cls.id
-    }
-    console.log('Created Classes (VII - XII)')
 
-    // 6. Seed Rombel (Rombongan Belajar)
-    // Creating Rombels for Semester 1 (2025-2026)
-    const staffUsers = await prisma.user.findMany({
-        where: { roleId: { in: [roleMap['STAFF'], roleMap['ADMIN'], roleMap['OPERATOR']] } }
-    })
-
-    const rombelIds: string[] = []
-    let teacherIndex = 0
-    for (const cName of Object.keys(classMap)) {
-        // e.g. "Kelas VII Semester I 2025-2026"
-        const rName = `Kelas ${cName} Semester I ${academicYear.name}`
-        const teacher = staffUsers[teacherIndex % staffUsers.length]
+        // Create Rombel e.g "VII A"
         const rombel = await prisma.rombel.create({
             data: {
-                name: rName,
-                classId: classMap[cName],
+                name: `${clsName} A`,
+                classId: cls.id,
                 semesterId: semester1.id,
-                homeroomTeacherId: teacher.id
+                homeroomTeacherId: teacherIds[teacherIdx % teacherIds.length]
             }
         })
         rombelIds.push(rombel.id)
-        teacherIndex++
+        teacherIdx++
     }
-    console.log('Created Rombels with Homeroom Teachers')
+    console.log('Created Classes and Rombels')
 
-    // 7. Seed Students (500 students) linked to Users
-    console.log('Seeding 500 Students and their Users...')
+    // 6. Fee Definitions
+    const feeSPP = await prisma.feeDefinition.create({
+        data: {
+            name: "SPP Bulanan",
+            amount: 250000,
+            schoolLevelId: levelSMK.id,
+            academicYearId: academicYear.id,
+            type: "MONTHLY"
+        }
+    })
+    const feeGedung = await prisma.feeDefinition.create({
+        data: {
+            name: "Uang Gedung",
+            amount: 1500000,
+            schoolLevelId: levelSMK.id,
+            academicYearId: academicYear.id,
+            type: "ONE_TIME"
+        }
+    })
+    console.log('Created Fee Definitions')
+
+    // 7. Students & Bills
+    console.log('Seeding Students (approx 100)...')
     const studentIds: string[] = []
 
-    for (let i = 0; i < 500; i++) {
-        const nis = (2025000 + i).toString()
+    for (let i = 0; i < 100; i++) {
+        const nis = (10000 + i).toString()
         const name = getRandomName()
-        const rombelId = rombelIds[Math.floor(Math.random() * rombelIds.length)]
+        const randomRombelId = rombelIds[Math.floor(Math.random() * rombelIds.length)]
 
         const user = await prisma.user.create({
             data: {
@@ -180,53 +262,190 @@ async function main() {
             data: {
                 nis,
                 name,
-                rombelId,
-                academicYearId: academicYear.id,
-                userId: user.id
+                userId: user.id,
+                rombelId: randomRombelId,
+                academicYearId: academicYear.id
             }
         })
         studentIds.push(student.id)
 
-        // Seed some Bills (SPP)
-        await prisma.bill.create({
+        // Generate Bills for this student
+        // 1. SPP for 6 months (July - Dec)
+        for (let m = 0; m < 6; m++) {
+            const dueDate = new Date(2025, 6 + m, 10) // 10th of each month
+            const isPaid = Math.random() > 0.5
+
+            const bill = await prisma.bill.create({
+                data: {
+                    studentId: student.id,
+                    semesterId: semester1.id,
+                    title: `SPP Bulan ${dueDate.toLocaleString('default', { month: 'long' })}`,
+                    amount: feeSPP.amount,
+                    dueDate: dueDate,
+                    type: "SPP",
+                    status: isPaid ? "PAID" : "UNPAID",
+                    paidAmount: isPaid ? feeSPP.amount : 0
+                }
+            })
+
+            // If paid, create transaction
+            if (isPaid) {
+                await prisma.transaction.create({
+                    data: {
+                        amount: feeSPP.amount,
+                        type: "IN",
+                        category: "SPP",
+                        description: `Pembayaran SPP ${name} - ${dueDate.toLocaleString('default', { month: 'long' })}`,
+                        paymentMethod: "CASH",
+                        status: "SUCCESS",
+                        billId: bill.id,
+                        studentId: student.id,
+                        date: new Date(2025, 6 + m, Math.floor(Math.random() * 28) + 1)
+                    }
+                })
+            }
+        }
+    }
+    console.log('Students and Bills seeded')
+
+    // 8. Stores (Suppliers, Products, Purchases, Sales)
+    // Suppliers
+    const supplier1 = await prisma.supplier.create({
+        data: { name: "CV. Alat Tulis Jaya", contact: "08123456789", address: "Jl. Raya Bogor" }
+    })
+    const supplier2 = await prisma.supplier.create({
+        data: { name: "PT. Seragam Sekolah", contact: "08198765432", address: "Tanah Abang Blok A" }
+    })
+
+    // Products
+    const products = [
+        { name: "Buku Tulis Sidu 58", category: "ATK", price: 5000, stock: 100 },
+        { name: "Pulpen Standard", category: "ATK", price: 3000, stock: 200 },
+        { name: "Pensil 2B", category: "ATK", price: 2500, stock: 150 },
+        { name: "Seragam Putih Abu (L)", category: "Seragam", price: 120000, stock: 50 },
+        { name: "Seragam Putih Abu (XL)", category: "Seragam", price: 125000, stock: 40 },
+        { name: "Dasi Sekolah", category: "Atribut", price: 15000, stock: 100 },
+        { name: "Topi Sekolah", category: "Atribut", price: 20000, stock: 100 },
+    ]
+
+    const productIds: string[] = []
+    for (const p of products) {
+        const prod = await prisma.product.create({ data: p })
+        productIds.push(prod.id)
+
+        // Create initial purchase (stock in)
+        const qty = p.stock + 50 // Bought more than current stock initially
+        const cost = p.price * 0.7 // 30% margin
+
+        const purchase = await prisma.purchaseTransaction.create({
             data: {
-                studentId: student.id,
-                semesterId: semester1.id,
-                title: `SPP Juli 2025`,
-                amount: 300000,
-                type: 'SPP',
-                dueDate: new Date(2025, 6, 10),
-                status: 'UNPAID'
+                supplierId: p.category === 'ATK' ? supplier1.id : supplier2.id,
+                totalAmount: qty * cost,
+                paidAmount: qty * cost,
+                status: "PAID",
+                date: new Date()
             }
         })
-        if (i % 100 === 0 && i > 0) console.log(`Seeded ${i} students...`)
-    }
-    console.log('Finished Seeding 500 Students and Users')
 
-    // 8. Seed Transactions (10.000)
-    console.log('Seeding 10.000 Transactions...')
-    const batchSize = 1000
-    for (let i = 0; i < 10000 / batchSize; i++) {
-        const transactions = []
-        for (let j = 0; j < batchSize; j++) {
-            const studentId = studentIds[Math.floor(Math.random() * studentIds.length)]
-            const isIncome = Math.random() > 0.3
-            transactions.push({
-                studentId: isIncome ? studentId : null,
-                amount: isIncome ? (Math.floor(Math.random() * 5) + 1) * 100000 : (Math.floor(Math.random() * 50) + 1) * 20000,
-                type: isIncome ? 'IN' : 'OUT',
-                category: isIncome ? ['SPP', 'SERAGAM', 'LAINNYA'][Math.floor(Math.random() * 3)] : ['GAJI', 'OPERASIONAL', 'LISTRIK', 'MAINTENANCE'][Math.floor(Math.random() * 4)],
-                description: isIncome ? 'Pembayaran Siswa' : 'Pengeluaran Sekolah',
-                paymentMethod: ['CASH', 'TRANSFER', 'QRIS'][Math.floor(Math.random() * 3)],
-                status: 'SUCCESS',
-                date: new Date(2025, Math.floor(Math.random() * 6), Math.floor(Math.random() * 28) + 1)
-            })
+        await prisma.purchaseDetail.create({
+            data: {
+                purchaseTransactionId: purchase.id,
+                productId: prod.id,
+                quantity: qty,
+                costPrice: cost,
+                subtotal: qty * cost
+            }
+        })
+
+        // Link Expense Transaction
+        await prisma.transaction.create({
+            data: {
+                amount: qty * cost,
+                type: "OUT",
+                category: "BELANJA_STOK",
+                description: `Belanja stok ${p.name}`,
+                paymentMethod: "TRANSFER",
+                status: "SUCCESS",
+                purchaseTransaction: { connect: { id: purchase.id } }
+            }
+        })
+    }
+    console.log('Store seeded (Suppliers, Products, Purchases)')
+
+    // Random Sales
+    console.log('Seeding random sales...')
+    for (let i = 0; i < 20; i++) {
+        const randProductIdx = getRandomInt(0, productIds.length - 1)
+        const prodId = productIds[randProductIdx]
+        const prod = await prisma.product.findUnique({ where: { id: prodId } })
+
+        if (!prod) continue
+
+        const qty = getRandomInt(1, 3)
+        const total = qty * prod.price
+
+        const sale = await prisma.sale.create({
+            data: {
+                customerName: "Siswa Umum",
+                totalAmount: total,
+                paymentMethod: "CASH",
+                date: new Date()
+            }
+        })
+
+        await prisma.saleDetail.create({
+            data: {
+                saleId: sale.id,
+                productId: prodId,
+                quantity: qty,
+                price: prod.price,
+                subtotal: total
+            }
+        })
+
+        await prisma.transaction.create({
+            data: {
+                amount: total,
+                type: "IN",
+                category: "PENJUALAN_TOKO",
+                description: `Penjualan toko #${sale.id.substring(0, 8)}`,
+                paymentMethod: "CASH",
+                status: "SUCCESS",
+                saleId: sale.id
+            }
+        })
+
+        // Update stock
+        await prisma.product.update({
+            where: { id: prodId },
+            data: { stock: { decrement: qty } }
+        })
+    }
+
+    // 9. BOS Funds
+    await prisma.bosFund.create({
+        data: {
+            amount: 50000000,
+            receivedDate: new Date(2025, 1, 15),
+            stage: "Tahap 1",
+            academicYearId: academicYear.id,
+            description: "Dana BOS Tahap 1 2025"
         }
-        await prisma.transaction.createMany({ data: transactions })
-        console.log(`Created ${(i + 1) * batchSize} transactions...`)
-    }
+    })
 
-    console.log('Seeding finished.')
+    await prisma.transaction.create({
+        data: {
+            amount: 50000000,
+            type: "IN",
+            category: "DANA_BOS",
+            description: "Penerimaan Dana BOS Tahap 1",
+            paymentMethod: "TRANSFER",
+            status: "SUCCESS",
+            date: new Date(2025, 1, 15)
+        }
+    })
+
+    console.log('Seeding completed successfully!')
 }
 
 main()
