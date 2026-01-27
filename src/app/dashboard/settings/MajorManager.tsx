@@ -73,7 +73,7 @@ export function MajorManager({ majors }: { majors: any[] }) {
                         )}
                     </div>
                     <div className="p-6">
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form key={editData ? editData.id : 'create'} onSubmit={handleSubmit} className="space-y-4">
                             <div className="space-y-2">
                                 <Label>Kode Jurusan</Label>
                                 <Input name="code" defaultValue={editData?.code} placeholder="RPL" required className="uppercase" />
