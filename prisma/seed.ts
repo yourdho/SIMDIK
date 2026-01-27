@@ -75,7 +75,7 @@ async function main() {
     console.log('Created School Profile')
 
     // 2. Roles
-    const roles = ['ADMIN', 'STAFF', 'SISWA', 'OPERATOR', 'WALIKELAS']
+    const roles = ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'KETUA_YAYASAN', 'KEUANGAN', 'GURU', 'SISWA']
     const roleMap: Record<string, string> = {}
 
     for (const r of roles) {
@@ -86,8 +86,18 @@ async function main() {
     }
     console.log('Created Roles')
 
-    // 3. Users (Staff & Admin)
+    // 3. Users
     const hashedPassword = await bcrypt.hash('123456', 10)
+
+    // Super Admin
+    await prisma.user.create({
+        data: {
+            username: 'superadmin',
+            password: hashedPassword,
+            name: 'Super Administrator',
+            roleId: roleMap['SUPER_ADMIN']
+        }
+    })
 
     // Admin
     await prisma.user.create({
@@ -99,24 +109,37 @@ async function main() {
         }
     })
 
-    // Staff & Operators
-    const staffNames = ["Budi Staff", "Siti Operator", "Joko Staff", "Rina Operator"]
-    const staffIds: string[] = []
+    // Staff
+    await prisma.user.create({
+        data: {
+            username: 'staff',
+            password: hashedPassword,
+            name: 'Staf TU',
+            roleId: roleMap['STAFF']
+        }
+    })
 
-    for (let i = 0; i < staffNames.length; i++) {
-        const role = i % 2 === 0 ? 'STAFF' : 'OPERATOR'
-        const user = await prisma.user.create({
-            data: {
-                username: `staff${i + 1}`,
-                password: hashedPassword,
-                name: staffNames[i],
-                roleId: roleMap[role]
-            }
-        })
-        staffIds.push(user.id)
-    }
+    // Ketua Yayasan
+    await prisma.user.create({
+        data: {
+            username: 'yayasan',
+            password: hashedPassword,
+            name: 'Ketua Yayasan',
+            roleId: roleMap['KETUA_YAYASAN']
+        }
+    })
 
-    // Teachers (for Walikelas)
+    // Keuangan
+    await prisma.user.create({
+        data: {
+            username: 'keuangan',
+            password: hashedPassword,
+            name: 'Bagian Keuangan',
+            roleId: roleMap['KEUANGAN']
+        }
+    })
+
+    // Teachers (GURU)
     const teacherNames = [
         "Pak Guru A", "Bu Guru B", "Pak Guru C", "Bu Guru D",
         "Pak Guru E", "Bu Guru F", "Pak Guru G", "Bu Guru H"
@@ -128,12 +151,12 @@ async function main() {
                 username: `guru${i + 1}`,
                 password: hashedPassword,
                 name: teacherNames[i],
-                roleId: roleMap['STAFF'] // Assuming teachers are staff for now, or use specific Teacher role
+                roleId: roleMap['GURU']
             }
         })
         teacherIds.push(user.id)
     }
-    console.log('Created Staff, Operators, and Teachers')
+    console.log('Created Users for all Roles')
 
     // 4. Master Data: SchoolLevels, Majors, AcademicYear
     const levelSMK = await prisma.schoolLevel.create({ data: { name: "SMK", description: "Sekolah Menengah Kejuruan" } })
@@ -490,7 +513,7 @@ async function main() {
                         dayOfWeek: day,
                         startTime: times[t].start,
                         endTime: times[t].end,
-                        teacherId: staffIds[Math.floor(Math.random() * staffIds.length)]
+                        teacherId: teacherIds[Math.floor(Math.random() * teacherIds.length)]
                     }
                 })
             }
