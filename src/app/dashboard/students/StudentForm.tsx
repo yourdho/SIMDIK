@@ -114,7 +114,7 @@ export function StudentForm({
                                     <FormLabel>Rombel</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
-                                            <SelectTrigger>
+                                            <SelectTrigger className="w-full">
                                                 <SelectValue placeholder="Pilih Rombel" />
                                             </SelectTrigger>
                                         </FormControl>
@@ -138,7 +138,7 @@ export function StudentForm({
                                     <FormLabel>Tahun Ajaran</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
-                                            <SelectTrigger>
+                                            <SelectTrigger className="w-full">
                                                 <SelectValue placeholder="Pilih Tahun" />
                                             </SelectTrigger>
                                         </FormControl>

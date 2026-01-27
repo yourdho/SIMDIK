@@ -81,6 +81,8 @@ model Rombel {
   class             Class    @relation(fields: [classId], references: [id])
   semesterId        String
   semester          Semester @relation(fields: [semesterId], references: [id])
+  majorId           String?
+  major             Major?   @relation(fields: [majorId], references: [id])
   homeroomTeacherId String?
   homeroomTeacher   User?    @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id])
   students          Student[]
@@ -143,6 +145,7 @@ model Transaction {
   student     Student? @relation(fields: [studentId], references: [id])
   saleId      String?  @unique
   sale        Sale?    @relation(fields: [saleId], references: [id])
+  purchaseTransaction PurchaseTransaction? // Reverse relation
   amount      Float
   type        String
   category    String
@@ -163,6 +166,7 @@ model Product {
   price       Float
   stock       Int      @default(0)
   saleDetails SaleDetail[]
+  purchaseDetails PurchaseDetail[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -220,7 +224,46 @@ model Major {
   name        String
   code        String   @unique
   description String?
+  rombels     Rombel[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
+
+model Supplier {
+  id          String   @id @default(cuid())
+  name        String
+  contact     String?
+  address     String?
+  email       String?
+  purchases   PurchaseTransaction[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PurchaseTransaction {
+  id              String   @id @default(cuid())
+  supplierId      String
+  supplier        Supplier @relation(fields: [supplierId], references: [id])
+  totalAmount     Float
+  paidAmount      Float    @default(0) // If paidAmount < totalAmount, it creates a debt
+  remainingAmount Float    @default(0) // totalAmount - paidAmount
+  status          String   @default("PENDING") // PAID, PARTIAL, UNPAID
+  date            DateTime @default(now())
+  details         PurchaseDetail[]
+  expenseId       String?  @unique // Link to main transaction cash out
+  expense         Transaction? @relation(fields: [expenseId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model PurchaseDetail {
+  id                    String   @id @default(cuid())
+  purchaseTransactionId String
+  purchaseTransaction   PurchaseTransaction @relation(fields: [purchaseTransactionId], references: [id])
+  productId             String
+  product               Product  @relation(fields: [productId], references: [id])
+  quantity              Int
+  costPrice             Float    // Price from supplier
+  subtotal              Float
+}

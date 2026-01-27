@@ -48,7 +48,7 @@ export default async function PrintBillsPage({
                 <div className="flex justify-between items-start">
                     <div>
                         <h1 className="text-2xl font-bold uppercase tracking-wider mb-2">Laporan {tab === 'recap' ? 'Rekap Tagihan' : 'Daftar Tagihan'}</h1>
-                        <p className="text-sm">School Cash Management System</p>
+                        <p className="text-sm">Sistem Informasi Manajemen Sekolah Terintegrasi</p>
                     </div>
                     <div className="text-right text-xs">
                         <p>Dicetak pada: {currentDate}</p>

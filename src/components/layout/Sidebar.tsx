@@ -19,7 +19,18 @@ import {
     IdCard,
     ChevronDown,
     ChevronRight,
-    Circle
+    BookOpen,
+    CalendarDays,
+    ClipboardList,
+    GraduationCap,
+    UserPlus,
+    UserCog,
+    ScrollText,
+    BookCheck,
+    Briefcase,
+    Receipt,
+    Database,
+    School
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
@@ -32,43 +43,152 @@ interface SidebarProps {
 
 export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
     const pathname = usePathname()
-    const [expandedGroups, setExpandedGroups] = useState<string[]>(["Master Data"])
 
-    const toggleGroup = (label: string) => {
-        setExpandedGroups(prev =>
+    // Keep track of expanded sections - default all open for visibility or select ones
+    const [expandedSections, setExpandedSections] = useState<string[]>([
+        "Akademik", "Keuangan", "Kesiswaan", "Sistem"
+    ])
+
+    const toggleSection = (label: string) => {
+        setExpandedSections(prev =>
             prev.includes(label)
                 ? prev.filter(g => g !== label)
                 : [...prev, label]
         )
     }
 
-    const routes = [
+    const menuGroups = [
         {
-            label: "Dashboard",
-            icon: LayoutDashboard,
-            href: "/dashboard",
-            active: pathname === "/dashboard",
-        },
-        {
-            label: "Transaksi",
-            icon: CreditCard,
-            href: "/dashboard/transactions",
-            active: pathname.startsWith("/dashboard/transactions"),
-        },
-        {
-            label: "Master Data",
-            icon: Building,
-            href: "#",
-            active: pathname.startsWith("/dashboard/master") || pathname.startsWith("/dashboard/students") || pathname.startsWith("/dashboard/settings"),
+            groupLabel: "Main",
             items: [
                 {
-                    label: "Siswa",
-                    href: "/dashboard/students",
-                    icon: Users,
-                    active: pathname.startsWith("/dashboard/students"),
+                    label: "Dashboard",
+                    icon: LayoutDashboard,
+                    href: "/dashboard",
+                    active: pathname === "/dashboard",
+                }
+            ]
+        },
+        {
+            groupLabel: "Akademik",
+            items: [
+                {
+                    label: "Jadwal Pelajaran",
+                    icon: CalendarDays,
+                    href: "/dashboard/academic/schedule",
+                    active: pathname.startsWith("/dashboard/academic/schedule"),
                 },
                 {
-                    label: "Cetak Kartu Siswa",
+                    label: "Absensi KBM",
+                    icon: ClipboardList,
+                    href: "/dashboard/academic/attendance",
+                    active: pathname.startsWith("/dashboard/academic/attendance"),
+                },
+                {
+                    label: "Ujian & Nilai",
+                    icon: BookCheck,
+                    href: "/dashboard/academic/assessment",
+                    active: pathname.startsWith("/dashboard/academic/assessment"),
+                },
+                {
+                    label: "E-Raport",
+                    icon: GraduationCap,
+                    href: "/dashboard/academic/raport",
+                    active: pathname.startsWith("/dashboard/academic/raport"),
+                }
+            ]
+        },
+        {
+            groupLabel: "Kesiswaan",
+            items: [
+                {
+                    label: "Data Siswa",
+                    href: "/dashboard/students",
+                    icon: Users,
+                    active: pathname === "/dashboard/students" || pathname.startsWith("/dashboard/students/detail"),
+                },
+                {
+                    label: "PPDB Online",
+                    href: "/dashboard/ppdb",
+                    icon: UserPlus,
+                    active: pathname.startsWith("/dashboard/ppdb"),
+                },
+                {
+                    label: "Konseling & Catatan",
+                    href: "/dashboard/students/counseling",
+                    icon: ScrollText,
+                    active: pathname.startsWith("/dashboard/students/counseling"),
+                }
+            ]
+        },
+        {
+            groupLabel: "Keuangan",
+            items: [
+                {
+                    label: "Tagihan & SPP",
+                    icon: FileText,
+                    href: "/dashboard/bills",
+                    active: pathname.startsWith("/dashboard/bills"),
+                },
+                {
+                    label: "Transaksi",
+                    icon: CreditCard,
+                    href: "/dashboard/transactions",
+                    active: pathname.startsWith("/dashboard/transactions"),
+                },
+                {
+                    label: "Kas & Dana BOS",
+                    icon: Wallet,
+                    href: "/dashboard/cash",
+                    active: pathname.startsWith("/dashboard/cash"),
+                },
+                {
+                    label: "Laporan Keuangan",
+                    icon: BarChart3,
+                    href: "/dashboard/reports",
+                    active: pathname.startsWith("/dashboard/reports"),
+                }
+            ]
+        },
+        {
+            groupLabel: "Unit Usaha",
+            items: [
+                {
+                    label: "Koperasi / Toko",
+                    icon: ShoppingBag,
+                    href: "/dashboard/sales",
+                    active: pathname.startsWith("/dashboard/sales"),
+                }
+            ]
+        },
+        {
+            groupLabel: "Kepegawaian",
+            items: [
+                {
+                    label: "Data Guru & Staff",
+                    icon: UserCog,
+                    href: "/dashboard/staff",
+                    active: pathname.startsWith("/dashboard/staff"),
+                },
+                {
+                    label: "Absensi Pegawai",
+                    icon: Briefcase,
+                    href: "/dashboard/staff/attendance",
+                    active: pathname.startsWith("/dashboard/staff/attendance"),
+                }
+            ]
+        },
+        {
+            groupLabel: "Sistem",
+            items: [
+                {
+                    label: "Master Data",
+                    icon: Database,
+                    href: "/dashboard/master",
+                    active: pathname.startsWith("/dashboard/master"),
+                },
+                {
+                    label: "Cetak Kartu",
                     href: "/dashboard/master/cards",
                     icon: IdCard,
                     active: pathname.startsWith("/dashboard/master/cards"),
@@ -80,46 +200,23 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     active: pathname.startsWith("/dashboard/settings"),
                 }
             ]
-        },
-        {
-            label: "Kas Sekolah",
-            icon: Wallet,
-            href: "/dashboard/cash",
-            active: pathname.startsWith("/dashboard/cash"),
-        },
-        {
-            label: "Tagihan SPP",
-            icon: FileText,
-            href: "/dashboard/bills",
-            active: pathname.startsWith("/dashboard/bills"),
-        },
-        {
-            label: "Penjualan",
-            icon: ShoppingBag,
-            href: "/dashboard/sales",
-            active: pathname.startsWith("/dashboard/sales"),
-        },
-        {
-            label: "Laporan",
-            icon: BarChart3,
-            href: "/dashboard/reports",
-            active: pathname.startsWith("/dashboard/reports"),
-        },
+        }
     ]
+
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>
             <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
                 <Link href="/dashboard" className="flex items-center gap-2" onClick={onClose}>
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shrink-0">
-                        <Wallet size={18} />
+                        <School size={18} />
                     </div>
                     {schoolName ? (
                         <span className="text-lg font-bold tracking-tight text-white truncate max-w-[180px]">
                             {schoolName}
                         </span>
                     ) : (
-                        <span className="text-xl font-bold tracking-tight text-white">
-                            School<span className="text-primary-foreground/80">Cash</span>
+                        <span className="text-lg font-bold tracking-tight text-white leading-tight">
+                            Sistem <span className="text-primary-foreground/80">Informasi Sekolah</span>
                         </span>
                     )}
                 </Link>
@@ -130,80 +227,76 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                 )}
             </div>
 
-
-            <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
-                {routes.map((route) => {
-                    const isExpanded = expandedGroups.includes(route.label)
-                    const hasItems = route.items && route.items.length > 0
-
-                    if (hasItems) {
+            <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-6">
+                {menuGroups.map((group, index) => {
+                    const isMain = group.groupLabel === "Main"
+                    if (isMain) {
                         return (
-                            <div key={route.label} className="space-y-1">
-                                <button
-                                    onClick={() => toggleGroup(route.label)}
-                                    className={cn(
-                                        "w-full group flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
-                                        route.active
-                                            ? "text-sidebar-foreground"
-                                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                                    )}
-                                >
-                                    <div className="flex items-center">
-                                        <route.icon
+                            <div key={index} className="space-y-1">
+                                {group.items.map(item => (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={onClose}
+                                        className={cn(
+                                            "group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
+                                            item.active
+                                                ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-md"
+                                                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                                        )}
+                                    >
+                                        <item.icon
                                             className={cn(
                                                 "mr-3 h-5 w-5 transition-colors",
-                                                route.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground"
+                                                item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground"
                                             )}
                                         />
-                                        {route.label}
-                                    </div>
-                                    {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                                </button>
-
-                                {isExpanded && (
-                                    <div className="space-y-1 pl-4">
-                                        {route.items!.map((item) => (
-                                            <Link
-                                                key={item.href}
-                                                href={item.href}
-                                                onClick={onClose}
-                                                className={cn(
-                                                    "group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200",
-                                                    item.active
-                                                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
-                                                        : "text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                                                )}
-                                            >
-                                                <item.icon className={cn("mr-3 h-4 w-4", item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/40")} />
-                                                {item.label}
-                                            </Link>
-                                        ))}
-                                    </div>
-                                )}
+                                        {item.label}
+                                    </Link>
+                                ))}
                             </div>
                         )
                     }
 
+                    const isExpanded = expandedSections.includes(group.groupLabel)
+
                     return (
-                        <Link
-                            key={route.href}
-                            href={route.href}
-                            onClick={onClose}
-                            className={cn(
-                                "group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
-                                route.active
-                                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-md"
-                                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                        <div key={index} className="space-y-1">
+                            <button
+                                onClick={() => toggleSection(group.groupLabel)}
+                                className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/40 font-mono hover:text-sidebar-foreground transition-colors group"
+                            >
+                                <span>{group.groupLabel}</span>
+                                <ChevronDown
+                                    className={cn(
+                                        "h-3 w-3 transition-transform duration-200 opacity-0 group-hover:opacity-100",
+                                        isExpanded ? "" : "-rotate-90",
+                                        expandedSections.includes(group.groupLabel) && "opacity-50"
+                                    )}
+                                />
+                            </button>
+
+                            {isExpanded && (
+                                <div className="space-y-1 animate-in slide-in-from-top-1 duration-200">
+                                    {group.items.map((item) => (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            onClick={onClose}
+                                            className={cn(
+                                                "group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                                                item.active
+                                                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+                                                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                                            )}
+                                        >
+                                            <item.icon className={cn("mr-3 h-4 w-4", item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/40")} />
+                                            {item.label}
+                                        </Link>
+                                    ))}
+                                </div>
                             )}
-                        >
-                            <route.icon
-                                className={cn(
-                                    "mr-3 h-5 w-5 transition-colors",
-                                    route.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground"
-                                )}
-                            />
-                            {route.label}
-                        </Link>
+                        </div>
                     )
                 })}
             </nav>

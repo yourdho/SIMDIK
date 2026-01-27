@@ -14,12 +14,14 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { Menu, Bell, Search } from "lucide-react"
 import { Sidebar } from "./Sidebar"
 import { signOut, useSession } from "next-auth/react"
+import { useSidebar } from "./SidebarContext"
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
 
 export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: string }) {
     const { data: session } = useSession()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+    const { toggle } = useSidebar()
 
     return (
         <header className="sticky top-0 z-40 flex h-16 w-full items-center border-b bg-background/80 backdrop-blur-md px-4 md:px-6">
@@ -37,12 +39,18 @@ export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: strin
                 </SheetContent>
             </Sheet>
 
+            {/* Desktop Sidebar Toggle */}
+            <Button variant="ghost" size="icon" className="hidden md:flex mr-2" onClick={toggle}>
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle Sidebar</span>
+            </Button>
+
             {/* Logo for mobile only */}
             <div className="md:hidden flex items-center font-bold text-xl tracking-tight text-primary">
                 {schoolName ? (
                     <span className="truncate max-w-[200px]">{schoolName}</span>
                 ) : (
-                    <>S<span className="text-foreground">C</span></>
+                    <>SIS <span className="text-foreground">Sistem</span></>
                 )}
             </div>
 
@@ -57,10 +65,10 @@ export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: strin
                 )}
                 <div className="flex flex-col">
                     <span className="font-bold text-sm text-foreground leading-tight max-w-[250px] truncate">
-                        {schoolName || "School Cash App"}
+                        {schoolName || "Sistem Informasi Sekolah"}
                     </span>
                     <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">
-                        Management System
+                        Terintegrasi
                     </span>
                 </div>
             </div>

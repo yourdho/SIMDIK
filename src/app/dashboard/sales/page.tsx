@@ -10,8 +10,12 @@ import {
 } from "@/components/ui/table"
 import { getSales, getProducts } from "./actions"
 import { getStudents } from "../students/actions"
+import { getSuppliers } from "./purchase-actions"
+import { getPurchaseHistory } from "./history-actions" // New import
 import { SaleForm } from "./SaleForm"
 import { ProductForm } from "./ProductForm"
+import { PurchaseSection } from "./PurchaseSection"
+import { ProductActions } from "./ProductActions" // New import
 import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
 import {
@@ -20,41 +24,16 @@ import {
     Package,
     MoreHorizontal,
     TrendingUp,
-    Store
+    Store,
+    Truck,
+    History
 } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 interface SalesPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}
-
-interface Sale {
-    id: string
-    date: Date
-    totalAmount: number
-    paymentMethod: string
-    customerName?: string | null
-    student?: {
-        name: string
-        rombel: {
-            name: string
-        }
-    } | null
-    details: Array<{
-        quantity: number
-        product: {
-            name: string
-        }
-    }>
-}
-
-interface Product {
-    id: string
-    name: string
-    category: string
-    price: number
-    stock: number
 }
 
 export default async function SalesPage({
@@ -63,11 +42,16 @@ export default async function SalesPage({
     const params = await searchParams
     const page = typeof params.page === 'string' ? parseInt(params.page) : 1
 
-    const [salesData, products, studentsData] = await Promise.all([
+    const [salesData, products, studentsData, suppliersRes, purchasesRes] = await Promise.all([
         getSales({ page }),
         getProducts(),
-        getStudents({ pageSize: 100 })
+        getStudents({ pageSize: 100 }),
+        getSuppliers(),
+        getPurchaseHistory({ page: 1 }) // Fetch history
     ])
+
+    const suppliers = suppliersRes.success ? suppliersRes.suppliers : []
+    const purchases = purchasesRes.success ? purchasesRes.purchases : []
 
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
@@ -86,28 +70,34 @@ export default async function SalesPage({
 
             <Tabs defaultValue="pos" className="w-full">
                 <div className="flex items-center justify-between mb-6 bg-white p-2 rounded-2xl shadow-sm border border-primary/5">
-                    <TabsList className="bg-transparent gap-2 h-auto p-0">
+                    <TabsList className="bg-transparent gap-2 h-auto p-0 flex-wrap">
                         <TabsTrigger
                             value="pos"
-                            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
+                            className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
                         >
                             <ShoppingBag size={18} /> Transaksi Baru
                         </TabsTrigger>
                         <TabsTrigger
                             value="list"
-                            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
+                            className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
                         >
                             <ClipboardList size={18} /> Riwayat Penjualan
                         </TabsTrigger>
                         <TabsTrigger
-                            value="products"
-                            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
+                            value="purchases"
+                            className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
                         >
-                            <Package size={18} /> Persediaan Barang
+                            <Truck size={18} /> Persediaan Barang
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="products"
+                            className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
+                        >
+                            <Package size={18} /> Data Barang
                         </TabsTrigger>
                     </TabsList>
 
-                    <div className="px-4 hidden md:flex items-center gap-2 text-primary font-bold">
+                    <div className="px-4 hidden lg:flex items-center gap-2 text-primary font-bold">
                         <TrendingUp size={18} />
                         <span className="text-sm">Rp {salesData.sales.reduce((acc: number, s: any) => acc + s.totalAmount, 0).toLocaleString()} (Hari Ini)</span>
                     </div>
@@ -183,56 +173,60 @@ export default async function SalesPage({
                     </Card>
                 </TabsContent>
 
-                <TabsContent value="products" className="mt-0 focus-visible:ring-0 space-y-6">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-bold flex items-center gap-2">
-                            <Package className="text-primary" /> Daftar Inventaris Produk
-                        </h2>
-                        <ProductForm />
-                    </div>
-                    <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-                        <Table>
-                            <TableHeader className="bg-muted/30">
-                                <TableRow className="hover:bg-transparent border-none">
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Kategori</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Nama Produk</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Stok</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Harga Jual</TableHead>
-                                    <TableHead className="py-4 px-6"></TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {products.map((p: any) => (
-                                    <TableRow key={p.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
-                                        <TableCell className="py-4 px-6">
-                                            <Badge variant="outline" className="rounded-full border-primary/20 text-primary font-bold text-[9px] uppercase">
-                                                {p.category}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 font-bold text-foreground">
-                                            {p.name}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right">
-                                            <span className={cn(
-                                                "px-3 py-1 rounded-full text-xs font-bold",
-                                                p.stock > 10 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
-                                            )}>
-                                                {p.stock} pcs
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right font-black text-foreground">
-                                            Rp {p.price.toLocaleString("id-ID")}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right">
-                                            <Button variant="ghost" size="icon" className="rounded-full">
-                                                <MoreHorizontal size={18} />
-                                            </Button>
-                                        </TableCell>
+                <TabsContent value="purchases" className="mt-0 focus-visible:ring-0">
+                    <PurchaseSection products={products} suppliers={suppliers} purchases={purchases} />
+                </TabsContent>
+
+                <TabsContent value="products" className="mt-0 focus-visible:ring-0">
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-xl font-bold flex items-center gap-2">
+                                <Package className="text-primary" /> List Data Barang
+                            </h2>
+                            <ProductForm />
+                        </div>
+                        <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
+                            <Table>
+                                <TableHeader className="bg-muted/30">
+                                    <TableRow className="hover:bg-transparent border-none">
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Kategori</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Nama Produk</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Stok Terkini</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Harga Jual</TableHead>
+                                        <TableHead className="py-4 px-6"></TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </Card>
+                                </TableHeader>
+                                <TableBody>
+                                    {products.map((p: any) => (
+                                        <TableRow key={p.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
+                                            <TableCell className="py-4 px-6">
+                                                <Badge variant="outline" className="rounded-full border-primary/20 text-primary font-bold text-[9px] uppercase">
+                                                    {p.category}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 font-bold text-foreground">
+                                                {p.name}
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right">
+                                                <span className={cn(
+                                                    "px-3 py-1 rounded-full text-xs font-bold",
+                                                    p.stock > 10 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+                                                )}>
+                                                    {p.stock} pcs
+                                                </span>
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right font-black text-foreground">
+                                                Rp {p.price.toLocaleString("id-ID")}
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right">
+                                                <ProductActions product={p} />
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </Card>
+                    </div>
                 </TabsContent>
             </Tabs>
         </div>

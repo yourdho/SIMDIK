@@ -1,4 +1,5 @@
 import { getSchoolLevels, getClasses, getAcademicYears, getSemesters, getRombels, getTeachers } from "./actions"
+import { getMajors } from "../settings/actions"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -12,7 +13,9 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { RombelForm } from "./RombelForm"
 import { ClassForm } from "./ClassForm"
+import { SchoolLevelForm } from "./SchoolLevelForm"
 import { AcademicYearForm } from "./AcademicYearForm"
+import { SemesterForm } from "./SemesterForm"
 import {
     Settings2,
     BookOpen,
@@ -22,7 +25,9 @@ import {
     School,
     Users2,
     Plus,
-    MoreHorizontal
+    MoreHorizontal,
+    Pencil,
+    Trash2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -33,14 +38,16 @@ export default async function MasterDataPage() {
         academicYears,
         semesters,
         rombels,
-        teachers
+        teachers,
+        majors
     ] = await Promise.all([
         getSchoolLevels(),
         getClasses(),
         getAcademicYears(),
         getSemesters(),
         getRombels(),
-        getTeachers()
+        getTeachers(),
+        getMajors()
     ])
 
     return (
@@ -65,6 +72,7 @@ export default async function MasterDataPage() {
                         <TabItem value="kelas" icon={School} label="Kelas" />
                         <TabItem value="tingkat" icon={Layers} label="Tingkatan" />
                         <TabItem value="akademik" icon={Calendar} label="Tahun Ajaran" />
+                        <TabItem value="semester" icon={BookOpen} label="Semester" />
                     </TabsList>
                 </div>
 
@@ -87,6 +95,7 @@ export default async function MasterDataPage() {
                                         classes={classes}
                                         semesters={semesters}
                                         teachers={teachers}
+                                        majors={majors}
                                     />
                                 </CardContent>
                             </Card>
@@ -175,8 +184,9 @@ export default async function MasterDataPage() {
                 {/* --- Tingkat Content --- */}
                 <TabsContent value="tingkat" className="mt-0 focus-visible:ring-0">
                     <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-                        <CardHeader className="bg-muted/30 border-b border-primary/5 py-4">
+                        <CardHeader className="bg-muted/30 border-b border-primary/5 flex flex-row items-center justify-between py-4">
                             <CardTitle className="text-lg">Struktur Tingkatan Sekolah</CardTitle>
+                            <SchoolLevelForm />
                         </CardHeader>
                         <Table>
                             <TableHeader>
@@ -192,9 +202,15 @@ export default async function MasterDataPage() {
                                         <TableCell className="py-4 px-6 font-bold text-foreground">{l.name}</TableCell>
                                         <TableCell className="py-4 px-6 text-sm text-muted-foreground">{l.description || "-"}</TableCell>
                                         <TableCell className="py-4 px-6 text-right">
-                                            <Button variant="ghost" size="icon" className="rounded-full">
-                                                <MoreHorizontal size={18} />
-                                            </Button>
+                                            <SchoolLevelForm
+                                                mode="edit"
+                                                initialData={l}
+                                                trigger={
+                                                    <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-primary">
+                                                        <Pencil size={16} />
+                                                    </Button>
+                                                }
+                                            />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -204,8 +220,8 @@ export default async function MasterDataPage() {
                 </TabsContent>
 
                 {/* --- Akademik Content --- */}
-                <TabsContent value="akademik" className="mt-0 focus-visible:ring-0 space-y-8">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <TabsContent value="akademik" className="mt-0 focus-visible:ring-0">
+                    <div className="grid grid-cols-1 gap-8">
                         <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
                             <CardHeader className="bg-muted/30 border-b border-primary/5 flex flex-row items-center justify-between py-4">
                                 <CardTitle className="text-lg">Tahun Ajaran</CardTitle>
@@ -233,36 +249,53 @@ export default async function MasterDataPage() {
                                 </TableBody>
                             </Table>
                         </Card>
-
-                        <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-                            <CardHeader className="bg-muted/30 border-b border-primary/5 py-4">
-                                <CardTitle className="text-lg">Daftar Semester</CardTitle>
-                            </CardHeader>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent border-none">
-                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Semester</TableHead>
-                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Tahun Ajaran</TableHead>
-                                        <TableHead className="py-4 px-6 text-right">Status</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {semesters.map((s) => (
-                                        <TableRow key={s.id} className="group hover:bg-muted/20 border-primary/5">
-                                            <TableCell className="py-4 px-6 font-bold text-foreground">{s.name}</TableCell>
-                                            <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicYear.name}</TableCell>
-                                            <TableCell className="py-4 px-6 text-right">
-                                                {s.isActive ?
-                                                    <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :
-                                                    <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">Non-aktif</Badge>
-                                                }
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </Card>
                     </div>
+                </TabsContent>
+
+                {/* --- Semester Content --- */}
+                <TabsContent value="semester" className="mt-0 focus-visible:ring-0">
+                    <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
+                        <CardHeader className="bg-muted/30 border-b border-primary/5 flex flex-row items-center justify-between py-4">
+                            <CardTitle className="text-lg">Daftar Semester</CardTitle>
+                            <SemesterForm academicYears={academicYears} />
+                        </CardHeader>
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="hover:bg-transparent border-none">
+                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Semester</TableHead>
+                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Tahun Ajaran</TableHead>
+                                    <TableHead className="py-4 px-6 text-right">Status</TableHead>
+                                    <TableHead className="py-4 px-6 text-right"></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {semesters.map((s) => (
+                                    <TableRow key={s.id} className="group hover:bg-muted/20 border-primary/5">
+                                        <TableCell className="py-4 px-6 font-bold text-foreground">{s.name}</TableCell>
+                                        <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicYear.name}</TableCell>
+                                        <TableCell className="py-4 px-6 text-right">
+                                            {s.isActive ?
+                                                <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :
+                                                <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">Non-aktif</Badge>
+                                            }
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6 text-right">
+                                            <SemesterForm
+                                                academicYears={academicYears}
+                                                mode="edit"
+                                                initialData={s}
+                                                trigger={
+                                                    <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-primary">
+                                                        <Pencil size={16} />
+                                                    </Button>
+                                                }
+                                            />
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </Card>
                 </TabsContent>
             </Tabs>
         </div>

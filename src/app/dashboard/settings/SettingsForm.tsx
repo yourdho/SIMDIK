@@ -17,7 +17,7 @@ export function SettingsForm({ initialData }: { initialData: any }) {
     // Using defaultValue is simpler if we rely on FormData, but controlled allows "Clear" etc.
     // I'll use controlled to match previous style.
     const [formData, setFormData] = useState({
-        name: initialData?.name || "School Cash App",
+        name: initialData?.name || "Sistem Informasi Sekolah",
         address: initialData?.address || "",
         phone: initialData?.phone || "",
         email: initialData?.email || "",

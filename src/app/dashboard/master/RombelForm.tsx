@@ -29,42 +29,52 @@ import { Loader2 } from "lucide-react"
 export function RombelForm({
     classes,
     semesters,
-    teachers
+    teachers,
+    majors
 }: {
     classes: any[],
     semesters: any[],
-    teachers: any[]
+    teachers: any[],
+    majors: any[]
 }) {
     const [loading, setLoading] = useState(false)
 
-    const form = useForm<z.infer<typeof RombelSchema>>({
+    // Note: We need to update Zod schema for RombelSchema to include majorId if we want validation there.
+    // Assuming we'll receive string for now or use "any" for values temporarily if schema mismatches.
+    const form = useForm<any>({
         resolver: zodResolver(RombelSchema),
         defaultValues: {
             name: "",
             classId: "",
             semesterId: "",
+            majorId: "",
             homeroomTeacherId: null,
         },
     })
 
     const classId = form.watch("classId")
     const semesterId = form.watch("semesterId")
-    const selectedClassInfo = classes.find(c => c.id === classId)
+    const majorId = form.watch("majorId")
 
     // Otomatis men-generate nama Rombel
     useEffect(() => {
         if (classId && semesterId) {
             const selectedClass = classes.find(c => c.id === classId)
             const selectedSemester = semesters.find(s => s.id === semesterId)
+            const selectedMajor = majors.find(m => m.id === majorId)
 
             if (selectedClass && selectedSemester) {
-                const generatedName = `Kelas ${selectedClass.name} - ${selectedSemester.name} (${selectedSemester.academicYear.name})`
-                form.setValue("name", generatedName)
+                // Example: Kelas X - RPL - Ganjil (2024/2025)
+                let name = `Kelas ${selectedClass.name}`
+                if (selectedMajor) name += ` ${selectedMajor.code}`
+                name += ` - ${selectedSemester.name} (${selectedSemester.academicYear.name})`
+
+                form.setValue("name", name)
             }
         }
-    }, [classId, semesterId, classes, semesters, form])
+    }, [classId, semesterId, majorId, classes, semesters, majors, form])
 
-    async function onSubmit(values: z.infer<typeof RombelSchema>) {
+    async function onSubmit(values: any) {
         setLoading(true)
         try {
             const res = await createRombel(values)
@@ -104,11 +114,31 @@ export function RombelForm({
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
-                                {selectedClassInfo?.majorName && (
-                                    <div className="mt-2 text-[11px] font-medium text-muted-foreground bg-primary/5 p-2 rounded border border-primary/10">
-                                        Jurusan Terpilih: <span className="text-primary font-bold">{selectedClassInfo.majorName}</span>
-                                    </div>
-                                )}
+                            </FormItem>
+                        )}
+                    />
+
+                    <FormField
+                        control={form.control}
+                        name="majorId"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Pilih Jurusan</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Pilih jurusan" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {majors?.map(m => (
+                                            <SelectItem key={m.id} value={m.id}>
+                                                {m.name} ({m.code})
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
                             </FormItem>
                         )}
                     />
@@ -117,7 +147,7 @@ export function RombelForm({
                         control={form.control}
                         name="semesterId"
                         render={({ field }) => (
-                            <FormItem>
+                            <FormItem className="col-span-1 md:col-span-2">
                                 <FormLabel>Pilih Semester</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl>

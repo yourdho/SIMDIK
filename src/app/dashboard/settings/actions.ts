@@ -139,6 +139,7 @@ export async function createMajor(formData: FormData) {
     }
 }
 
+// ... existing code ...
 export async function deleteMajor(id: string) {
     try {
         await prisma.$executeRaw`DELETE FROM Major WHERE id=${id}`
@@ -146,5 +147,30 @@ export async function deleteMajor(id: string) {
         return { success: true }
     } catch (e) {
         return { error: "Gagal menghapus jurusan" }
+    }
+}
+
+export async function updateMajor(id: string, formData: FormData) {
+    const name = formData.get("name") as string
+    const code = formData.get("code") as string
+    const description = formData.get("description") as string
+
+    if (!name || !code) return { error: "Nama dan Kode Jurusan wajib diisi" }
+
+    try {
+        const now = new Date()
+        await prisma.$executeRaw`
+            UPDATE Major 
+            SET name=${name}, code=${code}, description=${description}, updatedAt=${now}
+            WHERE id=${id}
+        `
+        revalidatePath("/dashboard")
+        return { success: true }
+    } catch (e: any) {
+        console.error("Update Major Error:", e)
+        if (e.message?.includes("Unique constraint")) {
+            return { error: "Kode Jurusan sudah digunakan" }
+        }
+        return { error: "Gagal menyimpan perubahan jurusan" }
     }
 }

@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { AcademicYearSchema } from "@/lib/schemas"
-import { createAcademicYear } from "./actions"
+import { createAcademicYear, updateAcademicYear } from "./actions"
 import { Button } from "@/components/ui/button"
 import {
     Form,
@@ -28,8 +28,24 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog"
 
-export function AcademicYearForm() {
-    const [open, setOpen] = useState(false)
+interface AcademicYearFormProps {
+    mode?: "create" | "edit"
+    initialData?: any
+    trigger?: React.ReactNode
+    onSuccess?: () => void
+    startOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+}
+
+export function AcademicYearForm({
+    mode = "create",
+    initialData,
+    trigger,
+    onSuccess,
+    startOpen = false,
+    onOpenChange
+}: AcademicYearFormProps) {
+    const [open, setOpen] = useState(startOpen)
     const [loading, setLoading] = useState(false)
 
     const form = useForm<z.infer<typeof AcademicYearSchema>>({
@@ -40,17 +56,45 @@ export function AcademicYearForm() {
         },
     })
 
+    useEffect(() => {
+        if (startOpen) setOpen(true)
+    }, [startOpen])
+
+    useEffect(() => {
+        if (onOpenChange) onOpenChange(open)
+    }, [open, onOpenChange])
+
+    useEffect(() => {
+        if (mode === "edit" && initialData && open) {
+            form.reset({
+                name: initialData.name,
+                isActive: initialData.isActive,
+            })
+        } else if (!open) {
+            form.reset({
+                name: "",
+                isActive: false,
+            })
+        }
+    }, [mode, initialData, open, form])
+
     async function onSubmit(values: z.infer<typeof AcademicYearSchema>) {
         setLoading(true)
         try {
-            const res = await createAcademicYear(values)
+            let res
+            if (mode === "edit" && initialData?.id) {
+                res = await updateAcademicYear(initialData.id, values)
+            } else {
+                res = await createAcademicYear(values)
+            }
+
             if (res.success) {
-                toast.success("Tahun Ajaran berhasil dibuat")
-                form.reset()
+                toast.success(mode === "edit" ? "Tahun Ajaran diperbarui" : "Tahun Ajaran berhasil dibuat")
                 setOpen(false)
+                if (onSuccess) onSuccess()
             }
         } catch (error) {
-            toast.error("Gagal membuat tahun ajaran")
+            toast.error("Gagal menyimpan tahun ajaran")
         } finally {
             setLoading(false)
         }
@@ -59,11 +103,13 @@ export function AcademicYearForm() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm"><Plus className="mr-2 h-4 w-4" /> Tambah Tahun Ajaran</Button>
+                {trigger ? trigger : (
+                    <Button size="sm"><Plus className="mr-2 h-4 w-4" /> Tambah Tahun Ajaran</Button>
+                )}
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Tambah Tahun Ajaran</DialogTitle>
+                    <DialogTitle>{mode === "edit" ? "Edit Tahun Ajaran" : "Tambah Tahun Ajaran"}</DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -76,7 +122,7 @@ export function AcademicYearForm() {
                                     <FormControl>
                                         <Input placeholder="Contoh: 2025/2026" {...field} />
                                     </FormControl>
-                                    <FormDescription>Format: YYYY/YYYY</FormDescription>
+                                    <FormDescription>Format: YYYY/YYYY (Hanya periode)</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -103,7 +149,7 @@ export function AcademicYearForm() {
                         />
                         <Button type="submit" disabled={loading} className="w-full">
                             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Simpan
+                            {mode === "edit" ? "Simpan Perubahan" : "Simpan"}
                         </Button>
                     </form>
                 </Form>

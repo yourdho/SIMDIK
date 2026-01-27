@@ -3,6 +3,7 @@ import { getSchoolProfile, getMajors } from "./actions"
 import { getSchoolLevels, getClasses, getAcademicYears, getSemesters, getRombels, getTeachers } from "../master/actions"
 import { SettingsForm } from "./SettingsForm"
 import { MajorManager } from "./MajorManager"
+import { SettingsTableActions } from "./SettingsTableActions"
 import { RombelForm } from "../master/RombelForm"
 import { ClassForm } from "../master/ClassForm"
 import { AcademicYearForm } from "../master/AcademicYearForm"
@@ -70,10 +71,10 @@ export default async function SettingsPage() {
                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-primary/5 flex items-center mb-8 overflow-x-auto">
                     <TabsList className="bg-transparent gap-2 h-auto p-0 flex-nowrap md:flex-wrap">
                         <TabItem value="profile" icon={Building2} label="Profil Sekolah" />
+                        <TabItem value="rombel" icon={Users2} label="Rombel" />
                         <TabItem value="jurusan" icon={GraduationCap} label="Jurusan" />
                         <TabItem value="akademik" icon={Calendar} label="Tahun Ajaran" />
                         <TabItem value="kelas" icon={School} label="Kelas & Data" />
-                        <TabItem value="rombel" icon={Users2} label="Rombel" />
                         <TabItem value="tingkat" icon={Layers} label="Tingkatan" />
                     </TabsList>
                 </div>
@@ -100,18 +101,22 @@ export default async function SettingsPage() {
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent border-none">
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Nama</TableHead>
-                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Status</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Status</TableHead>
+                                        <TableHead className="py-4 px-6 text-right"></TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {academicYears.map((y) => (
                                         <TableRow key={y.id} className="group hover:bg-muted/20 border-primary/5">
                                             <TableCell className="py-4 px-6 font-bold text-foreground">{y.name}</TableCell>
-                                            <TableCell className="py-4 px-6 text-right">
+                                            <TableCell className="py-4 px-6 text-sm">
                                                 {y.isActive ?
                                                     <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :
                                                     <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">Non-aktif</Badge>
                                                 }
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right">
+                                                <SettingsTableActions id={y.id} type="academicYear" initialData={y} />
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -129,6 +134,7 @@ export default async function SettingsPage() {
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Semester</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Tahun Ajaran</TableHead>
                                         <TableHead className="py-4 px-6 text-right">Status</TableHead>
+                                        <TableHead className="py-4 px-6 text-right"></TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -136,11 +142,14 @@ export default async function SettingsPage() {
                                         <TableRow key={s.id} className="group hover:bg-muted/20 border-primary/5">
                                             <TableCell className="py-4 px-6 font-bold text-foreground">{s.name}</TableCell>
                                             <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicYear.name}</TableCell>
-                                            <TableCell className="py-4 px-6 text-right">
+                                            <TableCell className="py-4 px-6 text-center">
                                                 {s.isActive ?
                                                     <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :
                                                     <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">Non-aktif</Badge>
                                                 }
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right">
+                                                <SettingsTableActions id={s.id} type="semester" initialData={s} />
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -175,9 +184,12 @@ export default async function SettingsPage() {
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-right font-medium text-primary hover:underline cursor-pointer">
-                                            <Button variant="ghost" size="icon" className="rounded-full">
-                                                <MoreHorizontal size={18} />
-                                            </Button>
+                                            <SettingsTableActions
+                                                id={c.id}
+                                                type="class"
+                                                initialData={c}
+                                                propArgs={{ schoolLevels, majors }}
+                                            />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -205,6 +217,7 @@ export default async function SettingsPage() {
                                         classes={classes}
                                         semesters={semesters}
                                         teachers={teachers}
+                                        majors={majors}
                                     />
                                 </CardContent>
                             </Card>
@@ -225,9 +238,8 @@ export default async function SettingsPage() {
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {rombels.map((r) => {
-                                            const cls = classes.find(c => c.id === r.classId)
-                                            const majorName = cls?.majorId ? majors.find(m => m.id === cls.majorId)?.name : "-"
+                                        {rombels.map((r: any) => {
+                                            const majorName = r.major?.name || "-"
 
                                             return (
                                                 <TableRow key={r.id} className="group hover:bg-muted/20 border-primary/5">
@@ -238,7 +250,7 @@ export default async function SettingsPage() {
                                                     <TableCell className="py-4 px-6 text-sm">
                                                         <div className="flex items-center gap-2">
                                                             <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-[10px]">
-                                                                {r.homeroomTeacher?.name?.split(' ').map(n => n[0]).join('') || '-'}
+                                                                {r.homeroomTeacher?.name?.split(' ').map((n: string) => n[0]).join('') || '-'}
                                                             </div>
                                                             {r.homeroomTeacher?.name || <span className="text-muted-foreground italic text-xs">Belum diatur</span>}
                                                         </div>
@@ -249,9 +261,7 @@ export default async function SettingsPage() {
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="py-4 px-6 text-right">
-                                                        <Button variant="ghost" size="icon" className="rounded-full">
-                                                            <MoreHorizontal size={18} />
-                                                        </Button>
+                                                        <SettingsTableActions id={r.id} type="rombel" initialData={r} />
                                                     </TableCell>
                                                 </TableRow>
                                             )
@@ -283,9 +293,7 @@ export default async function SettingsPage() {
                                         <TableCell className="py-4 px-6 font-bold text-foreground">{l.name}</TableCell>
                                         <TableCell className="py-4 px-6 text-sm text-muted-foreground">{l.description || "-"}</TableCell>
                                         <TableCell className="py-4 px-6 text-right">
-                                            <Button variant="ghost" size="icon" className="rounded-full">
-                                                <MoreHorizontal size={18} />
-                                            </Button>
+                                            <SettingsTableActions id={l.id} type="schoolLevel" initialData={l} />
                                         </TableCell>
                                     </TableRow>
                                 ))}

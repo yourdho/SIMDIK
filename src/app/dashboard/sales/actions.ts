@@ -26,6 +26,31 @@ export async function createProduct(data: z.infer<typeof ProductSchema>) {
     }
 }
 
+export async function updateProduct(id: string, data: z.infer<typeof ProductSchema>) {
+    try {
+        await prisma.product.update({
+            where: { id },
+            data
+        })
+        revalidatePath("/dashboard/sales")
+        return { success: true }
+    } catch (error: any) {
+        return { error: `Gagal mengubah produk: ${error.message}` }
+    }
+}
+
+export async function deleteProduct(id: string) {
+    try {
+        await prisma.product.delete({
+            where: { id }
+        })
+        revalidatePath("/dashboard/sales")
+        return { success: true }
+    } catch (error: any) {
+        return { error: "Gagal menghapus produk. Mungkin produk sudah digunakan dalam transaksi." }
+    }
+}
+
 // --- Sales ---
 
 export async function getSales({ page = 1, pageSize = 10 } = {}) {

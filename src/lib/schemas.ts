@@ -32,7 +32,7 @@ export const SchoolLevelSchema = z.object({
 export const ClassSchema = z.object({
     name: z.string().min(1, "Nama kelas harus diisi"),
     schoolLevelId: z.string().min(1, "Pilih Tingkatan"),
-    majorId: z.string().optional()
+    majorId: z.string().optional().nullable()
 })
 
 export const AcademicYearSchema = z.object({
@@ -50,6 +50,7 @@ export const RombelSchema = z.object({
     name: z.string().min(1, "Nama rombel harus diisi"),
     classId: z.string().min(1, "Pilih Kelas"),
     semesterId: z.string().min(1, "Pilih Semester"),
+    majorId: z.string().optional().nullable(),
     homeroomTeacherId: z.string().optional().nullable()
 })
 

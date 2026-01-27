@@ -9,14 +9,13 @@ import {
     FormControl,
     FormField,
     FormItem,
-    FormLabel,
     FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import { School } from "lucide-react"
 
 const formSchema = z.object({
     username: z.string().min(2, {
@@ -30,6 +29,7 @@ const formSchema = z.object({
 export default function LoginPage() {
     const router = useRouter()
     const [error, setError] = useState<string | null>(null)
+    const [isLoading, setIsLoading] = useState(false)
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -41,6 +41,7 @@ export default function LoginPage() {
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setError(null)
+        setIsLoading(true)
         const res = await signIn("credentials", {
             username: values.username,
             password: values.password,
@@ -48,7 +49,8 @@ export default function LoginPage() {
         })
 
         if (res?.error) {
-            setError("Invalid username or password")
+            setError("Username atau password salah")
+            setIsLoading(false)
         } else {
             router.push("/dashboard")
             router.refresh()
@@ -56,50 +58,91 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="flex h-screen items-center justify-center bg-gray-50">
-            <Card className="w-[350px] shadow-lg">
-                <CardHeader className="text-center">
-                    <CardTitle className="text-2xl font-bold text-primary">Sekolah Cash</CardTitle>
-                    <CardDescription>Masuk untuk mengelola keuangan</CardDescription>
-                </CardHeader>
-                <CardContent>
+        <div className="min-h-screen w-full flex items-center justify-center bg-background font-sans text-foreground">
+            {/* Main Card - Clean Light Style */}
+            <div className="z-10 w-[440px] px-11 py-11 bg-card shadow-xl border border-border sm:rounded-xl">
+                <div className="flex items-center gap-3 mb-6">
+                    <School className="h-8 w-8 text-primary" />
+                    <span className="font-bold text-xl text-foreground/80">Sistem Informasi Sekolah</span>
+                </div>
+
+                <div className="space-y-2 mb-8">
+                    <h1 className="text-2xl font-bold tracking-tight">Sign in</h1>
+                    <p className="text-sm text-muted-foreground">
+                        Masuk ke dashboard administrator
+                    </p>
+                </div>
+
+                <div className="space-y-6">
                     <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                            <FormField
-                                control={form.control}
-                                name="username"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Username</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="admin" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="password"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Password</FormLabel>
-                                        <FormControl>
-                                            <Input type="password" placeholder="******" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            {error && <div className="text-red-500 text-sm">{error}</div>}
-                            <Button type="submit" className="w-full">Login</Button>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                            {/* Input Fields */}
+                            <div className="space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="username"
+                                    render={({ field }) => (
+                                        <FormItem className="space-y-1">
+                                            <FormControl>
+                                                <Input
+                                                    placeholder="Username / Email"
+                                                    {...field}
+                                                    className="bg-transparent border-t-0 border-x-0 border-b-2 border-border rounded-none focus-visible:ring-0 focus-visible:border-primary px-0 py-2 h-[40px] placeholder:text-muted-foreground/60 transition-colors"
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="password"
+                                    render={({ field }) => (
+                                        <FormItem className="space-y-1">
+                                            <FormControl>
+                                                <Input
+                                                    type="password"
+                                                    placeholder="Password"
+                                                    {...field}
+                                                    className="bg-transparent border-t-0 border-x-0 border-b-2 border-border rounded-none focus-visible:ring-0 focus-visible:border-primary px-0 py-2 h-[40px] placeholder:text-muted-foreground/60 transition-colors"
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm">
+                                <a href="#" className="text-primary hover:underline font-medium">Buat akun baru</a>
+                                <a href="#" className="text-muted-foreground hover:text-primary transition-colors">Lupa password?</a>
+                            </div>
+
+                            {error && (
+                                <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm font-medium">
+                                    {error}
+                                </div>
+                            )}
+
+                            {/* Buttons */}
+                            <div className="pt-4 flex justify-end">
+                                <Button
+                                    type="submit"
+                                    disabled={isLoading}
+                                    className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-2 h-auto text-sm font-semibold rounded-lg shadow-sm w-full sm:w-auto"
+                                >
+                                    {isLoading ? "Loading..." : "Masuk"}
+                                </Button>
+                            </div>
                         </form>
                     </Form>
-                </CardContent>
-                <CardFooter className="flex justify-center text-xs text-muted-foreground">
-                    &copy; 2024 School Management System
-                </CardFooter>
-            </Card>
+                </div>
+            </div>
+
+            {/* Footer */}
+            <div className="absolute bottom-6 text-center text-xs text-muted-foreground">
+                <p>&copy; 2026 School Management System. All rights reserved.</p>
+            </div>
         </div>
     )
 }

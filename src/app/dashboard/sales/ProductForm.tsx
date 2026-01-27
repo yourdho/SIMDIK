@@ -28,38 +28,59 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { createProduct } from "./actions"
+import { createProduct, updateProduct } from "./actions"
 import { ProductSchema } from "@/lib/schemas"
-import { Plus } from "lucide-react"
+import { Plus, Edit } from "lucide-react"
 import { toast } from "sonner"
 
-export function ProductForm() {
-    const [open, setOpen] = useState(false)
+interface ProductFormProps {
+    trigger?: React.ReactNode
+    onSuccess?: () => void
+    product?: {
+        id: string
+        name: string
+        category: string
+        price: number
+        stock: number
+    }
+    open?: boolean
+    onOpenChange?: (open: boolean) => void
+}
+
+export function ProductForm({ trigger, onSuccess, product, open: controlledOpen, onOpenChange }: ProductFormProps) {
+    const [internalOpen, setInternalOpen] = useState(false)
+    const isControlled = controlledOpen !== undefined
+    const open = isControlled ? controlledOpen : internalOpen
+    const setOpen = isControlled ? (onOpenChange || (() => { })) : setInternalOpen
     const [loading, setLoading] = useState(false)
 
     const form = useForm<z.infer<typeof ProductSchema>>({
         resolver: zodResolver(ProductSchema) as any,
         defaultValues: {
-            name: "",
-            category: "SERAGAM" as string,
-            price: 0,
-            stock: 0
+            name: product?.name || "",
+            category: (product?.category || "SERAGAM") as string,
+            price: product?.price || 0,
+            stock: product?.stock || 0
         },
     })
 
     async function onSubmit(values: z.infer<typeof ProductSchema>) {
         setLoading(true)
         try {
-            const res = await createProduct(values)
+            const res = product
+                ? await updateProduct(product.id, values)
+                : await createProduct(values)
+
             if (res.error) {
                 toast.error(res.error)
             } else {
-                toast.success("Produk berhasil ditambahkan")
+                toast.success(product ? "Produk berhasil diperbarui" : "Produk berhasil ditambahkan")
                 setOpen(false)
                 form.reset()
+                if (onSuccess) onSuccess()
             }
         } catch (error) {
-            toast.error("Gagal menambahkan produk")
+            toast.error("Gagal menyimpan produk")
         } finally {
             setLoading(false)
         }
@@ -67,11 +88,15 @@ export function ProductForm() {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button className="rounded-full px-6 bg-primary hover:bg-primary/90 shadow-md">
-                    <Plus className="mr-2 h-4 w-4" /> Tambah Produk
-                </Button>
-            </DialogTrigger>
+            {(!isControlled || trigger) && (
+                <DialogTrigger asChild>
+                    {trigger ? trigger : (
+                        <Button className="rounded-full px-6 bg-primary hover:bg-primary/90 shadow-md">
+                            <Plus className="mr-2 h-4 w-4" /> Tambah Item
+                        </Button>
+                    )}
+                </DialogTrigger>
+            )}
             <DialogContent className="sm:max-w-[425px] rounded-3xl">
                 <DialogHeader>
                     <DialogTitle>Tambah Produk Baru</DialogTitle>

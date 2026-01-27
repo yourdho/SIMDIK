@@ -20,9 +20,13 @@ export async function getSchoolLevels() {
 }
 
 export async function createSchoolLevel(data: z.infer<typeof SchoolLevelSchema>) {
-    await prisma.schoolLevel.create({ data })
-    revalidatePath("/dashboard/master")
-    return { success: true }
+    try {
+        await prisma.schoolLevel.create({ data })
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: "Gagal membuat tingkatan: " + (e.message || "Unknown error") }
+    }
 }
 
 // --- Class Actions ---
@@ -31,7 +35,7 @@ export async function getClasses() {
         const rows: any[] = await prisma.$queryRaw`
             SELECT c.id, c.name, c.schoolLevelId, c.majorId,
                    s.id as s_id, s.name as s_name,
-                   m.name as m_name
+                   m.id as m_id, m.name as m_name
             FROM class c
             LEFT JOIN SchoolLevel s ON c.schoolLevelId = s.id
             LEFT JOIN Major m ON c.majorId = m.id
@@ -42,11 +46,14 @@ export async function getClasses() {
             name: r.name,
             schoolLevelId: r.schoolLevelId,
             majorId: r.majorId,
-            majorName: r.m_name,
             schoolLevel: {
                 id: r.s_id,
                 name: r.s_name
-            }
+            },
+            major: r.m_id ? {
+                id: r.m_id,
+                name: r.m_name
+            } : null
         }))
     } catch (e) {
         console.error("Get Classes Raw Error", e)
@@ -58,11 +65,9 @@ export async function createClass(data: z.infer<typeof ClassSchema>) {
     try {
         const newId = randomUUID()
         const now = new Date()
-        const majorId = (data.majorId && data.majorId !== 'none' && data.majorId !== '') ? data.majorId : null
-
         await prisma.$executeRaw`
             INSERT INTO class (id, name, schoolLevelId, majorId, createdAt, updatedAt)
-            VALUES (${newId}, ${data.name}, ${data.schoolLevelId}, ${majorId}, ${now}, ${now})
+            VALUES (${newId}, ${data.name}, ${data.schoolLevelId}, ${data.majorId || null}, ${now}, ${now})
         `
         revalidatePath("/dashboard/settings")
         return { success: true }
@@ -100,15 +105,19 @@ export async function getSemesters() {
 }
 
 export async function createSemester(data: z.infer<typeof SemesterSchema>) {
-    if (data.isActive) {
-        await prisma.semester.updateMany({
-            where: { academicYearId: data.academicYearId, isActive: true },
-            data: { isActive: false }
-        })
+    try {
+        if (data.isActive) {
+            await prisma.semester.updateMany({
+                where: { academicYearId: data.academicYearId, isActive: true },
+                data: { isActive: false }
+            })
+        }
+        await prisma.semester.create({ data })
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message || "Gagal membuat semester" }
     }
-    await prisma.semester.create({ data })
-    revalidatePath("/dashboard/master")
-    return { success: true }
 }
 
 // --- Rombel Actions ---
@@ -117,7 +126,8 @@ export async function getRombels() {
         include: {
             class: true,
             semester: { include: { academicYear: true } },
-            homeroomTeacher: true
+            homeroomTeacher: true,
+            major: true
         },
         orderBy: { createdAt: 'desc' }
     })
@@ -138,4 +148,134 @@ export async function getTeachers() {
         where: { roleId: { in: roleIds } },
         orderBy: { name: 'asc' }
     })
+}
+
+// --- UPDATE & DELETE ACTIONS ---
+
+// School Level
+export async function updateSchoolLevel(id: string, data: z.infer<typeof SchoolLevelSchema>) {
+    try {
+        await prisma.schoolLevel.update({ where: { id }, data })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: "Gagal mengupdate tingkatan: " + (e.message || "Unknown error") }
+    }
+}
+
+export async function deleteSchoolLevel(id: string) {
+    try {
+        await prisma.schoolLevel.delete({ where: { id } })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e: any) {
+        if (e.code === 'P2003') return { error: "Tidak dapat menghapus data yang sedang digunakan" }
+        return { error: "Gagal menghapus tingkatan" }
+    }
+}
+
+// Class
+export async function updateClass(id: string, data: z.infer<typeof ClassSchema>) {
+    try {
+        const now = new Date()
+        await prisma.$executeRaw`
+            UPDATE class 
+            SET name=${data.name}, schoolLevelId=${data.schoolLevelId}, majorId=${data.majorId || null}, updatedAt=${now}
+            WHERE id=${id}
+        `
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e: any) {
+        return { error: "Gagal mengupdate kelas: " + e.message }
+    }
+}
+
+export async function deleteClass(id: string) {
+    try {
+        await prisma.$executeRaw`DELETE FROM class WHERE id=${id}`
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e: any) {
+        if (e.message?.includes("Foreign key constraint")) {
+            return { error: "Kelas sedang digunakan oleh data lain (Siswa/Rombel)" }
+        }
+        return { error: "Gagal menghapus kelas" }
+    }
+}
+
+// Academic Year
+export async function updateAcademicYear(id: string, data: z.infer<typeof AcademicYearSchema>) {
+    if (data.isActive) {
+        await prisma.academicYear.updateMany({
+            where: { isActive: true, NOT: { id } },
+            data: { isActive: false }
+        })
+    }
+    await prisma.academicYear.update({ where: { id }, data })
+    revalidatePath("/dashboard/master")
+    revalidatePath("/dashboard/settings")
+    return { success: true }
+}
+
+export async function deleteAcademicYear(id: string) {
+    try {
+        await prisma.academicYear.delete({ where: { id } })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal menghapus tahun ajaran" }
+    }
+}
+
+// Semester
+export async function updateSemester(id: string, data: z.infer<typeof SemesterSchema>) {
+    try {
+        if (data.isActive) {
+            await prisma.semester.updateMany({
+                where: { academicYearId: data.academicYearId, isActive: true, NOT: { id } },
+                data: { isActive: false }
+            })
+        }
+        await prisma.semester.update({ where: { id }, data })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message || "Gagal update semester" }
+    }
+}
+
+export async function deleteSemester(id: string) {
+    try {
+        await prisma.semester.delete({ where: { id } })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal menghapus semester" }
+    }
+}
+
+// Rombel
+export async function updateRombel(id: string, data: z.infer<typeof RombelSchema>) {
+    await prisma.rombel.update({ where: { id }, data })
+    revalidatePath("/dashboard/master")
+    revalidatePath("/dashboard/settings")
+    return { success: true }
+}
+
+export async function deleteRombel(id: string) {
+    try {
+        await prisma.rombel.delete({ where: { id } })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal menghapus rombel. Pastikan tidak ada siswa atau tagihan terkait." }
+    }
 }

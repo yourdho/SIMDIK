@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { ClassSchema } from "@/lib/schemas"
-import { createClass } from "./actions"
+import { createClass, updateClass } from "./actions"
 import { Button } from "@/components/ui/button"
 import {
     Form,
@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
-import { Loader2, Plus } from "lucide-react"
+import { Loader2, Plus, Pencil } from "lucide-react"
 import {
     Dialog,
     DialogContent,
@@ -33,8 +33,28 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog"
 
-export function ClassForm({ schoolLevels, majors }: { schoolLevels: any[], majors?: any[] }) {
-    const [open, setOpen] = useState(false)
+interface ClassFormProps {
+    schoolLevels: any[]
+    majors?: any[]
+    mode?: "create" | "edit"
+    initialData?: any
+    trigger?: React.ReactNode
+    onSuccess?: () => void
+    startOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+}
+
+export function ClassForm({
+    schoolLevels,
+    majors = [],
+    mode = "create",
+    initialData,
+    trigger,
+    onSuccess,
+    startOpen = false,
+    onOpenChange
+}: ClassFormProps) {
+    const [open, setOpen] = useState(startOpen)
     const [loading, setLoading] = useState(false)
 
     const form = useForm<z.infer<typeof ClassSchema>>({
@@ -42,23 +62,53 @@ export function ClassForm({ schoolLevels, majors }: { schoolLevels: any[], major
         defaultValues: {
             name: "",
             schoolLevelId: "",
-            majorId: "",
+            majorId: null,
         },
     })
+
+    useEffect(() => {
+        if (startOpen) setOpen(true)
+    }, [startOpen])
+
+    useEffect(() => {
+        if (onOpenChange) onOpenChange(open)
+    }, [open, onOpenChange])
+
+    useEffect(() => {
+        if (mode === "edit" && initialData && open) {
+            form.reset({
+                name: initialData.name,
+                schoolLevelId: initialData.schoolLevelId,
+                majorId: initialData.majorId || null,
+            })
+        } else if (!open) {
+            form.reset({
+                name: "",
+                schoolLevelId: "",
+                majorId: null,
+            })
+        }
+    }, [mode, initialData, open, form])
 
     async function onSubmit(values: z.infer<typeof ClassSchema>) {
         setLoading(true)
         try {
-            const res = await createClass(values)
-            if (res.success) {
-                toast.success("Kelas berhasil dibuat")
-                form.reset()
-                setOpen(false)
+            let res
+            if (mode === "edit" && initialData?.id) {
+                res = await updateClass(initialData.id, values)
             } else {
-                toast.error(res.error || "Gagal membuat kelas")
+                res = await createClass(values)
+            }
+
+            if (res.success) {
+                toast.success(mode === "edit" ? "Kelas berhasil diperbarui" : "Kelas berhasil dibuat")
+                setOpen(false)
+                if (onSuccess) onSuccess()
+            } else {
+                toast.error(res.error || (mode === "edit" ? "Gagal update kelas" : "Gagal membuat kelas"))
             }
         } catch (error) {
-            toast.error("Gagal membuat kelas")
+            toast.error("Terjadi kesalahan")
         } finally {
             setLoading(false)
         }
@@ -67,11 +117,13 @@ export function ClassForm({ schoolLevels, majors }: { schoolLevels: any[], major
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm"><Plus className="mr-2 h-4 w-4" /> Tambah Kelas</Button>
+                {trigger ? trigger : (
+                    <Button size="sm"><Plus className="mr-2 h-4 w-4" /> Tambah Kelas</Button>
+                )}
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Tambah Kelas Baru</DialogTitle>
+                    <DialogTitle>{mode === "edit" ? "Edit Kelas" : "Tambah Kelas Baru"}</DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -94,7 +146,7 @@ export function ClassForm({ schoolLevels, majors }: { schoolLevels: any[], major
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Tingkatan</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Pilih tingkatan" />
@@ -116,18 +168,20 @@ export function ClassForm({ schoolLevels, majors }: { schoolLevels: any[], major
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jurusan (Opsional)</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select
+                                        onValueChange={(val) => field.onChange(val === "_none" ? null : val)}
+                                        value={field.value || "_none"}
+                                        disabled={!majors || majors.length === 0}
+                                    >
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Pilih Jurusan" />
+                                                <SelectValue placeholder={majors && majors.length > 0 ? "Pilih jurusan" : "Tidak ada data jurusan"} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            <SelectItem value="none">Tidak ada</SelectItem>
-                                            {majors?.map(m => (
-                                                <SelectItem key={m.id} value={m.id}>
-                                                    {m.name} ({m.code})
-                                                </SelectItem>
+                                            <SelectItem value="_none">-- Tidak Ada --</SelectItem>
+                                            {majors && majors.map(m => (
+                                                <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -135,9 +189,10 @@ export function ClassForm({ schoolLevels, majors }: { schoolLevels: any[], major
                                 </FormItem>
                             )}
                         />
+
                         <Button type="submit" disabled={loading} className="w-full">
                             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Simpan Kelas
+                            {mode === "edit" ? "Simpan Perubahan" : "Simpan Kelas"}
                         </Button>
                     </form>
                 </Form>
