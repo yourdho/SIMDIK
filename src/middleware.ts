@@ -4,9 +4,10 @@ import { NextResponse } from "next/server"
 export default auth((req) => {
     const isLoggedIn = !!req.auth
     const isOnDashboard = req.nextUrl.pathname.startsWith("/dashboard")
+    const isOnMobile = req.nextUrl.pathname.startsWith("/mobile")
     const isOnLogin = req.nextUrl.pathname.startsWith("/login")
 
-    if (isOnDashboard) {
+    if (isOnDashboard || isOnMobile) {
         if (isLoggedIn) return NextResponse.next()
         return NextResponse.redirect(new URL("/login", req.nextUrl))
     }

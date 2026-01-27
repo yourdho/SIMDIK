@@ -445,6 +445,104 @@ async function main() {
         }
     })
 
+    // 10. Subjects & Schedules (Jadwal Pelajaran)
+    console.log('Seeding Subjects and Schedules...')
+    const subjectsList = [
+        { name: "Matematika", code: "MTK" },
+        { name: "Bahasa Indonesia", code: "BIND" },
+        { name: "Bahasa Inggris", code: "BING" },
+        { name: "Pemrograman Web", code: "WEB" },
+        { name: "Basis Data", code: "DB" },
+        { name: "PKN", code: "PKN" },
+        { name: "Agama", code: "PAI" },
+        { name: "PJOK", code: "PJOK" }
+    ]
+
+    const subjectIds: string[] = []
+    for (const s of subjectsList) {
+        const subject = await prisma.subject.upsert({
+            where: { code: s.code },
+            update: {},
+            create: s
+        })
+        subjectIds.push(subject.id)
+    }
+
+    // Assign schedules to first few Rombels
+    const rombels = await prisma.rombel.findMany({ take: 3 })
+    const days = [1, 2, 3, 4, 5] // Mon-Fri
+    const times = [
+        { start: "07:00", end: "08:30" },
+        { start: "08:30", end: "10:00" },
+        { start: "10:15", end: "11:45" },
+        { start: "12:30", end: "14:00" }
+    ]
+
+    for (const r of rombels) {
+        for (const day of days) {
+            // 4 Lessons per day
+            for (let t = 0; t < times.length; t++) {
+                const randomSubjectId = subjectIds[Math.floor(Math.random() * subjectIds.length)]
+                await prisma.schedule.create({
+                    data: {
+                        rombelId: r.id,
+                        subjectId: randomSubjectId,
+                        dayOfWeek: day,
+                        startTime: times[t].start,
+                        endTime: times[t].end,
+                        teacherId: staffIds[Math.floor(Math.random() * staffIds.length)]
+                    }
+                })
+            }
+        }
+    }
+    console.log('Subjects and Schedules seeded.')
+
+    // 11. Dummy Attendance (Absensi Harian)
+    console.log('Seeding Dummy Attendance...')
+    const studentsToAttend = await prisma.student.findMany({ take: 20 })
+    for (const student of studentsToAttend) {
+        // Last 5 days
+        for (let d = 0; d < 5; d++) {
+            const date = new Date()
+            date.setDate(date.getDate() - d)
+
+            // Random present/late/absent
+            const chance = Math.random()
+            let status = "PRESENT"
+            let checkIn = new Date(date)
+            checkIn.setHours(6, 45 + Math.floor(Math.random() * 30), 0) // 06:45 - 07:15
+
+            if (chance < 0.1) status = "ABSENT"
+            else if (chance < 0.2) {
+                status = "LATE"
+                checkIn.setHours(7, 15 + Math.floor(Math.random() * 30), 0) // Late
+            }
+
+            if (status !== "ABSENT") {
+                await prisma.attendance.upsert({
+                    where: {
+                        studentId_date: {
+                            studentId: student.id,
+                            date: date
+                        }
+                    },
+                    update: {},
+                    create: {
+                        studentId: student.id,
+                        date: date,
+                        status: status,
+                        checkIn: checkIn,
+                        checkOut: new Date(date.setHours(14, 0, 0)),
+                        locationLat: -6.200000,
+                        locationLng: 106.816666
+                    }
+                })
+            }
+        }
+    }
+    console.log('Dummy Attendance seeded.')
+
     console.log('Seeding completed successfully!')
 }
 
