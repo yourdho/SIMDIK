@@ -17,32 +17,33 @@ model Role {
 }
 
 model User {
-  id          String   @id @default(cuid())
-  username    String   @unique
-  password    String
-  roleId      String
-  role        Role     @relation(fields: [roleId], references: [id])
-  name        String
-  student     Student?
-  roomTeacherRombels Rombel[] @relation("HomeroomTeacher")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  teachingSchedules Schedule[]
+  id                 String     @id @default(cuid())
+  username           String     @unique
+  password           String
+  roleId             String
+  role               Role       @relation(fields: [roleId], references: [id])
+  name               String
+  student            Student?
+  roomTeacherRombels Rombel[]   @relation("HomeroomTeacher")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  teachingSchedules  Schedule[]
 }
 
 model AcademicYear {
-  id        String   @id @default(cuid())
-  name      String   // e.g., "2023/2024"
-  isActive  Boolean  @default(false)
-  semesters Semester[]
-  students  Student[]
+  id             String           @id @default(cuid())
+  name           String // e.g., "2023/2024"
+  isActive       Boolean          @default(false)
+  semesters      Semester[]
+  students       Student[]
   feeDefinitions FeeDefinition[]
-  bosFunds BosFund[]
+  bosFunds       BosFund[]
+  StudentHistory StudentHistory[]
 }
 
 model Semester {
   id             String       @id @default(cuid())
-  name           String       // I (Ganjil), II (Genap)
+  name           String // I (Ganjil), II (Genap)
   academicYearId String
   academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
   isActive       Boolean      @default(false)
@@ -53,180 +54,196 @@ model Semester {
 }
 
 model SchoolLevel {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  description String?
-  classes     Class[]
+  id             String          @id @default(cuid())
+  name           String          @unique
+  description    String?
+  classes        Class[]
   feeDefinitions FeeDefinition[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 model Class {
   id            String      @id @default(cuid())
-  name          String      // e.g., "VII A", "X RPL"
+  name          String // e.g., "VII A", "X RPL"
   schoolLevelId String
   majorId       String?
   schoolLevel   SchoolLevel @relation(fields: [schoolLevelId], references: [id])
   rombels       Rombel[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
-  
+
   @@map("class")
 }
 
 model Rombel {
-  id                String   @id @default(cuid())
-  name              String   // e.g., "Kelas VII Semester 1 2025-2026"
+  id                String           @id @default(cuid())
+  name              String // e.g., "Kelas VII Semester 1 2025-2026"
   classId           String
-  class             Class    @relation(fields: [classId], references: [id])
+  class             Class            @relation(fields: [classId], references: [id])
   semesterId        String
-  semester          Semester @relation(fields: [semesterId], references: [id])
+  semester          Semester         @relation(fields: [semesterId], references: [id])
   majorId           String?
-  major             Major?   @relation(fields: [majorId], references: [id])
+  major             Major?           @relation(fields: [majorId], references: [id])
   homeroomTeacherId String?
-  homeroomTeacher   User?    @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id])
+  homeroomTeacher   User?            @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id])
   students          Student[]
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
   schedules         Schedule[]
+  StudentHistory    StudentHistory[]
 }
 
 model Student {
-  id              String   @id @default(cuid())
-  nis             String   @unique
-  name            String
-  rombelId        String
-  rombel          Rombel   @relation(fields: [rombelId], references: [id])
-  academicYearId  String
-  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  transactions    Transaction[]
-  bills           Bill[]
-  sales           Sale[]
-  savingsBalance  Float    @default(0)
-  attendances     Attendance[]
+  id                String             @id @default(cuid())
+  nis               String             @unique
+  name              String
+  rombelId          String
+  rombel            Rombel             @relation(fields: [rombelId], references: [id])
+  academicYearId    String
+  academicYear      AcademicYear       @relation(fields: [academicYearId], references: [id])
+  userId            String             @unique
+  user              User               @relation(fields: [userId], references: [id])
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  transactions      Transaction[]
+  bills             Bill[]
+  sales             Sale[]
+  savingsBalance    Float              @default(0)
+  attendances       Attendance[]
   lessonAttendances LessonAttendance[]
+  history           StudentHistory[]
+}
+
+model StudentHistory {
+  id             String       @id @default(cuid())
+  studentId      String
+  student        Student      @relation(fields: [studentId], references: [id])
+  rombelId       String
+  rombel         Rombel       @relation(fields: [rombelId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  semesterId     String?
+  startDate      DateTime     @default(now())
+  endDate        DateTime?
+  createdAt      DateTime     @default(now())
 }
 
 model FeeDefinition {
   id             String       @id @default(cuid())
-  name           String       // SPP, Uang Gedung, Seragam
+  name           String // SPP, Uang Gedung, Seragam
   amount         Float
   schoolLevelId  String
   schoolLevel    SchoolLevel  @relation(fields: [schoolLevelId], references: [id])
   academicYearId String
   academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
-  type           String       // MONTHLY, ONE_TIME, YEARLY
+  type           String // MONTHLY, ONE_TIME, YEARLY
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 }
 
 model Bill {
-  id          String   @id @default(cuid())
-  studentId   String
-  student     Student  @relation(fields: [studentId], references: [id])
-  semesterId  String?
-  semester    Semester? @relation(fields: [semesterId], references: [id])
-  title       String
-  amount      Float
-  paidAmount  Float    @default(0)
-  status      String   @default("UNPAID")
-  type        String   
-  dueDate     DateTime
-  createdAt   DateTime @default(now())
-  saleId      String? // Link to Sale if this is an installment bill
-  sale        Sale?   @relation(fields: [saleId], references: [id])
+  id           String        @id @default(cuid())
+  studentId    String
+  student      Student       @relation(fields: [studentId], references: [id])
+  semesterId   String?
+  semester     Semester?     @relation(fields: [semesterId], references: [id])
+  title        String
+  amount       Float
+  paidAmount   Float         @default(0)
+  status       String        @default("UNPAID")
+  type         String
+  dueDate      DateTime
+  createdAt    DateTime      @default(now())
+  saleId       String? // Link to Sale if this is an installment bill
+  sale         Sale?         @relation(fields: [saleId], references: [id])
   transactions Transaction[]
 }
 
 model Transaction {
-  id          String   @id @default(cuid())
-  billId      String?
-  bill        Bill?    @relation(fields: [billId], references: [id])
-  studentId   String?
-  student     Student? @relation(fields: [studentId], references: [id])
-  saleId      String?  @unique
-  sale        Sale?    @relation(fields: [saleId], references: [id])
+  id                  String               @id @default(cuid())
+  billId              String?
+  bill                Bill?                @relation(fields: [billId], references: [id])
+  studentId           String?
+  student             Student?             @relation(fields: [studentId], references: [id])
+  saleId              String?              @unique
+  sale                Sale?                @relation(fields: [saleId], references: [id])
   purchaseTransaction PurchaseTransaction? // Reverse relation
-  amount      Float
-  type        String
-  category    String
-  description String?
-  paymentMethod String
-  proofImage  String?
-  status      String   @default("PENDING")
-  verifiedBy  String?
-  date        DateTime @default(now())
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  amount              Float
+  type                String
+  category            String
+  description         String?
+  paymentMethod       String
+  proofImage          String?
+  status              String               @default("PENDING")
+  verifiedBy          String?
+  date                DateTime             @default(now())
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  name        String
-  category    String   // Seragam, Alat Tulis, Buku, dll
-  price       Float
-  stock       Int      @default(0)
-  saleDetails SaleDetail[]
+  id              String           @id @default(cuid())
+  name            String
+  category        String // Seragam, Alat Tulis, Buku, dll
+  price           Float
+  stock           Int              @default(0)
+  saleDetails     SaleDetail[]
   purchaseDetails PurchaseDetail[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 }
 
 model Sale {
-  id          String   @id @default(cuid())
-  studentId   String?  // Optional for General
-  student     Student? @relation(fields: [studentId], references: [id])
-  customerName String? // For general customers
-  totalAmount Float
-  paymentMethod String
-  date        DateTime @default(now())
-  details     SaleDetail[]
-  transaction Transaction?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String       @id @default(cuid())
+  studentId        String? // Optional for General
+  student          Student?     @relation(fields: [studentId], references: [id])
+  customerName     String? // For general customers
+  totalAmount      Float
+  paymentMethod    String
+  date             DateTime     @default(now())
+  details          SaleDetail[]
+  transaction      Transaction?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
   installmentBills Bill[]
 }
 
 model SaleDetail {
-  id        String   @id @default(cuid())
+  id        String  @id @default(cuid())
   saleId    String
-  sale      Sale     @relation(fields: [saleId], references: [id])
+  sale      Sale    @relation(fields: [saleId], references: [id])
   productId String
-  product   Product  @relation(fields: [productId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
   quantity  Int
-  price     Float    // Price at the time of sale
+  price     Float // Price at the time of sale
   subtotal  Float
 }
 
 model BosFund {
-  id          String   @id @default(cuid())
-  amount      Float
-  receivedDate DateTime
-  stage       String
+  id             String       @id @default(cuid())
+  amount         Float
+  receivedDate   DateTime
+  stage          String
   academicYearId String
   academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
 
 model SchoolProfile {
-  id          String   @id @default(cuid())
-  name        String   @default("School Cash App")
-  address     String?
-  phone       String?
-  email       String?
-  website     String?
-  logo        String? 
-  latitude    Float?   @default(-6.200000) // Default Jakarta
-  longitude   Float?   @default(106.816666)
-  radius      Int      @default(100) // Meters
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String   @default("School Cash App")
+  address   String?
+  phone     String?
+  email     String?
+  website   String?
+  logo      String?
+  latitude  Float?   @default(-6.200000) // Default Jakarta
+  longitude Float?   @default(106.816666)
+  radius    Int      @default(100) // Meters
+  updatedAt DateTime @updatedAt
 }
 
 model Major {
@@ -239,100 +256,99 @@ model Major {
   updatedAt   DateTime @updatedAt
 }
 
-
 model Supplier {
-  id          String   @id @default(cuid())
-  name        String
-  contact     String?
-  address     String?
-  email       String?
-  purchases   PurchaseTransaction[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String                @id @default(cuid())
+  name      String
+  contact   String?
+  address   String?
+  email     String?
+  purchases PurchaseTransaction[]
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
 }
 
 model PurchaseTransaction {
-  id              String   @id @default(cuid())
+  id              String           @id @default(cuid())
   supplierId      String
-  supplier        Supplier @relation(fields: [supplierId], references: [id])
+  supplier        Supplier         @relation(fields: [supplierId], references: [id])
   totalAmount     Float
-  paidAmount      Float    @default(0) // If paidAmount < totalAmount, it creates a debt
-  remainingAmount Float    @default(0) // totalAmount - paidAmount
-  status          String   @default("PENDING") // PAID, PARTIAL, UNPAID
-  date            DateTime @default(now())
+  paidAmount      Float            @default(0) // If paidAmount < totalAmount, it creates a debt
+  remainingAmount Float            @default(0) // totalAmount - paidAmount
+  status          String           @default("PENDING") // PAID, PARTIAL, UNPAID
+  date            DateTime         @default(now())
   details         PurchaseDetail[]
-  expenseId       String?  @unique // Link to main transaction cash out
-  expense         Transaction? @relation(fields: [expenseId], references: [id])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  expenseId       String?          @unique // Link to main transaction cash out
+  expense         Transaction?     @relation(fields: [expenseId], references: [id])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 }
 
 model PurchaseDetail {
-  id                    String   @id @default(cuid())
+  id                    String              @id @default(cuid())
   purchaseTransactionId String
   purchaseTransaction   PurchaseTransaction @relation(fields: [purchaseTransactionId], references: [id])
   productId             String
-  product               Product  @relation(fields: [productId], references: [id])
+  product               Product             @relation(fields: [productId], references: [id])
   quantity              Int
-  costPrice             Float    // Price from supplier
+  costPrice             Float // Price from supplier
   subtotal              Float
 }
 
 model Attendance {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   studentId   String
-  student     Student  @relation(fields: [studentId], references: [id])
-  date        DateTime @default(now()) // Only date part matters usually
+  student     Student   @relation(fields: [studentId], references: [id])
+  date        DateTime  @default(now()) // Only date part matters usually
   checkIn     DateTime?
   checkOut    DateTime?
-  status      String   @default("ABSENT") // PRESENT, LATE, SICK, PERMISSION, ABSENT
+  status      String    @default("ABSENT") // PRESENT, LATE, SICK, PERMISSION, ABSENT
   locationLat Float?
   locationLng Float?
   photoUrl    String?
   notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@unique([studentId, date]) // One attendance record per day per student
 }
 
 model Subject {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
   name        String
-  code        String   @unique
+  code        String     @unique
   description String?
   schedules   Schedule[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 model Schedule {
-  id          String   @id @default(cuid())
-  rombelId    String
-  rombel      Rombel   @relation(fields: [rombelId], references: [id])
-  subjectId   String
-  subject     Subject  @relation(fields: [subjectId], references: [id])
-  dayOfWeek   Int      // 1=Monday, ... 7=Sunday
-  startTime   String   // "07:00"
-  endTime     String   // "08:30"
-  teacherId   String?
-  teacher     User?    @relation(fields: [teacherId], references: [id])
+  id                String             @id @default(cuid())
+  rombelId          String
+  rombel            Rombel             @relation(fields: [rombelId], references: [id])
+  subjectId         String
+  subject           Subject            @relation(fields: [subjectId], references: [id])
+  dayOfWeek         Int // 1=Monday, ... 7=Sunday
+  startTime         String // "07:00"
+  endTime           String // "08:30"
+  teacherId         String?
+  teacher           User?              @relation(fields: [teacherId], references: [id])
   lessonAttendances LessonAttendance[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model LessonAttendance {
-  id          String   @id @default(cuid())
-  scheduleId  String
-  schedule    Schedule @relation(fields: [scheduleId], references: [id])
-  studentId   String
-  student     Student  @relation(fields: [studentId], references: [id])
-  date        DateTime @default(now())
-  status      String   @default("PRESENT") // PRESENT, ABSENT, SICK, PERMISSION
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  scheduleId String
+  schedule   Schedule @relation(fields: [scheduleId], references: [id])
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  date       DateTime @default(now())
+  status     String   @default("PRESENT") // PRESENT, ABSENT, SICK, PERMISSION
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@unique([scheduleId, studentId, date])
 }

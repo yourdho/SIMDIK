@@ -15,6 +15,8 @@ import { deleteSchoolLevel, deleteClass, deleteAcademicYear, deleteSemester, del
 // Import Forms for Editing
 import { ClassForm } from "../master/ClassForm"
 import { AcademicYearForm } from "../master/AcademicYearForm"
+import { SemesterForm } from "../master/SemesterForm"
+import { RombelForm } from "../master/RombelForm"
 
 interface SettingsTableActionsProps {
     id: string
@@ -65,16 +67,18 @@ export function SettingsTableActions({ id, type, initialData, propArgs }: Settin
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    {(type === "class" || type === "academicYear") && (
+                    {(type === "class" || type === "academicYear" || type === "semester" || type === "rombel") && (
                         <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setIsEditOpen(true); setOpen(false); }}>
                             <Pencil className="mr-2 h-4 w-4" />
                             Edit
                         </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem className="text-red-600 focus:text-red-600 focus:bg-red-50" onSelect={(e) => { e.preventDefault(); handleDelete(); }}>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Hapus
-                    </DropdownMenuItem>
+                    {type !== "academicYear" && type !== "semester" && (
+                        <DropdownMenuItem className="text-red-600 focus:text-red-600 focus:bg-red-50" onSelect={(e) => { e.preventDefault(); handleDelete(); }}>
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Hapus
+                        </DropdownMenuItem>
+                    )}
                 </DropdownMenuContent>
             </DropdownMenu>
 
@@ -96,6 +100,33 @@ export function SettingsTableActions({ id, type, initialData, propArgs }: Settin
                 <AcademicYearForm
                     mode="edit"
                     initialData={initialData}
+                    startOpen={true}
+                    onSuccess={() => setIsEditOpen(false)}
+                    onOpenChange={(val) => !val && setIsEditOpen(false)}
+                    trigger={<span className="hidden"></span>}
+                />
+            )}
+
+            {isEditOpen && type === "semester" && (
+                <SemesterForm
+                    mode="edit"
+                    initialData={initialData}
+                    academicYears={propArgs?.academicYears || []}
+                    startOpen={true}
+                    onSuccess={() => setIsEditOpen(false)}
+                    onOpenChange={(val) => !val && setIsEditOpen(false)}
+                    trigger={<span className="hidden"></span>}
+                />
+            )}
+
+            {isEditOpen && type === "rombel" && (
+                <RombelForm
+                    mode="edit"
+                    initialData={initialData}
+                    classes={propArgs?.classes || []}
+                    semesters={propArgs?.semesters || []}
+                    teachers={propArgs?.teachers || []}
+                    majors={propArgs?.majors || []}
                     startOpen={true}
                     onSuccess={() => setIsEditOpen(false)}
                     onOpenChange={(val) => !val && setIsEditOpen(false)}

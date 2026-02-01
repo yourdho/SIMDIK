@@ -30,7 +30,8 @@ import {
     Briefcase,
     Receipt,
     Database,
-    School
+    School,
+    ArrowUpRight
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
@@ -95,6 +96,12 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     icon: GraduationCap,
                     href: "/dashboard/academic/raport",
                     active: pathname.startsWith("/dashboard/academic/raport"),
+                },
+                {
+                    label: "Kenaikan Kelas",
+                    icon: ArrowUpRight,
+                    href: "/dashboard/academic/promotion",
+                    active: pathname.startsWith("/dashboard/academic/promotion"),
                 }
             ]
         },

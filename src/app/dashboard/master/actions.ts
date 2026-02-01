@@ -108,7 +108,7 @@ export async function createSemester(data: z.infer<typeof SemesterSchema>) {
     try {
         if (data.isActive) {
             await prisma.semester.updateMany({
-                where: { academicYearId: data.academicYearId, isActive: true },
+                where: { isActive: true },
                 data: { isActive: false }
             })
         }
@@ -237,7 +237,7 @@ export async function updateSemester(id: string, data: z.infer<typeof SemesterSc
     try {
         if (data.isActive) {
             await prisma.semester.updateMany({
-                where: { academicYearId: data.academicYearId, isActive: true, NOT: { id } },
+                where: { isActive: true, NOT: { id } },
                 data: { isActive: false }
             })
         }
