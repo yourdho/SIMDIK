@@ -3,7 +3,6 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { randomUUID } from "crypto"
 import { writeFile } from "fs/promises"
 import { join } from "path"
 
@@ -17,14 +16,7 @@ const ProfileSchema = z.object({
 
 export async function getSchoolProfile() {
     try {
-        // @ts-ignore
-        if (typeof prisma.schoolProfile !== 'undefined') {
-            // @ts-ignore
-            return await prisma.schoolProfile.findFirst()
-        }
-
-        const res: any[] = await prisma.$queryRaw`SELECT * FROM SchoolProfile LIMIT 1`
-        return res[0] || null
+        return await prisma.schoolProfile.findFirst()
     } catch (e) {
         console.error("Error fetching profile:", e)
         return null
@@ -60,33 +52,33 @@ export async function updateSchoolProfile(formData: FormData) {
         }
 
         const { name, address, phone, email, website } = validated.data
-        const now = new Date()
 
-        // Fallback Raw Query Logic to bypass broken Client
-        const exists: any[] = await prisma.$queryRaw`SELECT id FROM SchoolProfile LIMIT 1`
-        const id = exists[0]?.id
+        // Check if profile exists
+        const existingProfile = await prisma.schoolProfile.findFirst();
 
-        if (id) {
-            if (logoUrl) {
-                await prisma.$executeRaw`
-                    UPDATE SchoolProfile 
-                    SET name=${name}, address=${address}, phone=${phone}, email=${email}, website=${website}, logo=${logoUrl}, updatedAt=${now}
-                    WHERE id=${id}
-                `
-            } else {
-                await prisma.$executeRaw`
-                    UPDATE SchoolProfile 
-                    SET name=${name}, address=${address}, phone=${phone}, email=${email}, website=${website}, updatedAt=${now}
-                    WHERE id=${id}
-                `
-            }
+        if (existingProfile) {
+            await prisma.schoolProfile.update({
+                where: { id: existingProfile.id },
+                data: {
+                    name,
+                    address,
+                    phone,
+                    email,
+                    website,
+                    ...(logoUrl ? { logo: logoUrl } : {})
+                }
+            })
         } else {
-            const newId = randomUUID()
-            const finalLogo = logoUrl || ""
-            await prisma.$executeRaw`
-                INSERT INTO SchoolProfile (id, name, address, phone, email, website, logo, updatedAt)
-                VALUES (${newId}, ${name}, ${address}, ${phone}, ${email}, ${website}, ${finalLogo}, ${now})
-            `
+            await prisma.schoolProfile.create({
+                data: {
+                    name,
+                    address,
+                    phone,
+                    email,
+                    website,
+                    logo: logoUrl
+                }
+            })
         }
 
         revalidatePath("/dashboard")
@@ -102,12 +94,13 @@ export async function createUser(data: any) {
     return { error: "Fitur manajemen user belum diaktifkan kembali." }
 }
 
-// --- Major / Jurusan Actions (Raw Mode) ---
+// --- Major / Jurusan Actions ---
 
 export async function getMajors() {
     try {
-        const majors: any[] = await prisma.$queryRaw`SELECT * FROM Major ORDER BY name ASC`
-        return majors
+        return await prisma.major.findMany({
+            orderBy: { name: 'asc' }
+        })
     } catch (e) {
         console.error("Failed to fetch majors", e)
         return []
@@ -122,27 +115,29 @@ export async function createMajor(formData: FormData) {
     if (!name || !code) return { error: "Nama dan Kode Jurusan wajib diisi" }
 
     try {
-        const newId = randomUUID()
-        const now = new Date()
-        await prisma.$executeRaw`
-            INSERT INTO Major (id, name, code, description, createdAt, updatedAt)
-            VALUES (${newId}, ${name}, ${code}, ${description}, ${now}, ${now})
-        `
+        await prisma.major.create({
+            data: {
+                name,
+                code,
+                description
+            }
+        })
         revalidatePath("/dashboard")
         return { success: true }
     } catch (e: any) {
         console.error("Create Major Error:", e)
-        if (e.message?.includes("Unique constraint")) {
+        if (e.code === 'P2002' || e.message?.includes("Unique constraint")) {
             return { error: "Kode Jurusan sudah digunakan" }
         }
         return { error: "Gagal menyimpan jurusan" }
     }
 }
 
-// ... existing code ...
 export async function deleteMajor(id: string) {
     try {
-        await prisma.$executeRaw`DELETE FROM Major WHERE id=${id}`
+        await prisma.major.delete({
+            where: { id }
+        })
         revalidatePath("/dashboard")
         return { success: true }
     } catch (e) {
@@ -158,17 +153,19 @@ export async function updateMajor(id: string, formData: FormData) {
     if (!name || !code) return { error: "Nama dan Kode Jurusan wajib diisi" }
 
     try {
-        const now = new Date()
-        await prisma.$executeRaw`
-            UPDATE Major 
-            SET name=${name}, code=${code}, description=${description}, updatedAt=${now}
-            WHERE id=${id}
-        `
+        await prisma.major.update({
+            where: { id },
+            data: {
+                name,
+                code,
+                description
+            }
+        })
         revalidatePath("/dashboard")
         return { success: true }
     } catch (e: any) {
         console.error("Update Major Error:", e)
-        if (e.message?.includes("Unique constraint")) {
+        if (e.code === 'P2002' || e.message?.includes("Unique constraint")) {
             return { error: "Kode Jurusan sudah digunakan" }
         }
         return { error: "Gagal menyimpan perubahan jurusan" }
