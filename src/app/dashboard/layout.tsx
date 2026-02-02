@@ -11,7 +11,7 @@ export default async function DashboardLayout({
 
     return (
         <SidebarProvider>
-            <DashboardShell schoolName={profile?.name} schoolLogo={profile?.logo}>
+            <DashboardShell schoolName={profile?.name} schoolLogo={profile?.logo || undefined}>
                 {children}
             </DashboardShell>
         </SidebarProvider>
