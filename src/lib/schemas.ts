@@ -3,8 +3,37 @@ import { z } from "zod"
 export const StudentSchema = z.object({
     name: z.string().min(2, "Nama minimal 2 karakter"),
     nis: z.string().min(3, "NIS minimal 3 karakter"),
+    nisn: z.string().optional().nullable(),
     rombelId: z.string().min(1, "Pilih Rombel"),
-    academicYearId: z.string().min(1, "Pilih Tahun Ajaran")
+    academicYearId: z.string().min(1, "Pilih Tahun Ajaran"),
+
+    // Identitas Pribadi
+    gender: z.string().optional().nullable(),
+    pob: z.string().optional().nullable(),
+    dob: z.preprocess((val) => {
+        if (!val || val === "") return undefined;
+        return typeof val === "string" ? new Date(val) : val;
+    }, z.date().optional().nullable()),
+    religion: z.string().optional().nullable(),
+    nationality: z.string().optional().nullable(),
+    address: z.string().optional().nullable(),
+
+    // Kontak
+    phone: z.string().optional().nullable(),
+    email: z.string().email("Format email tidak valid").optional().nullable().or(z.literal("")),
+
+    // Orang Tua / Wali
+    fatherName: z.string().optional().nullable(),
+    motherName: z.string().optional().nullable(),
+    guardianName: z.string().optional().nullable(),
+    parentJob: z.string().optional().nullable(),
+    parentPhone: z.string().optional().nullable(),
+    parentAddress: z.string().optional().nullable(),
+
+    // Tambahan
+    bloodType: z.string().optional().nullable(),
+    healthHistory: z.string().optional().nullable(),
+    photo: z.string().optional().nullable(),
 })
 
 export const TransactionSchema = z.object({

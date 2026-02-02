@@ -15,29 +15,43 @@ import { Menu, Bell, Search } from "lucide-react"
 import { Sidebar } from "./Sidebar"
 import { signOut, useSession } from "next-auth/react"
 import { useSidebar } from "./SidebarContext"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 
 export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: string }) {
     const { data: session } = useSession()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const { toggle } = useSidebar()
+    const [isMounted, setIsMounted] = useState(false)
+
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
 
     return (
         <header className="sticky top-0 z-40 flex h-16 w-full items-center border-b bg-background/80 backdrop-blur-md px-4 md:px-6">
             {/* Mobile Sidebar */}
-            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="md:hidden mr-2">
-                        <Menu className="h-5 w-5" />
-                        <span className="sr-only">Toggle menu</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="p-0 border-none w-72">
-                    <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
-                    <Sidebar onClose={() => setIsMobileMenuOpen(false)} schoolName={schoolName} />
-                </SheetContent>
-            </Sheet>
+            {isMounted && (
+                <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon" className="md:hidden mr-2">
+                            <Menu className="h-5 w-5" />
+                            <span className="sr-only">Toggle menu</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="p-0 border-none w-72">
+                        <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
+                        <Sidebar onClose={() => setIsMobileMenuOpen(false)} schoolName={schoolName} />
+                    </SheetContent>
+                </Sheet>
+            )}
+
+            {/* Desktop Sidebar Toggle Placeholder during SSR to avoid layout shift */}
+            {!isMounted && (
+                <Button variant="ghost" size="icon" className="md:hidden mr-2 invisible">
+                    <Menu className="h-5 w-5" />
+                </Button>
+            )}
 
             {/* Desktop Sidebar Toggle */}
             <Button variant="ghost" size="icon" className="hidden md:flex mr-2" onClick={toggle}>
@@ -46,12 +60,14 @@ export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: strin
             </Button>
 
             {/* Logo for mobile only */}
-            <div className="md:hidden flex items-center font-bold text-xl tracking-tight text-primary">
-                {schoolName ? (
-                    <span className="truncate max-w-[200px]">{schoolName}</span>
-                ) : (
-                    <>SIS <span className="text-foreground">Sistem</span></>
-                )}
+            <div className="md:hidden flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+                    <img src="/logo.jpg" alt="Logo" className="h-full w-full object-contain" />
+                </div>
+                <div className="flex flex-col">
+                    <span className="font-black text-xs tracking-tighter uppercase leading-none">SIMDIK</span>
+                    <span className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase leading-none mt-0.5">SEKOLAH</span>
+                </div>
             </div>
 
             {/* School Logo & Name - Desktop */}
@@ -65,10 +81,10 @@ export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: strin
                 )}
                 <div className="flex flex-col">
                     <span className="font-bold text-sm text-foreground leading-tight max-w-[250px] truncate">
-                        {schoolName || "Sistem Informasi Sekolah"}
+                        {schoolName || "SIMDIK SEKOLAH"}
                     </span>
-                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">
-                        Terintegrasi
+                    <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none mt-1">
+                        Administrator
                     </span>
                 </div>
             </div>

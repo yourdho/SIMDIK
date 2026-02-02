@@ -15,7 +15,10 @@ export async function getBills({
     year,
     classId,
     academicYearId,
-    semesterId
+    semesterId,
+    period,
+    startDate,
+    endDate
 }: {
     page?: number,
     pageSize?: number,
@@ -25,7 +28,10 @@ export async function getBills({
     year?: number,
     classId?: string,
     academicYearId?: string,
-    semesterId?: string
+    semesterId?: string,
+    period?: string,
+    startDate?: Date,
+    endDate?: Date
 } = {}) {
     const session = await auth()
     const skip = (page - 1) * pageSize
@@ -58,15 +64,45 @@ export async function getBills({
         where.status = status
     }
 
-    // Date filter
-    if (month || year) {
-        const targetYear = year || new Date().getFullYear()
-        const startDate = month ? new Date(targetYear, month - 1, 1) : new Date(targetYear, 0, 1)
-        const endDate = month ? new Date(targetYear, month, 0, 23, 59, 59) : new Date(targetYear, 11, 31, 23, 59, 59)
+    // Date/Period filter
+    if (period && period !== 'all' && period !== 'custom') {
+        const now = new Date()
+        let sDate = new Date()
+        let eDate = new Date()
+
+        if (period === 'today') {
+            sDate = new Date(now.setHours(0, 0, 0, 0))
+            eDate = new Date(now.setHours(23, 59, 59, 999))
+        } else if (period === 'this_week') {
+            const first = now.getDate() - now.getDay()
+            sDate = new Date(now.setDate(first))
+            sDate.setHours(0, 0, 0, 0)
+            eDate = new Date(now.setDate(first + 6))
+            eDate.setHours(23, 59, 59, 999)
+        } else if (period === 'this_month') {
+            sDate = new Date(now.getFullYear(), now.getMonth(), 1)
+            eDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
+        } else if (period === 'this_year') {
+            sDate = new Date(now.getFullYear(), 0, 1)
+            eDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59)
+        }
 
         where.dueDate = {
-            gte: startDate,
-            lte: endDate
+            gte: sDate,
+            lte: eDate
+        }
+    } else if (startDate || endDate) {
+        where.dueDate = {}
+        if (startDate) where.dueDate.gte = new Date(startDate)
+        if (endDate) where.dueDate.lte = new Date(endDate)
+    } else if (month || year) {
+        const targetYear = year || new Date().getFullYear()
+        const sDate = month ? new Date(targetYear, month - 1, 1) : new Date(targetYear, 0, 1)
+        const eDate = month ? new Date(targetYear, month, 0, 23, 59, 59) : new Date(targetYear, 11, 31, 23, 59, 59)
+
+        where.dueDate = {
+            gte: sDate,
+            lte: eDate
         }
     }
 
@@ -124,7 +160,7 @@ export async function getBills({
 export async function generateMonthlySPP(data: { title: string, amount: number, dueDate: Date }) {
     const students = await prisma.student.findMany({
         where: {
-            academicYear: { isActive: true }
+            academicyear: { isActive: true }
         }
     })
 
@@ -210,7 +246,10 @@ export async function getBillRecap({
     year,
     classId,
     academicYearId,
-    semesterId
+    semesterId,
+    period,
+    startDate,
+    endDate
 }: {
     page?: number,
     pageSize?: number,
@@ -219,7 +258,10 @@ export async function getBillRecap({
     year?: number,
     classId?: string,
     academicYearId?: string,
-    semesterId?: string
+    semesterId?: string,
+    period?: string,
+    startDate?: Date,
+    endDate?: Date
 } = {}) {
     const skip = (page - 1) * pageSize
     const where: any = {}
@@ -232,18 +274,50 @@ export async function getBillRecap({
     }
 
     const billsWhere: any = {}
-    if (month || year) {
-        const targetYear = year || new Date().getFullYear()
-        const startDate = month ? new Date(targetYear, month - 1, 1) : new Date(targetYear, 0, 1)
-        const endDate = month ? new Date(targetYear, month, 0, 23, 59, 59) : new Date(targetYear, 11, 31, 23, 59, 59)
+    if (period && period !== 'all' && period !== 'custom') {
+        const now = new Date()
+        let sDate = new Date()
+        let eDate = new Date()
+
+        if (period === 'today') {
+            sDate = new Date(now.setHours(0, 0, 0, 0))
+            eDate = new Date(now.setHours(23, 59, 59, 999))
+        } else if (period === 'this_week') {
+            const first = now.getDate() - now.getDay()
+            sDate = new Date(now.setDate(first))
+            sDate.setHours(0, 0, 0, 0)
+            eDate = new Date(now.setDate(first + 6))
+            eDate.setHours(23, 59, 59, 999)
+        } else if (period === 'this_month') {
+            sDate = new Date(now.getFullYear(), now.getMonth(), 1)
+            eDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
+        } else if (period === 'this_year') {
+            sDate = new Date(now.getFullYear(), 0, 1)
+            eDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59)
+        }
 
         billsWhere.dueDate = {
-            gte: startDate,
-            lte: endDate
+            gte: sDate,
+            lte: eDate
+        }
+        where.bill = { some: billsWhere }
+    } else if (startDate || endDate) {
+        billsWhere.dueDate = {}
+        if (startDate) billsWhere.dueDate.gte = new Date(startDate)
+        if (endDate) billsWhere.dueDate.lte = new Date(endDate)
+        where.bill = { some: billsWhere }
+    } else if (month || year) {
+        const targetYear = year || new Date().getFullYear()
+        const sDate = month ? new Date(targetYear, month - 1, 1) : new Date(targetYear, 0, 1)
+        const eDate = month ? new Date(targetYear, month, 0, 23, 59, 59) : new Date(targetYear, 11, 31, 23, 59, 59)
+
+        billsWhere.dueDate = {
+            gte: sDate,
+            lte: eDate
         }
 
         // Only return students that have bills in this period
-        where.bills = {
+        where.bill = {
             some: billsWhere
         }
     }
@@ -265,10 +339,10 @@ export async function getBillRecap({
             include: {
                 rombel: {
                     include: {
-                        homeroomTeacher: true
+                        user: true
                     }
                 },
-                bills: {
+                bill: {
                     where: billsWhere,
                     orderBy: { dueDate: 'asc' }
                 }
@@ -278,16 +352,17 @@ export async function getBillRecap({
     ])
 
     const recap = students.map(student => {
-        const totalAmount = student.bills.reduce((sum, b) => sum + b.amount, 0)
-        const totalPaid = student.bills.reduce((sum, b) => sum + b.paidAmount, 0)
+        const studentBills = (student as any).bill || []
+        const totalAmount = studentBills.reduce((sum: number, b: any) => sum + b.amount, 0)
+        const totalPaid = studentBills.reduce((sum: number, b: any) => sum + b.paidAmount, 0)
         const totalRemaining = totalAmount - totalPaid
 
         // Filter unpaid bills
-        const unpaidBills = student.bills.filter(b => b.status !== 'PAID')
-        const unpaidTitles = unpaidBills.map(b => b.title)
+        const unpaidBills = studentBills.filter((b: any) => b.status !== 'PAID')
+        const unpaidTitles = unpaidBills.map((b: any) => b.title)
 
         // Check overdue
-        const overdueCount = unpaidBills.filter(b => b.dueDate < new Date()).length
+        const overdueCount = unpaidBills.filter((b: any) => b.dueDate < new Date()).length
 
         return {
             student,

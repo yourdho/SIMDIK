@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { auth } from "@/auth"
+import { StudentAvatar } from "@/components/students/StudentAvatar"
 
 import { Pagination } from "@/components/ui/pagination"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -50,6 +51,7 @@ export default async function BillsPage({
     const classId = typeof params.classId === 'string' ? params.classId : undefined
     const academicYearId = typeof params.academicYearId === 'string' ? params.academicYearId : undefined
     const semesterId = typeof params.semesterId === 'string' ? params.semesterId : undefined
+    const period = typeof params.period === 'string' ? params.period : undefined
 
     const [classes, semesters, academicYears] = await Promise.all([
         getClasses(),
@@ -61,11 +63,11 @@ export default async function BillsPage({
     let recapData = { recap: [], total: 0, totalPages: 0, stats: { totalAmount: 0, totalPaid: 0, totalRemaining: 0 } }
 
     if (tab === 'recap') {
-        const result = await getBillRecap({ page, pageSize: 10, search, month, year, classId, semesterId, academicYearId })
+        const result = await getBillRecap({ page, pageSize: 10, search, month, year, classId, semesterId, academicYearId, period })
         // @ts-ignore
         recapData = result
     } else {
-        const result = await getBills({ page, pageSize: 10, search, status, month, year, classId, semesterId, academicYearId })
+        const result = await getBills({ page, pageSize: 10, search, status, month, year, classId, semesterId, academicYearId, period })
         // @ts-ignore
         billsData = result
     }
@@ -164,168 +166,192 @@ export default async function BillsPage({
                 </div>
 
                 <TabsContent value="list" className="space-y-4 m-0">
-                    <div className="bg-white rounded-3xl shadow-sm border border-primary/5 overflow-hidden">
-                        <Table>
-                            <TableHeader className="bg-muted/30">
-                                <TableRow className="hover:bg-transparent border-none">
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Siswa</TableHead>
-                                    {!isStudent && <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Rombel</TableHead>}
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Judul Tagihan</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Jatuh Tempo</TableHead>
+                    <div className="bg-card rounded-[2rem] shadow-xl border border-primary/5 overflow-hidden transition-all duration-300">
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader className="bg-muted/40 border-b border-primary/5">
+                                    <TableRow className="hover:bg-transparent border-none">
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Siswa</TableHead>
+                                        {!isStudent && <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Rombel</TableHead>}
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Judul Tagihan</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Jatuh Tempo</TableHead>
 
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Jumlah</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Terbayar</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Sisa</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Status</TableHead>
-                                    <TableHead className="py-4 px-6 text-right"></TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {billsData.bills.map((bill: any) => (
-                                    <TableRow key={bill.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
-                                        <TableCell className="py-4 px-6">
-                                            <div className="font-semibold text-foreground">{bill.student.name}</div>
-                                            <div className="text-[10px] text-muted-foreground">{bill.student.nis}</div>
-                                        </TableCell>
-                                        {!isStudent && (
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Jumlah</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Sisa</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Status</TableHead>
+                                        <TableHead className="py-5 px-6 text-right"></TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {billsData.bills.map((bill: any) => (
+                                        <TableRow key={bill.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
                                             <TableCell className="py-4 px-6">
-                                                <Badge variant="secondary" className="rounded-full bg-indigo-50 text-indigo-700 border-none px-3 font-medium">
-                                                    {bill.student.rombel.name}
+                                                <StudentAvatar name={bill.student.name} nis={bill.student.nis} src={(bill.student as any).photo} />
+                                            </TableCell>
+                                            {!isStudent && (
+                                                <TableCell className="py-4 px-6">
+                                                    <Badge variant="secondary" className="rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100/50 px-2.5 py-0.5 text-[11px] font-bold shadow-sm">
+                                                        {bill.student.rombel.name}
+                                                    </Badge>
+                                                </TableCell>
+                                            )}
+                                            <TableCell className="py-4 px-6 font-bold text-foreground/80">{bill.title}</TableCell>
+                                            <TableCell className="py-4 px-6 text-center">
+                                                <div className="flex flex-col items-center">
+                                                    <span className="text-sm font-bold text-foreground">{format(bill.dueDate, "dd MMM")}</span>
+                                                    <span className="text-[10px] text-muted-foreground uppercase font-medium">{format(bill.dueDate, "yyyy")}</span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right font-black text-foreground">
+                                                Rp {bill.amount.toLocaleString("id-ID")}
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right font-black text-rose-600">
+                                                Rp {(bill.amount - bill.paidAmount).toLocaleString("id-ID")}
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-center">
+                                                <Badge className={cn(
+                                                    "rounded-full border-none px-3 py-1 font-bold text-[10px] uppercase tracking-wider",
+                                                    bill.status === 'PAID'
+                                                        ? "bg-emerald-500/10 text-emerald-600"
+                                                        : bill.status === 'PARTIAL'
+                                                            ? "bg-amber-500/10 text-amber-600"
+                                                            : "bg-rose-500/10 text-rose-600"
+                                                )}>
+                                                    {bill.status === 'PAID' ? 'Lunas' : bill.status === 'PARTIAL' ? 'Sebagian' : 'Belum Bayar'}
                                                 </Badge>
                                             </TableCell>
-                                        )}
-                                        <TableCell className="py-4 px-6 font-medium text-foreground/80">{bill.title}</TableCell>
-                                        <TableCell className="py-4 px-6 text-sm text-muted-foreground">
-                                            {format(bill.dueDate, "dd MMM yyyy")}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right font-bold text-foreground">
-                                            Rp {bill.amount.toLocaleString("id-ID")}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right font-medium text-emerald-600">
-                                            Rp {bill.paidAmount.toLocaleString("id-ID")}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right font-bold text-rose-600">
-                                            Rp {(bill.amount - bill.paidAmount).toLocaleString("id-ID")}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right">
-                                            <Badge className={cn(
-                                                "rounded-full border-none px-3 font-medium",
-                                                bill.status === 'PAID'
-                                                    ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                                    : "bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                            )}>
-                                                {bill.status === 'PAID' ? 'Lunas' : 'Belum Bayar'}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right">
-                                            {isStudent && bill.status === 'UNPAID' ? (
-                                                <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90">
-                                                    <Link href={`/dashboard/payment/${bill.id}`}>Bayar</Link>
-                                                </Button>
-                                            ) : (
-                                                !isStudent && bill.status !== 'PAID' ? (
-                                                    <PayBillDialog bill={bill} />
-                                                ) : (
-                                                    <Button variant="ghost" size="icon" className="rounded-full" disabled>
-                                                        <MoreHorizontal size={18} />
-                                                    </Button>
-                                                )
-                                            )}
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                            <TableCell className="py-4 px-6 text-right">
+                                                <div className="flex justify-end">
+                                                    {isStudent && bill.status === 'UNPAID' ? (
+                                                        <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 font-bold px-5 shadow-lg shadow-primary/20">
+                                                            <Link href={`/dashboard/payment/${bill.id}`}>Bayar</Link>
+                                                        </Button>
+                                                    ) : (
+                                                        !isStudent && bill.status !== 'PAID' ? (
+                                                            <PayBillDialog bill={bill} />
+                                                        ) : (
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" disabled>
+                                                                <MoreHorizontal size={18} />
+                                                            </Button>
+                                                        )
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
                         {billsData.bills.length === 0 && (
-                            <div className="py-20 text-center text-muted-foreground">
-                                Belum ada data tagihan yang tersedia.
+                            <div className="py-24 text-center">
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
+                                        <Receipt className="h-8 w-8 text-muted-foreground/30" />
+                                    </div>
+                                    <p className="text-lg font-bold text-foreground">Belum ada data tagihan</p>
+                                    <p className="text-sm text-muted-foreground max-w-xs">Data tagihan akan muncul setelah operator membangkitkan tagihan untuk siswa.</p>
+                                </div>
                             </div>
                         )}
                     </div>
                 </TabsContent>
 
                 <TabsContent value="recap" className="space-y-4 m-0">
-                    <div className="bg-white rounded-3xl shadow-sm border border-primary/5 overflow-hidden">
-                        <Table>
-                            <TableHeader className="bg-muted/30">
-                                <TableRow className="hover:bg-transparent border-none">
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Siswa</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Rombel & Walikelas</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Info Belum Lunas</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Total Tagihan</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Total Bayar</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Sisa</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-center">Status</TableHead>
-                                    {!isStudent && <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-center">Aksi</TableHead>}
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {recapData.recap.map((item: any) => (
-                                    <TableRow key={item.student.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
-                                        <TableCell className="py-4 px-6">
-                                            <div className="font-semibold text-foreground">{item.student.name}</div>
-                                            <div className="text-[10px] text-muted-foreground">{item.student.nis}</div>
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6">
-                                            <Badge variant="secondary" className="rounded-full bg-indigo-50 text-indigo-700 border-none px-3 font-medium">
-                                                {item.student.rombel.name}
-                                            </Badge>
-                                            <div className="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1 ml-1">
-                                                <span className="opacity-70">Wali:</span>
-                                                <span className="font-medium text-foreground/80">{item.student.rombel.homeroomTeacher.name}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6">
-                                            {item.unpaidTitles.length > 0 ? (
-                                                <div className="flex flex-wrap gap-1.5 direction-row max-w-[200px]">
-                                                    {item.unpaidTitles.slice(0, 2).map((t: string, i: number) => (
-                                                        <Badge key={i} variant="outline" className="text-[10px] bg-red-50 text-red-600 border-red-100">{t}</Badge>
-                                                    ))}
-                                                    {item.unpaidTitles.length > 2 && (
-                                                        <Badge variant="outline" className="text-[10px] bg-muted/50">+{item.unpaidTitles.length - 2} lainnya</Badge>
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <div className="flex items-center gap-1 text-emerald-600 text-xs font-medium">
-                                                    <CheckCircle size={14} />
-                                                    Lunas
-                                                </div>
-                                            )}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right font-bold text-foreground">
-                                            Rp {item.totalAmount.toLocaleString('id-ID')}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right text-emerald-600 font-medium">
-                                            Rp {item.totalPaid.toLocaleString('id-ID')}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-right text-rose-600 font-bold">
-                                            Rp {item.totalRemaining.toLocaleString('id-ID')}
-                                        </TableCell>
-                                        <TableCell className="py-4 px-6 text-center">
-                                            {item.hasOverdue ? (
-                                                <Badge variant="destructive" className="rounded-full">Jatuh Tempo</Badge>
-                                            ) : (
-                                                item.totalRemaining === 0 ?
-                                                    <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-full border-none">Lunas</Badge>
-                                                    : <Badge variant="secondary" className="rounded-full">Belum Lunas</Badge>
-                                            )}
-                                        </TableCell>
-                                        {!isStudent && (
+                    <div className="bg-card rounded-[2rem] shadow-xl border border-primary/5 overflow-hidden transition-all duration-300">
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader className="bg-muted/40 border-b border-primary/5">
+                                    <TableRow className="hover:bg-transparent border-none">
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Profil Siswa</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Rombel & Walikelas</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Tanggungan</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Total Tabungan</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right font-black text-rose-600 uppercase">Sisa Tagihan</TableHead>
+                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Status</TableHead>
+                                        {!isStudent && <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Aksi</TableHead>}
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {recapData.recap.map((item: any) => (
+                                        <TableRow key={item.student.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
+                                            <TableCell className="py-4 px-6">
+                                                <StudentAvatar name={item.student.name} nis={item.student.nis} src={(item.student as any).photo} />
+                                            </TableCell>
                                             <TableCell className="py-4 px-6 text-center">
-                                                {item.totalRemaining > 0 ? (
-                                                    <BulkPayDialog student={item.student} totalRemaining={item.totalRemaining} />
+                                                <div className="flex flex-col items-center gap-1.5">
+                                                    <Badge variant="secondary" className="w-fit rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100/50 px-2.5 py-0.5 text-[11px] font-bold shadow-sm mx-auto">
+                                                        {item.student.rombel.name}
+                                                    </Badge>
+                                                    <span className="text-[10px] text-muted-foreground font-medium flex items-center gap-1 justify-center">
+                                                        <span className="opacity-70 italic">Wali:</span> {item.student.rombel?.user?.name || '-'}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6">
+                                                {item.unpaidTitles.length > 0 ? (
+                                                    <div className="flex flex-wrap gap-1.5 max-w-[200px]">
+                                                        {item.unpaidTitles.slice(0, 2).map((t: string, i: number) => (
+                                                            <Badge key={i} variant="outline" className="text-[10px] bg-rose-50 text-rose-600 border-rose-100 font-bold">
+                                                                {t}
+                                                            </Badge>
+                                                        ))}
+                                                        {item.unpaidTitles.length > 2 && (
+                                                            <Badge variant="outline" className="text-[10px] bg-muted/30 border-none font-bold">
+                                                                +{item.unpaidTitles.length - 2} items
+                                                            </Badge>
+                                                        )}
+                                                    </div>
                                                 ) : (
-                                                    <span className="text-muted-foreground text-[10px]">-</span>
+                                                    <div className="flex items-center gap-1 text-emerald-600 text-[11px] font-black uppercase">
+                                                        <CheckCircle size={14} />
+                                                        Semua Lunas
+                                                    </div>
                                                 )}
                                             </TableCell>
-                                        )}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                            <TableCell className="py-4 px-6 text-right font-black text-foreground">
+                                                Rp {item.totalAmount.toLocaleString('id-ID')}
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-right text-rose-600 font-extrabold text-base">
+                                                Rp {item.totalRemaining.toLocaleString('id-ID')}
+                                            </TableCell>
+                                            <TableCell className="py-4 px-6 text-center">
+                                                {item.hasOverdue ? (
+                                                    <Badge variant="destructive" className="rounded-full px-3 py-0.5 font-black text-[10px] uppercase tracking-tighter shadow-lg shadow-destructive/20 animate-pulse">
+                                                        Jatuh Tempo
+                                                    </Badge>
+                                                ) : (
+                                                    item.totalRemaining === 0 ?
+                                                        <Badge className="bg-emerald-500 text-white rounded-full border-none px-3 py-0.5 font-bold text-[10px] uppercase shadow-lg shadow-emerald-500/20">Lunas</Badge>
+                                                        : <Badge variant="secondary" className="rounded-full px-3 py-0.5 font-bold text-[10px] uppercase">Tagihan Aktif</Badge>
+                                                )}
+                                            </TableCell>
+                                            {!isStudent && (
+                                                <TableCell className="py-4 px-6 text-center">
+                                                    <div className="flex justify-center">
+                                                        {item.totalRemaining > 0 ? (
+                                                            <BulkPayDialog student={item.student} totalRemaining={item.totalRemaining} />
+                                                        ) : (
+                                                            <div className="h-8 w-8 rounded-full bg-slate-50 flex items-center justify-center">
+                                                                <CheckCircle className="h-4 w-4 text-emerald-400" />
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                            )}
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
                         {recapData.recap.length === 0 && (
-                            <div className="py-20 text-center text-muted-foreground">
-                                Belum ada data rekap yang tersedia.
+                            <div className="py-24 text-center">
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
+                                        <AlertCircle className="h-8 w-8 text-muted-foreground/30" />
+                                    </div>
+                                    <p className="text-lg font-bold text-foreground">Gagal memuat rekap</p>
+                                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">Silahkan refresh halaman atau gunakan filter yang berbeda.</p>
+                                </div>
                             </div>
                         )}
                     </div>

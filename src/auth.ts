@@ -8,7 +8,14 @@ async function getUser(username: string) {
     try {
         const user = await prisma.user.findUnique({
             where: { username },
-            include: { role: true }
+            include: {
+                role: {
+                    include: {
+                        // @ts-ignore - Prisma types not updated yet
+                        permission: true
+                    }
+                }
+            }
         })
         return user
     } catch (error) {
@@ -27,7 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
                 if (parsedCredentials.success) {
                     const { username, password } = parsedCredentials.data
-                    const user = await getUser(username)
+                    const user = await getUser(username) as any
                     if (!user || !user.role) return null
 
                     const passwordsMatch = await bcrypt.compare(password, user.password)
@@ -37,7 +44,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                             id: user.id,
                             name: user.name,
                             username: user.username,
-                            role: user.role.name
+                            role: user.role.name,
+                            dashboardLayout: user.role.dashboardLayout,
+                            permissions: user.role.permission ? user.role.permission.map((p: any) => p.name) : []
                         } as any
                     }
                 }
@@ -52,6 +61,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             if (user) {
                 token.role = (user as any).role
                 token.id = user.id as string
+                token.dashboardLayout = (user as any).dashboardLayout
+                token.permissions = (user as any).permissions
             }
             return token
         },
@@ -59,6 +70,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             if (token && session.user) {
                 session.user.role = token.role as string
                 session.user.id = token.id as string
+                session.user.dashboardLayout = token.dashboardLayout as string
+                session.user.permissions = token.permissions as string[]
             }
             return session
         },

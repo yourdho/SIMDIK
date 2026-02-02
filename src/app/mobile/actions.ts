@@ -6,16 +6,16 @@ import { revalidatePath } from "next/cache"
 
 // Haversine formula to calculate distance in meters
 function getDistanceFromLatLonInM(lat1: number, lon1: number, lat2: number, lon2: number) {
-    var R = 6371; // Radius of the earth in km
-    var dLat = deg2rad(lat2 - lat1);  // deg2rad below
-    var dLon = deg2rad(lon2 - lon1);
-    var a =
+    const R = 6371; // Radius of the earth in km
+    const dLat = deg2rad(lat2 - lat1);  // deg2rad below
+    const dLon = deg2rad(lon2 - lon1);
+    const a =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
         Math.sin(dLon / 2) * Math.sin(dLon / 2)
         ;
-    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    var d = R * c; // Distance in km
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const d = R * c; // Distance in km
     return d * 1000; // Distance in meters
 }
 
@@ -39,7 +39,7 @@ export async function checkIn(latitude: number, longitude: number) {
     }
 
     // 1. Validate Location (Geofencing)
-    const schoolProfile = await prisma.schoolProfile.findFirst()
+    const schoolProfile = await prisma.schoolprofile.findFirst()
     if (!schoolProfile?.latitude || !schoolProfile?.longitude) {
         return { error: "School location not configured" }
     }
@@ -122,7 +122,7 @@ export async function checkOut(latitude: number, longitude: number) {
     }
 
     // Validate Location (Optional for checkout? Usually yes)
-    const schoolProfile = await prisma.schoolProfile.findFirst()
+    const schoolProfile = await prisma.schoolprofile.findFirst()
     if (schoolProfile?.latitude && schoolProfile?.longitude) {
         const distance = getDistanceFromLatLonInM(
             latitude, longitude,
@@ -159,14 +159,22 @@ export async function getStudentData() {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return null
 
-    const student = await prisma.student.findUnique({
+    const studentData = await prisma.student.findUnique({
         where: { userId: session.user.id },
         include: {
             rombel: true,
-            academicYear: true
+            academicyear: true
         }
     })
-    return student
+
+    if (studentData) {
+        // Map back to expected format
+        return {
+            ...studentData,
+            academicYear: (studentData as { academicyear: any }).academicyear
+        }
+    }
+    return null
 }
 
 export async function getTodayAttendance(studentId: string) {
@@ -249,7 +257,7 @@ export async function buyProduct(items: { productId: string, quantity: number }[
             studentId: student.id,
             totalAmount: totalAmount,
             paymentMethod: paymentMethod, // 'CASH', 'TRANSFER', 'INSTALLMENT'
-            details: {
+            saledetail: {
                 create: saleDetails
             }
         }
@@ -321,15 +329,15 @@ export async function getTodaySchedule() {
     // If today is Sunday (0), and if seed uses 7 for Sunday, we might need mapping.
     // Wrapper to handle 0 -> 7 if needed, but for now 1-5 is fine.
 
-    const schedules = await prisma.schedule.findMany({
+    const schedulesData = await prisma.schedule.findMany({
         where: {
             rombelId: student.rombelId,
             dayOfWeek: dayOfWeek === 0 ? 7 : dayOfWeek
         },
         include: {
             subject: true,
-            teacher: true,
-            lessonAttendances: {
+            user: true, // Renamed from teacher
+            lessonattendance: {
                 where: {
                     studentId: student.id,
                     date: {
@@ -342,7 +350,12 @@ export async function getTodaySchedule() {
         orderBy: { startTime: 'asc' }
     })
 
-    return schedules
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return schedulesData.map((s: any) => ({
+        ...s,
+        teacher: s.user,
+        lessonAttendances: s.lessonattendance
+    }))
 }
 
 export async function checkInLesson(scheduleId: string, lat: number, lng: number) {
@@ -350,7 +363,7 @@ export async function checkInLesson(scheduleId: string, lat: number, lng: number
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
 
     // Simple Geofencing same as Daily
-    const schoolProfile = await prisma.schoolProfile.findFirst()
+    const schoolProfile = await prisma.schoolprofile.findFirst()
     if (schoolProfile?.latitude && schoolProfile?.longitude) {
         const distance = getDistanceFromLatLonInM(
             lat, lng,
@@ -370,7 +383,7 @@ export async function checkInLesson(scheduleId: string, lat: number, lng: number
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
-    await prisma.lessonAttendance.upsert({
+    await prisma.lessonattendance.upsert({
         where: {
             scheduleId_studentId_date: {
                 scheduleId,

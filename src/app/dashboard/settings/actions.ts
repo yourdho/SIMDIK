@@ -16,7 +16,7 @@ const ProfileSchema = z.object({
 
 export async function getSchoolProfile() {
     try {
-        return await prisma.schoolProfile.findFirst()
+        return await prisma.schoolprofile.findFirst()
     } catch (e) {
         console.error("Error fetching profile:", e)
         return null
@@ -54,10 +54,10 @@ export async function updateSchoolProfile(formData: FormData) {
         const { name, address, phone, email, website } = validated.data
 
         // Check if profile exists
-        const existingProfile = await prisma.schoolProfile.findFirst();
+        const existingProfile = await prisma.schoolprofile.findFirst();
 
         if (existingProfile) {
-            await prisma.schoolProfile.update({
+            await prisma.schoolprofile.update({
                 where: { id: existingProfile.id },
                 data: {
                     name,
@@ -69,7 +69,7 @@ export async function updateSchoolProfile(formData: FormData) {
                 }
             })
         } else {
-            await prisma.schoolProfile.create({
+            await prisma.schoolprofile.create({
                 data: {
                     name,
                     address,

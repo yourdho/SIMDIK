@@ -16,7 +16,9 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Pagination } from "@/components/ui/pagination"
 import { format } from "date-fns"
-import { ArrowDownCircle, ArrowUpCircle, Receipt } from "lucide-react"
+import { ArrowDownCircle, ArrowUpCircle, Receipt, Search, Filter, History, Users, CheckCircle, Clock } from "lucide-react"
+import { StudentAvatar } from "@/components/students/StudentAvatar"
+import { cn } from "@/lib/utils"
 
 interface TransactionsPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
@@ -51,59 +53,59 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
         .reduce((sum, t) => sum + t.amount, 0)
 
     return (
-        <div className="space-y-8 p-8">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 w-full mx-auto">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-4xl font-black bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                        Transaksi Keuangan
-                    </h1>
-                    <p className="text-muted-foreground mt-2">
-                        Kelola semua transaksi pemasukan dan pengeluaran sekolah
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Transaksi Keuangan</h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Total {total} transaksi ditemukan di sistem
                     </p>
                 </div>
-                <TransactionForm students={students} />
+                <div className="flex items-center gap-3">
+                    <TransactionForm students={students} />
+                </div>
             </div>
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-gradient-to-br from-green-50 to-emerald-50">
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium text-green-700 flex items-center gap-2">
-                            <ArrowUpCircle className="h-4 w-4" />
+                <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-gradient-to-br from-emerald-50 to-green-50/30">
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-emerald-700 uppercase tracking-widest flex items-center gap-2">
+                            <ArrowUpCircle className="h-3 w-3" />
                             Total Pemasukan
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-black text-green-600">
+                        <div className="text-3xl font-black text-emerald-600">
                             Rp {totalIncome.toLocaleString("id-ID")}
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-gradient-to-br from-red-50 to-rose-50">
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium text-red-700 flex items-center gap-2">
-                            <ArrowDownCircle className="h-4 w-4" />
+                <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-gradient-to-br from-rose-50 to-red-50/30">
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-rose-700 uppercase tracking-widest flex items-center gap-2">
+                            <ArrowDownCircle className="h-3 w-3" />
                             Total Pengeluaran
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-black text-red-600">
+                        <div className="text-3xl font-black text-rose-600">
                             Rp {totalExpense.toLocaleString("id-ID")}
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50">
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium text-blue-700 flex items-center gap-2">
-                            <Receipt className="h-4 w-4" />
-                            Total Transaksi
+                <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50/30">
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-blue-700 uppercase tracking-widest flex items-center gap-2">
+                            <History className="h-3 w-3" />
+                            Total Record
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-black text-blue-600">
-                            {total}
+                            {total} <span className="text-sm font-medium opacity-60">Transaksi</span>
                         </div>
                     </CardContent>
                 </Card>
@@ -114,92 +116,104 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
                 <TransactionFilters rombels={rombels} />
             </Suspense>
 
-            {/* Transactions Table */}
-            <Card className="border-none shadow-sm rounded-3xl overflow-hidden">
-                <CardHeader className="bg-muted/30 border-b border-primary/5">
-                    <CardTitle className="text-xl">Daftar Transaksi</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
+            <div className="bg-card rounded-[2rem] shadow-xl border border-primary/5 overflow-hidden transition-all duration-300">
+                <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader>
-                            <TableRow className="hover:bg-transparent border-primary/5">
-                                <TableHead className="font-bold text-xs uppercase tracking-wider py-4 px-6">Tanggal</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider">Tipe</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider">Kategori</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider">Deskripsi</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider">Siswa</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider text-right">Jumlah</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider">Metode</TableHead>
-                                <TableHead className="font-bold text-xs uppercase tracking-wider">Status</TableHead>
+                        <TableHeader className="bg-muted/40 border-b border-primary/5">
+                            <TableRow className="hover:bg-transparent border-none">
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Waktu & Tanggal</TableHead>
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Tipe</TableHead>
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Kategori</TableHead>
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Deskripsi</TableHead>
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Entitas Terkait</TableHead>
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Nominal</TableHead>
+                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Status</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {transactions.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
-                                        Tidak ada transaksi ditemukan
+                                    <TableCell colSpan={7} className="text-center py-24">
+                                        <div className="flex flex-col items-center gap-3">
+                                            <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
+                                                <History className="h-8 w-8 text-muted-foreground/30" />
+                                            </div>
+                                            <p className="text-lg font-bold text-foreground">Tidak ada transaksi ditemukan</p>
+                                            <p className="text-sm text-muted-foreground">Silahkan tambahkan transaksi baru atau sesuaikan filter Anda.</p>
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ) : (
                                 transactions.map((transaction) => (
-                                    <TableRow key={transaction.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
+                                    <TableRow key={transaction.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
                                         <TableCell className="py-4 px-6 whitespace-nowrap">
-                                            <div className="font-bold text-sm">{format(new Date(transaction.date), "dd MMM yyyy")}</div>
-                                            <div className="text-[10px] text-muted-foreground">{format(new Date(transaction.date), "HH:mm")}</div>
+                                            <div className="flex flex-col">
+                                                <span className="font-bold text-sm text-foreground">{format(new Date(transaction.date), "dd MMM yyyy")}</span>
+                                                <span className="text-[10px] text-muted-foreground uppercase font-medium">{format(new Date(transaction.date), "HH:mm")}</span>
+                                            </div>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="py-4 px-6 text-center">
                                             <Badge
-                                                variant={transaction.type === 'IN' ? 'default' : 'destructive'}
-                                                className="rounded-full font-bold text-[9px] uppercase"
+                                                className={cn(
+                                                    "rounded-full font-black text-[9px] uppercase tracking-wider px-3 py-1 border-none",
+                                                    transaction.type === 'IN'
+                                                        ? "bg-emerald-500/10 text-emerald-600"
+                                                        : "bg-rose-500/10 text-rose-600"
+                                                )}
                                             >
-                                                {transaction.type === 'IN' ? 'Masuk' : 'Keluar'}
+                                                {transaction.type === 'IN' ? 'Pemasukan' : 'Pengeluaran'}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell>
-                                            <Badge variant="outline" className="rounded-full border-primary/20 text-primary font-bold text-[9px] uppercase">
+                                        <TableCell className="py-4 px-6 text-center">
+                                            <Badge variant="outline" className="rounded-lg border-primary/10 bg-primary/[0.03] text-primary/80 font-bold text-[9px] uppercase px-2 py-0.5">
                                                 {transaction.category}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="max-w-xs">
-                                            <div className="font-medium truncate">{transaction.description}</div>
+                                        <TableCell className="py-4 px-6 max-w-xs">
+                                            <div className="font-bold text-sm text-foreground/80 truncate">{transaction.description}</div>
+                                            <div className="text-[10px] text-muted-foreground uppercase font-medium mt-0.5">{transaction.paymentMethod}</div>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="py-4 px-6">
                                             {transaction.student ? (
-                                                <div>
-                                                    <div className="font-medium text-sm">{transaction.student.name}</div>
-                                                    <div className="text-[10px] text-muted-foreground">
-                                                        {transaction.student.rombel?.name}
-                                                    </div>
-                                                </div>
+                                                <StudentAvatar name={transaction.student.name} nis={transaction.student.nis} src={(transaction.student as any).photo} />
                                             ) : (
-                                                <span className="text-muted-foreground text-sm">-</span>
+                                                <div className="flex items-center gap-2">
+                                                    <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                                                        <Users className="h-4 w-4" />
+                                                    </div>
+                                                    <span className="text-sm font-medium text-slate-400 italic">Umum</span>
+                                                </div>
                                             )}
                                         </TableCell>
-                                        <TableCell className="text-right">
-                                            <div className={`font-black text-base ${transaction.type === 'IN' ? 'text-green-600' : 'text-red-600'}`}>
-                                                {transaction.type === 'IN' ? '+' : '-'} Rp {transaction.amount.toLocaleString("id-ID")}
+                                        <TableCell className="py-4 px-6 text-right">
+                                            <div className={cn(
+                                                "font-black text-base flex flex-col",
+                                                transaction.type === 'IN' ? 'text-emerald-600' : 'text-rose-600'
+                                            )}>
+                                                <span>{transaction.type === 'IN' ? '+' : '-'} Rp {transaction.amount.toLocaleString("id-ID")}</span>
+                                                <span className="text-[9px] opacity-60 uppercase font-black">{transaction.status}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell>
-                                            <span className="text-xs font-medium text-muted-foreground uppercase">
-                                                {transaction.paymentMethod}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge
-                                                variant={transaction.status === 'SUCCESS' ? 'default' : 'secondary'}
-                                                className="rounded-full font-bold text-[9px]"
-                                            >
-                                                {transaction.status}
-                                            </Badge>
+                                        <TableCell className="py-4 px-6 text-center">
+                                            <div className="flex justify-center">
+                                                {transaction.status === 'SUCCESS' ? (
+                                                    <div className="h-8 w-8 rounded-full bg-emerald-50 flex items-center justify-center">
+                                                        <CheckCircle className="h-4 w-4 text-emerald-500" />
+                                                    </div>
+                                                ) : (
+                                                    <div className="h-8 w-8 rounded-full bg-amber-50 flex items-center justify-center">
+                                                        <Clock className="h-4 w-4 text-amber-500" />
+                                                    </div>
+                                                )}
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))
                             )}
                         </TableBody>
                     </Table>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
 
             {/* Pagination */}
             <Pagination

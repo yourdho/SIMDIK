@@ -14,14 +14,14 @@ import {
 
 // --- School Level Actions ---
 export async function getSchoolLevels() {
-    return await prisma.schoolLevel.findMany({
+    return await prisma.schoollevel.findMany({
         orderBy: { name: 'asc' }
     })
 }
 
 export async function createSchoolLevel(data: z.infer<typeof SchoolLevelSchema>) {
     try {
-        await prisma.schoolLevel.create({ data })
+        await prisma.schoollevel.create({ data })
         revalidatePath("/dashboard/master")
         return { success: true }
     } catch (e: any) {
@@ -79,19 +79,19 @@ export async function createClass(data: z.infer<typeof ClassSchema>) {
 
 // --- Academic Year Actions ---
 export async function getAcademicYears() {
-    return await prisma.academicYear.findMany({
+    return await prisma.academicyear.findMany({
         orderBy: { name: 'desc' }
     })
 }
 
 export async function createAcademicYear(data: z.infer<typeof AcademicYearSchema>) {
     if (data.isActive) {
-        await prisma.academicYear.updateMany({
+        await prisma.academicyear.updateMany({
             where: { isActive: true },
             data: { isActive: false }
         })
     }
-    await prisma.academicYear.create({ data })
+    await prisma.academicyear.create({ data })
     revalidatePath("/dashboard/master")
     return { success: true }
 }
@@ -99,8 +99,8 @@ export async function createAcademicYear(data: z.infer<typeof AcademicYearSchema
 // --- Semester Actions ---
 export async function getSemesters() {
     return await prisma.semester.findMany({
-        include: { academicYear: true },
-        orderBy: { academicYear: { name: 'desc' } }
+        include: { academicyear: true },
+        orderBy: { academicyear: { name: 'desc' } }
     })
 }
 
@@ -124,9 +124,9 @@ export async function createSemester(data: z.infer<typeof SemesterSchema>) {
 export async function getRombels() {
     return await prisma.rombel.findMany({
         include: {
-            class: true,
-            semester: { include: { academicYear: true } },
-            homeroomTeacher: true,
+            Renamedclass: true,
+            semester: { include: { academicyear: true } },
+            user: true,
             major: true
         },
         orderBy: { createdAt: 'desc' }
@@ -155,7 +155,7 @@ export async function getTeachers() {
 // School Level
 export async function updateSchoolLevel(id: string, data: z.infer<typeof SchoolLevelSchema>) {
     try {
-        await prisma.schoolLevel.update({ where: { id }, data })
+        await prisma.schoollevel.update({ where: { id }, data })
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
@@ -166,7 +166,7 @@ export async function updateSchoolLevel(id: string, data: z.infer<typeof SchoolL
 
 export async function deleteSchoolLevel(id: string) {
     try {
-        await prisma.schoolLevel.delete({ where: { id } })
+        await prisma.schoollevel.delete({ where: { id } })
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
@@ -210,12 +210,12 @@ export async function deleteClass(id: string) {
 // Academic Year
 export async function updateAcademicYear(id: string, data: z.infer<typeof AcademicYearSchema>) {
     if (data.isActive) {
-        await prisma.academicYear.updateMany({
+        await prisma.academicyear.updateMany({
             where: { isActive: true, NOT: { id } },
             data: { isActive: false }
         })
     }
-    await prisma.academicYear.update({ where: { id }, data })
+    await prisma.academicyear.update({ where: { id }, data })
     revalidatePath("/dashboard/master")
     revalidatePath("/dashboard/settings")
     return { success: true }
@@ -223,7 +223,7 @@ export async function updateAcademicYear(id: string, data: z.infer<typeof Academ
 
 export async function deleteAcademicYear(id: string) {
     try {
-        await prisma.academicYear.delete({ where: { id } })
+        await prisma.academicyear.delete({ where: { id } })
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }

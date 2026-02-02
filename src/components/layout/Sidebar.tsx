@@ -35,6 +35,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
+import Image from "next/image"
 
 interface SidebarProps {
     className?: string
@@ -213,19 +214,18 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>
             <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
-                <Link href="/dashboard" className="flex items-center gap-2" onClick={onClose}>
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shrink-0">
-                        <School size={18} />
+                <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shrink-0">
+                        <School size={20} />
                     </div>
-                    {schoolName ? (
-                        <span className="text-lg font-bold tracking-tight text-white truncate max-w-[180px]">
-                            {schoolName}
+                    <div className="flex flex-col">
+                        <span className="text-sm font-black tracking-tighter text-white uppercase leading-none">
+                            SIMDIK
                         </span>
-                    ) : (
-                        <span className="text-lg font-bold tracking-tight text-white leading-tight">
-                            Sistem <span className="text-primary-foreground/80">Informasi Sekolah</span>
+                        <span className="text-[10px] font-bold tracking-[0.2em] text-primary-foreground/60 uppercase leading-none mt-1">
+                            SEKOLAH
                         </span>
-                    )}
+                    </div>
                 </Link>
                 {onClose && (
                     <Button variant="ghost" size="icon" onClick={onClose} className="md:hidden text-sidebar-foreground hover:bg-sidebar-accent">
@@ -270,15 +270,21 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     return (
                         <div key={index} className="space-y-1">
                             <button
-                                onClick={() => toggleSection(group.groupLabel)}
-                                className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/40 font-mono hover:text-sidebar-foreground transition-colors group"
+                                type="button"
+                                suppressHydrationWarning
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    toggleSection(group.groupLabel);
+                                }}
+                                className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-sidebar-foreground/40 hover:text-sidebar-foreground transition-all group outline-none focus:bg-sidebar-accent/30 rounded-lg"
                             >
                                 <span>{group.groupLabel}</span>
                                 <ChevronDown
                                     className={cn(
-                                        "h-3 w-3 transition-transform duration-200 opacity-0 group-hover:opacity-100",
-                                        isExpanded ? "" : "-rotate-90",
-                                        expandedSections.includes(group.groupLabel) && "opacity-50"
+                                        "h-3 w-3 transition-transform duration-300",
+                                        isExpanded ? "rotate-0" : "-rotate-90",
+                                        "opacity-40 group-hover:opacity-100"
                                     )}
                                 />
                             </button>

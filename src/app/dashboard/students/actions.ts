@@ -5,6 +5,56 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { StudentSchema } from "@/lib/schemas"
 import bcrypt from "bcryptjs"
+import fs from "fs"
+import path from "path"
+
+async function savePhoto(photoData: string | null | undefined, nis: string): Promise<string | null> {
+    if (!photoData || !photoData.startsWith('data:image')) {
+        return photoData || null; // Return as is if existing URL or null
+    }
+
+    try {
+        const matches = photoData.match(/^data:image\/([a-zA-Z0-9]+);base64,(.+)$/);
+        if (!matches || matches.length !== 3) {
+            console.error("Invalid base64 image format");
+            return null;
+        }
+
+        const ext = matches[1];
+        const data = matches[2];
+        const buffer = Buffer.from(data, 'base64');
+
+        const timestamp = Date.now();
+        const filename = `${timestamp}-${nis}.${ext}`;
+        const dir = path.join(process.cwd(), 'public', 'images', 'foto-siswa');
+
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+
+        const filepath = path.join(dir, filename);
+        await fs.promises.writeFile(filepath, buffer);
+
+        return `/images/foto-siswa/${filename}`;
+    } catch (error) {
+        console.error("Error saving photo:", error);
+        return null;
+    }
+}
+
+function deletePhoto(photoPath: string | null | undefined) {
+    if (!photoPath || !photoPath.startsWith('/images/')) return;
+
+    try {
+        const absolutePath = path.join(process.cwd(), 'public', photoPath);
+        if (fs.existsSync(absolutePath)) {
+            fs.unlinkSync(absolutePath);
+            console.log("Deleted old photo:", photoPath);
+        }
+    } catch (error) {
+        console.error("Error deleting photo:", error);
+    }
+}
 
 export async function getStudents({
     search,
@@ -55,27 +105,45 @@ export async function getStudents({
         }
     }
 
-    const [students, total] = await Promise.all([
+    const [studentsData, total] = await Promise.all([
         prisma.student.findMany({
             where,
             include: {
                 rombel: {
                     include: {
-                        class: true,
+                        Renamedclass: true,
                         semester: true,
-                        homeroomTeacher: true
+                        user: true
                     }
                 },
-                academicYear: true
+                academicyear: true
             },
             skip,
             take: pageSize,
-            orderBy: {
-                createdAt: 'desc'
-            }
+            orderBy: [
+                {
+                    rombel: {
+                        name: 'asc'
+                    }
+                },
+                {
+                    name: 'asc'
+                }
+            ]
         }),
         prisma.student.count({ where })
     ])
+
+    // Map the results to match expected frontend structure
+    const students = studentsData.map((s: any) => ({
+        ...s,
+        academicYear: s.academicyear,
+        rombel: s.rombel ? {
+            ...s.rombel,
+            class: s.rombel.Renamedclass,
+            homeroomTeacher: s.rombel.user
+        } : null
+    }))
 
     return {
         students,
@@ -89,25 +157,35 @@ export async function getStudents({
 }
 
 export async function getRombels() {
-    return await prisma.rombel.findMany({
+    const rombels = await prisma.rombel.findMany({
         include: {
-            class: true,
+            Renamedclass: true,
             semester: true,
-            homeroomTeacher: true
+            user: true
         }
     })
+
+    return rombels.map((r: any) => ({
+        ...r,
+        class: r.Renamedclass,
+        homeroomTeacher: r.user
+    }))
 }
 
 export async function getSemesters() {
-    return await prisma.semester.findMany({
+    const semesters = await prisma.semester.findMany({
         include: {
-            academicYear: true
+            academicyear: true
         }
     })
+    return semesters.map((s: any) => ({
+        ...s,
+        academicYear: s.academicyear
+    }))
 }
 
 export async function getAcademicYears() {
-    return await prisma.academicYear.findMany()
+    return await prisma.academicyear.findMany()
 }
 
 export async function createStudent(data: z.infer<typeof StudentSchema>) {
@@ -142,13 +220,34 @@ export async function createStudent(data: z.infer<typeof StudentSchema>) {
                 }
             })
 
-            // 2. Create Student
+            // 2. Handle Photo Upload
+            const photoUrl = await savePhoto(data.photo, data.nis);
+
+            // 3. Create Student
             await tx.student.create({
                 data: {
                     name: data.name,
                     nis: data.nis,
+                    nisn: data.nisn,
                     rombelId: data.rombelId,
                     academicYearId: data.academicYearId,
+                    gender: data.gender,
+                    pob: data.pob,
+                    dob: data.dob ? new Date(data.dob) : null,
+                    religion: data.religion,
+                    nationality: data.nationality,
+                    address: data.address,
+                    phone: data.phone,
+                    email: data.email,
+                    fatherName: data.fatherName,
+                    motherName: data.motherName,
+                    guardianName: data.guardianName,
+                    parentJob: data.parentJob,
+                    parentPhone: data.parentPhone,
+                    parentAddress: data.parentAddress,
+                    bloodType: data.bloodType,
+                    healthHistory: data.healthHistory,
+                    photo: photoUrl,
                     userId: user.id
                 }
             })
@@ -179,8 +278,199 @@ export async function getTeachers() {
                 in: roleIds
             }
         },
-        orderBy: {
-            name: 'asc'
-        }
     })
+}
+
+export async function deleteStudent(id: string) {
+    try {
+        const student = await prisma.student.findUnique({
+            where: { id },
+            select: { userId: true, photo: true }
+        })
+
+        if (!student) return { error: "Siswa tidak ditemukan" }
+
+        await prisma.$transaction([
+            prisma.student.delete({ where: { id } }),
+            prisma.user.delete({ where: { id: student.userId } })
+        ])
+
+        // Cleanup Photo
+        deletePhoto(student.photo);
+
+        revalidatePath("/dashboard/students")
+        return { success: true }
+    } catch (error) {
+        console.error("Error deleting student:", error)
+        return { error: "Gagal menghapus data siswa" }
+    }
+}
+
+export async function resetStudentPassword(id: string) {
+    try {
+        const student = await prisma.student.findUnique({
+            where: { id },
+            select: { userId: true, nis: true }
+        })
+
+        if (!student) return { error: "Siswa tidak ditemukan" }
+
+        const hashedPassword = await bcrypt.hash('password123', 10)
+
+        await prisma.user.update({
+            where: { id: student.userId },
+            data: { password: hashedPassword }
+        })
+
+        return { success: true }
+    } catch (error) {
+        console.error("Error resetting password:", error)
+        return { error: "Gagal mereset password" }
+    }
+}
+
+export async function updateStudent(id: string, data: z.infer<typeof StudentSchema>) {
+    console.log("Updating student:", id, data)
+    try {
+        const student = await prisma.student.findUnique({
+            where: { id },
+            select: { userId: true, nis: true, photo: true }
+        })
+
+        if (!student) {
+            console.error("Student not found for update:", id)
+            return { error: "Siswa tidak ditemukan" }
+        }
+
+        // Check if NIS changed and if new NIS is taken
+        if (data.nis !== student.nis) {
+            const existing = await prisma.student.findUnique({
+                where: { nis: data.nis }
+            })
+            if (existing) {
+                console.error("NIS already registered:", data.nis)
+                return { error: "NIS sudah terdaftar" }
+            }
+        }
+
+        await prisma.$transaction(async (tx) => {
+            // 1. Update User
+            console.log("Updating user record for ID:", student.userId)
+            await tx.user.update({
+                where: { id: student.userId },
+                data: {
+                    name: data.name,
+                    username: data.nis,
+                }
+            })
+
+            // 2. Handle Photo Upload
+            console.log("Handling photo for student:", data.nis)
+            const photoUrl = await savePhoto(data.photo, data.nis);
+
+            // 3. Update Student
+            console.log("Updating student record for ID:", id)
+            await tx.student.update({
+                where: { id },
+                data: {
+                    name: data.name,
+                    nis: data.nis,
+                    nisn: data.nisn,
+                    rombelId: data.rombelId,
+                    academicYearId: data.academicYearId,
+                    gender: data.gender,
+                    pob: data.pob,
+                    dob: data.dob ? new Date(data.dob) : null,
+                    religion: data.religion,
+                    nationality: data.nationality,
+                    address: data.address,
+                    phone: data.phone,
+                    email: data.email,
+                    fatherName: data.fatherName,
+                    motherName: data.motherName,
+                    guardianName: data.guardianName,
+                    parentJob: data.parentJob,
+                    parentPhone: data.parentPhone,
+                    parentAddress: data.parentAddress,
+                    bloodType: data.bloodType,
+                    healthHistory: data.healthHistory,
+                    photo: photoUrl,
+                }
+            })
+
+            // 4. Cleanup old photo if changed
+            if (photoUrl !== student.photo) {
+                deletePhoto(student.photo);
+            }
+        })
+
+        console.log("Student updated successfully")
+        revalidatePath("/dashboard/students")
+        return { success: true }
+    } catch (error: any) {
+        console.error("CRITICAL ERROR updating student:", error)
+        // Check for specific Prisma errors
+        if (error.code === 'P2002') {
+            const target = error.meta?.target || "field"
+            return { error: `Gagal: Data ${target} sudah digunakan oleh siswa lain.` }
+        }
+        return { error: `Gagal memperbarui data: ${error.message || "Terdapat kesalahan pada input data"}` }
+    }
+}
+
+
+
+export async function getStudentById(id: string) {
+    console.log("Fetching student by ID:", id)
+    try {
+        const student = await prisma.student.findUnique({
+            where: { id },
+            include: {
+                rombel: {
+                    include: {
+                        Renamedclass: true,
+                        semester: true,
+                        user: true
+                    }
+                },
+                user: {
+                    include: {
+                        role: true
+                    }
+                },
+                academicyear: true,
+                bill: true,
+                sale: true
+            }
+        })
+
+        if (!student) return null
+
+        // Map for consistent return if needed, though this function returns prisma type directly usually
+        // But for safety let's map properties that are renamed
+        const mappedStudent = {
+            ...student,
+            academicYear: (student as any).academicyear,
+            rombel: (student as any).rombel ? {
+                ...(student as any).rombel,
+                class: (student as any).rombel.Renamedclass,
+                homeroomTeacher: (student as any).rombel.user
+            } : null,
+            bills: (student as any).bill, // Schema has 'bill' relation, but type might expect 'bills'
+            transactions: null // (student as any).transaction // Schema has 'transaction' relation but mapping might be tricky if not included
+        }
+
+        console.log("Student found:", mappedStudent ? mappedStudent.name : "Not found")
+        return mappedStudent
+    } catch (error: any) {
+        fs.appendFileSync('prisma-error.log', `Error fetching student ${id}: ${error.message}\n`)
+        console.error("Error in getStudentById:", error)
+
+        // Fallback: Try minimal fetch if include fails
+        try {
+            return await prisma.student.findUnique({ where: { id } })
+        } catch (e) {
+            return null
+        }
+    }
 }

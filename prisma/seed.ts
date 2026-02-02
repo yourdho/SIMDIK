@@ -2,6 +2,9 @@ import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
+// @ts-ignore
+const prismaClass = prisma.class || prisma['class']
+
 
 // --- Data Helpers ---
 const firstNames = [
@@ -35,25 +38,29 @@ async function cleanDatabase() {
     console.log('Cleaning database...')
     // Order matters due to foreign keys
     await prisma.transaction.deleteMany()
-    await prisma.purchaseDetail.deleteMany()
-    await prisma.purchaseTransaction.deleteMany()
-    await prisma.saleDetail.deleteMany()
+    await prisma.purchasedetail.deleteMany()
+    await prisma.purchasetransaction.deleteMany()
+    await prisma.saledetail.deleteMany()
     await prisma.sale.deleteMany()
     await prisma.bill.deleteMany()
+    await prisma.attendance.deleteMany()
+    await prisma.lessonattendance.deleteMany()
+    await prisma.studenthistory.deleteMany()
     await prisma.student.deleteMany()
+    await prisma.schedule.deleteMany()
     await prisma.rombel.deleteMany()
-    await prisma.class.deleteMany()
+    await prismaClass.deleteMany()
     await prisma.semester.deleteMany()
-    await prisma.feeDefinition.deleteMany()
-    await prisma.bosFund.deleteMany()
-    await prisma.academicYear.deleteMany()
-    await prisma.schoolLevel.deleteMany()
+    await prisma.feedefinition.deleteMany()
+    await prisma.bosfund.deleteMany()
+    await prisma.academicyear.deleteMany()
+    await prisma.schoollevel.deleteMany()
     await prisma.major.deleteMany() // Jurusan
     await prisma.product.deleteMany()
     await prisma.supplier.deleteMany()
     await prisma.user.deleteMany()
     await prisma.role.deleteMany()
-    await prisma.schoolProfile.deleteMany()
+    await prisma.schoolprofile.deleteMany()
     console.log('Database cleaned.')
 }
 
@@ -62,7 +69,7 @@ async function main() {
     console.log('Start seeding...')
 
     // 1. Setup School Profile
-    await prisma.schoolProfile.create({
+    await prisma.schoolprofile.create({
         data: {
             name: "SMK Nusa Bangsa",
             address: "Jl. Pendidikan No. 123, Jakarta Selatan",
@@ -87,7 +94,7 @@ async function main() {
     console.log('Created Roles')
 
     // 3. Users
-    const hashedPassword = await bcrypt.hash('123456', 10)
+    const hashedPassword = await bcrypt.hash('password123', 10)
 
     // Super Admin
     await prisma.user.create({
@@ -159,14 +166,14 @@ async function main() {
     console.log('Created Users for all Roles')
 
     // 4. Master Data: SchoolLevels, Majors, AcademicYear
-    const levelSMK = await prisma.schoolLevel.create({ data: { name: "SMK", description: "Sekolah Menengah Kejuruan" } })
-    const levelSMP = await prisma.schoolLevel.create({ data: { name: "SMP", description: "Sekolah Menengah Pertama" } })
+    const levelSMK = await prisma.schoollevel.create({ data: { name: "SMK", description: "Sekolah Menengah Kejuruan" } })
+    const levelSMP = await prisma.schoollevel.create({ data: { name: "SMP", description: "Sekolah Menengah Pertama" } })
 
     const majorRPL = await prisma.major.create({ data: { name: "Rekayasa Perangkat Lunak", code: "RPL" } })
     const majorTKJ = await prisma.major.create({ data: { name: "Teknik Komputer Jaringan", code: "TKJ" } })
     const majorAKL = await prisma.major.create({ data: { name: "Akuntansi Keuangan Lembaga", code: "AKL" } })
 
-    const academicYear = await prisma.academicYear.create({
+    const academicYear = await prisma.academicyear.create({
         data: {
             name: "2025/2026",
             isActive: true
@@ -193,7 +200,7 @@ async function main() {
         for (const maj of majors) {
             // Create Class Definition (e.g. "X RPL")
             const fullClassName = `${clsName} ${maj.code}`
-            const cls = await prisma.class.create({
+            const cls = await prismaClass.create({
                 data: {
                     name: fullClassName,
                     schoolLevelId: levelSMK.id,
@@ -221,7 +228,7 @@ async function main() {
     // SMP Classes (VII, VIII, IX - No Major)
     const smpClasses = ["VII", "VIII", "IX"]
     for (const clsName of smpClasses) {
-        const cls = await prisma.class.create({
+        const cls = await prismaClass.create({
             data: {
                 name: clsName,
                 schoolLevelId: levelSMP.id
@@ -243,7 +250,7 @@ async function main() {
     console.log('Created Classes and Rombels')
 
     // 6. Fee Definitions
-    const feeSPP = await prisma.feeDefinition.create({
+    const feeSPP = await prisma.feedefinition.create({
         data: {
             name: "SPP Bulanan",
             amount: 250000,
@@ -252,7 +259,7 @@ async function main() {
             type: "MONTHLY"
         }
     })
-    const feeGedung = await prisma.feeDefinition.create({
+    const feeGedung = await prisma.feedefinition.create({
         data: {
             name: "Uang Gedung",
             amount: 1500000,
@@ -360,7 +367,7 @@ async function main() {
         const qty = p.stock + 50 // Bought more than current stock initially
         const cost = p.price * 0.7 // 30% margin
 
-        const purchase = await prisma.purchaseTransaction.create({
+        const purchase = await prisma.purchasetransaction.create({
             data: {
                 supplierId: p.category === 'ATK' ? supplier1.id : supplier2.id,
                 totalAmount: qty * cost,
@@ -370,7 +377,7 @@ async function main() {
             }
         })
 
-        await prisma.purchaseDetail.create({
+        await prisma.purchasedetail.create({
             data: {
                 purchaseTransactionId: purchase.id,
                 productId: prod.id,
@@ -389,7 +396,7 @@ async function main() {
                 description: `Belanja stok ${p.name}`,
                 paymentMethod: "TRANSFER",
                 status: "SUCCESS",
-                purchaseTransaction: { connect: { id: purchase.id } }
+                purchasetransaction: { connect: { id: purchase.id } }
             }
         })
     }
@@ -416,7 +423,7 @@ async function main() {
             }
         })
 
-        await prisma.saleDetail.create({
+        await prisma.saledetail.create({
             data: {
                 saleId: sale.id,
                 productId: prodId,
@@ -446,7 +453,7 @@ async function main() {
     }
 
     // 9. BOS Funds
-    await prisma.bosFund.create({
+    await prisma.bosfund.create({
         data: {
             amount: 50000000,
             receivedDate: new Date(2025, 1, 15),

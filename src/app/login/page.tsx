@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { School } from "lucide-react"
+import Image from "next/image"
 
 const formSchema = z.object({
     username: z.string().min(2, {
@@ -52,7 +52,8 @@ export default function LoginPage() {
             setError("Username atau password salah")
             setIsLoading(false)
         } else {
-            router.push("/dashboard")
+            // Let the middleware handle redirection by going to root
+            router.push("/")
             router.refresh()
         }
     }
@@ -62,7 +63,13 @@ export default function LoginPage() {
             {/* Main Card - Clean Light Style */}
             <div className="z-10 w-[440px] px-11 py-11 bg-card shadow-xl border border-border sm:rounded-xl">
                 <div className="flex items-center gap-3 mb-6">
-                    <School className="h-8 w-8 text-primary" />
+                    <Image
+                        src="/logo.jpg"
+                        alt="School Logo"
+                        width={48}
+                        height={48}
+                        className="rounded-lg object-contain"
+                    />
                     <span className="font-bold text-xl text-foreground/80">Sistem Informasi Sekolah</span>
                 </div>
 
@@ -86,8 +93,9 @@ export default function LoginPage() {
                                             <FormControl>
                                                 <Input
                                                     placeholder="Username / Email"
+                                                    autoComplete="username"
                                                     {...field}
-                                                    className="bg-transparent border-t-0 border-x-0 border-b-2 border-border rounded-none focus-visible:ring-0 focus-visible:border-primary px-0 py-2 h-[40px] placeholder:text-muted-foreground/60 transition-colors"
+                                                    className="bg-background/50 border-t-0 border-x-0 border-b-2 border-border rounded-none focus-visible:ring-0 focus-visible:border-primary px-0 py-2 h-[40px] placeholder:text-muted-foreground/60 transition-colors"
                                                 />
                                             </FormControl>
                                             <FormMessage />
@@ -103,8 +111,9 @@ export default function LoginPage() {
                                                 <Input
                                                     type="password"
                                                     placeholder="Password"
+                                                    autoComplete="current-password"
                                                     {...field}
-                                                    className="bg-transparent border-t-0 border-x-0 border-b-2 border-border rounded-none focus-visible:ring-0 focus-visible:border-primary px-0 py-2 h-[40px] placeholder:text-muted-foreground/60 transition-colors"
+                                                    className="bg-background/50 border-t-0 border-x-0 border-b-2 border-border rounded-none focus-visible:ring-0 focus-visible:border-primary px-0 py-2 h-[40px] placeholder:text-muted-foreground/60 transition-colors"
                                                 />
                                             </FormControl>
                                             <FormMessage />

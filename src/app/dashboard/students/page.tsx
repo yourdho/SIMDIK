@@ -7,13 +7,15 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { getStudents, getRombels, getAcademicYears, getSemesters, getTeachers } from "./actions"
-import { StudentForm } from "./StudentForm"
+import { StudentForm } from "@/components/students/StudentForm"
 import { StudentFilters } from "./StudentFilters"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { StudentAvatar } from "@/components/students/StudentAvatar"
+import { StudentActions } from "@/components/students/StudentActions"
 import { Badge } from "@/components/ui/badge"
-import { MoreHorizontal } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { GraduationCap, Users } from "lucide-react"
+import Link from "next/link"
+import { Suspense } from "react"
 
 export default async function StudentsPage({
     searchParams
@@ -37,6 +39,8 @@ export default async function StudentsPage({
     const academicYearId = typeof params.academicYearId === 'string' ? params.academicYearId : (activeYear?.id || undefined)
     const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
     const page = typeof params.page === 'string' ? parseInt(params.page) : 1
+    const pageSizeParam = typeof params.pageSize === 'string' ? params.pageSize : '10'
+    const pageSize = pageSizeParam === 'all' ? 10000 : parseInt(pageSizeParam)
 
     const { students, pagination } = await getStudents({
         search,
@@ -44,121 +48,226 @@ export default async function StudentsPage({
         semesterId,
         academicYearId,
         teacherId,
-        page
+        page,
+        pageSize
     })
 
     return (
-        <div className="space-y-8 max-w-[1600px] mx-auto">
+        <div className="space-y-8 max-w-[1600px] mx-auto pb-10">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Daftar Siswa</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Total {pagination.total} siswa ditemukan dalam sistem
+                    <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                            <Users className="h-5 w-5 text-primary" />
+                        </div>
+                        Daftar Siswa
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-2 flex items-center gap-2">
+                        <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                        Total <span className="font-bold text-foreground">{pagination.total}</span> siswa terdaftar aktif
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    {/* Date Picker Placeholder to match image layout */}
-                    <div className="hidden sm:flex items-center bg-white border border-primary/10 rounded-full px-4 py-2 text-sm shadow-sm gap-2">
-                        <span className="text-muted-foreground">01/01/2026</span>
-                        <span className="text-muted-foreground">-</span>
-                        <span className="text-muted-foreground">19/01/2026</span>
-                    </div>
                     <StudentForm rombels={rombels} academicYears={academicYears} />
                 </div>
             </div>
 
             {/* Filter Section Container */}
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-primary/5">
-                <StudentFilters
-                    rombels={rombels}
-                    semesters={semesters}
-                    academicYears={academicYears}
-                    teachers={teachers}
-                />
+            <div className="bg-white p-5 rounded-2xl shadow-md border border-border/40">
+                <Suspense fallback={<div className="h-11 w-full bg-muted animate-pulse rounded-2xl" />}>
+                    <StudentFilters
+                        rombels={rombels}
+                        semesters={semesters}
+                        academicYears={academicYears}
+                        teachers={teachers}
+                    />
+                </Suspense>
             </div>
 
             {/* Table Section */}
-            <div className="bg-white rounded-3xl shadow-sm border border-primary/5 overflow-hidden">
-                <Table>
-                    <TableHeader className="bg-muted/30">
-                        <TableRow className="hover:bg-transparent border-none">
-                            <TableHead className="w-[100px] py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">ID / NIS</TableHead>
-                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Nama</TableHead>
-                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Rombel</TableHead>
-                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Wali Kelas</TableHead>
-                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Status</TableHead>
-                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Aksi</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {students.map((student: any) => (
-                            <TableRow key={student.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
-                                <TableCell className="py-4 px-6 font-mono text-xs text-muted-foreground">
-                                    {student.nis}
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <div className="flex flex-col">
-                                        <span className="font-semibold text-foreground group-hover:text-primary transition-colors">{student.name}</span>
-                                        <span className="text-[10px] text-muted-foreground">{student.nis}</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <Badge variant="secondary" className="rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-none px-3 font-medium">
-                                        {student.rombel.name} - {student.rombel.semester.name}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell className="py-4 px-6 text-sm text-foreground/80">
-                                    {student.rombel.homeroomTeacher?.name || "-"}
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <Badge className="rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-none px-3 font-medium">
-                                        Aktif
-                                    </Badge>
-                                </TableCell>
-                                <TableCell className="py-4 px-6 text-right">
-                                    <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary/10 hover:text-primary">
-                                        <MoreHorizontal size={18} />
-                                    </Button>
-                                </TableCell>
+            {/* Table Section */}
+            <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden">
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
+                            <TableRow className="hover:bg-transparent border-none">
+                                <TableHead className="w-[60px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">No</TableHead>
+                                <TableHead className="w-[120px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">ID / NIS</TableHead>
+                                <TableHead className="min-w-[250px] py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Profil Siswa</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Kelas & Rombel</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">
+                                    <span className="flex items-center gap-2">
+                                        <GraduationCap className="h-3.5 w-3.5 text-primary-foreground/70" />
+                                        Wali Kelas
+                                    </span>
+                                </TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Status</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Aksi</TableHead>
                             </TableRow>
-                        ))}
-                        {students.length === 0 && (
-                            <TableRow>
-                                <TableCell colSpan={6} className="text-center py-20 text-muted-foreground">
-                                    Data siswa tidak ditemukan.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody>
+                            {students.map((student: any, index: number) => (
+                                <TableRow key={student.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
+                                    <TableCell className="py-4 px-6 font-bold text-muted-foreground/60 text-xs">
+                                        {(pagination.page - 1) * pagination.pageSize + index + 1}
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6 font-mono text-xs text-muted-foreground font-bold">
+                                        <span className="bg-muted/50 px-2 py-1 rounded-md border border-primary/10">{student.nis}</span>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <StudentAvatar name={student.name} nis={student.nis} src={student.photo} />
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <div className="flex flex-col gap-1">
+                                            <Badge variant="secondary" className="w-fit rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-100/50 px-2.5 py-1 text-[11px] font-black shadow-sm">
+                                                {student.rombel?.name || "Tanpa Rombel"}
+                                            </Badge>
+                                            <span className="text-[10px] text-muted-foreground font-bold px-1 uppercase tracking-tighter">
+                                                {student.rombel?.semester?.name || "-"}
+                                            </span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <div className="flex items-center gap-3">
+                                            <div className="h-8 w-8 rounded-xl bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-500 border border-slate-200 shadow-sm">
+                                                {student.rombel?.homeroomTeacher?.name?.split(" ").map((n: any) => n[0]).join("").substring(0, 2) || "-"}
+                                            </div>
+                                            <span className="text-sm font-bold text-foreground/80">
+                                                {student.rombel?.homeroomTeacher?.name || "-"}
+                                            </span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <Badge className="rounded-full bg-emerald-500/10 text-emerald-600 border-none px-3 py-1 font-black text-[10px] uppercase tracking-wider">
+                                            Aktif
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6 text-right">
+                                        <div className="flex justify-end">
+                                            <StudentActions
+                                                student={student}
+                                                rombels={rombels}
+                                                academicYears={academicYears}
+                                            />
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                            {students.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={6} className="text-center py-32">
+                                        <div className="flex flex-col items-center gap-3">
+                                            <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
+                                                <Users className="h-8 w-8 text-muted-foreground/50" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <p className="text-lg font-bold text-foreground">Data siswa tidak ditemukan</p>
+                                                <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                                                    Coba sesuaikan filter atau cari dengan kata kunci lain untuk menemukan siswa yang Anda cari.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
 
                 {/* Pagination */}
-                <div className="flex items-center justify-between px-6 py-6 border-t border-primary/5 bg-muted/10">
-                    <div className="text-sm text-muted-foreground font-medium">
-                        Menampilkan <span className="text-foreground">{(pagination.page - 1) * pagination.pageSize + 1}</span> sampai <span className="text-foreground">{Math.min(pagination.page * pagination.pageSize, pagination.total)}</span> dari <span className="text-foreground">{pagination.total}</span> data
+                <div className="flex flex-col md:flex-row items-center justify-between px-8 py-6 border-t border-primary/5 bg-muted/20 gap-4">
+                    <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
+                        Menampilkan <span className="text-foreground font-bold">{(pagination.page - 1) * pagination.pageSize + 1} - {Math.min(pagination.page * pagination.pageSize, pagination.total)}</span> dari <span className="text-primary font-bold">{pagination.total}</span> data
                     </div>
-                    <div className="flex items-center gap-2">
+
+                    <div className="flex items-center gap-1.5">
+                        {/* First Page */}
                         <Button
                             variant="outline"
-                            size="sm"
-                            className="rounded-full px-4 border-primary/10 shadow-sm"
+                            size="icon"
+                            className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5"
                             disabled={pagination.page <= 1}
                             asChild
                         >
-                            <Link href={`?page=${pagination.page - 1}`}>Sebelumnya</Link>
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: '1' }).toString()}`}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>
+                            </Link>
                         </Button>
-                        <div className="flex items-center px-4 h-9 bg-white border border-primary/10 rounded-full text-sm font-bold text-primary shadow-sm">
-                            {pagination.page}
-                        </div>
+
+                        {/* Prev Page */}
                         <Button
                             variant="outline"
-                            size="sm"
-                            className="rounded-full px-4 border-primary/10 shadow-sm"
+                            size="icon"
+                            className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5"
+                            disabled={pagination.page <= 1}
+                            asChild
+                        >
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (pagination.page - 1).toString() }).toString()}`}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                            </Link>
+                        </Button>
+
+                        {/* Page Numbers */}
+                        <div className="flex items-center gap-1.5 mx-1">
+                            {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                                // Show pages around current page
+                                let pageNum = pagination.page;
+                                if (pagination.page <= 3) pageNum = i + 1;
+                                else if (pagination.page >= pagination.totalPages - 2) pageNum = pagination.totalPages - 4 + i;
+                                else pageNum = pagination.page - 2 + i;
+
+                                if (pageNum < 1 || pageNum > pagination.totalPages) return null;
+
+                                const isActive = pagination.page === pageNum;
+
+                                return (
+                                    <Button
+                                        key={pageNum}
+                                        variant={isActive ? "default" : "outline"}
+                                        size="icon"
+                                        className={`h-9 w-9 rounded-xl font-bold shadow-sm transition-all duration-200 ${isActive
+                                            ? "bg-primary text-primary-foreground shadow-primary/20 scale-110 z-10"
+                                            : "border-primary/10 bg-background hover:bg-primary/5"
+                                            }`}
+                                        asChild={!isActive}
+                                    >
+                                        {isActive ? (
+                                            <span>{pageNum}</span>
+                                        ) : (
+                                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pageNum.toString() }).toString()}`}>
+                                                {pageNum}
+                                            </Link>
+                                        )}
+                                    </Button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Next Page */}
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5"
                             disabled={pagination.page >= pagination.totalPages}
                             asChild
                         >
-                            <Link href={`?page=${pagination.page + 1}`}>Selanjutnya</Link>
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (pagination.page + 1).toString() }).toString()}`}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                            </Link>
+                        </Button>
+
+                        {/* Last Page */}
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5"
+                            disabled={pagination.page >= pagination.totalPages}
+                            asChild
+                        >
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pagination.totalPages.toString() }).toString()}`}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 17 5-5-5-5" /><path d="m6 17 5-5-5-5" /></svg>
+                            </Link>
                         </Button>
                     </div>
                 </div>

@@ -73,18 +73,18 @@ export default async function DashboardPage() {
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {stats.map((stat, i) => (
-                    <Card key={i} className="border-none shadow-sm rounded-3xl overflow-hidden card-hover transition-all duration-300 hover:shadow-md">
+                    <Card key={i} className="border-none shadow-sm rounded-2xl overflow-hidden card-hover transition-all duration-300 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
-                                <div className={`p-3 rounded-2xl ${stat.bg} ${stat.color}`}>
+                                <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
                                     <stat.icon size={24} />
                                 </div>
                                 {stat.trend === 'up' ? (
-                                    <div className="flex items-center gap-0.5 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">
+                                    <div className="flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">
                                         <ArrowUpRight size={12} /> Naik
                                     </div>
                                 ) : (
-                                    <div className="flex items-center gap-0.5 px-2 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100">
+                                    <div className="flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100">
                                         <ArrowDownRight size={12} /> Turun
                                     </div>
                                 )}
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
 
             {/* Chart Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <Card className="lg:col-span-2 border-none shadow-sm rounded-3xl p-6 bg-white min-h-[400px]">
+                <Card className="lg:col-span-2 border-none shadow-sm rounded-2xl p-6 bg-white min-h-[400px]">
                     <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
                         <div>
                             <h3 className="text-xl font-bold flex items-center gap-2">
@@ -124,7 +124,7 @@ export default async function DashboardPage() {
                 </Card>
 
                 {/* Right Side Info (Optional / Placeholder updated) */}
-                <Card className="border-none shadow-sm rounded-3xl p-6 bg-gradient-to-br from-indigo-900 to-indigo-950 text-white overflow-hidden relative">
+                <Card className="border-none shadow-sm rounded-2xl p-6 bg-gradient-to-br from-indigo-900 to-indigo-950 text-white overflow-hidden relative">
                     <div className="absolute top-0 right-0 p-8 text-white/5">
                         <Wallet size={150} />
                     </div>
