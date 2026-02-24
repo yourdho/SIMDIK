@@ -202,7 +202,7 @@ model rombel {
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
   Renamedclass      Class            @relation(fields: [classId], references: [id], map: "Rombel_classId_fkey")
-  user              user?            @relation(fields: [homeroomTeacherId], references: [id], map: "Rombel_homeroomTeacherId_fkey")
+  homeroomTeacher   teacher?         @relation(fields: [homeroomTeacherId], references: [id], map: "Rombel_homeroomTeacherId_fkey")
   major             major?           @relation(fields: [majorId], references: [id], map: "Rombel_majorId_fkey")
   semester          semester         @relation(fields: [semesterId], references: [id], map: "Rombel_semesterId_fkey")
   schedule          schedule[]
@@ -259,7 +259,7 @@ model schedule {
   lessonattendance lessonattendance[]
   rombel           rombel             @relation(fields: [rombelId], references: [id], map: "Schedule_rombelId_fkey")
   subject          subject            @relation(fields: [subjectId], references: [id], map: "Schedule_subjectId_fkey")
-  user             user?              @relation(fields: [teacherId], references: [id], map: "Schedule_teacherId_fkey")
+  teacher          teacher?           @relation(fields: [teacherId], references: [id], map: "Schedule_teacherId_fkey")
 
   @@index([rombelId], map: "Schedule_rombelId_fkey")
   @@index([subjectId], map: "Schedule_subjectId_fkey")
@@ -413,18 +413,31 @@ model transaction {
   @@index([studentId], map: "Transaction_studentId_fkey")
 }
 
-model user {
+model teacher {
   id        String     @id @default(cuid())
-  username  String     @unique(map: "User_username_key")
-  password  String
-  roleId    String
+  userId    String?    @unique(map: "Teacher_userId_key")
   name      String
+  nip       String?    @unique(map: "Teacher_nip_key")
+  phone     String?
+  address   String?
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   rombel    rombel[]
   schedule  schedule[]
+  user      user?      @relation(fields: [userId], references: [id], map: "Teacher_userId_fkey")
+}
+
+model user {
+  id        String   @id @default(cuid())
+  username  String   @unique(map: "User_username_key")
+  password  String
+  roleId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role      role     @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
   student   student?
-  role      role       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
+  teacher   teacher?
 
   @@index([roleId], map: "User_roleId_fkey")
 }

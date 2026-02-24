@@ -6,9 +6,9 @@ import { revalidatePath } from "next/cache"
 import { BosFundSchema } from "@/lib/schemas"
 
 export async function getBosFunds() {
-    return await prisma.bosFund.findMany({
+    return await prisma.bosfund.findMany({
         include: {
-            academicYear: true
+            academicyear: true
         },
         orderBy: { receivedDate: 'desc' }
     })
@@ -18,7 +18,7 @@ export async function createBosFund(data: z.infer<typeof BosFundSchema>) {
     try {
         const result = await prisma.$transaction(async (tx) => {
             // 1. Create BosFund record
-            const bosFund = await tx.bosFund.create({
+            const bosFund = await tx.bosfund.create({
                 data: {
                     amount: data.amount,
                     receivedDate: data.receivedDate,

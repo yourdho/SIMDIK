@@ -126,7 +126,7 @@ export async function getRombels() {
         include: {
             Renamedclass: true,
             semester: { include: { academicyear: true } },
-            user: true,
+            homeroomTeacher: true,
             major: true
         },
         orderBy: { createdAt: 'desc' }
@@ -140,12 +140,7 @@ export async function createRombel(data: z.infer<typeof RombelSchema>) {
 }
 
 export async function getTeachers() {
-    const staffRoles = await prisma.role.findMany({
-        where: { name: { in: ['STAFF', 'OPERATOR', 'ADMIN'] } }
-    })
-    const roleIds = staffRoles.map(r => r.id)
-    return await prisma.user.findMany({
-        where: { roleId: { in: roleIds } },
+    return await prisma.teacher.findMany({
         orderBy: { name: 'asc' }
     })
 }

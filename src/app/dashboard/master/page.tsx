@@ -121,7 +121,7 @@ export default async function MasterDataPage() {
                                                 <TableCell className="py-4 px-6 text-sm">
                                                     <div className="flex items-center gap-2">
                                                         <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-[10px]">
-                                                            {r.homeroomTeacher?.name?.split(' ').map(n => n[0]).join('') || '-'}
+                                                            {r.homeroomTeacher?.name?.split(' ').map((n: string) => n[0]).join('') || '-'}
                                                         </div>
                                                         {r.homeroomTeacher?.name || <span className="text-muted-foreground italic text-xs">Belum diatur</span>}
                                                     </div>
@@ -272,7 +272,7 @@ export default async function MasterDataPage() {
                                 {semesters.map((s) => (
                                     <TableRow key={s.id} className="group hover:bg-muted/20 border-primary/5">
                                         <TableCell className="py-4 px-6 font-bold text-foreground">{s.name}</TableCell>
-                                        <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicYear.name}</TableCell>
+                                        <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicyear.name}</TableCell>
                                         <TableCell className="py-4 px-6 text-right">
                                             {s.isActive ?
                                                 <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :

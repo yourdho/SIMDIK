@@ -141,7 +141,7 @@ export default async function SettingsPage() {
                                     {semesters.map((s) => (
                                         <TableRow key={s.id} className="group hover:bg-muted/20 border-primary/5">
                                             <TableCell className="py-4 px-6 font-bold text-foreground">{s.name}</TableCell>
-                                            <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicYear.name}</TableCell>
+                                            <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicyear.name}</TableCell>
                                             <TableCell className="py-4 px-6 text-center">
                                                 {s.isActive ?
                                                     <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :

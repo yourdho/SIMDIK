@@ -36,31 +36,23 @@ function getRandomInt(min: number, max: number) {
 
 async function cleanDatabase() {
     console.log('Cleaning database...')
-    // Order matters due to foreign keys
-    await prisma.transaction.deleteMany()
-    await prisma.purchasedetail.deleteMany()
-    await prisma.purchasetransaction.deleteMany()
-    await prisma.saledetail.deleteMany()
-    await prisma.sale.deleteMany()
-    await prisma.bill.deleteMany()
-    await prisma.attendance.deleteMany()
-    await prisma.lessonattendance.deleteMany()
-    await prisma.studenthistory.deleteMany()
-    await prisma.student.deleteMany()
-    await prisma.schedule.deleteMany()
-    await prisma.rombel.deleteMany()
-    await prismaClass.deleteMany()
-    await prisma.semester.deleteMany()
-    await prisma.feedefinition.deleteMany()
-    await prisma.bosfund.deleteMany()
-    await prisma.academicyear.deleteMany()
-    await prisma.schoollevel.deleteMany()
-    await prisma.major.deleteMany() // Jurusan
-    await prisma.product.deleteMany()
-    await prisma.supplier.deleteMany()
-    await prisma.user.deleteMany()
-    await prisma.role.deleteMany()
-    await prisma.schoolprofile.deleteMany()
+    const models = [
+        'transaction', 'purchasedetail', 'purchasetransaction', 'saledetail', 'sale',
+        'bill', 'attendance', 'lessonattendance', 'studenthistory', 'student',
+        'schedule', 'rombel', 'class', 'semester', 'feedefinition', 'bosfund',
+        'academicyear', 'schoollevel', 'major', 'product', 'supplier', 'teacher',
+        'user', 'role', 'schoolprofile'
+    ]
+
+    for (const model of models) {
+        try {
+            // @ts-ignore
+            const m = prisma[model] || (model === 'class' ? prismaClass : null)
+            if (m) await m.deleteMany()
+        } catch (e) {
+            // console.log(`Skipping ${model} deletion...`)
+        }
+    }
     console.log('Database cleaned.')
 }
 
@@ -148,11 +140,31 @@ async function main() {
 
     // Teachers (GURU)
     const teacherNames = [
-        "Pak Guru A", "Bu Guru B", "Pak Guru C", "Bu Guru D",
-        "Pak Guru E", "Bu Guru F", "Pak Guru G", "Bu Guru H"
+        "Dian Nurhamdani, S.Pd",
+        "Cecep Herlan, S.Pd",
+        "Tresna Anisya Amelia, SE",
+        "M. Arkan Assidik, MT",
+        "Neng Desy Lestary, S.Pd",
+        "Tanti Nurkomalasari, S.Pd.",
+        "Dini Puspita, S.Pd",
+        "Yoga Yudistira, S.Pd",
+        "Deri Sundara, S.Pd",
+        "Yayu Sriwahyuni, S.P.",
+        "Neng Ajeng Tiardini, S.Pd.",
+        "Siti Laras Maemunah, S.Pd.",
+        "Dede Jaenudin, S.Pd.I",
+        "Fahmi Al-Kalam",
+        "Ranran Rahayu, A.md.",
+        "Risna Dwi Anggraeni, S.Pd.",
+        "Mega Aprilianti, ST.",
+        "Ine Purwanti",
+        "Taufik Dwi SR, S.Pd.",
+        "Yola Yuliyanti, S.Pd.",
+        "Ibnu Kholdun"
     ]
     const teacherIds: string[] = []
     for (let i = 0; i < teacherNames.length; i++) {
+        // Create User Account for Teacher
         const user = await prisma.user.create({
             data: {
                 username: `guru${i + 1}`,
@@ -161,7 +173,16 @@ async function main() {
                 roleId: roleMap['GURU']
             }
         })
-        teacherIds.push(user.id)
+
+        // Create Teacher Data linked to User
+        const teacher = await prisma.teacher.create({
+            data: {
+                name: teacherNames[i],
+                userId: user.id,
+                nip: `198${getRandomInt(0, 9)}0${getRandomInt(1, 9)}${getRandomInt(10, 28)}${getRandomInt(1000, 9999)}`
+            }
+        })
+        teacherIds.push(teacher.id)
     }
     console.log('Created Users for all Roles')
 

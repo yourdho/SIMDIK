@@ -120,7 +120,7 @@ export default async function CashPage() {
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="py-4 px-6 text-muted-foreground">
-                                        {bos.academicYear.name}
+                                        {bos.academicyear.name}
                                     </TableCell>
                                     <TableCell className="py-4 px-6 text-right font-black text-emerald-600">
                                         Rp {bos.amount.toLocaleString("id-ID")}

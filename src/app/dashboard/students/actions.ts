@@ -113,7 +113,7 @@ export async function getStudents({
                     include: {
                         Renamedclass: true,
                         semester: true,
-                        user: true
+                        homeroomTeacher: true
                     }
                 },
                 academicyear: true
@@ -141,7 +141,7 @@ export async function getStudents({
         rombel: s.rombel ? {
             ...s.rombel,
             class: s.rombel.Renamedclass,
-            homeroomTeacher: s.rombel.user
+            homeroomTeacher: s.rombel.homeroomTeacher
         } : null
     }))
 
@@ -161,14 +161,14 @@ export async function getRombels() {
         include: {
             Renamedclass: true,
             semester: true,
-            user: true
+            homeroomTeacher: true
         }
     })
 
     return rombels.map((r: any) => ({
         ...r,
         class: r.Renamedclass,
-        homeroomTeacher: r.user
+        homeroomTeacher: r.homeroomTeacher
     }))
 }
 
@@ -262,22 +262,8 @@ export async function createStudent(data: z.infer<typeof StudentSchema>) {
 }
 
 export async function getTeachers() {
-    const roles = await prisma.role.findMany({
-        where: {
-            name: {
-                in: ['STAFF', 'OPERATOR', 'ADMIN']
-            }
-        }
-    })
-
-    const roleIds = roles.map(r => r.id)
-
-    return await prisma.user.findMany({
-        where: {
-            roleId: {
-                in: roleIds
-            }
-        },
+    return await prisma.teacher.findMany({
+        orderBy: { name: 'asc' }
     })
 }
 
@@ -430,7 +416,7 @@ export async function getStudentById(id: string) {
                     include: {
                         Renamedclass: true,
                         semester: true,
-                        user: true
+                        homeroomTeacher: true
                     }
                 },
                 user: {
@@ -454,7 +440,7 @@ export async function getStudentById(id: string) {
             rombel: (student as any).rombel ? {
                 ...(student as any).rombel,
                 class: (student as any).rombel.Renamedclass,
-                homeroomTeacher: (student as any).rombel.user
+                homeroomTeacher: (student as any).rombel.homeroomTeacher
             } : null,
             bills: (student as any).bill, // Schema has 'bill' relation, but type might expect 'bills'
             transactions: null // (student as any).transaction // Schema has 'transaction' relation but mapping might be tricky if not included
