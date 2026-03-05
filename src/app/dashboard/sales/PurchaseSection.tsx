@@ -15,15 +15,23 @@ interface PurchaseSectionProps {
 
 export function PurchaseSection({ products, suppliers, purchases }: PurchaseSectionProps) {
     const [isCreating, setIsCreating] = useState(false)
+    const [editingPurchase, setEditingPurchase] = useState<any>(null)
+
+    const handleFormClose = () => {
+        setIsCreating(false)
+        setEditingPurchase(null)
+    }
+
+    const showForm = isCreating || !!editingPurchase
 
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-xl font-bold flex items-center gap-2">
-                        {isCreating ? (
+                        {showForm ? (
                             <>
-                                <Truck className="text-primary" /> Input Stok Masuk
+                                <Truck className="text-primary" /> {editingPurchase ? "Edit Data Pembelian" : "Input Stok Masuk"}
                             </>
                         ) : (
                             <>
@@ -32,24 +40,24 @@ export function PurchaseSection({ products, suppliers, purchases }: PurchaseSect
                         )}
                     </h2>
                     <p className="text-sm text-muted-foreground mt-1">
-                        {isCreating
-                            ? "Formulir transaksi pembelian barang dari supplier"
+                        {showForm
+                            ? (editingPurchase ? "Ubah data detail transaksi pembelian barang" : "Formulir transaksi pembelian barang dari supplier")
                             : "Daftar riwayat transaksi pembelian dan status hutang supplier"}
                     </p>
                 </div>
                 <div>
-                    {isCreating ? (
+                    {showForm ? (
                         <Button
                             variant="outline"
-                            onClick={() => setIsCreating(false)}
-                            className="gap-2"
+                            onClick={handleFormClose}
+                            className="gap-2 rounded-xl border-primary/20 text-primary hover:bg-primary/5"
                         >
-                            <ArrowLeft size={16} /> Kembali
+                            <ArrowLeft size={16} /> Kembali ke Riwayat
                         </Button>
                     ) : (
                         <Button
                             onClick={() => setIsCreating(true)}
-                            className="gap-2 bg-primary hover:bg-primary/90"
+                            className="gap-2 bg-primary hover:bg-primary/90 rounded-xl px-6 shadow-md shadow-primary/20"
                         >
                             <Plus size={16} /> Transaksi Baru
                         </Button>
@@ -58,14 +66,25 @@ export function PurchaseSection({ products, suppliers, purchases }: PurchaseSect
             </div>
 
             <div className="mt-6">
-                {isCreating ? (
+                {showForm ? (
                     <div className="animate-in slide-in-from-right-4 duration-300">
-                        <PurchaseForm products={products} suppliers={suppliers} />
+                        <PurchaseForm 
+                            products={products} 
+                            suppliers={suppliers} 
+                            purchase={editingPurchase}
+                            onSuccess={handleFormClose}
+                            onCancel={handleFormClose}
+                        />
                     </div>
                 ) : (
                     <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white animate-in slide-in-from-left-4 duration-300">
                         <div className="p-0">
-                            <PurchaseHistoryTable purchases={purchases} />
+                            <PurchaseHistoryTable 
+                                purchases={purchases} 
+                                products={products} 
+                                suppliers={suppliers} 
+                                onEdit={(p) => setEditingPurchase(p)}
+                            />
                         </div>
                     </Card>
                 )}

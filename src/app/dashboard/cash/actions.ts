@@ -5,13 +5,24 @@ import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { BosFundSchema } from "@/lib/schemas"
 
-export async function getBosFunds() {
-    return await prisma.bosfund.findMany({
+export async function getBosFunds(filters: { month?: number, year?: number, period?: string } = {}) {
+    const where: any = {}
+    
+    if (filters.year) {
+        where.academicyear = { name: { contains: filters.year.toString() } }
+    }
+
+    const data = await prisma.bosfund.findMany({
+        where,
         include: {
             academicyear: true
         },
         orderBy: { receivedDate: 'desc' }
     })
+    return data.map(b => ({
+        ...b,
+        academicYear: b.academicyear
+    }))
 }
 
 export async function createBosFund(data: z.infer<typeof BosFundSchema>) {
@@ -34,7 +45,7 @@ export async function createBosFund(data: z.infer<typeof BosFundSchema>) {
                     amount: data.amount,
                     type: "IN",
                     category: "BOS",
-                    description: `Dana BOS ${data.stage} TA ${data.academicYearId}`, // TA name would be better but ID is what we have here
+                    description: `Dana BOS ${data.stage} TA ${data.academicYearId}`,
                     paymentMethod: "TRANSFER",
                     status: "SUCCESS"
                 }
@@ -52,10 +63,41 @@ export async function createBosFund(data: z.infer<typeof BosFundSchema>) {
     }
 }
 
-export async function getCashSummary() {
-    const transactions = await prisma.transaction.findMany({
-        where: { status: "SUCCESS" }
-    })
+export async function getCashSummary(filters: { month?: number, year?: number, period?: string } = {}) {
+    const where: any = { status: "SUCCESS" }
+
+    if (filters.period && filters.period !== 'all' && filters.period !== 'custom') {
+        const now = new Date()
+        let sDate = new Date()
+        let eDate = new Date()
+
+        if (filters.period === 'today') {
+            sDate = new Date(now.setHours(0, 0, 0, 0))
+            eDate = new Date(now.setHours(23, 59, 59, 999))
+        } else if (filters.period === 'this_week') {
+            const first = now.getDate() - now.getDay()
+            sDate = new Date(now.setDate(first))
+            sDate.setHours(0, 0, 0, 0)
+            eDate = new Date(now.setDate(first + 6))
+            eDate.setHours(23, 59, 59, 999)
+        } else if (filters.period === 'this_month') {
+            sDate = new Date(now.getFullYear(), now.getMonth(), 1)
+            eDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
+        } else if (filters.period === 'this_year') {
+            sDate = new Date(now.getFullYear(), 0, 1)
+            eDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59)
+        }
+
+        where.date = { gte: sDate, lte: eDate }
+    } else if (filters.month || filters.year) {
+        const targetYear = filters.year || new Date().getFullYear()
+        const sDate = filters.month ? new Date(targetYear, filters.month - 1, 1) : new Date(targetYear, 0, 1)
+        const eDate = filters.month ? new Date(targetYear, filters.month, 0, 23, 59, 59) : new Date(targetYear, 11, 31, 23, 59, 59)
+        
+        where.date = { gte: sDate, lte: eDate }
+    }
+
+    const transactions = await prisma.transaction.findMany({ where })
 
     const totalIn = transactions
         .filter(t => t.type === "IN")

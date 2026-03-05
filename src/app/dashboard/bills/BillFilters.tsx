@@ -7,13 +7,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
 
 interface BillFiltersProps {
-    classes: any[]
+    rombels: any[]
     semesters: any[]
-    academicYears: any[]
+    teachers: any[]
     isStudent?: boolean
 }
 
-export function BillFilters({ classes, semesters, academicYears, isStudent }: BillFiltersProps) {
+export function BillFilters({ rombels, semesters, teachers, isStudent }: BillFiltersProps) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -25,34 +25,36 @@ export function BillFilters({ classes, semesters, academicYears, isStudent }: Bi
     useEffect(() => {
         const handler = setTimeout(() => {
             if (searchTerm !== initialSearch) {
-                updateUrl("search", searchTerm)
+                updateUrl({ search: searchTerm })
             }
         }, 500)
         return () => clearTimeout(handler)
     }, [searchTerm, initialSearch])
 
-    const updateUrl = (key: string, value: string) => {
+    const updateUrl = (updates: Record<string, string>) => {
         const params = new URLSearchParams(searchParams.toString())
-        if (value && value !== 'all') {
-            params.set(key, value)
-        } else {
-            params.delete(key)
-        }
+        Object.entries(updates).forEach(([key, value]) => {
+            if (value && value !== 'all') {
+                params.set(key, value)
+            } else {
+                params.delete(key)
+            }
+        })
         params.set("page", "1")
         router.push(`${pathname}?${params.toString()}`)
     }
 
     return (
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-primary/5">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div className="bg-white p-5 rounded-2xl shadow-md border border-border/40">
+            <div className="flex flex-col lg:flex-row items-end gap-4 w-full">
                 {/* Search */}
-                <div className={isStudent ? "md:col-span-12 space-y-1.5" : "md:col-span-4 space-y-1.5"}>
+                <div className="w-full lg:flex-1 space-y-1.5">
                     <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Cari Tagihan</label>
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             placeholder="Cari nama siswa, NIS, atau judul..."
-                            className="pl-10 h-10 rounded-xl border-primary/10 bg-white shadow-sm"
+                            className="pl-10 h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none focus-visible:ring-primary/20"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -60,84 +62,102 @@ export function BillFilters({ classes, semesters, academicYears, isStudent }: Bi
                 </div>
 
                 {!isStudent && (
-                    <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row items-end gap-3 w-full lg:w-auto">
                         {/* Status */}
-                        <div className="md:col-span-2 space-y-1.5">
+                        <div className="space-y-1.5 w-full lg:w-auto">
                             <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Status</label>
                             <Select
                                 value={searchParams.get("status") || "all"}
-                                onValueChange={(v) => updateUrl("status", v)}
+                                onValueChange={(v) => updateUrl({ status: v })}
                             >
-                                <SelectTrigger className="w-full h-10 rounded-xl border-primary/10 bg-white shadow-sm text-xs">
-                                    <SelectValue placeholder="Status" />
+                                <SelectTrigger className="w-full lg:w-[130px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
+                                    <SelectValue placeholder="Semua Status" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua</SelectItem>
+                                <SelectContent className="rounded-xl shadow-xl">
+                                    <SelectItem value="all">Semua Status</SelectItem>
                                     <SelectItem value="PAID">Lunas</SelectItem>
                                     <SelectItem value="UNPAID">Belum Lunas</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        {/* Academic Year */}
-                        <div className="md:col-span-2 space-y-1.5">
-                            <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Tahun Ajaran</label>
-                            <Select
-                                value={searchParams.get("academicYearId") || "all"}
-                                onValueChange={(v) => updateUrl("academicYearId", v)}
-                            >
-                                <SelectTrigger className="w-full h-10 rounded-xl border-primary/10 bg-white shadow-sm text-xs">
-                                    <SelectValue placeholder="Tahun Ajaran" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua</SelectItem>
-                                    {academicYears.map((ay) => (
-                                        <SelectItem key={ay.id} value={ay.id}>{ay.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
                         {/* Semester */}
-                        <div className="md:col-span-2 space-y-1.5">
+                        <div className="space-y-1.5 w-full lg:w-auto">
                             <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Semester</label>
                             <Select
                                 value={searchParams.get("semesterId") || "all"}
-                                onValueChange={(v) => updateUrl("semesterId", v)}
+                                onValueChange={(v) => updateUrl({ semesterId: v })}
                             >
-                                <SelectTrigger className="w-full h-10 rounded-xl border-primary/10 bg-white shadow-sm text-xs">
-                                    <SelectValue placeholder="Semester" />
+                                <SelectTrigger className="w-full lg:w-[140px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
+                                    <SelectValue placeholder="Semua Semester" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua</SelectItem>
+                                <SelectContent className="rounded-xl shadow-xl">
+                                    <SelectItem value="all">Semua Semester</SelectItem>
                                     {semesters.map((s) => (
-                                        <SelectItem key={s.id} value={s.id}>
-                                            {s.name} {s.academicYear ? `(${s.academicYear.name})` : ''}
-                                        </SelectItem>
+                                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        {/* Class */}
-                        <div className="md:col-span-2 space-y-1.5">
-                            <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Kelas</label>
+                        {/* Rombel */}
+                        <div className="space-y-1.5 w-full lg:w-auto">
+                            <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Rombel</label>
                             <Select
-                                value={searchParams.get("classId") || "all"}
-                                onValueChange={(v) => updateUrl("classId", v)}
+                                value={searchParams.get("rombelId") || "all"}
+                                onValueChange={(v) => updateUrl({ rombelId: v })}
                             >
-                                <SelectTrigger className="w-full h-10 rounded-xl border-primary/10 bg-white shadow-sm text-xs">
-                                    <SelectValue placeholder="Kelas" />
+                                <SelectTrigger className="w-full lg:w-[160px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
+                                    <SelectValue placeholder="Semua Rombel" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua</SelectItem>
-                                    {classes.map((c) => (
-                                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                <SelectContent className="rounded-xl shadow-xl">
+                                    <SelectItem value="all">Semua Rombel</SelectItem>
+                                    {rombels.map((r) => (
+                                        <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
-                    </>
+
+                        {/* Wali Kelas */}
+                        <div className="space-y-1.5 w-full lg:w-auto">
+                            <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Wali Kelas</label>
+                            <Select
+                                value={searchParams.get("teacherId") || "all"}
+                                onValueChange={(v) => updateUrl({ teacherId: v })}
+                            >
+                                <SelectTrigger className="w-full lg:w-[160px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
+                                    <SelectValue placeholder="Semua Wali" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl shadow-xl">
+                                    <SelectItem value="all">Semua Wali</SelectItem>
+                                    {teachers.map((t) => (
+                                        <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        {/* Pagination Size */}
+                        <div className="space-y-1.5 w-full lg:w-auto">
+                            <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Tampilkan</label>
+                            <Select
+                                value={searchParams.get("pageSize") || "10"}
+                                onValueChange={(v) => updateUrl({ pageSize: v })}
+                            >
+                                <SelectTrigger className="w-full lg:w-[120px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none text-xs font-medium">
+                                    <SelectValue placeholder="10 Baris" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl shadow-xl">
+                                    <SelectItem value="10">10 Baris</SelectItem>
+                                    <SelectItem value="20">20 Baris</SelectItem>
+                                    <SelectItem value="50">50 Baris</SelectItem>
+                                    <SelectItem value="100">100 Baris</SelectItem>
+                                    <SelectItem value="all">Semua Data</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
                 )}
             </div>
         </div>

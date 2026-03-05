@@ -6,7 +6,7 @@ async function main() {
     console.log('Products:', JSON.stringify(products, null, 2))
 
     const sales = await prisma.sale.findMany({
-        include: { details: { include: { product: true } } },
+        include: { saledetail: { include: { product: true } } },
         orderBy: { createdAt: 'desc' },
         take: 5
     })

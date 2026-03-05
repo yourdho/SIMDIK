@@ -93,14 +93,14 @@ async function main() {
             where: { name: role.name },
             update: {
                 dashboardLayout: role.dashboardLayout,
-                permissions: {
+                permission: {
                     set: permissionRecords.map((p: any) => ({ id: p.id })),
                 },
             } as any,
             create: {
                 name: role.name,
                 dashboardLayout: role.dashboardLayout,
-                permissions: {
+                permission: {
                     connect: permissionRecords.map((p: any) => ({ id: p.id })),
                 },
             } as any,

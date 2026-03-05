@@ -21,24 +21,34 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { createSale } from "./actions"
+import { createSale, updateSale } from "./actions"
 import { SaleSchema } from "@/lib/schemas"
 import { Trash2, Plus, ShoppingCart, User, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
-export function SaleForm({ students, products }: { students: any[], products: any[] }) {
+export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: { 
+    students: any[], 
+    products: any[], 
+    sale?: any,
+    onSuccess?: () => void,
+    onOpenChange?: (open: boolean) => void 
+}) {
     const [loading, setLoading] = useState(false)
-    const [isGeneral, setIsGeneral] = useState(true)
+    const [isGeneral, setIsGeneral] = useState(sale ? !sale.studentId : true)
 
     const form = useForm<z.infer<typeof SaleSchema>>({
         resolver: zodResolver(SaleSchema) as any,
         defaultValues: {
-            studentId: null,
-            customerName: "Umum",
-            paymentMethod: "CASH",
-            items: [{ productId: "", quantity: 1, price: 0 }]
+            studentId: sale?.studentId || null,
+            customerName: sale?.customerName || (sale?.studentId ? null : "Umum"),
+            paymentMethod: sale?.paymentMethod || "CASH",
+            items: sale?.saledetail?.map((d: any) => ({
+                productId: d.productId,
+                quantity: d.quantity,
+                price: d.price
+            })) || [{ productId: "", quantity: 1, price: 0 }]
         },
     })
 
@@ -53,18 +63,25 @@ export function SaleForm({ students, products }: { students: any[], products: an
     async function onSubmit(values: z.infer<typeof SaleSchema>) {
         setLoading(true)
         try {
-            const res = await createSale(values)
+            const res = sale 
+                ? await updateSale(sale.id, values)
+                : await createSale(values)
+
             if (res.error) {
                 toast.error(res.error)
             } else {
-                toast.success("Transaksi penjualan berhasil")
-                form.reset({
-                    studentId: null,
-                    customerName: "Umum",
-                    paymentMethod: "CASH",
-                    items: [{ productId: "", quantity: 1, price: 0 }]
-                })
-                setIsGeneral(true)
+                toast.success(sale ? "Data penjualan diperbarui" : "Transaksi penjualan berhasil")
+                if (!sale) {
+                    form.reset({
+                        studentId: null,
+                        customerName: "Umum",
+                        paymentMethod: "CASH",
+                        items: [{ productId: "", quantity: 1, price: 0 }]
+                    })
+                    setIsGeneral(true)
+                }
+                if (onSuccess) onSuccess()
+                if (onOpenChange) onOpenChange(false)
             }
         } catch (error) {
             toast.error("Terjadi kesalahan")

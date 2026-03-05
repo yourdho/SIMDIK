@@ -8,6 +8,7 @@ import {
     TableHeader,
     TableRow
 } from "@/components/ui/table"
+// No Dialog imports needed here as they are moved to SaleRowActions
 import { getSales, getProducts } from "./actions"
 import { getStudents } from "../students/actions"
 import { getSuppliers } from "./purchase-actions"
@@ -16,18 +17,18 @@ import { SaleForm } from "./SaleForm"
 import { ProductForm } from "./ProductForm"
 import { PurchaseSection } from "./PurchaseSection"
 import { ProductActions } from "./ProductActions" // New import
+import { SaleRowActions } from "./SaleRowActions"
 import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
 import {
     ShoppingBag,
     ClipboardList,
     Package,
-    MoreHorizontal,
     TrendingUp,
     Store,
     Truck,
-    History
 } from "lucide-react"
+
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -139,7 +140,7 @@ export default async function SalesPage({
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             <div className="flex flex-col gap-1">
-                                                {sale.details.map((d: any, idx: number) => (
+                                                {sale.saledetail.map((d: any, idx: number) => (
                                                     <div key={idx} className="text-xs text-muted-foreground flex items-center gap-2">
                                                         <span className="font-bold text-foreground">{d.quantity}x</span> {d.product.name}
                                                     </div>
@@ -155,9 +156,11 @@ export default async function SalesPage({
                                             Rp {sale.totalAmount.toLocaleString("id-ID")}
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-right">
-                                            <Button variant="ghost" size="icon" className="rounded-full">
-                                                <MoreHorizontal size={18} />
-                                            </Button>
+                                            <SaleRowActions 
+                                                sale={sale} 
+                                                students={studentsData.students} 
+                                                products={products} 
+                                            />
                                         </TableCell>
                                     </TableRow>
                                 ))}

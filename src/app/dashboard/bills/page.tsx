@@ -8,14 +8,17 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { getBills, getBillRecap } from "./actions"
+import { getRombels, getTeachers } from "../students/actions"
+import { getClasses, getSemesters, getAcademicYears } from "../master/actions"
 import { GenerateBillDialog } from "./GenerateBillDialog"
 import { PayBillDialog } from "./PayBillDialog"
-import { SidebarTrigger } from "@/components/layout/SidebarTrigger"
+import { BillDetailDialog } from "./BillDetailDialog"
+
 import { BillsDateFilter } from "./BillsDateFilter"
 import { BillFilters } from "./BillFilters"
-import { getClasses, getSemesters, getAcademicYears } from "../master/actions"
 import { ReportActions } from "./ReportActions"
 import { BulkPayDialog } from "./BulkPayDialog"
+import { BillRowActions } from "./BillRowActions"
 import { format } from "date-fns"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
@@ -51,23 +54,28 @@ export default async function BillsPage({
     const classId = typeof params.classId === 'string' ? params.classId : undefined
     const academicYearId = typeof params.academicYearId === 'string' ? params.academicYearId : undefined
     const semesterId = typeof params.semesterId === 'string' ? params.semesterId : undefined
+    const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
+    const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
     const period = typeof params.period === 'string' ? params.period : undefined
+    const pageSizeParam = typeof params.pageSize === 'string' ? params.pageSize : '10'
+    const pageSize = pageSizeParam === 'all' ? 10000 : parseInt(pageSizeParam)
 
-    const [classes, semesters, academicYears] = await Promise.all([
-        getClasses(),
+    const [semesters, academicYears, rombels, teachers] = await Promise.all([
         getSemesters(),
-        getAcademicYears()
+        getAcademicYears(),
+        getRombels(),
+        getTeachers()
     ])
 
     let billsData = { bills: [], total: 0, totalPages: 0, stats: { totalAmount: 0, totalPaid: 0, totalRemaining: 0 } }
     let recapData = { recap: [], total: 0, totalPages: 0, stats: { totalAmount: 0, totalPaid: 0, totalRemaining: 0 } }
 
     if (tab === 'recap') {
-        const result = await getBillRecap({ page, pageSize: 10, search, month, year, classId, semesterId, academicYearId, period })
+        const result = await getBillRecap({ page, pageSize, search, month, year, classId, semesterId, academicYearId, period, rombelId, teacherId })
         // @ts-ignore
         recapData = result
     } else {
-        const result = await getBills({ page, pageSize: 10, search, status, month, year, classId, semesterId, academicYearId, period })
+        const result = await getBills({ page, pageSize, search, status, month, year, classId, semesterId, academicYearId, period, rombelId, teacherId })
         // @ts-ignore
         billsData = result
     }
@@ -80,15 +88,21 @@ export default async function BillsPage({
     const isStudent = session?.user?.role === 'SISWA'
 
     return (
-        <div className="space-y-8 w-full mx-auto">
+        <div className="space-y-8 max-w-[1600px] mx-auto pb-10">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-start gap-4">
-                    <SidebarTrigger />
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-foreground">Tagihan SPP</h1>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            Total {total} data ditemukan
+                        <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                <Receipt className="h-5 w-5 text-primary" />
+                            </div>
+                            Tagihan SPP
+                        </h1>
+                        <p className="text-sm text-muted-foreground mt-2 flex items-center gap-2">
+                            <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                            Total <span className="font-bold text-foreground">{total}</span> data tagihan ditemukan
                         </p>
                     </div>
                 </div>
@@ -96,14 +110,14 @@ export default async function BillsPage({
                     <div className="flex items-center gap-3">
                         <BillsDateFilter />
                         <ReportActions />
-                        <GenerateBillDialog />
+                        <GenerateBillDialog rombels={rombels} />
                     </div>
                 )}
             </div>
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50">
+                <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-sm font-medium text-blue-700 flex items-center gap-2">
                             <Receipt className="h-4 w-4" />
@@ -117,7 +131,7 @@ export default async function BillsPage({
                     </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-50 to-green-50">
+                <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-50 to-green-50">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-sm font-medium text-emerald-700 flex items-center gap-2">
                             <CheckCircle className="h-4 w-4" />
@@ -131,7 +145,7 @@ export default async function BillsPage({
                     </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-gradient-to-br from-orange-50 to-amber-50">
+                <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-gradient-to-br from-orange-50 to-amber-50">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-sm font-medium text-orange-700 flex items-center gap-2">
                             <Clock className="h-4 w-4" />
@@ -147,9 +161,9 @@ export default async function BillsPage({
             </div>
 
             <BillFilters
-                classes={classes}
                 semesters={semesters}
-                academicYears={academicYears}
+                rombels={rombels}
+                teachers={teachers}
                 isStudent={isStudent}
             />
 
@@ -166,20 +180,19 @@ export default async function BillsPage({
                 </div>
 
                 <TabsContent value="list" className="space-y-4 m-0">
-                    <div className="bg-card rounded-[2rem] shadow-xl border border-primary/5 overflow-hidden transition-all duration-300">
+                    <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
                         <div className="overflow-x-auto">
                             <Table>
-                                <TableHeader className="bg-muted/40 border-b border-primary/5">
+                                <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
                                     <TableRow className="hover:bg-transparent border-none">
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Siswa</TableHead>
-                                        {!isStudent && <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Rombel</TableHead>}
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Judul Tagihan</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Jatuh Tempo</TableHead>
-
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Jumlah</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Sisa</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Status</TableHead>
-                                        <TableHead className="py-5 px-6 text-right"></TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Siswa</TableHead>
+                                        {!isStudent && <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Rombel</TableHead>}
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Judul Tagihan</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Jatuh Tempo</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Jumlah</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Sisa</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Status</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Aksi</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -221,21 +234,18 @@ export default async function BillsPage({
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="py-4 px-6 text-right">
-                                                <div className="flex justify-end">
-                                                    {isStudent && bill.status === 'UNPAID' ? (
-                                                        <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 font-bold px-5 shadow-lg shadow-primary/20">
-                                                            <Link href={`/dashboard/payment/${bill.id}`}>Bayar</Link>
-                                                        </Button>
-                                                    ) : (
-                                                        !isStudent && bill.status !== 'PAID' ? (
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        {!isStudent && bill.status !== 'PAID' && (
                                                             <PayBillDialog bill={bill} />
-                                                        ) : (
-                                                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" disabled>
-                                                                <MoreHorizontal size={18} />
+                                                        )}
+                                                        {isStudent && bill.status === 'UNPAID' && (
+                                                            <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 font-bold px-5 shadow-lg shadow-primary/20">
+                                                                <Link href={`/dashboard/payment/${bill.id}`}>Bayar</Link>
                                                             </Button>
-                                                        )
-                                                    )}
-                                                </div>
+                                                        )}
+                                                        <BillDetailDialog bill={bill} />
+                                                        {!isStudent && <BillRowActions bill={bill} />}
+                                                    </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -249,7 +259,64 @@ export default async function BillsPage({
                                         <Receipt className="h-8 w-8 text-muted-foreground/30" />
                                     </div>
                                     <p className="text-lg font-bold text-foreground">Belum ada data tagihan</p>
-                                    <p className="text-sm text-muted-foreground max-w-xs">Data tagihan akan muncul setelah operator membangkitkan tagihan untuk siswa.</p>
+                                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">Data tagihan akan muncul setelah operator membangkitkan tagihan untuk siswa.</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Pagination */}
+                        {totalPages > 1 && (
+                            <div className="flex flex-col md:flex-row items-center justify-between px-8 py-6 border-t border-primary/5 bg-muted/20 gap-4">
+                                <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
+                                    Menampilkan <span className="text-foreground font-bold">{(page - 1) * pageSize + 1} - {Math.min(page * pageSize, total)}</span> dari <span className="text-primary font-bold">{total}</span> data
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page <= 1} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: '1' } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page <= 1} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (page - 1).toString() } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                        </Link>
+                                    </Button>
+
+                                    <div className="flex items-center gap-1.5 mx-1">
+                                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                            let pageNum = page;
+                                            if (page <= 3) pageNum = i + 1;
+                                            else if (page >= totalPages - 2) pageNum = totalPages - 4 + i;
+                                            else pageNum = page - 2 + i;
+
+                                            if (pageNum < 1 || pageNum > totalPages) return null;
+                                            const isActive = page === pageNum;
+
+                                            return (
+                                                <Button
+                                                    key={pageNum}
+                                                    variant={isActive ? "default" : "outline"}
+                                                    size="icon"
+                                                    className={`h-9 w-9 rounded-xl font-bold shadow-sm transition-all duration-200 ${isActive ? "bg-primary text-primary-foreground shadow-primary/20 scale-110 z-10" : "border-primary/10 bg-background hover:bg-primary/5"}`}
+                                                    asChild={!isActive}
+                                                >
+                                                    {isActive ? <span>{pageNum}</span> : <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pageNum.toString() } as any).toString()}`}>{pageNum}</Link>}
+                                                </Button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page >= totalPages} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (page + 1).toString() } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page >= totalPages} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: totalPages.toString() } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 17 5-5-5-5" /><path d="m6 17 5-5-5-5" /></svg>
+                                        </Link>
+                                    </Button>
                                 </div>
                             </div>
                         )}
@@ -257,18 +324,18 @@ export default async function BillsPage({
                 </TabsContent>
 
                 <TabsContent value="recap" className="space-y-4 m-0">
-                    <div className="bg-card rounded-[2rem] shadow-xl border border-primary/5 overflow-hidden transition-all duration-300">
+                    <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
                         <div className="overflow-x-auto">
                             <Table>
-                                <TableHeader className="bg-muted/40 border-b border-primary/5">
+                                <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
                                     <TableRow className="hover:bg-transparent border-none">
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Profil Siswa</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Rombel & Walikelas</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Tanggungan</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Total Tabungan</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right font-black text-rose-600 uppercase">Sisa Tagihan</TableHead>
-                                        <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Status</TableHead>
-                                        {!isStudent && <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Aksi</TableHead>}
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Profil Siswa</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Rombel & Walikelas</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Tanggungan</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Total Tabungan</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right text-rose-500 font-black">Sisa Tagihan</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Status</TableHead>
+                                        {!isStudent && <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Aksi</TableHead>}
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -283,7 +350,7 @@ export default async function BillsPage({
                                                         {item.student.rombel.name}
                                                     </Badge>
                                                     <span className="text-[10px] text-muted-foreground font-medium flex items-center gap-1 justify-center">
-                                                        <span className="opacity-70 italic">Wali:</span> {item.student.rombel?.user?.name || '-'}
+                                                        <span className="opacity-70 italic">Wali:</span> {item.student.rombel?.homeroomTeacher?.name || '-'}
                                                     </span>
                                                 </div>
                                             </TableCell>
@@ -354,17 +421,66 @@ export default async function BillsPage({
                                 </div>
                             </div>
                         )}
+
+                        {/* Pagination */}
+                        {totalPages > 1 && (
+                            <div className="flex flex-col md:flex-row items-center justify-between px-8 py-6 border-t border-primary/5 bg-muted/20 gap-4">
+                                <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
+                                    Menampilkan <span className="text-foreground font-bold">{(page - 1) * pageSize + 1} - {Math.min(page * pageSize, total)}</span> dari <span className="text-primary font-bold">{total}</span> data
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page <= 1} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: '1' } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page <= 1} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (page - 1).toString() } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                        </Link>
+                                    </Button>
+
+                                    <div className="flex items-center gap-1.5 mx-1">
+                                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                            let pageNum = page;
+                                            if (page <= 3) pageNum = i + 1;
+                                            else if (page >= totalPages - 2) pageNum = totalPages - 4 + i;
+                                            else pageNum = page - 2 + i;
+
+                                            if (pageNum < 1 || pageNum > totalPages) return null;
+                                            const isActive = page === pageNum;
+
+                                            return (
+                                                <Button
+                                                    key={pageNum}
+                                                    variant={isActive ? "default" : "outline"}
+                                                    size="icon"
+                                                    className={`h-9 w-9 rounded-xl font-bold shadow-sm transition-all duration-200 ${isActive ? "bg-primary text-primary-foreground shadow-primary/20 scale-110 z-10" : "border-primary/10 bg-background hover:bg-primary/5"}`}
+                                                    asChild={!isActive}
+                                                >
+                                                    {isActive ? <span>{pageNum}</span> : <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pageNum.toString() } as any).toString()}`}>{pageNum}</Link>}
+                                                </Button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page >= totalPages} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (page + 1).toString() } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page >= totalPages} asChild>
+                                        <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: totalPages.toString() } as any).toString()}`}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 17 5-5-5-5" /><path d="m6 17 5-5-5-5" /></svg>
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </TabsContent>
             </Tabs>
-
-            {/* Pagination Component */}
-            <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                baseUrl="/dashboard/bills"
-                searchParams={{ ...params, tab }}
-            />
         </div>
     )
 }

@@ -336,7 +336,7 @@ export async function getTodaySchedule() {
         },
         include: {
             subject: true,
-            user: true, // Renamed from teacher
+            teacher: true,
             lessonattendance: {
                 where: {
                     studentId: student.id,
@@ -353,7 +353,7 @@ export async function getTodaySchedule() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return schedulesData.map((s: any) => ({
         ...s,
-        teacher: s.user,
+        teacher: s.teacher,
         lessonAttendances: s.lessonattendance
     }))
 }

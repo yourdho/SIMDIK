@@ -60,7 +60,7 @@ export async function createPurchase(data: any) { // using any for raw input, th
         // 2. Create Transaction
         const result = await prisma.$transaction(async (tx) => {
             // Create the purchase record
-            const purchase = await tx.purchaseTransaction.create({
+            const purchase = await tx.purchasetransaction.create({
                 data: {
                     supplierId: data.supplierId,
                     date: new Date(data.date),
@@ -68,7 +68,7 @@ export async function createPurchase(data: any) { // using any for raw input, th
                     paidAmount,
                     remainingAmount,
                     status,
-                    details: {
+                    purchasedetail: {
                         create: items.map((item: any) => ({
                             productId: item.productId,
                             quantity: parseInt(item.quantity),
@@ -81,11 +81,12 @@ export async function createPurchase(data: any) { // using any for raw input, th
 
             // Update Stock
             for (const item of items) {
+                const qty = parseInt(item.quantity.toString())
                 await tx.product.update({
                     where: { id: item.productId },
                     data: {
                         stock: {
-                            increment: parseInt(item.quantity)
+                            increment: qty
                         }
                     }
                 })
@@ -96,11 +97,11 @@ export async function createPurchase(data: any) { // using any for raw input, th
                 await tx.transaction.create({
                     data: {
                         amount: paidAmount,
-                        type: "EXPENSE",
+                        type: "OUT",
                         category: "PEMBELIAN_STOK",
                         description: `Pembelian stok dari supplier (Ref: ${purchase.id.substring(0, 8)})`,
                         paymentMethod: data.paymentMethod || "CASH",
-                        purchaseTransaction: {
+                        purchasetransaction: {
                             connect: { id: purchase.id }
                         }
                     }
@@ -111,6 +112,8 @@ export async function createPurchase(data: any) { // using any for raw input, th
         })
 
         revalidatePath("/dashboard/sales")
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/dashboard/cash")
         return { success: true, data: result }
     } catch (error) {
         console.error("Purchase creation failed:", error)

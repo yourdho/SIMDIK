@@ -1,9 +1,10 @@
 import { Suspense } from "react"
 import { getTransactions } from "./actions"
-import { getRombels } from "../master/actions"
 import { getStudents } from "../students/actions"
 import { TransactionFilters } from "./TransactionFilters"
 import { TransactionForm } from "./TransactionForm"
+import { TransactionDateFilter } from "./TransactionDateFilter"
+import { TransactionReportActions } from "./TransactionReportActions"
 import {
     Table,
     TableBody,
@@ -14,15 +15,20 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Pagination } from "@/components/ui/pagination"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+
 import { format } from "date-fns"
 import { ArrowDownCircle, ArrowUpCircle, Receipt, Search, Filter, History, Users, CheckCircle, Clock } from "lucide-react"
 import { StudentAvatar } from "@/components/students/StudentAvatar"
 import { cn } from "@/lib/utils"
 
+import { TransactionRowActions } from "./TransactionRowActions"
+
 interface TransactionsPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
+
 
 export default async function TransactionsPage({ searchParams }: TransactionsPageProps) {
     const params = await searchParams
@@ -30,45 +36,54 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
     const search = typeof params.search === 'string' ? params.search : undefined
     const type = typeof params.type === 'string' ? params.type : undefined
     const category = typeof params.category === 'string' ? params.category : undefined
-    const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
+    const pageSizeParam = typeof params.pageSize === 'string' ? params.pageSize : '10'
+    const pageSize = pageSizeParam === 'all' ? 10000 : parseInt(pageSizeParam)
+    const period = typeof params.period === 'string' ? params.period : undefined
+    const month = typeof params.month === 'string' ? parseInt(params.month) : undefined
+    const year = typeof params.year === 'string' ? parseInt(params.year) : undefined
 
-    const { transactions, total, totalPages } = await getTransactions({
+    const { transactions, total, totalPages, stats } = await getTransactions({
         page,
+        pageSize,
         search,
         type,
         category,
-        rombelId
+        period,
+        month,
+        year
     })
 
-    const rombels = await getRombels()
     const { students } = await getStudents({})
 
-    // Calculate summary
-    const totalIncome = transactions
-        .filter(t => t.type === 'IN')
-        .reduce((sum, t) => sum + t.amount, 0)
-
-    const totalExpense = transactions
-        .filter(t => t.type === 'OUT')
-        .reduce((sum, t) => sum + t.amount, 0)
-
     return (
-        <div className="space-y-8 w-full mx-auto">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Transaksi Keuangan</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Total {total} transaksi ditemukan di sistem
-                    </p>
+        <div className="space-y-8 max-w-[1600px] mx-auto pb-10">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+
+                    <div>
+                        <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                <History className="h-5 w-5 text-primary" />
+                            </div>
+                            Transaksi Keuangan
+                        </h1>
+                        <p className="text-sm text-muted-foreground mt-2 flex items-center gap-2">
+                            <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                            Total <span className="font-bold text-foreground">{total}</span> transaksi ditemukan
+                        </p>
+                    </div>
                 </div>
                 <div className="flex items-center gap-3">
+                    <TransactionDateFilter />
+                    <TransactionReportActions />
                     <TransactionForm students={students} />
                 </div>
             </div>
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-gradient-to-br from-emerald-50 to-green-50/30">
+                <Card className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs font-bold text-emerald-700 uppercase tracking-widest flex items-center gap-2">
                             <ArrowUpCircle className="h-3 w-3" />
@@ -77,12 +92,12 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-black text-emerald-600">
-                            Rp {totalIncome.toLocaleString("id-ID")}
+                            Rp {stats.totalIncome.toLocaleString("id-ID")}
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-gradient-to-br from-rose-50 to-red-50/30">
+                <Card className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs font-bold text-rose-700 uppercase tracking-widest flex items-center gap-2">
                             <ArrowDownCircle className="h-3 w-3" />
@@ -91,12 +106,12 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-black text-rose-600">
-                            Rp {totalExpense.toLocaleString("id-ID")}
+                            Rp {stats.totalExpense.toLocaleString("id-ID")}
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50/30">
+                <Card className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs font-bold text-blue-700 uppercase tracking-widest flex items-center gap-2">
                             <History className="h-3 w-3" />
@@ -113,27 +128,28 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
 
             {/* Filters */}
             <Suspense fallback={<div>Loading filters...</div>}>
-                <TransactionFilters rombels={rombels} />
+                <TransactionFilters />
             </Suspense>
 
-            <div className="bg-card rounded-[2rem] shadow-xl border border-primary/5 overflow-hidden transition-all duration-300">
+            <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
                 <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader className="bg-muted/40 border-b border-primary/5">
+                        <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
                             <TableRow className="hover:bg-transparent border-none">
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Waktu & Tanggal</TableHead>
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Tipe</TableHead>
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Kategori</TableHead>
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Deskripsi</TableHead>
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Entitas Terkait</TableHead>
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Nominal</TableHead>
-                                <TableHead className="py-5 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">Status</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Waktu & Tanggal</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Tipe</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Kategori</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Deskripsi</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Entitas</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Nominal</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Status</TableHead>
+                                <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Aksi</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {transactions.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center py-24">
+                                    <TableCell colSpan={8} className="text-center py-24">
                                         <div className="flex flex-col items-center gap-3">
                                             <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
                                                 <History className="h-8 w-8 text-muted-foreground/30" />
@@ -171,7 +187,25 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
                                         </TableCell>
                                         <TableCell className="py-4 px-6 max-w-xs">
                                             <div className="font-bold text-sm text-foreground/80 truncate">{transaction.description}</div>
-                                            <div className="text-[10px] text-muted-foreground uppercase font-medium mt-0.5">{transaction.paymentMethod}</div>
+                                            <div className="flex items-center gap-2 mt-0.5">
+                                                <span className="text-[10px] text-muted-foreground uppercase font-medium">{transaction.paymentMethod}</span>
+                                                {transaction.referenceNumber && (
+                                                    <Badge variant="outline" className="text-[9px] h-4 border-slate-200 text-slate-500 font-bold px-1.5 bg-slate-50/50">
+                                                        REF: {transaction.referenceNumber}
+                                                    </Badge>
+                                                )}
+                                                {transaction.proofImage && (
+                                                    <a 
+                                                        href={transaction.proofImage} 
+                                                        target="_blank" 
+                                                        rel="noopener noreferrer"
+                                                        className="text-primary hover:text-primary/70 transition-colors"
+                                                        title="Lihat Bukti"
+                                                    >
+                                                        <Receipt className="h-3 w-3" />
+                                                    </a>
+                                                )}
+                                            </div>
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             {transaction.student ? (
@@ -207,21 +241,75 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
                                                 )}
                                             </div>
                                         </TableCell>
+                                        <TableCell className="py-4 px-6 text-center">
+                                            <div className="flex justify-center">
+                                                <TransactionRowActions transaction={transaction} students={students} />
+                                            </div>
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             )}
                         </TableBody>
                     </Table>
                 </div>
-            </div>
 
-            {/* Pagination */}
-            <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                baseUrl="/dashboard/transactions"
-                searchParams={{ search, type, category, rombelId }}
-            />
+                {/* Pagination */}
+                {totalPages > 1 && (
+                    <div className="flex flex-col md:flex-row items-center justify-between px-8 py-6 border-t border-primary/5 bg-muted/20 gap-4">
+                        <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
+                            Menampilkan <span className="text-foreground font-bold">{(page - 1) * pageSize + 1} - {Math.min(page * pageSize, total)}</span> dari <span className="text-primary font-bold">{total}</span> data
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                            <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page <= 1} asChild>
+                                <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: '1' } as any).toString()}`}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page <= 1} asChild>
+                                <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (page - 1).toString() } as any).toString()}`}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                </Link>
+                            </Button>
+
+                            <div className="flex items-center gap-1.5 mx-1">
+                                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                    let pageNum = page;
+                                    if (page <= 3) pageNum = i + 1;
+                                    else if (page >= totalPages - 2) pageNum = totalPages - 4 + i;
+                                    else pageNum = page - 2 + i;
+
+                                    if (pageNum < 1 || pageNum > totalPages) return null;
+                                    const isActive = page === pageNum;
+
+                                    return (
+                                        <Button
+                                            key={pageNum}
+                                            variant={isActive ? "default" : "outline"}
+                                            size="icon"
+                                            className={`h-9 w-9 rounded-xl font-bold shadow-sm transition-all duration-200 ${isActive ? "bg-primary text-primary-foreground shadow-primary/20 scale-110 z-10" : "border-primary/10 bg-background hover:bg-primary/5"}`}
+                                            asChild={!isActive}
+                                        >
+                                            {isActive ? <span>{pageNum}</span> : <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pageNum.toString() } as any).toString()}`}>{pageNum}</Link>}
+                                        </Button>
+                                    );
+                                })}
+                            </div>
+
+                            <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page >= totalPages} asChild>
+                                <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (page + 1).toString() } as any).toString()}`}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-primary/10 shadow-sm bg-background hover:bg-primary/5" disabled={page >= totalPages} asChild>
+                                <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: totalPages.toString() } as any).toString()}`}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 17 5-5-5-5" /><path d="m6 17 5-5-5-5" /></svg>
+                                </Link>
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </div>
         </div>
     )
 }

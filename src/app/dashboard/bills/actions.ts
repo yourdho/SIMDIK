@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
-import { GenerateBillSchema } from "@/lib/schemas"
+import { GenerateBillSchema, BillSchema } from "@/lib/schemas"
 
 export async function getBills({
     page = 1,
@@ -16,6 +16,8 @@ export async function getBills({
     classId,
     academicYearId,
     semesterId,
+    rombelId,
+    teacherId,
     period,
     startDate,
     endDate
@@ -29,6 +31,8 @@ export async function getBills({
     classId?: string,
     academicYearId?: string,
     semesterId?: string,
+    rombelId?: string,
+    teacherId?: string,
     period?: string,
     startDate?: Date,
     endDate?: Date
@@ -110,6 +114,8 @@ export async function getBills({
     const academicFilters: any[] = []
 
     if (classId && classId !== 'all') academicFilters.push({ student: { rombel: { classId } } })
+    if (rombelId && rombelId !== 'all') academicFilters.push({ student: { rombelId } })
+    if (teacherId && teacherId !== 'all') academicFilters.push({ student: { rombel: { homeroomTeacher: { userId: teacherId } } } })
     if (semesterId && semesterId !== 'all') academicFilters.push({ student: { rombel: { semesterId } } })
     if (academicYearId && academicYearId !== 'all') academicFilters.push({ student: { rombel: { semester: { academicYearId } } } })
 
@@ -157,11 +163,17 @@ export async function getBills({
     }
 }
 
-export async function generateMonthlySPP(data: { title: string, amount: number, dueDate: Date }) {
+export async function generateMonthlySPP(data: { title: string, amount: number, dueDate: Date, rombelId?: string }) {
+    const where: any = {
+        academicyear: { isActive: true }
+    }
+
+    if (data.rombelId && data.rombelId !== 'all') {
+        where.rombelId = data.rombelId
+    }
+
     const students = await prisma.student.findMany({
-        where: {
-            academicyear: { isActive: true }
-        }
+        where
     })
 
     if (students.length === 0) return { error: "Tidak ada siswa aktif" }
@@ -238,6 +250,22 @@ export async function payBill(billId: string, amount: number, method: string) {
     }
 }
 
+export async function getBillTransactions(billId: string) {
+    try {
+        const transactions = await prisma.transaction.findMany({
+            where: { billId },
+            orderBy: { date: 'desc' },
+            include: {
+                student: true
+            }
+        })
+        return { transactions }
+    } catch (error) {
+        console.error("Error fetching bill transactions:", error)
+        return { error: "Gagal memuat riwayat pembayaran" }
+    }
+}
+
 export async function getBillRecap({
     page = 1,
     pageSize = 10,
@@ -247,6 +275,8 @@ export async function getBillRecap({
     classId,
     academicYearId,
     semesterId,
+    rombelId,
+    teacherId,
     period,
     startDate,
     endDate
@@ -259,6 +289,8 @@ export async function getBillRecap({
     classId?: string,
     academicYearId?: string,
     semesterId?: string,
+    rombelId?: string,
+    teacherId?: string,
     period?: string,
     startDate?: Date,
     endDate?: Date
@@ -324,6 +356,8 @@ export async function getBillRecap({
 
     // Academic filters for students
     if (classId && classId !== 'all') where.rombel = { ...where.rombel, classId }
+    if (rombelId && rombelId !== 'all') where.rombelId = rombelId
+    if (teacherId && teacherId !== 'all') where.rombel = { ...where.rombel, homeroomTeacher: { userId: teacherId } }
     if (semesterId && semesterId !== 'all') where.rombel = { ...where.rombel, semesterId }
     if (academicYearId && academicYearId !== 'all') where.rombel = {
         ...where.rombel,
@@ -339,7 +373,7 @@ export async function getBillRecap({
             include: {
                 rombel: {
                     include: {
-                        user: true
+                        homeroomTeacher: true
                     }
                 },
                 bill: {
@@ -406,4 +440,52 @@ export async function getBillRecap({
             totalRemaining: (stats_agg._sum.amount || 0) - (stats_agg._sum.paidAmount || 0)
         }
     }
+}
+
+export async function updateBill(id: string, data: z.infer<typeof BillSchema>) {
+    try {
+        await prisma.bill.update({
+            where: { id },
+            data: {
+                title: data.title,
+                amount: data.amount,
+                dueDate: data.dueDate,
+                status: data.status,
+            }
+        })
+        revalidatePath("/dashboard/bills")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal memperbarui tagihan" }
+    }
+}
+
+export async function deleteBill(id: string) {
+    try {
+        // Check if there are related transactions
+        const transactions = await prisma.transaction.count({
+            where: { billId: id }
+        })
+
+        if (transactions > 0) {
+            return { error: "Tidak dapat menghapus tagihan yang sudah memiliki riwayat pembayaran" }
+        }
+
+        await prisma.bill.delete({
+            where: { id }
+        })
+        revalidatePath("/dashboard/bills")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal menghapus tagihan" }
+    }
+}
+
+export async function getLatestTransactionIdByBillId(billId: string) {
+    const tx = await prisma.transaction.findFirst({
+        where: { billId },
+        orderBy: { date: 'desc' },
+        select: { id: true }
+    })
+    return tx?.id
 }

@@ -6,7 +6,8 @@ import { ArrowLeft, User, BookOpen, Wallet, Clock } from "lucide-react"
 import Link from "next/link"
 import { StudentAvatar } from "@/components/students/StudentAvatar"
 
-export default async function StudentDetailPage({ params }: { params: { id: string } }) {
+export default async function StudentDetailPage(props: { params: Promise<{ id: string }> }) {
+    const params = await props.params;
     const student = await getStudentById(params.id) as any
 
     if (!student) {

@@ -309,26 +309,23 @@ model student {
   nis              String             @unique(map: "Student_nis_key")
   nisn             String?
   name             String
-  gender           String?            // LAKI_LAKI, PEREMPUAN
-  pob              String?            // Tempat Lahir
-  dob              DateTime?          // Tanggal Lahir
+  gender           String?
+  pob              String?
+  dob              DateTime?
   religion         String?
   nationality      String?            @default("WNI")
   address          String?            @db.Text
   phone            String?
   email            String?
-  
   fatherName       String?
   motherName       String?
   guardianName     String?
   parentJob        String?
   parentPhone      String?
   parentAddress    String?            @db.Text
-  
   bloodType        String?
-  healthHistory    String?            @db.Text            // Riwayat Kesehatan
-  photo            String?            @db.VarChar(100)        // URL Foto or Base64
-
+  healthHistory    String?            @db.Text
+  photo            String?            @db.VarChar(100)
   rombelId         String
   academicYearId   String
   userId           String             @unique(map: "Student_userId_key")
@@ -399,6 +396,7 @@ model transaction {
   description         String?
   paymentMethod       String
   proofImage          String?
+  referenceNumber     String?
   status              String               @default("PENDING")
   verifiedBy          String?
   date                DateTime             @default(now())

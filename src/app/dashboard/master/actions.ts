@@ -98,10 +98,14 @@ export async function createAcademicYear(data: z.infer<typeof AcademicYearSchema
 
 // --- Semester Actions ---
 export async function getSemesters() {
-    return await prisma.semester.findMany({
+    const data = await prisma.semester.findMany({
         include: { academicyear: true },
         orderBy: { academicyear: { name: 'desc' } }
     })
+    return data.map(s => ({
+        ...s,
+        academicYear: s.academicyear
+    }))
 }
 
 export async function createSemester(data: z.infer<typeof SemesterSchema>) {
@@ -122,7 +126,7 @@ export async function createSemester(data: z.infer<typeof SemesterSchema>) {
 
 // --- Rombel Actions ---
 export async function getRombels() {
-    return await prisma.rombel.findMany({
+    const data = await prisma.rombel.findMany({
         include: {
             Renamedclass: true,
             semester: { include: { academicyear: true } },
@@ -131,6 +135,16 @@ export async function getRombels() {
         },
         orderBy: { createdAt: 'desc' }
     })
+    return data.map((r: any) => ({
+        ...r,
+        class: r.Renamedclass,
+        homeroomTeacher: r.user,
+        academicYear: r.semester.academicyear, // For convenience
+        semester: {
+            ...r.semester,
+            academicYear: r.semester.academicyear
+        }
+    }))
 }
 
 export async function createRombel(data: z.infer<typeof RombelSchema>) {

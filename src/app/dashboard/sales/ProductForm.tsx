@@ -158,7 +158,7 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
                                 name="stock"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Stok Awal</FormLabel>
+                                        <FormLabel>{product ? "Stok Saat Ini" : "Stok Awal"}</FormLabel>
                                         <FormControl>
                                             <Input type="number" className="rounded-xl h-11" {...field} />
                                         </FormControl>

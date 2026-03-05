@@ -9,13 +9,13 @@ import { z } from "zod"
 export async function getSemestersForDropdown() {
     // Fetch semesters with academic year info
     const semesters = await prisma.semester.findMany({
-        include: { academicYear: true },
+        include: { academicyear: true },
         orderBy: { createdAt: 'desc' }
     })
 
     return semesters.map(s => ({
         id: s.id,
-        name: `${s.academicYear.name} - ${s.name} (${s.isActive ? 'Aktif' : 'Non-aktif'})`,
+        name: `${s.academicyear.name} - ${s.name} (${s.isActive ? 'Aktif' : 'Non-aktif'})`,
         isActive: s.isActive,
         academicYearId: s.academicYearId
     }))
@@ -25,10 +25,10 @@ export async function getRombelsBySemester(semesterId: string) {
     const rombels = await prisma.rombel.findMany({
         where: { semesterId },
         include: {
-            class: true,
+            Renamedclass: true,
             major: true,
             _count: {
-                select: { students: true }
+                select: { student: true }
             }
         }
     })
@@ -114,7 +114,7 @@ export async function executePromotion(data: z.infer<typeof PromotionSchema>) {
 
                     // 2. Create History Records
                     if (sourceStudents.length > 0) {
-                        await tx.studentHistory.createMany({
+                        await tx.studenthistory.createMany({
                             data: sourceStudents.map(s => ({
                                 studentId: s.id,
                                 rombelId: s.rombelId,
@@ -166,7 +166,7 @@ export async function executeRandomDistribution(
 
             // 1b. Archive History for All Selected Students
             if (students.length > 0) {
-                await tx.studentHistory.createMany({
+                await tx.studenthistory.createMany({
                     data: students.map(s => ({
                         studentId: s.id,
                         rombelId: s.rombelId,

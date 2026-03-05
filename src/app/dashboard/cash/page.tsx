@@ -1,6 +1,7 @@
 import { getBosFunds, getCashSummary } from "./actions"
 import { getAcademicYears } from "../master/actions"
 import { BosFundForm } from "./BosFundForm"
+import { CashReportButton } from "./CashReportButton"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
     Table,
@@ -22,10 +23,21 @@ import {
     Filter
 } from "lucide-react"
 
-export default async function CashPage() {
+import { TransactionDateFilter } from "../transactions/TransactionDateFilter"
+
+export default async function CashPage({
+    searchParams
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+    const params = await searchParams
+    const month = typeof params.month === 'string' ? parseInt(params.month) : undefined
+    const year = typeof params.year === 'string' ? parseInt(params.year) : undefined
+    const period = typeof params.period === 'string' ? params.period : undefined
+
     const [bosFunds, summary, academicYears] = await Promise.all([
-        getBosFunds(),
-        getCashSummary(),
+        getBosFunds({ month, year, period }),
+        getCashSummary({ month, year, period }),
         getAcademicYears()
     ])
 
@@ -63,7 +75,10 @@ export default async function CashPage() {
                         Pantau aliran dana BOS dan operasional sekolah Anda.
                     </p>
                 </div>
-                <BosFundForm academicYears={academicYears} />
+                <div className="flex items-center gap-3">
+                    <TransactionDateFilter />
+                    <BosFundForm academicYears={academicYears} />
+                </div>
             </div>
 
             {/* Stats Grid */}
@@ -165,14 +180,7 @@ export default async function CashPage() {
                             <History className="text-primary h-5 w-5" />
                             Aksi Cepat
                         </h3>
-                        <div className="grid grid-cols-1 gap-3">
-                            <div className="p-4 rounded-2xl bg-muted/30 border border-primary/5 flex items-center justify-between group hover:bg-primary transition-all cursor-pointer">
-                                <span className="font-bold text-sm text-foreground group-hover:text-white transition-colors">Unduh Laporan Kas</span>
-                                <div className="h-8 w-8 rounded-lg bg-white shadow-sm flex items-center justify-center">
-                                    <Filter className="h-4 w-4 text-primary" />
-                                </div>
-                            </div>
-                        </div>
+                        <CashReportButton />
                     </Card>
                 </div>
             </div>

@@ -43,6 +43,15 @@ export const TransactionSchema = z.object({
     description: z.string().optional(),
     paymentMethod: z.string(),
     studentId: z.string().optional(),
+    proofImage: z.string().optional().nullable(),
+    referenceNumber: z.string().optional().nullable(),
+})
+
+export const BillSchema = z.object({
+    title: z.string().min(1, "Judul tagihan harus diisi"),
+    amount: z.number().min(1, "Jumlah harus lebih dari 0"),
+    dueDate: z.date(),
+    status: z.enum(["UNPAID", "PAID", "PARTIAL"]),
 })
 
 export const GenerateBillSchema = z.object({
@@ -88,6 +97,7 @@ export const ProductSchema = z.object({
     category: z.string().min(1, "Kategori harus diisi"),
     price: z.coerce.number().min(0),
     stock: z.coerce.number().min(0),
+    description: z.string().optional(),
 })
 
 export const SaleSchema = z.object({

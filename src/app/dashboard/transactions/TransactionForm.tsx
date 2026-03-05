@@ -28,36 +28,100 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { createTransaction } from "./actions"
+import { createTransaction, updateTransaction } from "./actions"
 import { TransactionSchema } from "@/lib/schemas"
-import { Plus } from "lucide-react"
+import { Plus, Camera, Upload, X, Loader2, Image as ImageIcon } from "lucide-react"
 import { toast } from "sonner"
+import { useEffect } from "react"
 
-export function TransactionForm({ students, children }: { students: any[], children?: React.ReactNode }) {
+export function TransactionForm({ 
+    students, 
+    children,
+    mode = "create",
+    initialData
+}: { 
+    students: any[], 
+    children?: React.ReactNode,
+    mode?: "create" | "edit",
+    initialData?: any
+}) {
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
+
+    const [uploading, setUploading] = useState(false)
 
     const form = useForm<z.infer<typeof TransactionSchema>>({
         resolver: zodResolver(TransactionSchema) as any,
         defaultValues: {
-            type: "IN",
-            amount: 0,
-            category: "SPP",
-            description: "",
-            paymentMethod: "CASH",
-            studentId: "null"
+            type: initialData?.type || "IN",
+            amount: initialData?.amount || 0,
+            category: initialData?.category || "SPP",
+            description: initialData?.description || "",
+            paymentMethod: initialData?.paymentMethod || "CASH",
+            studentId: initialData?.studentId || "null",
+            proofImage: initialData?.proofImage || "",
+            referenceNumber: initialData?.referenceNumber || ""
         },
     })
+
+    // Reset form when initialData changes (for Edit mode)
+    useEffect(() => {
+        if (mode === "edit" && initialData && open) {
+            form.reset({
+                type: initialData.type,
+                amount: initialData.amount,
+                category: initialData.category,
+                description: initialData.description || "",
+                paymentMethod: initialData.paymentMethod,
+                studentId: initialData.studentId || "null",
+                proofImage: initialData.proofImage || "",
+                referenceNumber: initialData.referenceNumber || ""
+            })
+        }
+    }, [initialData, mode, open, form])
+
+    async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0]
+        if (!file) return
+
+        setUploading(true)
+        const formData = new FormData()
+        formData.append("file", file)
+
+        try {
+            const res = await fetch("/api/upload", {
+                method: "POST",
+                body: formData
+            })
+            const data = await res.json()
+            if (data.url) {
+                form.setValue("proofImage", data.url)
+                toast.success("Gambar berhasil diunggah")
+            } else {
+                throw new Error(data.error || "Gagal mengunggah")
+            }
+        } catch (error: any) {
+            toast.error(error.message || "Terjadi kesalahan saat mengunggah")
+        } finally {
+            setUploading(false)
+        }
+    }
 
     async function onSubmit(values: z.infer<typeof TransactionSchema>) {
         setLoading(true)
         try {
-            await createTransaction(values)
-            toast.success("Transaksi berhasil dicatat")
+            if (mode === "edit" && initialData?.id) {
+                const res = await updateTransaction(initialData.id, values)
+                if (res.error) throw new Error(res.error)
+                toast.success("Transaksi diperbarui")
+            } else {
+                await createTransaction(values)
+                toast.success("Transaksi berhasil dicatat")
+            }
             setOpen(false)
-            form.reset()
-        } catch (error) {
-            toast.error("Gagal mencatat transaksi")
+            if (mode === "create") form.reset()
+        } catch (error: any) {
+            toast.error(error.message || "Gagal menyimpan transaksi")
         } finally {
             setLoading(false)
         }
@@ -74,7 +138,7 @@ export function TransactionForm({ students, children }: { students: any[], child
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px] rounded-3xl">
                 <DialogHeader>
-                    <DialogTitle>Catat Transaksi Baru</DialogTitle>
+                    <DialogTitle>{mode === "edit" ? "Edit Transaksi" : "Catat Transaksi Baru"}</DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -173,8 +237,68 @@ export function TransactionForm({ students, children }: { students: any[], child
                                 </FormItem>
                             )}
                         />
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="referenceNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>No. Bukti Fisik</FormLabel>
+                                        <FormControl>
+                                            <Input className="rounded-xl h-11" placeholder="Halaman/No. Buku" {...field} value={field.value || ""} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="proofImage"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Foto Bukti</FormLabel>
+                                        <FormControl>
+                                            <div className="space-y-2">
+                                                {field.value ? (
+                                                    <div className="relative h-24 w-full rounded-xl overflow-hidden border border-border group">
+                                                        <img src={field.value} alt="Bukti" className="h-full w-full object-cover" />
+                                                        <button 
+                                                            type="button"
+                                                            onClick={() => field.onChange("")}
+                                                            className="absolute top-1 right-1 h-6 w-6 rounded-full bg-rose-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        >
+                                                            <X size={12} />
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <label className="flex flex-col items-center justify-center h-20 rounded-xl border-2 border-dashed border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
+                                                            <Upload size={18} className="text-primary mb-1 group-hover:scale-110 transition-transform" />
+                                                            <span className="text-[10px] font-bold text-primary uppercase">Upload</span>
+                                                            <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload} disabled={uploading} />
+                                                        </label>
+                                                        <label className="flex flex-col items-center justify-center h-20 rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer group">
+                                                            <Camera size={18} className="text-emerald-600 mb-1 group-hover:scale-110 transition-transform" />
+                                                            <span className="text-[10px] font-bold text-emerald-600 uppercase">Kamera</span>
+                                                            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileUpload} disabled={uploading} />
+                                                        </label>
+                                                    </div>
+                                                )}
+                                                {uploading && (
+                                                    <div className="flex items-center gap-2 text-[10px] text-primary font-bold animate-pulse">
+                                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                                        Mengunggah...
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
                         <Button type="submit" disabled={loading} className="w-full rounded-xl py-6">
-                            Simpan Transaksi
+                            {mode === "edit" ? "Update Transaksi" : "Simpan Transaksi"}
                         </Button>
                     </form>
                 </Form>
