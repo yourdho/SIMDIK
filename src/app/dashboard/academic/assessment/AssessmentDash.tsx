@@ -1196,7 +1196,7 @@ export function AssessmentDash({
                 @media print {
                     @page {
                         size: letter;
-                        margin: 1cm;
+                        margin: 0.5cm;
                     }
                     /* Standard trick to print specific DOM while hiding others */
                     body {
