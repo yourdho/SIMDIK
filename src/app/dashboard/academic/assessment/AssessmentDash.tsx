@@ -1178,51 +1178,48 @@ export function AssessmentDash({
             </Tabs>
 
             {/* --- PRINTABLE SECTION --- */}
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style jsx global>{`
                 @media print {
                     @page {
                         size: legal;
-                        margin: 0.5cm;
+                        margin: 0;
                     }
-                    /* Hide EVERYTHING */
-                    body * {
-                        display: none !important;
+                    /* Standard trick to print specific DOM while hiding others */
+                    body {
+                        visibility: hidden !important;
+                        background: white !important;
                     }
-                    /* Show only print area and its children */
+                    /* Hierarchy must be visible for children to be visible */
                     .print-area, .print-area * {
-                        display: block !important;
                         visibility: visible !important;
                     }
                     .print-area {
-                        position: absolute;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
+                        position: absolute !important;
+                        left: 0 !important;
+                        top: 0 !important;
+                        width: 100% !important;
+                        padding: 20px !important;
                         display: block !important;
-                        background: white !important;
                     }
-                    /* Specific grid fixes for print */
+                    /* Force parent containers to show or not truncate */
+                    div, section, main, article {
+                        overflow: visible !important;
+                        height: auto !important;
+                    }
                     .print-grid {
                         display: grid !important;
-                        grid-template-columns: repeat(2, 1fr) !important;
+                        grid-template-columns: 1fr 1fr !important;
                         gap: 15px !important;
+                        width: 100% !important;
                     }
                     .print-card {
-                        display: block !important;
-                        border: 2px solid #e2e8f0 !important;
-                        padding: 20px !important;
-                        border-radius: 15px !important;
+                        border: 1px solid #cbd5e1 !important;
+                        border-radius: 12px !important;
+                        padding: 16px !important;
                         break-inside: avoid !important;
-                        background-color: white !important;
-                        -webkit-print-color-adjust: exact !important;
+                        background: white !important;
                         print-color-adjust: exact !important;
-                    }
-                    .badge-print {
-                        background-color: #f1f5f9 !important;
-                        border: 1px solid #e2e8f0 !important;
-                        display: inline-block !important;
-                        padding: 2px 8px !important;
-                        border-radius: 6px !important;
+                        -webkit-print-color-adjust: exact !important;
                     }
                 }
                 @media screen {
@@ -1230,47 +1227,47 @@ export function AssessmentDash({
                         display: none !important;
                     }
                 }
-            ` }} />
+            `}</style>
 
-            <div className="print-area p-4">
+            <div className="print-area">
                 <div className="print-grid">
                     {filteredStudents.map((student) => (
-                        <div key={student.id} className="print-card relative overflow-hidden">
+                        <div key={student.id} className="print-card">
                             {/* Card Header */}
-                            <div className="flex items-center gap-3 border-b-2 border-slate-100 pb-4 mb-4" style={{ display: 'flex' }}>
-                                <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <GraduationCap size={24} style={{ color: 'white' }} />
+                            <div className="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3" style={{ display: 'flex' }}>
+                                <div className="w-10 h-10 bg-slate-900 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <GraduationCap size={20} style={{ color: 'white' }} />
                                 </div>
                                 <div>
-                                    <h4 className="text-[10px] uppercase font-black tracking-widest text-slate-400 leading-none">Kartu Login Ujian</h4>
-                                    <h3 className="text-sm font-black text-slate-800 uppercase">IT Al-Hawari</h3>
+                                    <h4 className="text-[8px] uppercase font-black tracking-widest text-slate-400">Login Ujian</h4>
+                                    <h3 className="text-xs font-black text-slate-800 uppercase">IT AL-HAWARI</h3>
                                 </div>
                             </div>
 
                             {/* Student Info */}
-                            <div className="space-y-4">
+                            <div className="space-y-3">
                                 <div>
-                                    <div className="text-[10px] font-black uppercase text-slate-400">Nama Lengkap</div>
-                                    <div className="text-base font-black text-slate-900">{student.name}</div>
+                                    <div className="text-[8px] font-black uppercase text-slate-400">Nama Siswa</div>
+                                    <div className="text-sm font-black text-slate-900 truncate uppercase">{student.name}</div>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                                    <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl" style={{ backgroundColor: '#f8fafc' }}>
-                                        <div className="text-[9px] font-black uppercase text-slate-400">Username</div>
-                                        <div className="text-md font-black text-indigo-600 tracking-tight">{student.nis}</div>
+                                <div className="grid grid-cols-2 gap-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                    <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-lg" style={{ backgroundColor: '#f8fafc' }}>
+                                        <div className="text-[7px] font-black uppercase text-slate-400">Username</div>
+                                        <div className="text-sm font-black text-indigo-600">{student.nis}</div>
                                     </div>
-                                    <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl" style={{ backgroundColor: '#fffbeb' }}>
-                                        <div className="text-[9px] font-black uppercase text-amber-600">Password</div>
-                                        <div className="text-md font-black text-slate-900 tracking-tight">{student.nis}</div>
+                                    <div className="p-2.5 bg-amber-50 border border-amber-100 rounded-lg" style={{ backgroundColor: '#fffbeb' }}>
+                                        <div className="text-[7px] font-black uppercase text-amber-600">Password</div>
+                                        <div className="text-sm font-black text-slate-900">{student.nis}</div>
                                     </div>
                                 </div>
-                                <div className="pt-2 flex justify-between items-end border-t border-dashed border-slate-200" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px dashed #e2e8f0', marginTop: '10px' }}>
+                                <div className="pt-2 border-t border-dashed border-slate-200" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px dashed #e2e8f0', marginTop: '8px' }}>
                                     <div className="flex flex-col">
-                                        <span className="text-[8px] font-black text-slate-400 uppercase">Kelas & Jurusan</span>
-                                        <span className="text-[10px] font-black text-slate-600 uppercase">
+                                        <span className="text-[7px] font-black text-slate-400 uppercase">Kelas</span>
+                                        <span className="text-[9px] font-black text-slate-600">
                                             {student.rombel?.Renamedclass?.name} - {student.rombel?.major?.name || 'UMUM'}
                                         </span>
                                     </div>
-                                    <div className="text-[8px] font-bold text-slate-300 italic">app.al-hawari.sch.id</div>
+                                    <div className="text-[7px] font-bold text-slate-300 italic">app.al-hawari.sch.id</div>
                                 </div>
                             </div>
                         </div>
