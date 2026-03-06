@@ -77,8 +77,8 @@ export function PWAInstallPrompt() {
                         <h4 className="font-bold text-slate-900 text-sm">Instal SchoolCash</h4>
                         <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
                             {isIOS 
-                                ? "Klik tombol 'Share' lalu pilih 'Add to Home Screen' untuk memasang di layar HP Anda." 
-                                : "Instal aplikasi untuk akses lebih cepat dan notifikasi langsung."
+                                ? "Klik tombol 'Share' lalu pilih 'Add to Home Screen' untuk memasang di layar HP/Tablet Anda." 
+                                : "Pasang di perangkat Anda (HP atau Laptop) untuk akses lebih cepat dan notifikasi langsung."
                             }
                         </p>
                     </div>
