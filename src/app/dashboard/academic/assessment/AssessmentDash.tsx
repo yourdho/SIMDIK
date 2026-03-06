@@ -1195,13 +1195,14 @@ export function AssessmentDash({
             <style jsx global>{`
                 @media print {
                     @page {
-                        size: legal;
-                        margin: 0;
+                        size: letter;
+                        margin: 1cm;
                     }
                     /* Standard trick to print specific DOM while hiding others */
                     body {
                         visibility: hidden !important;
                         background: white !important;
+                        font-family: "Times New Roman", Times, serif !important;
                     }
                     /* Hierarchy must be visible for children to be visible */
                     .print-area, .print-area * {
@@ -1229,18 +1230,32 @@ export function AssessmentDash({
                     .print-table {
                         width: 100% !important;
                         border-collapse: collapse !important;
-                        margin-top: 20px !important;
+                        margin-top: 10px !important;
+                        font-family: "Times New Roman", Times, serif !important;
                     }
                     .print-table th, .print-table td {
-                        border: 1px solid #cbd5e1 !important;
-                        padding: 10px !important;
+                        border: 1px solid black !important;
+                        padding: 8px 12px !important;
                         text-align: left !important;
-                        font-size: 10px !important;
+                        font-size: 12pt !important;
+                        color: black !important;
                     }
                     .print-table th {
-                        background-color: #f8fafc !important;
-                        font-weight: 800 !important;
+                        background-color: #f1f1f1 !important;
+                        font-weight: bold !important;
                         text-transform: uppercase !important;
+                    }
+                    .print-header h1 {
+                        font-family: "Times New Roman", Times, serif !important;
+                        font-size: 18pt !important;
+                        font-weight: bold !important;
+                    }
+                    .print-header p {
+                        font-size: 11pt !important;
+                    }
+                    .print-footer {
+                        font-family: "Times New Roman", Times, serif !important;
+                        font-size: 12pt !important;
                     }
                 }
                 @media screen {
@@ -1296,15 +1311,15 @@ export function AssessmentDash({
                         ))}
                     </div>
                 ) : (
-                    <div className="p-4">
-                        <div className="flex justify-between items-center border-b-2 border-slate-900 pb-4 mb-6">
+                    <div className="p-2">
+                        <div className="flex justify-between items-center border-b-4 border-black pb-4 mb-6 print-header">
                             <div>
-                                <h1 className="text-2xl font-black uppercase tracking-tighter">Data Peserta Ujian</h1>
-                                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">IT AL-HAWARI • SEMESTER {sessions[0]?.semester?.name || '-'}</p>
+                                <h1 className="leading-tight">DAFTAR PESERTA UJIAN</h1>
+                                <p className="font-bold uppercase tracking-widest mt-1">IT AL-HAWARI • SEMESTER {sessions[0]?.semester?.name || '-'}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-[10px] font-black text-slate-400 uppercase">Total Peserta</p>
-                                <p className="text-xl font-black text-primary">{filteredStudents.length}</p>
+                                <p className="text-[10px] font-bold uppercase">Total Peserta</p>
+                                <p className="text-2xl font-bold">{filteredStudents.length}</p>
                             </div>
                         </div>
                         <table className="print-table">
@@ -1332,11 +1347,11 @@ export function AssessmentDash({
                             </tbody>
                         </table>
                         
-                        <div className="mt-12 flex justify-end">
+                        <div className="mt-12 flex justify-end print-footer">
                             <div className="text-center w-64">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase mb-16">Panitia Ujian,</p>
-                                <div className="border-b border-slate-900 w-full mx-auto" />
-                                <p className="text-[10px] font-black uppercase mt-2">Administrator</p>
+                                <p className="font-bold mb-20">Panitia Ujian,</p>
+                                <div className="border-b-2 border-black w-full mx-auto" />
+                                <p className="font-bold uppercase mt-2">Administrator</p>
                             </div>
                         </div>
                     </div>
