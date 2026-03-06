@@ -107,15 +107,13 @@ export function AssessmentDash({
         setShowPasswords(prev => ({ ...prev, [studentId]: !prev[studentId] }))
     }
 
-    const filteredStudents = students.filter(s => {
-        const matchesClass = selectedMonitorClass === "ALL" || s.rombel?.Renamedclass?.id === selectedMonitorClass
-        const matchesMajor = selectedMonitorMajor === "ALL" || s.rombel?.majorId === selectedMonitorMajor
-        const matchesSearch = s.name.toLowerCase().includes(monitorSearch.toLowerCase()) || s.nis.includes(monitorSearch)
-        return matchesClass && matchesMajor && matchesSearch
-    })
+    const [printMode, setPrintMode] = useState<'CARDS' | 'TABLE'>('CARDS')
 
-    const handlePrintCards = () => {
-        window.print()
+    const handlePrint = (mode: 'CARDS' | 'TABLE') => {
+        setPrintMode(mode)
+        setTimeout(() => {
+            window.print()
+        }, 150)
     }
 
     async function handleSimulate() {
@@ -1098,12 +1096,21 @@ export function AssessmentDash({
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Button 
-                                onClick={handlePrintCards}
-                                className="h-12 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2 shadow-lg shadow-indigo-100"
-                            >
-                                <Printer size={18} /> Print Kartu ({filteredStudents.length})
-                            </Button>
+                            <div className="flex gap-2">
+                                <Button 
+                                    onClick={() => handlePrint('CARDS')}
+                                    className="h-12 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2 shadow-lg shadow-indigo-100"
+                                >
+                                    <Printer size={18} /> Cetak Kartu ({filteredStudents.length})
+                                </Button>
+                                <Button 
+                                    onClick={() => handlePrint('TABLE')}
+                                    variant="outline"
+                                    className="h-12 px-6 rounded-2xl border-primary/20 text-primary font-bold gap-2 bg-white"
+                                >
+                                    <List size={18} /> Cetak Tabel
+                                </Button>
+                            </div>
                         </div>
 
                         <div className="rounded-[32px] border border-primary/5 overflow-hidden shadow-sm bg-white">
@@ -1212,14 +1219,21 @@ export function AssessmentDash({
                         gap: 15px !important;
                         width: 100% !important;
                     }
-                    .print-card {
+                    .print-table {
+                        width: 100% !important;
+                        border-collapse: collapse !important;
+                        margin-top: 20px !important;
+                    }
+                    .print-table th, .print-table td {
                         border: 1px solid #cbd5e1 !important;
-                        border-radius: 12px !important;
-                        padding: 16px !important;
-                        break-inside: avoid !important;
-                        background: white !important;
-                        print-color-adjust: exact !important;
-                        -webkit-print-color-adjust: exact !important;
+                        padding: 10px !important;
+                        text-align: left !important;
+                        font-size: 10px !important;
+                    }
+                    .print-table th {
+                        background-color: #f8fafc !important;
+                        font-weight: 800 !important;
+                        text-transform: uppercase !important;
                     }
                 }
                 @media screen {
@@ -1230,49 +1244,96 @@ export function AssessmentDash({
             `}</style>
 
             <div className="print-area">
-                <div className="print-grid">
-                    {filteredStudents.map((student) => (
-                        <div key={student.id} className="print-card">
-                            {/* Card Header */}
-                            <div className="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3" style={{ display: 'flex' }}>
-                                <div className="w-10 h-10 bg-slate-900 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <GraduationCap size={20} style={{ color: 'white' }} />
+                {printMode === 'CARDS' ? (
+                    <div className="print-grid">
+                        {filteredStudents.map((student) => (
+                            <div key={student.id} className="print-card">
+                                {/* Card Header */}
+                                <div className="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3" style={{ display: 'flex' }}>
+                                    <div className="w-10 h-10 bg-slate-900 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <GraduationCap size={20} style={{ color: 'white' }} />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-[8px] uppercase font-black tracking-widest text-slate-400">Login Ujian</h4>
+                                        <h3 className="text-xs font-black text-slate-800 uppercase">IT AL-HAWARI</h3>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h4 className="text-[8px] uppercase font-black tracking-widest text-slate-400">Login Ujian</h4>
-                                    <h3 className="text-xs font-black text-slate-800 uppercase">IT AL-HAWARI</h3>
+
+                                {/* Student Info */}
+                                <div className="space-y-3">
+                                    <div>
+                                        <div className="text-[8px] font-black uppercase text-slate-400">Nama Siswa</div>
+                                        <div className="text-sm font-black text-slate-900 truncate uppercase">{student.name}</div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                        <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-lg" style={{ backgroundColor: '#f8fafc' }}>
+                                            <div className="text-[7px] font-black uppercase text-slate-400">Username</div>
+                                            <div className="text-sm font-black text-indigo-600">{student.nis}</div>
+                                        </div>
+                                        <div className="p-2.5 bg-amber-50 border border-amber-100 rounded-lg" style={{ backgroundColor: '#fffbeb' }}>
+                                            <div className="text-[7px] font-black uppercase text-amber-600">Password</div>
+                                            <div className="text-sm font-black text-slate-900">{student.nis}</div>
+                                        </div>
+                                    </div>
+                                    <div className="pt-2 border-t border-dashed border-slate-200" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px dashed #e2e8f0', marginTop: '8px' }}>
+                                        <div className="flex flex-col">
+                                            <span className="text-[7px] font-black text-slate-400 uppercase">Kelas</span>
+                                            <span className="text-[9px] font-black text-slate-600">
+                                                {student.rombel?.Renamedclass?.name} - {student.rombel?.major?.name || 'UMUM'}
+                                            </span>
+                                        </div>
+                                        <div className="text-[7px] font-bold text-slate-300 italic">app.al-hawari.sch.id</div>
+                                    </div>
                                 </div>
                             </div>
-
-                            {/* Student Info */}
-                            <div className="space-y-3">
-                                <div>
-                                    <div className="text-[8px] font-black uppercase text-slate-400">Nama Siswa</div>
-                                    <div className="text-sm font-black text-slate-900 truncate uppercase">{student.name}</div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                                    <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-lg" style={{ backgroundColor: '#f8fafc' }}>
-                                        <div className="text-[7px] font-black uppercase text-slate-400">Username</div>
-                                        <div className="text-sm font-black text-indigo-600">{student.nis}</div>
-                                    </div>
-                                    <div className="p-2.5 bg-amber-50 border border-amber-100 rounded-lg" style={{ backgroundColor: '#fffbeb' }}>
-                                        <div className="text-[7px] font-black uppercase text-amber-600">Password</div>
-                                        <div className="text-sm font-black text-slate-900">{student.nis}</div>
-                                    </div>
-                                </div>
-                                <div className="pt-2 border-t border-dashed border-slate-200" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px dashed #e2e8f0', marginTop: '8px' }}>
-                                    <div className="flex flex-col">
-                                        <span className="text-[7px] font-black text-slate-400 uppercase">Kelas</span>
-                                        <span className="text-[9px] font-black text-slate-600">
-                                            {student.rombel?.Renamedclass?.name} - {student.rombel?.major?.name || 'UMUM'}
-                                        </span>
-                                    </div>
-                                    <div className="text-[7px] font-bold text-slate-300 italic">app.al-hawari.sch.id</div>
-                                </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="p-4">
+                        <div className="flex justify-between items-center border-b-2 border-slate-900 pb-4 mb-6">
+                            <div>
+                                <h1 className="text-2xl font-black uppercase tracking-tighter">Data Peserta Ujian</h1>
+                                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">IT AL-HAWARI • SEMESTER {sessions[0]?.semester?.name || '-'}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-[10px] font-black text-slate-400 uppercase">Total Peserta</p>
+                                <p className="text-xl font-black text-primary">{filteredStudents.length}</p>
                             </div>
                         </div>
-                    ))}
-                </div>
+                        <table className="print-table">
+                            <thead>
+                                <tr>
+                                    <th style={{ width: '40px' }}>No</th>
+                                    <th>NIS / Username</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>Kelas & Jurusan</th>
+                                    <th>Password</th>
+                                    <th style={{ width: '120px' }}>Tanda Tangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredStudents.map((s, i) => (
+                                    <tr key={s.id}>
+                                        <td style={{ textAlign: 'center' }}>{i + 1}</td>
+                                        <td style={{ fontWeight: 'bold' }}>{s.nis}</td>
+                                        <td style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>{s.name}</td>
+                                        <td>{s.rombel?.Renamedclass?.name} - {s.rombel?.major?.name || 'UMUM'}</td>
+                                        <td style={{ fontFamily: 'monospace' }}>{s.nis}</td>
+                                        <td style={{ height: '40px' }}></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        
+                        <div className="mt-12 flex justify-end">
+                            <div className="text-center w-64">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase mb-16">Panitia Ujian,</p>
+                                <div className="border-b border-slate-900 w-full mx-auto" />
+                                <p className="text-[10px] font-black uppercase mt-2">Administrator</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     )
