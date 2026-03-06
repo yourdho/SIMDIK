@@ -77,10 +77,10 @@ export default async function MasterDataPage() {
                         <TabItem value="rombel" icon={Users2} label="Set Rombel" />
                         <TabItem value="kelas" icon={School} label="Kelas" />
                         <TabItem value="jurusan" icon={Briefcase} label="Jurusan" />
-                        <TabItem value="mapel" icon={BookOpen} label="Mata Pelajaran" />
                         <TabItem value="tingkat" icon={Layers} label="Tingkatan" />
                         <TabItem value="akademik" icon={Calendar} label="Tahun Ajaran" />
                         <TabItem value="semester" icon={BookOpen} label="Semester" />
+                        <TabItem value="mapel" icon={BookOpen} label="Mata Pelajaran" />
                     </TabsList>
                 </div>
 
@@ -198,11 +198,6 @@ export default async function MasterDataPage() {
                     <MajorManager majors={majors} />
                 </TabsContent>
 
-                {/* --- Mapel Content --- */}
-                <TabsContent value="mapel" className="mt-0 focus-visible:ring-0">
-                    <SubjectManager subjects={subjects} />
-                </TabsContent>
-
                 {/* --- Tingkat Content --- */}
                 <TabsContent value="tingkat" className="mt-0 focus-visible:ring-0">
                     <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
@@ -318,6 +313,10 @@ export default async function MasterDataPage() {
                             </TableBody>
                         </Table>
                     </Card>
+                </TabsContent>
+                {/* --- Mapel Content --- */}
+                <TabsContent value="mapel" className="mt-0 focus-visible:ring-0">
+                    <SubjectManager subjects={subjects} />
                 </TabsContent>
             </Tabs>
         </div>
