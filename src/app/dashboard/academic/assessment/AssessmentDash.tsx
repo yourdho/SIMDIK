@@ -61,7 +61,7 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs"
-import { createPackage, createSession, deletePackage, deleteSession, editSession, simulateExamSession } from "./actions"
+import { createPackage, createSession, deletePackage, deleteSession, editSession, simulateExamSession, updateStudentAnswerScore } from "./actions"
 import { toast } from "sonner"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -148,6 +148,10 @@ export function AssessmentDash({
             setSortDir("asc")
         }
     }
+
+    const [selectedResult, setSelectedResult] = useState<any>(null)
+    const [gradingScores, setGradingScores] = useState<Record<string, number>>({})
+    const [isSavingGrading, setIsSavingGrading] = useState(false)
 
     const filteredResults = useMemo(() => {
         if (!results) return []
@@ -1554,6 +1558,7 @@ export function AssessmentDash({
                                             Akhir {sortCol === 'score' && (sortDir === 'asc' ? '↑' : '↓')}
                                         </TableHead>
                                         <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">Status</TableHead>
+                                        <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">Aksi</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -1611,6 +1616,26 @@ export function AssessmentDash({
                                                     {(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'Lulus' : 'Remidi'}
                                                 </Badge>
                                             </TableCell>
+                                            <TableCell className="text-center">
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="icon" 
+                                                    className="h-9 w-9 rounded-xl text-indigo-600 hover:bg-indigo-50"
+                                                    onClick={() => {
+                                                        setSelectedResult(r);
+                                                        // Pre-populate scores
+                                                        const scores: any = {};
+                                                        r.answers?.forEach((ans: any) => {
+                                                            if (ans.question.type !== 'PG') {
+                                                                scores[ans.id] = ans.score || 0;
+                                                            }
+                                                        });
+                                                        setGradingScores(scores);
+                                                    }}
+                                                >
+                                                    <BookCheck size={18} />
+                                                </Button>
+                                            </TableCell>
                                         </TableRow>
                                     )) : (
                                         <TableRow>
@@ -1628,6 +1653,114 @@ export function AssessmentDash({
                     </div>
                 </TabsContent>
             </Tabs>
+
+            {/* --- GRADING MODAL --- */}
+            <Dialog open={!!selectedResult} onOpenChange={(open) => !open && setSelectedResult(null)}>
+                <DialogContent className="max-w-4xl p-0 border-none shadow-2xl rounded-[40px] overflow-hidden bg-white">
+                    <div className="bg-indigo-600 p-8 text-white relative">
+                        <div className="flex justify-between items-start relative z-10">
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-3">
+                                    <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                                        <BookCheck size={28} />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-2xl font-black">{selectedResult?.student?.name}</h2>
+                                        <div className="text-indigo-100 font-bold text-xs uppercase tracking-widest">{selectedResult?.student?.nis} • {selectedResult?.student?.rombel?.Renamedclass?.name}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 flex-1 border border-white/10">
+                                    <div className="text-[10px] uppercase font-black opacity-60 mb-1">Skor Akhir</div>
+                                    <div className="text-2xl font-black">{selectedResult?.score?.toFixed(1) || '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-8 max-h-[60vh] overflow-y-auto bg-slate-50/50">
+                        <div className="space-y-6">
+                            {/* PG Summary */}
+                            <div>
+                                <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-primary" /> Ringkasan Pilihan Ganda
+                                </h3>
+                                <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
+                                    {selectedResult?.answers?.filter((a: any) => a.question.type === 'PG').map((ans: any, idx: number) => (
+                                        <div key={idx} className={`p-3 rounded-xl border flex items-center justify-between ${ans.isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-700' : 'bg-red-50 border-red-100 text-red-700'}`}>
+                                            <span className="text-xs font-bold text-slate-400">#{idx + 1}</span>
+                                            <span className="font-black">{ans.answerText}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Essay Grading */}
+                            <div>
+                                <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-purple-500" /> Periksa Jawaban Essay / Isian
+                                </h3>
+                                <div className="space-y-4">
+                                    {selectedResult?.answers?.filter((a: any) => a.question.type !== 'PG').map((ans: any, idx: number) => (
+                                        <div key={idx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                                            <div className="flex justify-between items-start">
+                                                <div className="text-[10px] uppercase font-black text-slate-400">Essay #{idx + 1}</div>
+                                                <div className="flex items-center gap-2">
+                                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Poin (Max: {ans.question.weight})</Label>
+                                                    <Input
+                                                        type="number"
+                                                        step="0.1"
+                                                        max={ans.question.weight}
+                                                        className="w-20 h-8 rounded-lg text-center font-bold"
+                                                        value={gradingScores[ans.id] !== undefined ? gradingScores[ans.id] : (ans.score || 0)}
+                                                        onChange={(e) => {
+                                                            const val = parseFloat(e.target.value);
+                                                            setGradingScores(prev => ({ ...prev, [ans.id]: isNaN(val) ? 0 : val }));
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 italic text-slate-400 text-[10px] mb-2">
+                                                Pertanyaan: <div dangerouslySetInnerHTML={{ __html: ans.question.text }} className="inline" />
+                                            </div>
+                                            <p className="text-slate-700 text-sm font-medium leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-2xl border">{ans.answerText || '(Belum dijawab)'}</p>
+                                        </div>
+                                    ))}
+                                    {selectedResult?.answers?.filter((a: any) => a.question.type !== 'PG').length === 0 && (
+                                        <div className="py-4 text-center text-slate-400 text-sm italic">Tidak ada jawaban essay untuk dikoreksi.</div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6 border-t bg-white flex justify-between items-center px-8">
+                        <div className="text-[10px] font-bold text-slate-400">Perubahan poin akan otomatis memperbarui nilai akhir siswa.</div>
+                        <div className="flex gap-3">
+                            <Button variant="outline" onClick={() => setSelectedResult(null)} className="rounded-2xl px-8 font-bold">Batal</Button>
+                            {selectedResult?.answers?.filter((a: any) => a.question.type !== 'PG').length > 0 && (
+                                <Button
+                                    disabled={isSavingGrading}
+                                    onClick={async () => {
+                                        setIsSavingGrading(true);
+                                        const promises = Object.entries(gradingScores).map(([id, score]) => updateStudentAnswerScore(id, score));
+                                        await Promise.all(promises);
+                                        setIsSavingGrading(false);
+                                        toast.success("Penilaian berhasil disimpan");
+                                        setSelectedResult(null);
+                                        window.location.reload(); // To refresh the table data
+                                    }}
+                                    className="rounded-2xl px-8 font-bold bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-100"
+                                >
+                                    {isSavingGrading && <Loader2 className="animate-spin mr-2" size={16} />}
+                                    Simpan Penilaian
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {/* --- PRINTABLE SECTION --- */}
             <style jsx global>{`
