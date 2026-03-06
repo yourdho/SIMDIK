@@ -3,6 +3,7 @@ import "@/app/globals.css"
 import { SessionProvider } from "next-auth/react"
 
 import { Toaster } from "sonner"
+import { PWAInstallPrompt } from "@/components/PWAInstallPrompt"
 
 export default function RootLayout({
   children,
@@ -23,6 +24,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <SessionProvider>
           {children}
+          <PWAInstallPrompt />
           <Toaster position="top-center" richColors />
         </SessionProvider>
       </body>
