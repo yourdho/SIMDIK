@@ -912,9 +912,9 @@ export async function upsertStudentAnswerScore(participationId: string, question
         }
 
         // Recalculate participation total score
-        await calculateParticipationScore(participationId);
+        const updatedScore = await calculateParticipationScore(participationId);
 
-        return { success: true };
+        return { success: true, score: updatedScore };
     } catch (error: any) {
         return { success: false, error: error.message };
     }

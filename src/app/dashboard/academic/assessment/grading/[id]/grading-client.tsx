@@ -49,8 +49,8 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
             await Promise.all(promises)
             toast.success("Penilaian berhasil disimpan")
             
-            // Re-fetch or locally update current score? For now let's just show success.
-            // In a real app, maybe fetch updated results. 
+            // Critical: reload to update the scores in header and sidebar
+            window.location.reload()
         } catch (error: any) {
             toast.error("Gagal menyimpan penilaian: " + error.message)
         } finally {
