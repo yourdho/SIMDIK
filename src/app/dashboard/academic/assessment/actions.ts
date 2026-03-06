@@ -919,3 +919,42 @@ export async function upsertStudentAnswerScore(participationId: string, question
         return { success: false, error: error.message };
     }
 }
+export async function getGradingData(participationId: string) {
+    const p = prisma as any;
+    const current = await p.exam_participation.findUnique({
+        where: { id: participationId },
+        include: {
+            student: true,
+            session: {
+                include: {
+                    package: {
+                        include: {
+                            questions: true,
+                            subject: true,
+                        }
+                    }
+                }
+            },
+            answers: {
+                include: {
+                    question: true
+                }
+            }
+        }
+    });
+
+    if (!current) return null;
+
+    // Get sibling students in the same session
+    const siblings = await p.exam_participation.findMany({
+        where: { sessionId: current.sessionId },
+        include: {
+            student: true
+        },
+        orderBy: {
+            student: { name: 'asc' }
+        }
+    });
+
+    return { current, siblings };
+}
