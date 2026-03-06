@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Plus, Trash2, Pencil, X } from "lucide-react"
+import { Plus, Trash2, Pencil, X, Briefcase, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 
 export function MajorManager({ majors }: { majors: any[] }) {
@@ -63,12 +63,26 @@ export function MajorManager({ majors }: { majors: any[] }) {
                 <div className="bg-white rounded-3xl shadow-sm border border-primary/5 overflow-hidden sticky top-24">
                     <div className="p-6 bg-muted/30 border-b border-primary/5 flex justify-between items-center">
                         <h3 className="font-bold flex items-center gap-2">
-                            {editData ? <Pencil className="w-5 h-5 text-indigo-500" /> : <Plus className="w-5 h-5 text-primary" />}
+                            {editData ? (
+                                <Pencil className="w-5 h-5 text-indigo-500" />
+                            ) : (
+                                <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    onClick={() => {
+                                        const form = document.querySelector('form')
+                                        if (form) form.reset()
+                                    }}
+                                    className="h-8 w-8 rounded-lg bg-primary/10 hover:bg-primary/20 p-0"
+                                >
+                                    <Plus className="w-4 h-4 text-primary" />
+                                </Button>
+                            )}
                             {editData ? "Edit Jurusan" : "Tambah Jurusan"}
                         </h3>
                         {editData && (
-                            <Button variant="ghost" size="sm" onClick={() => { setEditData(null); document.querySelector('form')?.reset(); }} className="h-6 w-6 p-0 rounded-full">
-                                <X size={14} />
+                            <Button variant="ghost" size="sm" onClick={() => { setEditData(null); const form = document.querySelector('form'); if (form) form.reset(); }} className="h-6 px-2 rounded-xl text-[10px] uppercase font-bold gap-1">
+                                <X size={12} /> Batal
                             </Button>
                         )}
                     </div>
@@ -98,8 +112,26 @@ export function MajorManager({ majors }: { majors: any[] }) {
             <div className="md:col-span-2">
                 <div className="bg-white rounded-3xl shadow-sm border border-primary/5 overflow-hidden">
                     <div className="p-6 bg-muted/30 border-b border-primary/5 flex justify-between items-center">
-                        <h3 className="font-bold text-lg">Daftar Jurusan</h3>
-                        <span className="text-sm text-muted-foreground">{majors.length} Jurusan</span>
+                        <h3 className="font-bold text-lg flex items-center gap-2">
+                             <Briefcase className="text-secondary w-5 h-5" />
+                             Daftar Jurusan
+                        </h3>
+                        <div className="flex items-center gap-3">
+                            <span className="text-sm text-muted-foreground">{majors.length} Jurusan</span>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                    setEditData(null)
+                                    const form = document.querySelector('form')
+                                    if (form) form.reset()
+                                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                                }}
+                                className="h-8 rounded-xl border-primary/20 text-primary hover:bg-primary/5 gap-1.5"
+                            >
+                                <Plus size={14} /> Baru
+                            </Button>
+                        </div>
                     </div>
                     <Table>
                         <TableHeader>
