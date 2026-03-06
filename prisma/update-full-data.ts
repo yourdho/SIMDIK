@@ -1,9 +1,10 @@
 import { PrismaClient } from '@prisma/client';
+import { hash } from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
-    console.log('--- Updating Classes, Rombels, and NIS to New Format ---');
+    console.log('--- Updating Classes, Rombels, NIS, and Passwords to New Format ---');
     
     // 1. Update Class Names (Roman -> Arabic 3 digits)
     const classes = await prisma.class.findMany();
@@ -45,7 +46,7 @@ async function main() {
         }
     }
 
-    // 3. Update Student NIS & Usernames (re-run to ensure consistency)
+    // 3. Update Student NIS & Usernames & Passwords
     const students = await prisma.student.findMany({
         include: {
             academicyear: true,
@@ -65,10 +66,9 @@ async function main() {
     const counters: Record<string, number> = {};
 
     for (const student of students) {
-        const yearName = student.academicyear.name; // e.g. "2025/2026"
-        const yearSuffix = yearName.split('/')[0].slice(-2) + yearName.split('/')[1].slice(-2); // "2526"
+        const yearName = student.academicyear.name;
+        const yearSuffix = yearName.split('/')[0].slice(-2) + yearName.split('/')[1].slice(-2);
 
-        // Get level from updated class name (it's now "010", "012", etc.)
         const className = student.rombel.Renamedclass.name;
         const levelMatch = className.match(/\d{3}/);
         const levelIndicator = levelMatch ? levelMatch[0] : '000';
@@ -78,20 +78,23 @@ async function main() {
         const sequence = String(counters[counterKey]++).padStart(3, '0');
 
         const newNis = `${yearSuffix}${levelIndicator}${sequence}`;
+        const hashedPassword = await hash(newNis, 10);
 
-        if (student.nis !== newNis) {
-            console.log(`Updating Student NIS: ${student.name} (${className}): ${student.nis} -> ${newNis}`);
-            await prisma.$transaction([
-                prisma.user.update({
-                    where: { id: student.userId },
-                    data: { username: newNis }
-                }),
-                prisma.student.update({
-                    where: { id: student.id },
-                    data: { nis: newNis }
-                })
-            ]);
-        }
+        console.log(`Updating Student User/Pass: ${student.name} (${className}): -> ${newNis}`);
+
+        await prisma.$transaction([
+            prisma.user.update({
+                where: { id: student.userId },
+                data: { 
+                    username: newNis,
+                    password: hashedPassword
+                }
+            }),
+            prisma.student.update({
+                where: { id: student.id },
+                data: { nis: newNis }
+            })
+        ]);
     }
 
     console.log('--- Migration Completed Successfully ---');
