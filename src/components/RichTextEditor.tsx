@@ -124,7 +124,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
           modules={modules}
           formats={formats}
           placeholder={placeholder}
-          className="bg-white rounded-[1.5rem] overflow-hidden min-h-[220px]"
+          className="bg-white rounded-[1.5rem] min-h-[220px] relative"
         />
         <style jsx global>{`
           .ql-toolbar.ql-snow {
@@ -175,6 +175,30 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
           .ql-editor sup {
             vertical-align: super;
             font-size: smaller;
+          }
+          .ql-snow .ql-tooltip {
+            border-radius: 1rem !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important;
+            padding: 8px 12px !important;
+            background: white !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 1000 !important;
+          }
+          .ql-snow .ql-tooltip input {
+            border-radius: 0.5rem !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 4px 8px !important;
+            margin-right: 8px !important;
+          }
+          .ql-snow .ql-tooltip a.ql-action::after {
+            content: 'Simpan';
+            font-weight: bold;
+            color: #6366f1;
+          }
+          .ql-snow .ql-tooltip a.ql-action {
+            font-size: 0; /* Hide default 'Save' */
           }
           .ql-snow .ql-picker.ql-header { width: 100px; }
           
