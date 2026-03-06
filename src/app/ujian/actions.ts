@@ -46,7 +46,10 @@ export async function loginSiswa(nis: string, password: string) {
 // Logout
 export async function logoutSiswa() {
     const cookieStore = await cookies()
-    cookieStore.delete(UJIAN_SESSION_COOKIE)
+    cookieStore.set(UJIAN_SESSION_COOKIE, "", {
+        path: '/ujian',
+        maxAge: 0
+    })
     return { success: true }
 }
 
