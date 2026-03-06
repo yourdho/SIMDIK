@@ -22,8 +22,9 @@ export function SubjectManager({ subjects }: { subjects: any[] }) {
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
+        const form = e.currentTarget
         setLoading(true)
-        const formData = new FormData(e.currentTarget)
+        const formData = new FormData(form)
         const data = {
             name: formData.get("name") as string,
             code: formData.get("code") as string,
@@ -41,7 +42,7 @@ export function SubjectManager({ subjects }: { subjects: any[] }) {
 
         if (res.success) {
             toast.success(editData ? "Mapel berhasil diperbarui" : "Mapel berhasil ditambahkan")
-            e.currentTarget.reset()
+            form.reset()
             setEditData(null)
         } else {
             toast.error(res.error || "Gagal menyimpan data")
