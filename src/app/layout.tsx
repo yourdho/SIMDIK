@@ -18,7 +18,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#6366f1" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="SchoolCash" />
+        <meta name="apple-mobile-web-app-title" content="App Al-Hawari" />
         <link rel="apple-touch-icon" href="/logo.jpg" />
       </head>
       <body suppressHydrationWarning>
