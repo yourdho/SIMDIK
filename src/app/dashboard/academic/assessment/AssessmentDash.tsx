@@ -30,7 +30,10 @@ import {
     List,
     ChevronDown,
     FlaskConical,
-    Loader2
+    Loader2,
+    KeySquare,
+    Eye,
+    EyeOff
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -69,7 +72,9 @@ export function AssessmentDash({
     rombels,
     classes,
     currentTeacherId,
-    isAdmin
+    isAdmin,
+    students,
+    majors
 }: {
     packages: any[],
     sessions: any[],
@@ -80,13 +85,32 @@ export function AssessmentDash({
     rombels: any[],
     classes: any[],
     currentTeacherId: string,
-    isAdmin: boolean
+    isAdmin: boolean,
+    students: any[],
+    majors: any[]
 }) {
     const [activeTab, setActiveTab] = useState("packages")
     const [pkgOpen, setPkgOpen] = useState(false)
     const [sessOpen, setSessOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [simLoading, setSimLoading] = useState(false)
+    
+    // Student monitoring filters
+    const [selectedMonitorClass, setSelectedMonitorClass] = useState<string>("ALL")
+    const [selectedMonitorMajor, setSelectedMonitorMajor] = useState<string>("ALL")
+    const [monitorSearch, setMonitorSearch] = useState("")
+    const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({})
+
+    const togglePassword = (studentId: string) => {
+        setShowPasswords(prev => ({ ...prev, [studentId]: !prev[studentId] }))
+    }
+
+    const filteredStudents = students.filter(s => {
+        const matchesClass = selectedMonitorClass === "ALL" || s.rombel?.Renamedclass?.id === selectedMonitorClass
+        const matchesMajor = selectedMonitorMajor === "ALL" || s.rombel?.majorId === selectedMonitorMajor
+        const matchesSearch = s.name.toLowerCase().includes(monitorSearch.toLowerCase()) || s.nis.includes(monitorSearch)
+        return matchesClass && matchesMajor && matchesSearch
+    })
 
     async function handleSimulate() {
         setSimLoading(true)
@@ -297,6 +321,9 @@ export function AssessmentDash({
                     </TabsTrigger>
                     <TabsTrigger value="monitoring" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
                         <MonitorDot size={18} /> Monitoring Live
+                    </TabsTrigger>
+                    <TabsTrigger value="students" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
+                        <Users size={18} /> Data Siswa
                     </TabsTrigger>
                 </TabsList>
 
@@ -984,40 +1011,119 @@ export function AssessmentDash({
                     </Dialog>
                 </TabsContent>
 
-                {/* --- MONITORING CONTENT (Quick Entry) --- */}
-                <TabsContent value="monitoring" className="space-y-6 focus-visible:ring-0">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {sessions.filter(s => s.status === 'RUNNING').map(sess => (
-                            <Link key={sess.id} href={`/dashboard/academic/assessment/monitoring/${sess.id}`}>
-                                <div className="bg-white p-8 rounded-[40px] border-2 border-primary/20 shadow-xl shadow-primary/5 hover:scale-[1.02] transition-all cursor-pointer relative overflow-hidden group">
-                                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-20 transition-opacity"><MonitorDot size={120} /></div>
-                                    <div className="space-y-4">
-                                        <div className="flex items-center gap-2">
-                                            <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-red-500">Live Now</span>
-                                        </div>
-                                        <h3 className="text-2xl font-black">{sess.name}</h3>
-                                        <div className="flex flex-wrap gap-1">
-                                            {sess.rombels.map((r: any) => <Badge key={r.id} variant="secondary" className="rounded-lg">{r.rombel.name}</Badge>)}
-                                        </div>
-                                        <div className="pt-4 border-t border-dashed flex justify-between items-center">
-                                            <div className="flex flex-col">
-                                                <span className="text-[10px] uppercase font-bold text-muted-foreground">Partisipan</span>
-                                                <span className="text-xl font-black">{sess._count.participations} Siswa</span>
-                                            </div>
-                                            <Button className="rounded-2xl h-12 w-12 p-0"><Play size={20} fill="currentColor" /></Button>
-                                        </div>
-                                    </div>
+                {/* --- STUDENT DATA TAB --- */}
+                <TabsContent value="students" className="space-y-6 focus-visible:ring-0">
+                    <div className="bg-white/50 p-8 rounded-[40px] border border-primary/5 space-y-6">
+                        <div className="flex flex-col md:flex-row gap-4 items-end">
+                            <div className="flex-1 space-y-2">
+                                <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 ml-2">Cari Nama/NIS</Label>
+                                <div className="relative">
+                                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                                    <Input 
+                                        placeholder="Ketik nama atau NIS..." 
+                                        className="pl-12 h-12 rounded-2xl bg-white border-primary/10" 
+                                        value={monitorSearch}
+                                        onChange={(e) => setMonitorSearch(e.target.value)}
+                                    />
                                 </div>
-                            </Link>
-                        ))}
-                        {sessions.filter(s => s.status === 'RUNNING').length === 0 && (
-                            <div className="col-span-full py-40 bg-white/30 rounded-[64px] border-2 border-dashed border-muted flex flex-col items-center justify-center text-center">
-                                <MonitorDot size={80} className="text-muted/20 mb-6" />
-                                <h3 className="text-2xl font-bold text-muted-foreground">Tidak Ada Sesi yang Sedang Berjalan</h3>
-                                <p className="text-sm text-muted-foreground/60 mt-2">Aktifkan sesi di tab "Sesi Ujian" untuk mulai monitoring.</p>
                             </div>
-                        )}
+                            <div className="w-full md:w-48 space-y-2">
+                                <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 ml-2">Filter Kelas</Label>
+                                <Select value={selectedMonitorClass} onValueChange={setSelectedMonitorClass}>
+                                    <SelectTrigger className="h-12 rounded-2xl bg-white border-primary/10 font-bold">
+                                        <SelectValue placeholder="Semua Kelas" />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-2xl">
+                                        <SelectItem value="ALL">Semua Kelas</SelectItem>
+                                        {classes.map(c => (
+                                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="w-full md:w-64 space-y-2">
+                                <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 ml-2">Filter Jurusan</Label>
+                                <Select value={selectedMonitorMajor} onValueChange={setSelectedMonitorMajor}>
+                                    <SelectTrigger className="h-12 rounded-2xl bg-white border-primary/10 font-bold">
+                                        <SelectValue placeholder="Semua Jurusan" />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-2xl">
+                                        <SelectItem value="ALL">Semua Jurusan</SelectItem>
+                                        {majors.map(m => (
+                                            <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        <div className="rounded-[32px] border border-primary/5 overflow-hidden shadow-sm bg-white">
+                            <Table>
+                                <TableHeader className="bg-slate-50">
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableHead className="py-6 px-8 font-bold text-slate-800">Siswa</TableHead>
+                                        <TableHead className="font-bold text-slate-800">Kelas & Jurusan</TableHead>
+                                        <TableHead className="font-bold text-slate-800">Username</TableHead>
+                                        <TableHead className="font-bold text-slate-800">Password Log</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {filteredStudents.length > 0 ? filteredStudents.map(student => (
+                                        <TableRow key={student.id} className="group hover:bg-primary/[0.02]">
+                                            <TableCell className="py-5 px-8">
+                                                <div className="font-bold text-slate-800">{student.name}</div>
+                                                <div className="text-xs text-muted-foreground font-medium">NIS: {student.nis}</div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex flex-col gap-1">
+                                                    <Badge variant="outline" className="w-fit rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100 font-bold">
+                                                        {student.rombel?.Renamedclass?.name || '-'}
+                                                    </Badge>
+                                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">
+                                                        {student.rombel?.major?.name || 'Umum'}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <code className="px-3 py-1 bg-slate-100 rounded-lg text-sm font-black text-primary">
+                                                    {student.user?.username || student.nis}
+                                                </code>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-3">
+                                                    <code className="px-3 py-1 bg-amber-50 rounded-lg text-sm font-black text-amber-700 border border-amber-100 min-w-24 text-center">
+                                                        {showPasswords[student.id] ? student.nis : "••••••••"}
+                                                    </code>
+                                                    <Button 
+                                                        variant="ghost" 
+                                                        size="icon" 
+                                                        className="h-8 w-8 text-muted-foreground hover:text-primary rounded-lg"
+                                                        onClick={() => togglePassword(student.id)}
+                                                    >
+                                                        {showPasswords[student.id] ? <EyeOff size={16} /> : <Eye size={16} />}
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    )) : (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="py-20 text-center">
+                                                <div className="flex flex-col items-center gap-2 opacity-50">
+                                                    <Users size={40} className="text-muted-foreground" />
+                                                    <p className="font-bold text-slate-500">Tidak ada data siswa yang cocok.</p>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </div>
+                        <div className="px-4 py-2 bg-amber-50 rounded-2xl border border-amber-100 flex items-center gap-3">
+                            <KeySquare className="text-amber-600 shrink-0" size={18} />
+                            <p className="text-xs text-amber-800 font-medium">
+                                <b>Catatan Monitoring:</b> Password standar saat ini disalurkan sama dengan NIS siswa untuk mempermudah distribusi kartu ujian.
+                            </p>
+                        </div>
                     </div>
                 </TabsContent>
             </Tabs>

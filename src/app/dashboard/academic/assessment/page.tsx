@@ -1,8 +1,9 @@
 import { auth } from "@/auth"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { getExamPackages, getSessions } from "./actions"
+import { getExamPackages, getSessions, getStudentsForMonitoring } from "./actions"
 import { getSubjects, getSemesters, getTeachers, getSchoolLevels, getRombels, getClasses } from "../../master/actions"
+import { getMajors } from "../../settings/actions"
 import { AssessmentDash } from "./AssessmentDash"
 import { prisma } from "@/lib/prisma"
 import { Badge } from "@/components/ui/badge"
@@ -124,7 +125,7 @@ export default async function AssessmentPage() {
         )
     }
 
-    const [packages, sessions, subjects, semesters, teachers, schoolLevels, rombels, classes] = await Promise.all([
+    const [packages, sessions, subjects, semesters, teachers, schoolLevels, rombels, classes, students, majors] = await Promise.all([
         getExamPackages(),
         getSessions(),
         getSubjects(),
@@ -132,7 +133,9 @@ export default async function AssessmentPage() {
         getTeachers(),
         getSchoolLevels(),
         getRombels(),
-        getClasses()
+        getClasses(),
+        getStudentsForMonitoring(),
+        getMajors()
     ])
 
     let currentTeacherId = ""
@@ -153,6 +156,8 @@ export default async function AssessmentPage() {
             classes={classes}
             currentTeacherId={currentTeacherId}
             isAdmin={userRole === 'ADMIN' || userRole === 'STAFF'}
+            students={students}
+            majors={majors}
         />
     )
 }

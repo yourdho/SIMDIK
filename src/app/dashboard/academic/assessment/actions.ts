@@ -734,3 +734,22 @@ export async function simulateExamSession() {
         return { success: false, error: e.message }
     }
 }
+
+export async function getStudentsForMonitoring() {
+    const session = await auth()
+    if (!session) return []
+    
+    // Safety check for role - optional but good
+    return await prisma.student.findMany({
+        include: {
+            user: true,
+            rombel: {
+                include: {
+                    major: true,
+                    Renamedclass: true
+                }
+            }
+        },
+        orderBy: { name: 'asc' }
+    })
+}
