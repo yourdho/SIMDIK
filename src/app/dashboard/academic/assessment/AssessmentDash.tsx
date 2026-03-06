@@ -1329,111 +1329,151 @@ export function AssessmentDash({
                             </div>
                         ))}
                     </div>
-                ) : (
-                    <div className="p-0" style={{ color: 'black' }}>
-                        {/* SCHOOL HEADER */}
-                        <div className="flex items-center gap-6 mb-2 relative px-4">
-                            {/* Logo */}
-                            <div className="w-24 h-24 flex items-center justify-center shrink-0">
-                                <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
-                            </div>
-                            <div className="flex-1 print-header text-center pr-24">
-                                <p className="text-base">YAYASAN NK AL-IRSYAD</p>
-                                <h1 className="uppercase text-xl font-bold">SMP ISLAM TERPADU AL-HAWARI</h1>
-                                <p className="text-[10px]">Alamat : Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk Garut 44193</p>
-                                <p className="text-[10px]">Email : smpit_alhawari@gmail.com</p>
-                            </div>
-                        </div>
-                        <div className="border-b-[1px] border-black mb-[2px]" />
-                        <div className="border-b-[3px] border-black mb-6" />
+                ) : (() => {
+                    const chunkSize = 25;
+                    const studentChunks = [];
+                    for (let i = 0; i < filteredStudents.length; i += chunkSize) {
+                        studentChunks.push(filteredStudents.slice(i, i + chunkSize));
+                    }
+                    
+                    // If no students, show at least one empty table page structure
+                    if (studentChunks.length === 0) studentChunks.push([]);
 
-                        {/* DOCUMENT TITLE */}
-                        <div className="text-center mb-6">
-                            <h2 className="text-md font-bold uppercase leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
-                            <h2 className="text-md font-bold uppercase leading-tight">SMP ISLAM TERPADU AL-HAWARI CIBIUK</h2>
-                            <h2 className="text-md font-bold uppercase leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
-                            
-                            <div className="mt-6 border-t-2 border-black pt-1 flex justify-center gap-10 font-bold">
-                                <span>Hari : ........................</span>
-                                <span>Tanggal ........................</span>
-                            </div>
-                            <div className="border-b-2 border-black w-full mb-6" />
-                        </div>
-
-                        {/* METADATA ROW */}
-                        <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
-                            <div className="space-y-1">
-                                <div className="flex gap-2">
-                                    <span className="w-20">RUANG</span>
-                                    <span>: ....................</span>
+                    return studentChunks.map((chunk, chunkIdx) => (
+                        <div key={chunkIdx} className="p-0 mb-10" style={{ pageBreakAfter: 'always', color: 'black', minHeight: '100vh' }}>
+                            {/* SCHOOL HEADER */}
+                            <div className="flex items-center gap-6 mb-2 relative px-4">
+                                <div className="w-24 h-24 flex items-center justify-center shrink-0">
+                                    <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
                                 </div>
-                                <div className="flex gap-2 text-sm">
-                                    <span className="w-20 font-bold uppercase">KELAS</span>
-                                    <span className="font-bold uppercase">: {classes.find(c => c.id === selectedMonitorClass)?.name || '-'}</span>
+                                <div className="flex-1 print-header text-center pr-24">
+                                    <p className="text-base">YAYASAN NK AL-IRSYAD</p>
+                                    <h1 className="uppercase text-xl font-bold">SMP ISLAM TERPADU AL-HAWARI</h1>
+                                    <p className="text-[10px]">Alamat : Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk Garut 44193</p>
+                                    <p className="text-[10px]">Email : smpit_alhawari@gmail.com</p>
                                 </div>
                             </div>
-                            <div className="text-right">
-                                <div className="flex justify-end gap-2">
-                                    <span>MATA PELAJARAN : </span>
-                                    <span className="border-b border-dotted border-black min-w-[200px]"></span>
+                            <div className="border-b-[1px] border-black mb-[2px]" />
+                            <div className="border-b-[3px] border-black mb-6" />
+
+                            {/* DOCUMENT TITLE */}
+                            <div className="text-center mb-6">
+                                <h2 className="text-md font-bold uppercase leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
+                                <h2 className="text-md font-bold uppercase leading-tight">SMP ISLAM TERPADU AL-HAWARI CIBIUK</h2>
+                                <h2 className="text-md font-bold uppercase leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
+                                
+                                <div className="mt-6 border-t-2 border-black pt-1 flex justify-center gap-10 font-bold">
+                                    <span>Hari : ........................</span>
+                                    <span>Tanggal ........................</span>
+                                </div>
+                                <div className="border-b-2 border-black w-full mb-6" />
+                            </div>
+
+                            {/* METADATA ROW */}
+                            <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
+                                <div className="space-y-1">
+                                    <div className="flex gap-2">
+                                        <span className="w-20">RUANG</span>
+                                        <span>: ....................</span>
+                                    </div>
+                                    <div className="flex gap-2 text-sm">
+                                        <span className="w-20 font-bold uppercase">KELAS</span>
+                                        <span className="font-bold uppercase">: {classes.find(c => c.id === selectedMonitorClass)?.name || '-'}</span>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <div className="flex justify-end gap-2 text-[10px]">
+                                        <span>MATA PELAJARAN : </span>
+                                        <span className="border-b border-dotted border-black min-w-[200px]"></span>
+                                    </div>
+                                    <div className="mt-1 text-[10px] text-slate-400">Halaman {chunkIdx + 1} dari {studentChunks.length}</div>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* MAIN TABLE */}
-                        <table className="print-table">
-                            <thead>
-                                <tr>
-                                    <th style={{ width: '40px' }}>NO</th>
-                                    <th style={{ width: '130px' }}>NO. PESERTA</th>
-                                    <th>NAMA</th>
-                                    <th style={{ width: '80px' }}>NILAI</th>
-                                    <th style={{ width: '180px' }}>TANDA TANGAN</th>
-                                    <th style={{ width: '60px' }}>KET</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredStudents.map((s, i) => (
-                                    <tr key={s.id}>
-                                        <td style={{ textAlign: 'center', height: '35px' }}>{i + 1}</td>
-                                        <td style={{ textAlign: 'center' }}>{s.nis}</td>
-                                        <td style={{ paddingLeft: '10px', textTransform: 'uppercase' }}>{s.name}</td>
-                                        <td></td>
-                                        <td style={{ position: 'relative', padding: '0 8px' }}>
-                                            {(i % 2 === 0) ? (
-                                                <div className="sig-num flex items-center h-full">
-                                                    <span className="w-8 shrink-0">{i + 1}</span>
-                                                    <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                </div>
-                                            ) : (
-                                                <div className="sig-num flex items-center h-full pl-12">
-                                                    <span className="w-8 shrink-0">{i + 1}</span>
-                                                    <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td></td>
+                            {/* MAIN TABLE */}
+                            <table className="print-table">
+                                <thead>
+                                    <tr>
+                                        <th style={{ width: '40px' }}>NO</th>
+                                        <th style={{ width: '130px' }}>NO. PESERTA</th>
+                                        <th>NAMA</th>
+                                        <th style={{ width: '80px' }}>NILAI</th>
+                                        <th style={{ width: '180px' }}>TANDA TANGAN</th>
+                                        <th style={{ width: '60px' }}>KET</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                        
-                        {/* FOOTER SIGNATURES */}
-                        <div className="mt-8 grid grid-cols-2 print-footer px-4">
-                            <div className="text-center pt-8">
-                                <p className="mb-24 font-bold">Pengawas Ruang,</p>
-                                <div className="border-b-2 border-black w-56 mx-auto mb-1" />
-                                <p className="text-[10px] italic">------------------------------------------</p>
-                            </div>
-                            <div className="text-center">
-                                <p className="mb-6 text-right pr-6">Garut, .............................</p>
-                                <p className="mb-24 font-bold">Guru Mata Pelajaran,</p>
-                                <div className="border-b-2 border-black w-56 mx-auto mb-1" />
-                                <p className="text-[10px] italic">------------------------------------------</p>
+                                </thead>
+                                <tbody>
+                                    {chunk.map((s, i) => {
+                                        const globalIdx = (chunkIdx * chunkSize) + i;
+                                        return (
+                                            <tr key={s.id}>
+                                                <td style={{ textAlign: 'center', height: '32px' }}>{globalIdx + 1}</td>
+                                                <td style={{ textAlign: 'center' }}>{s.nis}</td>
+                                                <td style={{ paddingLeft: '10px', textTransform: 'uppercase', fontSize: '11pt' }}>{s.name}</td>
+                                                <td></td>
+                                                <td style={{ position: 'relative', padding: '0 8px' }}>
+                                                    {(globalIdx % 2 === 0) ? (
+                                                        <div className="sig-num flex items-center h-full">
+                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
+                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="sig-num flex items-center h-full pl-12">
+                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
+                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        );
+                                    })}
+                                    {/* Fill with empty rows if chunk is less than 25 */}
+                                    {chunk.length < chunkSize && Array.from({ length: chunkSize - chunk.length }).map((_, i) => {
+                                        const globalIdx = (chunkIdx * chunkSize) + chunk.length + i;
+                                        return (
+                                            <tr key={`empty-${i}`}>
+                                                <td style={{ textAlign: 'center', height: '32px' }}>{globalIdx + 1}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td style={{ position: 'relative', padding: '0 8px' }}>
+                                                    {(globalIdx % 2 === 0) ? (
+                                                        <div className="sig-num flex items-center h-full">
+                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
+                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="sig-num flex items-center h-full pl-12">
+                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
+                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                            
+                            {/* FOOTER SIGNATURES */}
+                            <div className="mt-6 grid grid-cols-2 print-footer px-4">
+                                <div className="text-center pt-8">
+                                    <p className="mb-20 font-bold">Pengawas Ruang,</p>
+                                    <div className="border-b-2 border-black w-56 mx-auto mb-1" />
+                                    <p className="text-[10px] italic">------------------------------------------</p>
+                                </div>
+                                <div className="text-center">
+                                    <p className="mb-4 text-right pr-6 italic">Garut, .............................</p>
+                                    <p className="mb-20 font-bold">Guru Mata Pelajaran,</p>
+                                    <div className="border-b-2 border-black w-56 mx-auto mb-1" />
+                                    <p className="text-[10px] italic">------------------------------------------</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                    ));
+                })()}
             </div>
         </div>
     )
