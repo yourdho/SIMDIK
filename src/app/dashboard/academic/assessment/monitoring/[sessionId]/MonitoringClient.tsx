@@ -15,6 +15,7 @@ import {
     LogOut,
     Eye,
     ShieldAlert,
+    Lock,
     Unlock,
     Loader2,
     Search,
