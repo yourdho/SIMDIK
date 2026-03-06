@@ -107,6 +107,13 @@ export function AssessmentDash({
         setShowPasswords(prev => ({ ...prev, [studentId]: !prev[studentId] }))
     }
 
+    const filteredStudents = students.filter(s => {
+        const matchesClass = selectedMonitorClass === "ALL" || s.rombel?.Renamedclass?.id === selectedMonitorClass
+        const matchesMajor = selectedMonitorMajor === "ALL" || s.rombel?.majorId === selectedMonitorMajor
+        const matchesSearch = s.name.toLowerCase().includes(monitorSearch.toLowerCase()) || s.nis.includes(monitorSearch)
+        return matchesClass && matchesMajor && matchesSearch
+    })
+
     const [printMode, setPrintMode] = useState<'CARDS' | 'TABLE'>('CARDS')
 
     const handlePrint = (mode: 'CARDS' | 'TABLE') => {
