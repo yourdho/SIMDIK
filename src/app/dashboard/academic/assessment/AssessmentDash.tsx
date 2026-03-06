@@ -1011,6 +1011,43 @@ export function AssessmentDash({
                     </Dialog>
                 </TabsContent>
 
+                {/* --- MONITORING CONTENT (Quick Entry) --- */}
+                <TabsContent value="monitoring" className="space-y-6 focus-visible:ring-0">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {sessions.filter(s => s.status === 'RUNNING').map(sess => (
+                            <Link key={sess.id} href={`/dashboard/academic/assessment/monitoring/${sess.id}`}>
+                                <div className="bg-white p-8 rounded-[40px] border-2 border-primary/20 shadow-xl shadow-primary/5 hover:scale-[1.02] transition-all cursor-pointer relative overflow-hidden group">
+                                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-20 transition-opacity"><MonitorDot size={120} /></div>
+                                    <div className="space-y-4">
+                                        <div className="flex items-center gap-2">
+                                            <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
+                                            <span className="text-[10px] font-black uppercase tracking-widest text-red-500">Live Now</span>
+                                        </div>
+                                        <h3 className="text-2xl font-black">{sess.name}</h3>
+                                        <div className="flex flex-wrap gap-1">
+                                            {sess.rombels.map((r: any) => <Badge key={r.id} variant="secondary" className="rounded-lg">{r.rombel.name}</Badge>)}
+                                        </div>
+                                        <div className="pt-4 border-t border-dashed flex justify-between items-center">
+                                            <div className="flex flex-col">
+                                                <span className="text-[10px] uppercase font-bold text-muted-foreground">Partisipan</span>
+                                                <span className="text-xl font-black">{sess._count.participations || 0} Siswa</span>
+                                            </div>
+                                            <Button className="rounded-2xl h-12 w-12 p-0"><Play size={20} fill="currentColor" /></Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
+                        {sessions.filter(s => s.status === 'RUNNING').length === 0 && (
+                            <div className="col-span-full py-40 bg-white/30 rounded-[64px] border-2 border-dashed border-muted flex flex-col items-center justify-center text-center">
+                                <MonitorDot size={80} className="text-muted/20 mb-6" />
+                                <h3 className="text-2xl font-bold text-muted-foreground">Tidak Ada Sesi yang Sedang Berjalan</h3>
+                                <p className="text-sm text-muted-foreground/60 mt-2">Aktifkan sesi di tab "Sesi Ujian" untuk mulai monitoring.</p>
+                            </div>
+                        )}
+                    </div>
+                </TabsContent>
+
                 {/* --- STUDENT DATA TAB --- */}
                 <TabsContent value="students" className="space-y-6 focus-visible:ring-0">
                     <div className="bg-white/50 p-8 rounded-[40px] border border-primary/5 space-y-6">
