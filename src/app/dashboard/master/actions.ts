@@ -76,8 +76,8 @@ export async function getClasses() {
                    s.id as s_id, s.name as s_name,
                    m.id as m_id, m.name as m_name
             FROM class c
-            LEFT JOIN SchoolLevel s ON c.schoolLevelId = s.id
-            LEFT JOIN Major m ON c.majorId = m.id
+            LEFT JOIN schoollevel s ON c.schoolLevelId = s.id
+            LEFT JOIN major m ON c.majorId = m.id
             ORDER BY c.name ASC
         `
         return rows.map(r => ({
