@@ -1665,7 +1665,7 @@ export function AssessmentDash({
                                         <BookCheck size={28} />
                                     </div>
                                     <div>
-                                        <h2 className="text-2xl font-black">{selectedResult?.student?.name}</h2>
+                                        <DialogTitle className="text-2xl font-black text-white">{selectedResult?.student?.name}</DialogTitle>
                                         <div className="text-indigo-100 font-bold text-xs uppercase tracking-widest">{selectedResult?.student?.nis} • {selectedResult?.student?.rombel?.Renamedclass?.name}</div>
                                     </div>
                                 </div>
