@@ -1,7 +1,7 @@
 import { auth } from "@/auth"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { getExamPackages, getSessions, getStudentsForMonitoring } from "./actions"
+import { getExamPackages, getSessions, getStudentsForMonitoring, getExamResults } from "./actions"
 import { getSubjects, getSemesters, getTeachers, getSchoolLevels, getRombels, getClasses } from "../../master/actions"
 import { getMajors } from "../../settings/actions"
 import { AssessmentDash } from "./AssessmentDash"
@@ -9,7 +9,8 @@ import { prisma } from "@/lib/prisma"
 import { Badge } from "@/components/ui/badge"
 import { BookCheck, Timer, Clock, Play } from "lucide-react"
 
-export default async function AssessmentPage() {
+export default async function AssessmentPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+    const { tab } = await searchParams
     const session = await auth()
     if (!session) redirect("/login")
 
@@ -125,7 +126,7 @@ export default async function AssessmentPage() {
         )
     }
 
-    const [packages, sessions, subjects, semesters, teachers, schoolLevels, rombels, classes, students, majors] = await Promise.all([
+    const [packages, sessions, subjects, semesters, teachers, schoolLevels, rombels, classes, students, majors, results] = await Promise.all([
         getExamPackages(),
         getSessions(),
         getSubjects(),
@@ -135,7 +136,8 @@ export default async function AssessmentPage() {
         getRombels(),
         getClasses(),
         getStudentsForMonitoring(),
-        getMajors()
+        getMajors(),
+        getExamResults()
     ])
 
     let currentTeacherId = ""
@@ -158,6 +160,8 @@ export default async function AssessmentPage() {
             isAdmin={userRole === 'ADMIN' || userRole === 'STAFF'}
             students={students}
             majors={majors}
+            results={results}
+            initialTab={tab}
         />
     )
 }

@@ -427,8 +427,11 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Bobot (Poin)</Label>
                                     <Input
                                         type="number"
-                                        value={weight}
-                                        onChange={(e) => setWeight(parseFloat(e.target.value))}
+                                        value={isNaN(weight) ? "" : weight}
+                                        onChange={(e) => {
+                                            const val = parseFloat(e.target.value);
+                                            setWeight(isNaN(val) ? 0 : val);
+                                        }}
                                         className="w-24 h-10 rounded-xl bg-slate-100 border-none font-bold text-center"
                                     />
                                 </div>

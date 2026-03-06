@@ -398,6 +398,8 @@ model exam_package {
   passingGrade  Float           @default(75)
   pgCount       Int             @default(0)
   essayCount    Int             @default(0)
+  pgWeight      Float           @default(70)
+  essayWeight   Float           @default(30)
   status        String          @default("DRAFT") // DRAFT, READY
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt

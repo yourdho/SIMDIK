@@ -45,6 +45,8 @@ export async function createPackage(data: {
     passingGrade?: number;
     pgCount?: number;
     essayCount?: number;
+    pgWeight?: number;
+    essayWeight?: number;
 }) {
     try {
         let pkg;
@@ -457,6 +459,69 @@ export async function toggleBlockStudent(participationId: string, block: boolean
     }
 }
 
+async function calculateParticipationScore(participationId: string) {
+    const p = prisma as any;
+    const participation = await p.exam_participation.findUnique({
+        where: { id: participationId },
+        include: {
+            answers: { include: { question: true } },
+            session: { include: { package: { include: { questions: true } } } }
+        }
+    });
+
+    if (!participation) return 0;
+
+    const pkg = participation.session.package;
+    const allQuestions = pkg.questions;
+    
+    // Separate PG and Essay questions
+    const pgQuestions = allQuestions.filter((q: any) => q.type === 'PG');
+    const essayQuestions = allQuestions.filter((q: any) => q.type !== 'PG');
+
+    // Calculate Max Points for each category
+    let pgMax = 0;
+    for (const q of pgQuestions) pgMax += q.weight || 1;
+
+    let essayMax = 0;
+    for (const q of essayQuestions) essayMax += q.weight || 1;
+
+    // Calculate Earned Points for each category
+    let pgEarned = 0;
+    let essayEarned = 0;
+
+    for (const ans of participation.answers) {
+        if (ans.question.type === 'PG') pgEarned += ans.score || 0;
+        else essayEarned += ans.score || 0;
+    }
+
+    // Formulas: (earned / max) * 100
+    const rawPg = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
+    const rawEssay = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
+
+    let finalScore = 0;
+    
+    // Weighted Calculation
+    // If both exist, apply the split (e.g. 70% / 30%)
+    // If only one exists, that one takes 100% of the value
+    const pgWeightVal = pkg.pgWeight ?? 100;
+    const essayWeightVal = pkg.essayWeight ?? 0;
+
+    if (pgMax > 0 && essayMax > 0) {
+        finalScore = (rawPg * (pgWeightVal / 100)) + (rawEssay * (essayWeightVal / 100));
+    } else if (pgMax > 0) {
+        finalScore = rawPg;
+    } else if (essayMax > 0) {
+        finalScore = rawEssay;
+    }
+
+    await p.exam_participation.update({
+        where: { id: participationId },
+        data: { score: finalScore }
+    });
+
+    return finalScore;
+}
+
 export async function forceFinishExam(participationId: string) {
     try {
         const participation = await prisma.exam_participation.findUnique({
@@ -481,13 +546,6 @@ export async function forceFinishExam(participationId: string) {
         const allQuestions = participation.session.package.questions
         const pgQuestions = allQuestions.filter(q => q.type === 'PG')
 
-        let totalScore = 0
-        let totalWeight = 0
-
-        for (const q of pgQuestions) {
-            totalWeight += q.weight || 1
-        }
-
         // Auto-grade existing PG answers
         for (const q of pgQuestions) {
             const studentAns = participation.answers.find(a => a.questionId === q.id)
@@ -501,23 +559,25 @@ export async function forceFinishExam(participationId: string) {
                 const answerText = (studentAns.answerText || '').trim().toUpperCase()
 
                 const isCorrect = correctText === answerText
-                if (isCorrect) totalScore += (q.weight || 1)
-
+                
                 await prisma.student_answer.update({
                     where: { id: studentAns.id },
-                    data: { isCorrect, score: isCorrect ? (q.weight || 1) : 0 }
+                    data: { 
+                        isCorrect, 
+                        score: isCorrect ? (q.weight || 1) : 0 
+                    }
                 })
             }
         }
 
-        const finalScore = totalWeight > 0 ? (totalScore / totalWeight) * 100 : 0
+        // Recalculate everything (including 0 for uncorrected essays)
+        await calculateParticipationScore(participationId);
 
         await prisma.exam_participation.update({
             where: { id: participationId },
             data: {
                 status: 'SUBMITTED',
-                finishedAt: new Date(),
-                score: finalScore
+                finishedAt: new Date()
             }
         })
 
@@ -755,4 +815,90 @@ export async function getStudentsForMonitoring() {
         },
         orderBy: { name: 'asc' }
     })
+}
+export async function getExamResults() {
+    const session = await auth()
+    if (!session) return []
+
+    const where: any = {}
+    if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
+        const teacher = await prisma.teacher.findUnique({
+            where: { userId: session.user.id }
+        })
+        if (teacher) {
+            where.session = { package: { teacherId: teacher.id } }
+        }
+    }
+
+    const results = await prisma.exam_participation.findMany({
+        where,
+        include: {
+            student: {
+                include: {
+                    rombel: {
+                        include: {
+                            Renamedclass: { include: { schoolLevel: true } },
+                            major: true
+                        }
+                    }
+                }
+            },
+            session: {
+                include: {
+                    package: {
+                        include: {
+                            subject: true,
+                            questions: true,
+                            semester: { include: { academicyear: true } }
+                        }
+                    }
+                }
+            },
+            answers: {
+                include: {
+                    question: true
+                }
+            }
+        },
+        orderBy: { finishedAt: 'desc' }
+    })
+
+    // Pre-calculate Scaled PG and Essay scores
+    return results.map((r: any) => {
+        const allQuestions = r.session?.package?.questions || [];
+        const pgQuestions = allQuestions.filter((q: any) => q.type === 'PG');
+        const essayQuestions = allQuestions.filter((q: any) => q.type !== 'PG');
+
+        const pgMax = pgQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
+        const essayMax = essayQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
+
+        const pgEarned = (r.answers || []).filter((a: any) => a.question?.type === 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
+        const essayEarned = (r.answers || []).filter((a: any) => a.question?.type !== 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
+
+        const pgScore = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
+        const essayScore = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
+
+        return {
+            ...r,
+            pgScore,
+            essayScore
+        };
+    });
+}
+
+export async function updateStudentAnswerScore(answerId: string, score: number) {
+    try {
+        const answer = await prisma.student_answer.update({
+            where: { id: answerId },
+            data: { score },
+            include: { participation: true }
+        });
+
+        // Whenever an answer score is updated (e.g., Essay graded), recalculate the final score
+        await calculateParticipationScore(answer.participationId);
+
+        return { success: true };
+    } catch (error: any) {
+        return { success: false, error: error.message };
+    }
 }

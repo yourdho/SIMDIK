@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import {
     Table,
@@ -35,7 +35,10 @@ import {
     Eye,
     EyeOff,
     Printer,
-    GraduationCap
+    GraduationCap,
+    FileDown,
+    TrendingUp,
+    ClipboardCheck
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -76,7 +79,9 @@ export function AssessmentDash({
     currentTeacherId,
     isAdmin,
     students,
-    majors
+    majors,
+    results,
+    initialTab
 }: {
     packages: any[],
     sessions: any[],
@@ -89,9 +94,18 @@ export function AssessmentDash({
     currentTeacherId: string,
     isAdmin: boolean,
     students: any[],
-    majors: any[]
+    majors: any[],
+    results: any[],
+    initialTab?: string
 }) {
     const [activeTab, setActiveTab] = useState("packages")
+
+    useEffect(() => {
+        if (initialTab && ["packages", "sessions", "monitoring", "students", "results"].includes(initialTab)) {
+            setActiveTab(initialTab)
+        }
+    }, [initialTab])
+
     const [pkgOpen, setPkgOpen] = useState(false)
     const [sessOpen, setSessOpen] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -114,13 +128,196 @@ export function AssessmentDash({
         return matchesClass && matchesMajor && matchesSearch
     })
 
-    const [printMode, setPrintMode] = useState<'CARDS' | 'TABLE'>('CARDS')
+    // Exam Results Filters
+    const [resultSearch, setResultSearch] = useState("")
+    const [resultClass, setResultClass] = useState("ALL")
+    const [resultMajor, setResultMajor] = useState("ALL")
+    const [resultLevel, setResultLevel] = useState("ALL")
+    const [resultSession, setResultSession] = useState("ALL")
+    const [resultSubject, setResultSubject] = useState("ALL")
 
-    const handlePrint = (mode: 'CARDS' | 'TABLE') => {
+    // Sorting state for results
+    const [sortCol, setSortCol] = useState<string>("name")
+    const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
+
+    const handleSort = (col: string) => {
+        if (sortCol === col) {
+            setSortDir(sortDir === "asc" ? "desc" : "asc")
+        } else {
+            setSortCol(col)
+            setSortDir("asc")
+        }
+    }
+
+    const filteredResults = useMemo(() => {
+        if (!results) return []
+        const searchTerm = resultSearch.toLowerCase()
+        
+        let res = results.filter(r => {
+            const studentName = (r.student?.name || "").toLowerCase()
+            const studentNis = r.student?.nis || ""
+            const matchesSearch = studentName.includes(searchTerm) || studentNis.includes(resultSearch)
+            
+            const matchesClass = resultClass === "ALL" || r.student?.rombel?.Renamedclass?.id === resultClass
+            const matchesMajor = resultMajor === "ALL" || r.student?.rombel?.majorId === resultMajor
+            const matchesLevel = resultLevel === "ALL" || r.student?.rombel?.Renamedclass?.schoolLevelId === resultLevel
+            const matchesSession = resultSession === "ALL" || r.sessionId === resultSession
+            const matchesSubject = resultSubject === "ALL" || r.session?.package?.subject?.id === resultSubject
+            
+            return matchesSearch && matchesClass && matchesMajor && matchesLevel && matchesSession && matchesSubject
+        })
+
+        // Sorting
+        res.sort((a, b) => {
+            let valA: any = ""
+            let valB: any = ""
+
+            switch (sortCol) {
+                case "name":
+                    valA = a.student?.name || ""
+                    valB = b.student?.name || ""
+                    break
+                case "nis":
+                    valA = a.student?.nis || ""
+                    valB = b.student?.nis || ""
+                    break
+                case "subject":
+                    valA = a.session?.package?.subject?.name || ""
+                    valB = b.session?.package?.subject?.name || ""
+                    break
+                case "session":
+                    valA = a.session?.name || ""
+                    valB = b.session?.name || ""
+                    break
+                case "score":
+                    valA = a.score || 0
+                    valB = b.score || 0
+                    break
+                case "pg":
+                    valA = a.pgScore || 0
+                    valB = b.pgScore || 0
+                    break
+                case "essay":
+                    valA = a.essayScore || 0
+                    valB = b.essayScore || 0
+                    break
+            }
+
+            if (valA < valB) return sortDir === "asc" ? -1 : 1
+            if (valA > valB) return sortDir === "asc" ? 1 : -1
+            return 0
+        })
+
+        return res
+    }, [results, resultSearch, resultClass, resultMajor, resultLevel, resultSession, resultSubject, sortCol, sortDir])
+
+    const [printMode, setPrintMode] = useState<'CARDS' | 'TABLE' | 'RESULTS'>('CARDS')
+
+    const handlePrint = (mode: 'CARDS' | 'TABLE' | 'RESULTS') => {
         setPrintMode(mode)
         setTimeout(() => {
             window.print()
         }, 150)
+    }
+
+    const exportToExcel = () => {
+        const selectedSubject = subjects.find(s => s.id === resultSubject);
+        const selectedSubjectName = selectedSubject ? selectedSubject.name : "SEMUA MATA PELAJARAN";
+        const selectedClassName = classes.find(c => c.id === resultClass)?.name || "SEMUA KELAS";
+        
+        // --- CONSTRUCT EXCEL DOCUMENT (HTML TABLE STYLE) ---
+        // This is much better than CSV because it supports better formatting and multi-row headers
+        const template = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="utf-8">
+                <!--[if gte mso 9]>
+                <xml>
+                    <x:ExcelWorkbook>
+                        <x:ExcelWorksheets>
+                            <x:ExcelWorksheet>
+                                <x:Name>Hasil Ujian</x:Name>
+                                <x:WorksheetOptions>
+                                    <x:DisplayGridlines/>
+                                </x:WorksheetOptions>
+                            </x:ExcelWorksheet>
+                        </x:ExcelWorksheets>
+                    </x:ExcelWorkbook>
+                </xml>
+                <![endif]-->
+                <style>
+                    .header { font-family: Arial, sans-serif; font-weight: bold; font-size: 14pt; text-align: center; }
+                    .subheader { font-family: Arial, sans-serif; font-size: 10pt; text-align: center; }
+                    table { border-collapse: collapse; width: 100%; border: 1px solid #000; }
+                    th { background-color: #f2f2f2; border: 1px solid #000; font-family: Arial, sans-serif; font-size: 10pt; padding: 5px; text-transform: uppercase; }
+                    td { border: 1px solid #000; font-family: Arial, sans-serif; font-size: 10pt; padding: 5px; }
+                    .text-center { text-align: center; }
+                    .font-bold { font-weight: bold; }
+                    .title { font-size: 16pt; font-weight: bold; text-decoration: underline; }
+                </style>
+            </head>
+            <body>
+                <div class="header">SMP ISLAM TERPADU AL-HAWARI</div>
+                <div class="header">REKAPITULASI HASIL UJIAN ONLINE</div>
+                <br/>
+                <table style="border:none !important">
+                    <tr><td colspan="3" style="border:none"><b>MATA PELAJARAN</b></td><td colspan="9" style="border:none">: ${selectedSubjectName}</td></tr>
+                    <tr><td colspan="3" style="border:none"><b>KELAS</b></td><td colspan="9" style="border:none">: ${selectedClassName}</td></tr>
+                    <tr><td colspan="3" style="border:none"><b>TANGGAL UNDUH</b></td><td colspan="9" style="border:none">: ${new Date().toLocaleString('id-ID')}</td></tr>
+                </table>
+                <br/>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NO</th>
+                            <th>NIS</th>
+                            <th>NAMA SISWA</th>
+                            <th>KELAS</th>
+                            <th>JURUSAN</th>
+                            <th>MATA PELAJARAN</th>
+                            <th>SESI</th>
+                            <th>PG</th>
+                            <th>ESSAY</th>
+                            <th>KKM</th>
+                            <th>AKHIR</th>
+                            <th>KET</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredResults.map((r, i) => {
+                            const isLulus = (r.score || 0) >= (r.session?.package?.passingGrade || 70);
+                            return `
+                                <tr>
+                                    <td class="text-center">${i + 1}</td>
+                                    <td class="text-center">${r.student?.nis || "-"}</td>
+                                    <td>${(r.student?.name || "").toUpperCase()}</td>
+                                    <td class="text-center">${r.student?.rombel?.Renamedclass?.name || "-"}</td>
+                                    <td class="text-center">${r.student?.rombel?.major?.name || "UMUM"}</td>
+                                    <td class="text-center">${r.session?.package?.subject?.name || "-"}</td>
+                                    <td class="text-center">${r.session?.name || "-"}</td>
+                                    <td class="text-center">${r.pgScore?.toFixed(2) || "0"}</td>
+                                    <td class="text-center">${r.essayScore?.toFixed(2) || "0"}</td>
+                                    <td class="text-center">${r.session?.package?.passingGrade || "70"}</td>
+                                    <td class="text-center font-bold">${r.score?.toFixed(0) || "0"}</td>
+                                    <td class="text-center font-bold" style="color: ${isLulus ? 'green' : 'red'}">${isLulus ? "L" : "R"}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </body>
+            </html>
+        `;
+
+        const blob = new Blob([template], { type: 'application/vnd.ms-excel' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Rekap_Ujian_${selectedClassName}_${new Date().toLocaleDateString()}.xls`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     }
 
     async function handleSimulate() {
@@ -187,6 +384,8 @@ export function AssessmentDash({
             passingGrade: parseFloat(formData.get("passingGrade") as string || "75"),
             pgCount: parseInt(formData.get("pgCount") as string || "0"),
             essayCount: parseInt(formData.get("essayCount") as string || "0"),
+            pgWeight: parseFloat(formData.get("pgWeight") as string || "70"),
+            essayWeight: parseFloat(formData.get("essayWeight") as string || "30"),
         }
 
         const res = await (createPackage as any)(data)
@@ -220,6 +419,8 @@ export function AssessmentDash({
             passingGrade: parseFloat(formData.get("passingGrade") as string || "75"),
             pgCount: parseInt(formData.get("pgCount") as string || "0"),
             essayCount: parseInt(formData.get("essayCount") as string || "0"),
+            pgWeight: parseFloat(formData.get("pgWeight") as string || "70"),
+            essayWeight: parseFloat(formData.get("essayWeight") as string || "30"),
         }
 
         // We assume createPackage handles update if id is present, or we need an updatePackage action.
@@ -334,7 +535,10 @@ export function AssessmentDash({
                         <MonitorDot size={18} /> Monitoring Live
                     </TabsTrigger>
                     <TabsTrigger value="students" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
-                        <Users size={18} /> Data Siswa
+                        <Users size={18} /> Akun Siswa
+                    </TabsTrigger>
+                    <TabsTrigger value="results" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
+                        <TrendingUp size={18} /> Hasil Ujian
                     </TabsTrigger>
                 </TabsList>
 
@@ -446,6 +650,19 @@ export function AssessmentDash({
                                                 <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 line-clamp-1">KKM (Lulus)</Label>
                                                 <Input name="passingGrade" type="number" defaultValue="75" step="0.5" className="h-12 rounded-lg bg-slate-50 border-slate-200 font-bold text-primary focus-visible:ring-primary/20" />
                                             </div>
+
+                                            {/* Baris 7: Bobot Nilai (%) */}
+                                            <div className="flex flex-col gap-2 h-full justify-end md:col-span-1">
+                                                <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 line-clamp-1">Bobot PG (%)</Label>
+                                                <Input name="pgWeight" type="number" defaultValue="70" className="h-12 rounded-lg bg-slate-100 border-none font-bold text-center" />
+                                            </div>
+                                            <div className="flex flex-col gap-2 h-full justify-end md:col-span-1">
+                                                <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 line-clamp-1">Bobot Essay (%)</Label>
+                                                <Input name="essayWeight" type="number" defaultValue="30" className="h-12 rounded-lg bg-slate-100 border-none font-bold text-center" />
+                                            </div>
+                                            <div className="flex flex-col gap-2 h-full justify-center md:col-span-1 pt-4">
+                                                <p className="text-[9px] text-muted-foreground font-medium uppercase tracking-tighter">*Total bobot harus 100%</p>
+                                            </div>
                                         </div>
 
                                         <Button type="submit" disabled={loading} className="col-span-2 h-14 rounded-xl font-bold shadow-xl shadow-primary/20 mt-4 text-base tracking-wide hover:translate-y-[-2px] transition-all">
@@ -544,6 +761,19 @@ export function AssessmentDash({
                                         <div className="flex flex-col gap-2 h-full justify-end md:col-span-1">
                                             <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 line-clamp-1">KKM (Lulus)</Label>
                                             <Input name="passingGrade" type="number" defaultValue={editPkg.passingGrade} step="0.5" className="h-12 rounded-lg bg-slate-50 border-slate-200 font-bold text-primary focus-visible:ring-primary/20" />
+                                        </div>
+
+                                        {/* Baris 7: Bobot Nilai (%) */}
+                                        <div className="flex flex-col gap-2 h-full justify-end md:col-span-1">
+                                            <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 line-clamp-1">Bobot PG (%)</Label>
+                                            <Input name="pgWeight" type="number" defaultValue={editPkg.pgWeight || 70} className="h-12 rounded-lg bg-slate-100 border-none font-bold text-center" />
+                                        </div>
+                                        <div className="flex flex-col gap-2 h-full justify-end md:col-span-1">
+                                            <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 line-clamp-1">Bobot Essay (%)</Label>
+                                            <Input name="essayWeight" type="number" defaultValue={editPkg.essayWeight || 30} className="h-12 rounded-lg bg-slate-100 border-none font-bold text-center" />
+                                        </div>
+                                        <div className="flex flex-col gap-2 h-full justify-center md:col-span-1 pt-4">
+                                            <p className="text-[9px] text-muted-foreground font-medium uppercase tracking-tighter">*Total bobot harus 100%</p>
                                         </div>
                                     </div>
 
@@ -1189,6 +1419,214 @@ export function AssessmentDash({
                         </div>
                     </div>
                 </TabsContent>
+
+                {/* --- EXAM RESULTS TAB --- */}
+                <TabsContent value="results" className="space-y-6 focus-visible:ring-0">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/50 p-6 rounded-[32px] border border-primary/5">
+                        <div className="flex items-center gap-4">
+                            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
+                                <ClipboardCheck size={24} />
+                            </div>
+                            <div>
+                                <h3 className="text-xl font-black text-slate-800 tracking-tight">Hasil Akhir Ujian</h3>
+                                <p className="text-sm text-muted-foreground">Lihat dan kelola rekapitulasi nilai akhir siswa.</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Button 
+                                variant="outline" 
+                                className="rounded-2xl border-slate-200 hover:bg-slate-50 gap-2 h-11"
+                                onClick={() => handlePrint('RESULTS')}
+                            >
+                                <Printer size={18} /> Print Rekap
+                            </Button>
+                            <Button 
+                                className="rounded-2xl bg-indigo-600 hover:bg-indigo-700 gap-2 h-11 shadow-lg shadow-indigo-100"
+                                onClick={exportToExcel}
+                            >
+                                <FileDown size={18} /> Download Excel
+                            </Button>
+                        </div>
+                    </div>
+
+                    <div className="bg-white/80 backdrop-blur-xl rounded-[32px] border border-primary/5 overflow-hidden shadow-sm">
+                        <div className="p-6 border-b border-primary/5 bg-slate-50/50 flex flex-wrap gap-4 items-center justify-between">
+                            <div className="flex flex-wrap gap-3 items-center">
+                                <Select value={resultLevel} onValueChange={setResultLevel}>
+                                    <SelectTrigger className="w-[160px] rounded-xl border-slate-200 h-10">
+                                        <SelectValue placeholder="Tingkatan" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ALL">Semua Tingkat</SelectItem>
+                                        {schoolLevels.map((l: any) => (
+                                            <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                <Select value={resultMajor} onValueChange={setResultMajor}>
+                                    <SelectTrigger className="w-[160px] rounded-xl border-slate-200 h-10">
+                                        <SelectValue placeholder="Jurusan" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ALL">Semua Jurusan</SelectItem>
+                                        {majors.map((m: any) => (
+                                            <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                <Select value={resultClass} onValueChange={setResultClass}>
+                                    <SelectTrigger className="w-[140px] rounded-xl border-slate-200 h-10">
+                                        <SelectValue placeholder="Kelas" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ALL">Semua Kelas</SelectItem>
+                                        {classes.map((c: any) => (
+                                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                <Select value={resultSubject} onValueChange={setResultSubject}>
+                                    <SelectTrigger className="w-[160px] rounded-xl border-slate-200 h-10">
+                                        <SelectValue placeholder="Mata Pelajaran" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ALL">Semua Mapel</SelectItem>
+                                        {subjects.map((s: any) => (
+                                            <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                <Select value={resultSession} onValueChange={setResultSession}>
+                                    <SelectTrigger className="w-[160px] rounded-xl border-slate-200 h-10">
+                                        <SelectValue placeholder="Sesi Ujian" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ALL">Semua Sesi</SelectItem>
+                                        {sessions.map((s: any) => (
+                                            <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="relative group w-full md:w-80">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-primary" size={18} />
+                                <Input 
+                                    className="pl-11 rounded-2xl h-11 border-slate-200 focus:border-primary/30 transition-all bg-white" 
+                                    placeholder="Cari NIS atau Nama Siswa..."
+                                    value={resultSearch}
+                                    onChange={(e) => setResultSearch(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader className="bg-slate-50/50">
+                                    <TableRow className="border-primary/5 hover:bg-transparent">
+                                        <TableHead className="w-16 text-center font-black uppercase text-[10px] tracking-widest text-slate-400">No</TableHead>
+                                        <TableHead className="w-28 font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('nis')}>
+                                            NIS {sortCol === 'nis' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('name')}>
+                                            Nama Siswa {sortCol === 'name' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('subject')}>
+                                            Mata Pelajaran {sortCol === 'subject' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('session')}>
+                                            Sesi Ujian {sortCol === 'session' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('pg')}>
+                                            PG {sortCol === 'pg' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('essay')}>
+                                            Essay {sortCol === 'essay' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">
+                                            KKM
+                                        </TableHead>
+                                        <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('score')}>
+                                            Akhir {sortCol === 'score' && (sortDir === 'asc' ? '↑' : '↓')}
+                                        </TableHead>
+                                        <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {filteredResults.length > 0 ? filteredResults.map((r, i) => (
+                                        <TableRow key={r.id} className="border-primary/5 hover:bg-indigo-50/20 transition-colors">
+                                            <TableCell className="text-center font-medium text-slate-400">{i + 1}</TableCell>
+                                            <TableCell>
+                                                <code className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md">
+                                                    {r.student?.nis}
+                                                </code>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex flex-col">
+                                                    <span className="font-black text-slate-700 uppercase leading-none">{r.student?.name}</span>
+                                                    <span className="text-[10px] font-bold text-slate-400 uppercase mt-1">
+                                                        {r.student?.rombel?.Renamedclass?.name}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className="font-bold text-slate-600">{r.session.package.subject.name}</span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex flex-col">
+                                                    <span className="text-sm font-medium text-slate-600">{r.session.name}</span>
+                                                    <span className="text-[10px] text-slate-400 italic">Selesai: {r.completedAt ? new Date(r.completedAt).toLocaleString('id-ID') : '-'}</span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <span className="font-bold text-slate-600">{r.pgScore?.toFixed(2) || '0.00'}</span>
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <span className="font-bold text-slate-600">{r.essayScore?.toFixed(2) || '0.00'}</span>
+                                            </TableCell>
+                                            <TableCell className="text-center font-bold text-slate-400">
+                                                {r.session.package.passingGrade || 70}
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <div className="flex flex-col items-center">
+                                                    <span className={cn(
+                                                        "text-xl font-black",
+                                                        (r.score || 0) >= (r.session.package.passingGrade || 70) ? "text-emerald-600" : "text-rose-600"
+                                                    )}>
+                                                        {r.score?.toFixed(0) || 0}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <Badge className={cn(
+                                                    "rounded-lg px-2.5 py-1 font-bold text-[10px] uppercase border-none shadow-none",
+                                                    (r.score || 0) >= (r.session.package.passingGrade || 70) 
+                                                        ? "bg-emerald-50 text-emerald-700" 
+                                                        : "bg-rose-50 text-rose-700"
+                                                )}>
+                                                    {(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'Lulus' : 'Remidi'}
+                                                </Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    )) : (
+                                        <TableRow>
+                                            <TableCell colSpan={10} className="py-20 text-center">
+                                                <div className="flex flex-col items-center gap-2 opacity-50">
+                                                    <TrendingUp size={40} className="text-muted-foreground" />
+                                                    <p className="font-bold text-slate-500">Belum ada hasil ujian yang sesuai filter.</p>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </div>
+                </TabsContent>
             </Tabs>
 
             {/* --- PRINTABLE SECTION --- */}
@@ -1288,7 +1726,7 @@ export function AssessmentDash({
                 {printMode === 'CARDS' ? (
                     <div className="print-grid">
                         {filteredStudents.map((student) => (
-                            <div key={student.id} className="print-card">
+                            <div key={student.id} className="print-card" style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '15px', backgroundColor: 'white' }}>
                                 {/* Card Header */}
                                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3" style={{ display: 'flex' }}>
                                     <div className="w-10 h-10 bg-slate-900 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1329,19 +1767,16 @@ export function AssessmentDash({
                             </div>
                         ))}
                     </div>
-                ) : (() => {
+                ) : printMode === 'TABLE' ? (() => {
                     const chunkSize = 25;
                     const studentChunks = [];
                     for (let i = 0; i < filteredStudents.length; i += chunkSize) {
                         studentChunks.push(filteredStudents.slice(i, i + chunkSize));
                     }
-                    
-                    // If no students, show at least one empty table page structure
                     if (studentChunks.length === 0) studentChunks.push([]);
 
                     return studentChunks.map((chunk, chunkIdx) => (
                         <div key={chunkIdx} className="p-0 mb-10" style={{ pageBreakAfter: 'always', color: 'black', minHeight: '100vh' }}>
-                            {/* SCHOOL HEADER */}
                             <div className="flex items-center gap-6 mb-2 relative px-4">
                                 <div className="w-24 h-24 flex items-center justify-center shrink-0">
                                     <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
@@ -1356,12 +1791,10 @@ export function AssessmentDash({
                             <div className="border-b-[1px] border-black mb-[2px]" />
                             <div className="border-b-[3px] border-black mb-6" />
 
-                            {/* DOCUMENT TITLE */}
                             <div className="text-center mb-6">
                                 <h2 className="text-md font-bold uppercase leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
                                 <h2 className="text-md font-bold uppercase leading-tight">SMP ISLAM TERPADU AL-HAWARI CIBIUK</h2>
                                 <h2 className="text-md font-bold uppercase leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
-                                
                                 <div className="mt-6 border-t-2 border-black pt-1 flex justify-center gap-10 font-bold">
                                     <span>Hari : ........................</span>
                                     <span>Tanggal ........................</span>
@@ -1369,7 +1802,6 @@ export function AssessmentDash({
                                 <div className="border-b-2 border-black w-full mb-6" />
                             </div>
 
-                            {/* METADATA ROW */}
                             <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
                                 <div className="space-y-1">
                                     <div className="flex gap-2">
@@ -1390,7 +1822,6 @@ export function AssessmentDash({
                                 </div>
                             </div>
 
-                            {/* MAIN TABLE */}
                             <table className="print-table">
                                 <thead>
                                     <tr>
@@ -1428,47 +1859,92 @@ export function AssessmentDash({
                                             </tr>
                                         );
                                     })}
-                                    {/* Fill with empty rows if chunk is less than 25 */}
-                                    {chunk.length < chunkSize && Array.from({ length: chunkSize - chunk.length }).map((_, i) => {
-                                        const globalIdx = (chunkIdx * chunkSize) + chunk.length + i;
-                                        return (
-                                            <tr key={`empty-${i}`}>
-                                                <td style={{ textAlign: 'center', height: '32px' }}>{globalIdx + 1}</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td style={{ position: 'relative', padding: '0 8px' }}>
-                                                    {(globalIdx % 2 === 0) ? (
-                                                        <div className="sig-num flex items-center h-full">
-                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
-                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="sig-num flex items-center h-full pl-12">
-                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
-                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                        </div>
-                                                    )}
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                        );
-                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    ));
+                })() : (() => {
+                    const chunkSize = 25;
+                    const resultChunks = [];
+                    for (let i = 0; i < filteredResults.length; i += chunkSize) {
+                        resultChunks.push(filteredResults.slice(i, i + chunkSize));
+                    }
+                    if (resultChunks.length === 0) resultChunks.push([]);
+
+                    const selectedSubjectName = resultSubject !== "ALL" ? subjects.find(s => s.id === resultSubject)?.name : null;
+
+                    return resultChunks.map((chunk, chunkIdx) => (
+                        <div key={chunkIdx} className="p-0 mb-10" style={{ pageBreakAfter: 'always', color: 'black', minHeight: '100vh' }}>
+                            <div className="flex items-center gap-6 mb-2 relative px-4 text-center">
+                                <div className="w-20 h-20 flex items-center justify-center shrink-0">
+                                    <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
+                                </div>
+                                <div className="flex-1 print-header">
+                                    <h1 className="uppercase text-xl font-bold">SMP ISLAM TERPADU AL-HAWARI</h1>
+                                    <p className="text-sm font-bold">REKAPITULASI HASIL UJIAN ONLINE</p>
+                                    {selectedSubjectName && <p className="text-lg font-black mt-2 underline">MATA PELAJARAN: {selectedSubjectName}</p>}
+                                    <p className="text-[10px] mt-1">Generated: {new Date().toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <div className="border-b-[3px] border-black mb-6" />
+
+                            <div className="mb-4 font-bold text-sm px-2 flex justify-between uppercase">
+                                <div className="space-y-1">
+                                    <p>TINGKATAN: {schoolLevels.find(l => l.id === resultLevel)?.name || 'SEMUA'}</p>
+                                    <p>KELAS: {classes.find(c => c.id === resultClass)?.name || 'SEMUA'}</p>
+                                </div>
+                                <div className="text-right space-y-1">
+                                    <p>SESI: {sessions.find(s => s.id === resultSession)?.name || 'SEMUA SESI'}</p>
+                                    <p>HALAMAN {chunkIdx + 1} DARI {resultChunks.length}</p>
+                                </div>
+                            </div>
+
+                            <table className="print-table">
+                                <thead>
+                                    <tr>
+                                        <th style={{ width: '30px' }}>NO</th>
+                                        <th style={{ width: '80px' }}>NIS</th>
+                                        <th>NAMA</th>
+                                        {!selectedSubjectName && <th>MATA PELAJARAN</th>}
+                                        <th style={{ width: '60px' }}>PG</th>
+                                        <th style={{ width: '60px' }}>ESSAY</th>
+                                        <th style={{ width: '60px' }}>KKM</th>
+                                        <th style={{ width: '60px' }}>AKHIR</th>
+                                        <th style={{ width: '40px' }}>KET</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {chunk.map((r, i) => (
+                                        <tr key={r.id}>
+                                            <td style={{ textAlign: 'center', fontSize: '9px' }}>{(chunkIdx * chunkSize) + i + 1}</td>
+                                            <td style={{ textAlign: 'center', fontSize: '10px', fontWeight: 'bold' }}>{r.student?.nis}</td>
+                                            <td style={{ paddingLeft: '8px' }}>
+                                                <div className="font-black uppercase text-[10px] leading-tight">{r.student?.name}</div>
+                                                <div className="text-[8px] font-bold text-slate-400 uppercase">{r.student?.rombel?.Renamedclass?.name}</div>
+                                            </td>
+                                            {!selectedSubjectName && <td style={{ fontSize: '9px', textAlign: 'center' }}>{r.session?.package?.subject?.name}</td>}
+                                            <td style={{ textAlign: 'center' }}>{r.pgScore?.toFixed(1) || 0}</td>
+                                            <td style={{ textAlign: 'center' }}>{r.essayScore?.toFixed(1) || 0}</td>
+                                            <td style={{ textAlign: 'center' }}>{r.session.package.passingGrade || 70}</td>
+                                            <td style={{ textAlign: 'center', fontWeight: 'bold' }}>{r.score?.toFixed(0) || 0}</td>
+                                            <td style={{ textAlign: 'center', fontSize: '9px', fontWeight: 'bold' }}>{(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'L' : 'R'}</td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                             
-                            {/* FOOTER SIGNATURES */}
-                            <div className="mt-6 grid grid-cols-2 print-footer px-4">
-                                <div className="text-center pt-8">
-                                    <p className="mb-20 font-bold">Pengawas Ruang,</p>
-                                    <div className="border-b-2 border-black w-56 mx-auto mb-1" />
-                                    <p className="text-[10px] italic">------------------------------------------</p>
+                            <div className="mt-12 flex justify-between px-10 font-bold">
+                                <div className="text-center">
+                                    <p>Mengetahui,</p>
+                                    <p>Kepala Sekolah</p>
+                                    <div className="h-20" />
+                                    <p>( .................................... )</p>
                                 </div>
                                 <div className="text-center">
-                                    <p className="mb-4 text-right pr-6 italic">Garut, .............................</p>
-                                    <p className="mb-20 font-bold">Guru Mata Pelajaran,</p>
-                                    <div className="border-b-2 border-black w-56 mx-auto mb-1" />
-                                    <p className="text-[10px] italic">------------------------------------------</p>
+                                    <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                    <p>Guru Mata Pelajaran</p>
+                                    <div className="h-20" />
+                                    <p>( .................................... )</p>
                                 </div>
                             </div>
                         </div>
