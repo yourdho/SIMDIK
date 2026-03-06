@@ -61,7 +61,7 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs"
-import { createPackage, createSession, deletePackage, deleteSession, editSession, simulateExamSession, updateStudentAnswerScore } from "./actions"
+import { createPackage, createSession, deletePackage, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore } from "./actions"
 import { toast } from "sonner"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -1623,11 +1623,13 @@ export function AssessmentDash({
                                                     className="h-9 w-9 rounded-xl text-indigo-600 hover:bg-indigo-50"
                                                     onClick={() => {
                                                         setSelectedResult(r);
-                                                        // Pre-populate scores
+                                                        // Pre-populate scores Mapping QuestionID -> Score
                                                         const scores: any = {};
-                                                        r.answers?.forEach((ans: any) => {
-                                                            if (ans.question.type !== 'PG') {
-                                                                scores[ans.id] = ans.score || 0;
+                                                        const pkgQuestions = r.session?.package?.questions || [];
+                                                        pkgQuestions.forEach((q: any) => {
+                                                            const ans = r.answers?.find((a: any) => a.questionId === q.id);
+                                                            if (q.type !== 'PG') {
+                                                                scores[q.id] = ans?.score || 0;
                                                             }
                                                         });
                                                         setGradingScores(scores);
@@ -1687,12 +1689,15 @@ export function AssessmentDash({
                                     <div className="w-1.5 h-1.5 rounded-full bg-primary" /> Ringkasan Pilihan Ganda
                                 </h3>
                                 <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-                                    {selectedResult?.answers?.filter((a: any) => a.question.type === 'PG').map((ans: any, idx: number) => (
-                                        <div key={idx} className={`p-3 rounded-xl border flex items-center justify-between ${ans.isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-700' : 'bg-red-50 border-red-100 text-red-700'}`}>
-                                            <span className="text-xs font-bold text-slate-400">#{idx + 1}</span>
-                                            <span className="font-black">{ans.answerText}</span>
-                                        </div>
-                                    ))}
+                                    {(selectedResult?.session?.package?.questions || []).filter((q: any) => q.type === 'PG').map((q: any, idx: number) => {
+                                        const ans = selectedResult?.answers?.find((a: any) => a.questionId === q.id);
+                                        return (
+                                            <div key={idx} className={`p-3 rounded-xl border flex items-center justify-between ${ans ? (ans.isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-700' : 'bg-red-50 border-red-100 text-red-700') : 'bg-slate-50 border-slate-200 text-slate-400'}`}>
+                                                <span className="text-xs font-bold opacity-50">#{idx + 1}</span>
+                                                <span className="font-black">{ans?.answerText || '-'}</span>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -1702,33 +1707,36 @@ export function AssessmentDash({
                                     <div className="w-1.5 h-1.5 rounded-full bg-purple-500" /> Periksa Jawaban Essay / Isian
                                 </h3>
                                 <div className="space-y-4">
-                                    {selectedResult?.answers?.filter((a: any) => a.question.type !== 'PG').map((ans: any, idx: number) => (
-                                        <div key={idx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                                            <div className="flex justify-between items-start">
-                                                <div className="text-[10px] uppercase font-black text-slate-400">Essay #{idx + 1}</div>
-                                                <div className="flex items-center gap-2">
-                                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Poin (Max: {ans.question.weight})</Label>
-                                                    <Input
-                                                        type="number"
-                                                        step="0.1"
-                                                        max={ans.question.weight}
-                                                        className="w-20 h-8 rounded-lg text-center font-bold"
-                                                        value={gradingScores[ans.id] !== undefined ? gradingScores[ans.id] : (ans.score || 0)}
-                                                        onChange={(e) => {
-                                                            const val = parseFloat(e.target.value);
-                                                            setGradingScores(prev => ({ ...prev, [ans.id]: isNaN(val) ? 0 : val }));
-                                                        }}
-                                                    />
+                                    {(selectedResult?.session?.package?.questions || []).filter((q: any) => q.type !== 'PG').map((q: any, idx: number) => {
+                                        const ans = selectedResult?.answers?.find((a: any) => a.questionId === q.id);
+                                        return (
+                                            <div key={idx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                                                <div className="flex justify-between items-start">
+                                                    <div className="text-[10px] uppercase font-black text-slate-400">Essay #{idx + 1}</div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Poin (Max: {q.weight})</Label>
+                                                        <Input
+                                                            type="number"
+                                                            step="0.1"
+                                                            max={q.weight}
+                                                            className="w-20 h-8 rounded-lg text-center font-bold"
+                                                            value={gradingScores[q.id] !== undefined ? gradingScores[q.id] : 0}
+                                                            onChange={(e) => {
+                                                                const val = parseFloat(e.target.value);
+                                                                setGradingScores(prev => ({ ...prev, [q.id]: isNaN(val) ? 0 : val }));
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
+                                                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 italic text-slate-400 text-[10px] mb-2">
+                                                    Pertanyaan: <div dangerouslySetInnerHTML={{ __html: q.text }} className="inline" />
+                                                </div>
+                                                <p className="text-slate-700 text-sm font-medium leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-2xl border">{ans?.answerText || '(Siswa tidak menjawab)'}</p>
                                             </div>
-                                            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 italic text-slate-400 text-[10px] mb-2">
-                                                Pertanyaan: <div dangerouslySetInnerHTML={{ __html: ans.question.text }} className="inline" />
-                                            </div>
-                                            <p className="text-slate-700 text-sm font-medium leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-2xl border">{ans.answerText || '(Belum dijawab)'}</p>
-                                        </div>
-                                    ))}
-                                    {selectedResult?.answers?.filter((a: any) => a.question.type !== 'PG').length === 0 && (
-                                        <div className="py-4 text-center text-slate-400 text-sm italic">Tidak ada jawaban essay untuk dikoreksi.</div>
+                                        );
+                                    })}
+                                    {(selectedResult?.session?.package?.questions || []).filter((q: any) => q.type !== 'PG').length === 0 && (
+                                        <div className="py-4 text-center text-slate-400 text-sm italic">Tidak ada soal essay dalam paket ini.</div>
                                     )}
                                 </div>
                             </div>
@@ -1739,17 +1747,17 @@ export function AssessmentDash({
                         <div className="text-[10px] font-bold text-slate-400">Perubahan poin akan otomatis memperbarui nilai akhir siswa.</div>
                         <div className="flex gap-3">
                             <Button variant="outline" onClick={() => setSelectedResult(null)} className="rounded-2xl px-8 font-bold">Batal</Button>
-                            {selectedResult?.answers?.filter((a: any) => a.question.type !== 'PG').length > 0 && (
+                            { (selectedResult?.session?.package?.questions || []).filter((q: any) => q.type !== 'PG').length > 0 && (
                                 <Button
                                     disabled={isSavingGrading}
                                     onClick={async () => {
                                         setIsSavingGrading(true);
-                                        const promises = Object.entries(gradingScores).map(([id, score]) => updateStudentAnswerScore(id, score));
+                                        const promises = Object.entries(gradingScores).map(([qId, score]) => upsertStudentAnswerScore(selectedResult.id, qId, score));
                                         await Promise.all(promises);
                                         setIsSavingGrading(false);
                                         toast.success("Penilaian berhasil disimpan");
                                         setSelectedResult(null);
-                                        window.location.reload(); // To refresh the table data
+                                        window.location.reload(); 
                                     }}
                                     className="rounded-2xl px-8 font-bold bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-100"
                                 >

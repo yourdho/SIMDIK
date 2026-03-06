@@ -886,16 +886,33 @@ export async function getExamResults() {
     });
 }
 
-export async function updateStudentAnswerScore(answerId: string, score: number) {
+export async function upsertStudentAnswerScore(participationId: string, questionId: string, score: number) {
     try {
-        const answer = await prisma.student_answer.update({
-            where: { id: answerId },
-            data: { score },
-            include: { participation: true }
+        const p = prisma as any;
+        
+        // Find if answer already exists
+        const existing = await p.student_answer.findFirst({
+            where: { participationId, questionId }
         });
 
-        // Whenever an answer score is updated (e.g., Essay graded), recalculate the final score
-        await calculateParticipationScore(answer.participationId);
+        if (existing) {
+            await p.student_answer.update({
+                where: { id: existing.id },
+                data: { score }
+            });
+        } else {
+            await p.student_answer.create({
+                data: {
+                    participationId,
+                    questionId,
+                    score,
+                    answerText: "(Koreksi manual - Tidak dijawab siswa)"
+                }
+            });
+        }
+
+        // Recalculate participation total score
+        await calculateParticipationScore(participationId);
 
         return { success: true };
     } catch (error: any) {
