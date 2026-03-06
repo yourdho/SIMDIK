@@ -30,7 +30,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { saveQuestion, deleteQuestion } from "../../../actions"
+import { saveQuestion, deleteQuestion, bulkUpdateQuestionPoints } from "../../../actions"
 import { getSchoolProfile } from "@/app/dashboard/settings/actions"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -288,13 +288,42 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                 className={cn("flex-1 text-[10px] font-bold uppercase py-2 rounded-lg transition-all", filterType === "ESSAY" ? "bg-white shadow text-primary" : "text-slate-400 hover:text-slate-600")}
                             >Essay</button>
                         </div>
-                        <Button
-                            variant="outline"
-                            className="w-full rounded-xl border-dashed border-2 hover:border-primary hover:text-primary transition-all h-12 gap-2"
-                            onClick={() => loadQuestion(-1)}
-                        >
-                            <Plus size={18} /> Tambah Soal
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button
+                                variant="outline"
+                                className="flex-1 rounded-xl border-dashed border-2 hover:border-primary hover:text-primary transition-all h-12 gap-2"
+                                onClick={() => loadQuestion(-1)}
+                            >
+                                <Plus size={18} /> Tambah Soal
+                            </Button>
+                            <Button
+                                variant="outline"
+                                title="Bulk update poin untuk tipe yang dipilih"
+                                className="rounded-xl border-dashed border-2 hover:border-indigo-600 hover:text-indigo-600 transition-all h-12 w-12 p-0"
+                                onClick={async () => {
+                                    const points = prompt(`Masukkan poin baru untuk SEMUA soal ${filterType === 'ALL' ? 'ini' : filterType === 'PG' ? 'Pilihan Ganda' : 'Essay'}:`, "1");
+                                    if (points !== null) {
+                                        const pVal = parseFloat(points);
+                                        if (!isNaN(pVal)) {
+                                            setLoading(true);
+                                            const res = await bulkUpdateQuestionPoints(pkg.id, filterType, pVal);
+                                            setLoading(false);
+                                            if (res.success) {
+                                                toast.success("Poin berhasil diperbarui massal");
+                                                window.location.reload();
+                                            } else {
+                                                toast.error(res.error || "Gagal memperbarui poin");
+                                            }
+                                        }
+                                    }
+                                }}
+                            >
+                                <div className="flex flex-col items-center leading-none">
+                                    <span className="text-[10px] font-black underline">Bulk</span>
+                                    <span className="text-[10px] font-black">PTS</span>
+                                </div>
+                            </Button>
+                        </div>
                     </div>
 
                     <ScrollArea className="flex-1 min-h-0">

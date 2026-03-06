@@ -168,6 +168,22 @@ export async function saveQuestion(data: {
     }
 }
 
+export async function bulkUpdateQuestionPoints(packageId: string, type: string, points: number) {
+    try {
+        const where: any = { packageId }
+        if (type !== 'ALL') where.type = type
+
+        await prisma.question.updateMany({
+            where,
+            data: { weight: points }
+        })
+        revalidatePath(`/dashboard/academic/assessment/packages/edit/${packageId}`)
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
 // --- Exam Session Actions ---
 
 export async function getSessions() {
