@@ -25,6 +25,11 @@ import { Badge } from "@/components/ui/badge"
 import { resetStudentExam, forceFinishExam, toggleBlockStudent } from "../../actions"
 import { toast } from "sonner"
 import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
     TableRow,
 } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
