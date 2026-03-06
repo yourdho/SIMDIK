@@ -33,7 +33,8 @@ import {
     Loader2,
     KeySquare,
     Eye,
-    EyeOff
+    EyeOff,
+    Printer
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -111,6 +112,10 @@ export function AssessmentDash({
         const matchesSearch = s.name.toLowerCase().includes(monitorSearch.toLowerCase()) || s.nis.includes(monitorSearch)
         return matchesClass && matchesMajor && matchesSearch
     })
+
+    const handlePrintCards = () => {
+        window.print()
+    }
 
     async function handleSimulate() {
         setSimLoading(true)
@@ -1092,6 +1097,12 @@ export function AssessmentDash({
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <Button 
+                                onClick={handlePrintCards}
+                                className="h-12 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2 shadow-lg shadow-indigo-100"
+                            >
+                                <Printer size={18} /> Print Kartu ({filteredStudents.length})
+                            </Button>
                         </div>
 
                         <div className="rounded-[32px] border border-primary/5 overflow-hidden shadow-sm bg-white">
@@ -1164,6 +1175,84 @@ export function AssessmentDash({
                     </div>
                 </TabsContent>
             </Tabs>
+
+            {/* --- PRINTABLE SECTION (HIDDEN ON SCREEN) --- */}
+            <style jsx global>{`
+                @media print {
+                    @page {
+                        size: legal;
+                        margin: 1cm;
+                    }
+                    body * {
+                        visibility: hidden;
+                    }
+                    .print-area, .print-area * {
+                        visibility: visible;
+                    }
+                    .print-area {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                    }
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+            `}</style>
+
+            <div className="hidden print-area p-4 overflow-visible">
+                <div className="grid grid-cols-2 gap-4">
+                    {filteredStudents.map((student) => (
+                        <div key={student.id} className="border-2 border-slate-300 p-6 rounded-2xl break-inside-avoid relative overflow-hidden bg-white">
+                            {/* Card Header */}
+                            <div className="flex items-center gap-3 border-b-2 border-slate-100 pb-4 mb-4">
+                                <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white shrink-0">
+                                    <GraduationCap size={24} />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] uppercase font-black tracking-widest text-slate-400 leading-none">Kartu Login Ujian</h4>
+                                    <h3 className="text-sm font-black text-slate-800 truncate max-w-[200px] uppercase">IT Al-Hawari</h3>
+                                </div>
+                            </div>
+
+                            {/* Student Info */}
+                            <div className="space-y-4">
+                                <div>
+                                    <Label className="text-[10px] font-black uppercase text-slate-400">Nama Lengkap</Label>
+                                    <div className="text-base font-black text-slate-900">{student.name}</div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                                        <Label className="text-[9px] font-black uppercase text-slate-400">Username</Label>
+                                        <div className="text-md font-black text-primary tracking-tight">{student.nis}</div>
+                                    </div>
+                                    <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl">
+                                        <Label className="text-[9px] font-black uppercase text-amber-600">Password</Label>
+                                        <div className="text-md font-black text-slate-900 tracking-tight">{student.nis}</div>
+                                    </div>
+                                </div>
+                                <div className="pt-2 flex justify-between items-end border-t border-dashed border-slate-200">
+                                    <div className="flex flex-col">
+                                        <span className="text-[8px] font-black text-slate-400 uppercase">Kelas & Jurusan</span>
+                                        <span className="text-[10px] font-black text-slate-600 uppercase">
+                                            {student.rombel?.Renamedclass?.name} - {student.rombel?.major?.name || 'UMUM'}
+                                        </span>
+                                    </div>
+                                    <div className="text-[8px] font-bold text-slate-300 italic italic">Scan at app.al-hawari.sch.id</div>
+                                </div>
+                            </div>
+                            
+                            {/* Decorative Edge */}
+                            <div className="absolute top-0 right-0 w-8 h-full bg-slate-50 border-l border-slate-100 -mr-4 flex flex-col justify-center items-center gap-2 opacity-50">
+                                <div className="w-1 h-1 rounded-full bg-slate-300" />
+                                <div className="w-1 h-1 rounded-full bg-slate-300" />
+                                <div className="w-1 h-1 rounded-full bg-slate-300" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
         </div>
     )
 }
