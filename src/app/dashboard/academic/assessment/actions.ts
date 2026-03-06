@@ -919,6 +919,23 @@ export async function upsertStudentAnswerScore(participationId: string, question
         return { success: false, error: error.message };
     }
 }
+
+export async function updateStudentAnswerScore(answerId: string, score: number) {
+    try {
+        const answer = await prisma.student_answer.update({
+            where: { id: answerId },
+            data: { score },
+            include: { participation: true }
+        });
+
+        // Whenever an answer score is updated (e.g., Essay graded), recalculate the final score
+        await calculateParticipationScore(answer.participationId);
+
+        return { success: true };
+    } catch (error: any) {
+        return { success: false, error: error.message };
+    }
+}
 export async function getGradingData(participationId: string) {
     if (!participationId) return null;
     const p = prisma as any;
