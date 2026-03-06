@@ -2,7 +2,9 @@
 
 import dynamic from "next/dynamic"
 import "react-quill-new/dist/quill.snow.css"
+import "katex/dist/katex.min.css"
 import { forwardRef, useEffect, useRef } from "react"
+import katex from "katex"
 
 const ReactQuill = dynamic(
   async () => {
@@ -30,6 +32,9 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
 
     // Merge external ref with internal ref
     useEffect(() => {
+      if (typeof window !== 'undefined') {
+        (window as any).katex = katex
+      }
       if (typeof ref === 'function') ref(quillRef.current)
       else if (ref) (ref as any).current = quillRef.current
     }, [ref, quillRef])
@@ -83,7 +88,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
         [{ color: [] }, { background: [] }],
         [{ list: "ordered" }, { list: "bullet" }],
         [{ direction: "rtl" }, { align: [] }],
-        ["link", "image", "video"],
+        ["link", "image", "video", "formula"],
         ["blockquote", "code-block"],
         ["clean"],
       ],
@@ -103,7 +108,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
       "bold", "italic", "underline", "strike",
       "color", "background",
       "list", "align",
-      "link", "image", "video",
+      "link", "image", "video", "formula",
       "blockquote", "code-block",
     ]
 

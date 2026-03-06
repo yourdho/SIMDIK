@@ -31,6 +31,7 @@ export const PrintPreview = React.forwardRef<HTMLDivElement, PrintPreviewProps>(
             <div ref={ref} className="bg-white p-8 min-h-screen font-serif text-black print:p-0 print:w-full text-sm">
                 <style type="text/css" media="print">
                     {`
+                        @import url('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css');
                         @page { size: legal; margin: 10mm; }
                         body { -webkit-print-color-adjust: exact; font-family: 'Times New Roman', Times, serif; font-size: 11pt; }
                         .page-break { page-break-before: always; }

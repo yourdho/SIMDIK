@@ -43,6 +43,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useReactToPrint } from "react-to-print"
 import { useRef } from "react"
 import { PrintPreview } from "./PrintPreview"
+import "katex/dist/katex.min.css"
 
 export function QuestionEditor({ package: pkg }: { package: any }) {
     const { close, open } = useSidebar()
