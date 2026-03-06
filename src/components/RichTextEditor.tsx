@@ -82,7 +82,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
         ["bold", "italic", "underline", "strike"],
         [{ color: [] }, { background: [] }],
         [{ list: "ordered" }, { list: "bullet" }],
-        [{ align: [] }],
+        [{ direction: "rtl" }, { align: [] }],
         ["link", "image", "video"],
         ["blockquote", "code-block"],
         ["clean"],
@@ -141,6 +141,10 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
             padding: 1.5rem;
             line-height: 1.6;
             color: #1e293b;
+            text-align: initial;
+          }
+          .ql-editor[dir="rtl"] {
+            text-align: right;
           }
           .ql-editor img {
             max-width: 100%;

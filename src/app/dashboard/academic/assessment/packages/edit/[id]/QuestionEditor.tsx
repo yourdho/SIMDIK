@@ -499,6 +499,7 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                                                 "h-14 rounded-2xl px-8 border-none bg-slate-50/50 focus:bg-white focus:ring-4 focus:ring-indigo-50 font-medium transition-all shadow-sm",
                                                                 correctAnswer === String(idx) ? "bg-emerald-50/50 ring-2 ring-emerald-200 text-emerald-900 border-none" : ""
                                                             )}
+                                                            dir="auto"
                                                         />
                                                         {options.length > 2 && (
                                                             <button
@@ -607,6 +608,7 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                         <div
                                             className="text-[15px] font-bold text-slate-800 leading-relaxed ql-preview"
                                             dangerouslySetInnerHTML={{ __html: text || '<p class="text-slate-300 italic">Isi pertanyaan belum diatur...</p>' }}
+                                            dir="auto"
                                         />
 
                                         {mediaUrl && (
@@ -630,7 +632,7 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                                         "h-8 w-8 rounded-xl flex items-center justify-center text-[11px] font-black shadow-inner shrink-0 transition-colors",
                                                         correctAnswer === String(i) ? "bg-indigo-600 text-white" : "bg-slate-50 text-slate-300"
                                                     )}>{String.fromCharCode(65 + i)}</span>
-                                                    <span className="flex-1 leading-snug">{opt || `Opsi ${String.fromCharCode(65 + i)}...`}</span>
+                                                    <span className="flex-1 leading-snug" dir="auto">{opt || `Opsi ${String.fromCharCode(65 + i)}...`}</span>
                                                 </div>
                                             ))
                                         ) : (

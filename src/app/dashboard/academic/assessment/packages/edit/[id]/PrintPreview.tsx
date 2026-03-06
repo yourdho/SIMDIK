@@ -148,7 +148,7 @@ export const PrintPreview = React.forwardRef<HTMLDivElement, PrintPreviewProps>(
                                         <div className="font-bold">{index + 1}.</div>
                                         <div className="flex-1">
                                             {/* Teks Soal */}
-                                            <div className="mb-1 prose max-w-none text-black prose-p:my-1 prose-img:max-w-[300px] prose-img:my-1">
+                                            <div className="mb-1 prose max-w-none text-black prose-p:my-1 prose-img:max-w-[300px] prose-img:my-1" dir="auto">
                                                 {parse(cleanHTML(q.text))}
                                             </div>
                                             {/* Media Tambahan Jika Ada */}
@@ -162,7 +162,7 @@ export const PrintPreview = React.forwardRef<HTMLDivElement, PrintPreviewProps>(
                                                 {opts.map((opt, oIndex) => (
                                                     <div key={oIndex} className="flex gap-1.5 items-start">
                                                         <span className="font-bold">{String.fromCharCode(65 + oIndex)}.</span>
-                                                        <div className="flex-1 prose max-w-none text-black prose-p:my-0">
+                                                        <div className="flex-1 prose max-w-none text-black prose-p:my-0" dir="auto">
                                                             {parse(cleanHTML(opt))}
                                                         </div>
                                                     </div>
@@ -185,7 +185,7 @@ export const PrintPreview = React.forwardRef<HTMLDivElement, PrintPreviewProps>(
                                 <div key={q.id} className="flex gap-2 no-break question-container">
                                     <div className="font-bold">{index + 1}.</div>
                                     <div className="flex-1">
-                                        <div className="mb-1 prose max-w-none text-black prose-p:my-1 prose-img:max-w-[300px] prose-img:my-1">
+                                        <div className="mb-1 prose max-w-none text-black prose-p:my-1 prose-img:max-w-[300px] prose-img:my-1" dir="auto">
                                             {parse(cleanHTML(q.text))}
                                         </div>
                                         {q.mediaUrl && (
