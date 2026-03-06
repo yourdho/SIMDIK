@@ -1,0 +1,736 @@
+"use server"
+
+import { prisma } from "@/lib/prisma"
+import { revalidatePath } from "next/cache"
+import { auth } from "@/auth"
+
+// --- Question Package (Bank Soal) Actions ---
+
+export async function getExamPackages() {
+    const session = await auth()
+    if (!session) return []
+
+    const where: any = {}
+    if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
+        const teacher = await prisma.teacher.findUnique({
+            where: { userId: session.user.id }
+        })
+        if (teacher) where.teacherId = teacher.id
+    }
+
+    return await (prisma as any).exam_package.findMany({
+        where,
+        include: {
+            subject: true,
+            teacher: true,
+            schoolLevel: true,
+            academicyear: true,
+            semester: true,
+            _count: { select: { questions: true, sessions: true } }
+        },
+        orderBy: { createdAt: 'desc' }
+    })
+}
+
+export async function createPackage(data: {
+    id?: string;
+    title: string;
+    description?: string;
+    subjectId: string;
+    teacherId: string;
+    schoolLevelId?: string;
+    academicYearId?: string;
+    semesterId?: string;
+    grade?: string;
+    passingGrade?: number;
+    pgCount?: number;
+    essayCount?: number;
+}) {
+    try {
+        let pkg;
+        if (data.id) {
+            const { id, ...updateData } = data;
+            pkg = await (prisma as any).exam_package.update({
+                where: { id },
+                data: updateData
+            });
+        } else {
+            pkg = await (prisma as any).exam_package.create({ data });
+        }
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true, id: pkg.id }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function deletePackage(id: string) {
+    try {
+        const p = prisma as any
+
+        // Check if any associated session is running
+        const runningSessions = await p.exam_session.findMany({
+            where: { packageId: id, status: 'RUNNING' },
+            select: { id: true }
+        })
+
+        if (runningSessions.length > 0) {
+            return { success: false, error: "Terdapat sesi ujian yang sedang berjalan menggunakan paket ini. Hentikan sesi tersebut terlebih dahulu." }
+        }
+
+        // Manually delete related data to ensure clean cascading
+        const sessions = await p.exam_session.findMany({ where: { packageId: id }, select: { id: true } })
+        const sessionIds = sessions.map((s: any) => s.id)
+
+        if (sessionIds.length > 0) {
+            const participations = await p.exam_participation.findMany({
+                where: { sessionId: { in: sessionIds } },
+                select: { id: true }
+            })
+            const partIds = participations.map((p: any) => p.id)
+
+            if (partIds.length > 0) {
+                await p.student_answer.deleteMany({
+                    where: { participationId: { in: partIds } }
+                })
+            }
+
+            await p.exam_participation.deleteMany({
+                where: { sessionId: { in: sessionIds } }
+            })
+
+            await p.exam_session_rombel.deleteMany({
+                where: { sessionId: { in: sessionIds } }
+            })
+        }
+
+        const questions = await p.question.findMany({ where: { packageId: id }, select: { id: true } })
+        const questionIds = questions.map((q: any) => q.id)
+        if (questionIds.length > 0) {
+            await p.student_answer.deleteMany({
+                where: { questionId: { in: questionIds } }
+            })
+        }
+
+        await p.question.deleteMany({ where: { packageId: id } })
+        await p.exam_session.deleteMany({ where: { packageId: id } })
+        await p.exam_package.delete({ where: { id } })
+
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (e: any) {
+        console.error("Delete Package Error:", e)
+        return { success: false, error: e.message }
+    }
+}
+
+export async function getPackageWithQuestions(id: string) {
+    return await prisma.exam_package.findUnique({
+        where: { id },
+        include: {
+            questions: { orderBy: { order: 'asc' } },
+            subject: true,
+            schoolLevel: true
+        }
+    })
+}
+
+export async function saveQuestion(data: {
+    id?: string;
+    packageId: string;
+    text: string;
+    type: string;
+    mediaUrl?: string;
+    mediaType?: string;
+    options?: string;
+    correctAnswer?: string;
+    weight?: number;
+    order?: number;
+}) {
+    try {
+        if (data.id) {
+            const { id, ...updateData } = data
+            await prisma.question.update({
+                where: { id },
+                data: updateData as any
+            })
+        } else {
+            await prisma.question.create({
+                data: data as any
+            })
+        }
+        revalidatePath(`/dashboard/academic/assessment/packages/edit/${data.packageId}`)
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+// --- Exam Session Actions ---
+
+export async function getSessions() {
+    const session = await auth()
+    if (!session) return []
+
+    const where: any = {}
+    // Filter logic for teachers if needed
+
+    return await prisma.exam_session.findMany({
+        where,
+        include: {
+            package: { include: { subject: true } },
+            semester: { include: { academicyear: true } },
+            proctor1: true,
+            proctor2: true,
+            rombels: { include: { rombel: true } },
+            _count: { select: { participations: true } }
+        },
+        orderBy: { startTime: 'desc' }
+    })
+}
+
+export async function createSession(data: {
+    name: string;
+    packageId: string;
+    academicYearId: string;
+    semesterId: string;
+    startTime: string;
+    endTime: string;
+    duration: number;
+    isRandom: boolean;
+    proctorIds?: string[];
+    rombelIds: string[];
+}) {
+    try {
+        const { rombelIds, proctorIds, ...sessionData } = data
+        const sess = await prisma.exam_session.create({
+            data: {
+                ...sessionData,
+                proctor1Id: proctorIds && proctorIds.length > 0 ? proctorIds[0] : null,
+                proctor2Id: proctorIds && proctorIds.length > 1 ? proctorIds[1] : null,
+                academicYearId: data.academicYearId,
+                startTime: new Date(data.startTime),
+                endTime: new Date(data.endTime),
+                rombels: {
+                    create: rombelIds.map(rid => ({ rombelId: rid }))
+                }
+            }
+        })
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true, id: sess.id }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function editSession(id: string, data: {
+    name: string;
+    packageId: string;
+    academicYearId: string;
+    semesterId: string;
+    startTime: string;
+    endTime: string;
+    duration: number;
+    isRandom: boolean;
+    proctorIds?: string[];
+    rombelIds: string[];
+}) {
+    try {
+        const { rombelIds, proctorIds, ...sessionData } = data
+
+        // delete existing rombels
+        await prisma.exam_session_rombel.deleteMany({
+            where: { sessionId: id }
+        })
+
+        const sess = await prisma.exam_session.update({
+            where: { id },
+            data: {
+                ...sessionData,
+                proctor1Id: proctorIds && proctorIds.length > 0 ? proctorIds[0] : null,
+                proctor2Id: proctorIds && proctorIds.length > 1 ? proctorIds[1] : null,
+                academicYearId: data.academicYearId,
+                startTime: new Date(data.startTime),
+                endTime: new Date(data.endTime),
+                rombels: {
+                    create: rombelIds.map(rid => ({ rombelId: rid }))
+                }
+            }
+        })
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true, id: sess.id }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function deleteSession(id: string) {
+    try {
+        const p = prisma as any
+
+        // Check if session is running
+        const session = await p.exam_session.findUnique({
+            where: { id },
+            select: { status: true }
+        })
+
+        if (session?.status === 'RUNNING') {
+            return { success: false, error: "Sesi yang sedang berjalan tidak dapat dihapus. Silakan selesaikan atau hentikan sesi terlebih dahulu." }
+        }
+
+        // Manually delete related data to ensure clean cascading
+        const participations = await p.exam_participation.findMany({
+            where: { sessionId: id },
+            select: { id: true }
+        })
+        const partIds = participations.map((p: any) => p.id)
+
+        if (partIds.length > 0) {
+            await p.student_answer.deleteMany({
+                where: { participationId: { in: partIds } }
+            })
+        }
+
+        await p.exam_participation.deleteMany({
+            where: { sessionId: id }
+        })
+
+        await p.exam_session_rombel.deleteMany({
+            where: { sessionId: id }
+        })
+
+        await p.exam_session.delete({ where: { id } })
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (e: any) {
+        console.error("Delete Session Error:", e)
+        return { success: false, error: e.message }
+    }
+}
+
+// --- Monitoring Actions ---
+
+export async function stopSession(id: string) {
+    try {
+        const session = await prisma.exam_session.findUnique({
+            where: { id },
+            include: { participations: true }
+        })
+
+        if (!session) return { success: false, error: 'Sesi tidak ditemukan' }
+        if (session.status === 'COMPLETED') return { success: false, error: 'Sesi sudah selesai' }
+
+        // Optionally force submit all that are 'STARTED'
+        for (const p of session.participations) {
+            if (p.status === 'STARTED') {
+                await forceFinishExam(p.id)
+            }
+        }
+
+        await prisma.exam_session.update({
+            where: { id },
+            data: { status: 'COMPLETED' }
+        })
+
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function getMonitoringData(sessionId: string) {
+    return await prisma.exam_session.findUnique({
+        where: { id: sessionId },
+        select: {
+            id: true,
+            name: true,
+            status: true,
+            startTime: true,
+            endTime: true,
+            duration: true,
+            package: {
+                select: {
+                    id: true,
+                    title: true,
+                    description: true,
+                    subject: { select: { name: true } },
+                    pgCount: true,
+                    essayCount: true,
+                    _count: { select: { questions: true } }
+                }
+            },
+            rombels: {
+                select: {
+                    rombel: {
+                        select: {
+                            id: true,
+                            name: true,
+                            student: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    nis: true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            participations: {
+                select: {
+                    id: true,
+                    studentId: true,
+                    status: true,
+                    startedAt: true,
+                    finishedAt: true,
+                    lastActive: true,
+                    score: true,
+                    tabFocusCount: true,
+                    resetCount: true,
+                    isBlocked: true,
+                    answers: {
+                        select: {
+                            questionId: true,
+                            answerText: true,
+                            isCorrect: true,
+                            score: true,
+                            question: {
+                                select: { type: true }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    })
+}
+
+
+export async function resetStudentExam(participationId: string) {
+    try {
+        const participation = await prisma.exam_participation.findUnique({
+            where: { id: participationId },
+            select: { sessionId: true }
+        })
+
+        await prisma.exam_participation.update({
+            where: { id: participationId },
+            data: {
+                status: 'STARTED',
+                startedAt: new Date(),
+                resetCount: { increment: 1 },
+                score: null,
+                finishedAt: null
+            }
+        })
+
+        await prisma.student_answer.deleteMany({
+            where: { participationId }
+        })
+
+        revalidatePath("/dashboard/academic/assessment/monitoring")
+        revalidatePath("/ujian/dashboard")
+        if (participation) {
+            revalidatePath(`/ujian/sesi/${participation.sessionId}`)
+        }
+
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function toggleBlockStudent(participationId: string, block: boolean) {
+    try {
+        await prisma.exam_participation.update({
+            where: { id: participationId },
+            data: { isBlocked: block }
+        })
+        revalidatePath("/dashboard/academic/assessment/monitoring")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function forceFinishExam(participationId: string) {
+    try {
+        const participation = await prisma.exam_participation.findUnique({
+            where: { id: participationId },
+            include: {
+                answers: true,
+                session: {
+                    include: {
+                        package: {
+                            include: {
+                                questions: true
+                            }
+                        }
+                    }
+                }
+            }
+        })
+
+        if (!participation) return { success: false, error: 'Data tidak ditemukan' }
+        if (participation.status === 'SUBMITTED') return { success: true }
+
+        const allQuestions = participation.session.package.questions
+        const pgQuestions = allQuestions.filter(q => q.type === 'PG')
+
+        let totalScore = 0
+        let totalWeight = 0
+
+        for (const q of pgQuestions) {
+            totalWeight += q.weight || 1
+        }
+
+        // Auto-grade existing PG answers
+        for (const q of pgQuestions) {
+            const studentAns = participation.answers.find(a => a.questionId === q.id)
+            if (studentAns) {
+                let correctText = (q.correctAnswer || '').trim().toUpperCase()
+                const parsedIdx = parseInt(correctText, 10)
+                if (!isNaN(parsedIdx)) {
+                    correctText = String.fromCharCode(65 + parsedIdx)
+                }
+
+                const answerText = (studentAns.answerText || '').trim().toUpperCase()
+
+                const isCorrect = correctText === answerText
+                if (isCorrect) totalScore += (q.weight || 1)
+
+                await prisma.student_answer.update({
+                    where: { id: studentAns.id },
+                    data: { isCorrect, score: isCorrect ? (q.weight || 1) : 0 }
+                })
+            }
+        }
+
+        const finalScore = totalWeight > 0 ? (totalScore / totalWeight) * 100 : 0
+
+        await prisma.exam_participation.update({
+            where: { id: participationId },
+            data: {
+                status: 'SUBMITTED',
+                finishedAt: new Date(),
+                score: finalScore
+            }
+        })
+
+        revalidatePath("/dashboard/academic/assessment/monitoring")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function deleteQuestion(id: string, packageId: string) {
+    try {
+        const p = prisma as any
+        await p.student_answer.deleteMany({
+            where: { questionId: id }
+        })
+        await p.question.delete({ where: { id } })
+        revalidatePath(`/dashboard/academic/assessment/packages/edit/${packageId}`)
+        return { success: true }
+    } catch (e: any) {
+        console.error("Delete Question Error:", e)
+        return { success: false, error: e.message }
+    }
+}
+
+export async function getSessionForTaking(sessionId: string) {
+    return await prisma.exam_session.findUnique({
+        where: { id: sessionId },
+        include: {
+            rombels: true,
+            package: {
+                include: {
+                    questions: {
+                        orderBy: { order: 'asc' }
+                    }
+                }
+            }
+        }
+    })
+}
+
+export async function saveParticipation(sessionId: string, studentId: string) {
+    try {
+        const p = await prisma.exam_participation.upsert({
+            where: {
+                sessionId_studentId: { sessionId, studentId }
+            },
+            create: { sessionId, studentId, status: 'STARTED' },
+            update: { lastActive: new Date() }
+        })
+        return { success: true, id: p.id }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function submitExam(participationId: string, answers: any[]) {
+    try {
+        await prisma.$transaction([
+            prisma.student_answer.deleteMany({ where: { participationId } }),
+            ...answers.map(ans => prisma.student_answer.create({
+                data: {
+                    participationId,
+                    questionId: ans.questionId,
+                    answerText: ans.answerText,
+                    mediaUrl: ans.mediaUrl,
+                    score: 0 // In real app, AI grade here
+                }
+            })),
+            prisma.exam_participation.update({
+                where: { id: participationId },
+                data: { status: 'SUBMITTED', finishedAt: new Date() }
+            })
+        ])
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function updateHeartbeat(participationId: string, isFocusLost: boolean = false) {
+    try {
+        const participation = await prisma.exam_participation.update({
+            where: { id: participationId },
+            include: { student: true },
+            data: {
+                lastActive: new Date(),
+                tabFocusCount: isFocusLost ? { increment: 1 } : undefined
+            }
+        })
+
+        // Update user activity for login lock
+        await (prisma as any).user.update({
+            where: { id: participation.student.userId },
+            data: { lastActive: new Date() }
+        })
+
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function simulateExamSession() {
+    try {
+        // 1. Get prerequisites
+        const academicYear = await prisma.academicyear.findFirst({ where: { isActive: true } })
+        const semester = await prisma.semester.findFirst({ where: { isActive: true } })
+        if (!academicYear || !semester) return { success: false, error: 'Tahun ajaran atau semester aktif tidak ditemukan.' }
+
+        // 2. Get or create an exam package for simulation
+        let pkg = await (prisma as any).exam_package.findFirst({
+            where: { title: { contains: 'Simulasi' } }
+        })
+
+        if (!pkg) {
+            // Use any available package with questions
+            pkg = await (prisma as any).exam_package.findFirst({
+                where: { status: 'READY' },
+                include: { _count: { select: { questions: true } } }
+            })
+        }
+
+        if (!pkg) {
+            // Find first teacher
+            const teacher = await prisma.teacher.findFirst()
+            const subject = await prisma.subject.findFirst()
+            if (!teacher || !subject) return { success: false, error: 'Guru atau mata pelajaran tidak ditemukan.' }
+
+            const smk = await prisma.schoollevel.findFirst({ where: { name: 'SMK' } })
+            pkg = await (prisma as any).exam_package.create({
+                data: {
+                    title: 'Simulasi Ujian Online - Test',
+                    description: 'Paket simulasi untuk testing monitoring.',
+                    subjectId: subject.id,
+                    teacherId: teacher.id,
+                    schoolLevelId: smk?.id,
+                    grade: 'X',
+                    academicYearId: academicYear.id,
+                    semesterId: semester.id,
+                    passingGrade: 75,
+                    status: 'READY',
+                }
+            })
+        }
+
+        // 3. Get ALL SMK rombels that have students (regardless of semester)
+        const allRombels = await prisma.rombel.findMany({
+            include: {
+                student: { select: { id: true, name: true } },
+                Renamedclass: { include: { schoolLevel: true } }
+            }
+        })
+
+        // Filter only SMK rombels with at least 1 student
+        const smkRombels = allRombels.filter(r =>
+            r.Renamedclass?.schoolLevel?.name === 'SMK' && r.student.length > 0
+        )
+
+        if (smkRombels.length === 0) return { success: false, error: 'Tidak ada rombel SMK dengan siswa.' }
+
+        // 4. Delete any existing simulation session to avoid duplicates
+        await prisma.exam_session.deleteMany({
+            where: { name: { contains: '[SIMULASI]' } }
+        })
+
+        // 5. Create exam session (RUNNING, starts now, ends in 2 hours)
+        const now = new Date()
+        const endTime = new Date(now.getTime() + 2 * 60 * 60 * 1000)
+
+        const session = await prisma.exam_session.create({
+            data: {
+                name: '[SIMULASI] Ujian Online Seluruh Kelas',
+                packageId: pkg.id,
+                academicYearId: academicYear.id,
+                semesterId: semester.id,
+                startTime: now,
+                endTime: endTime,
+                duration: 120,
+                isRandom: true,
+                status: 'RUNNING',
+                rombels: {
+                    create: smkRombels.map(r => ({ rombelId: r.id }))
+                }
+            }
+        })
+
+        // 6. Create exam_participation (STARTED) for every student in those rombels
+        let participationCount = 0
+        for (const rombel of smkRombels) {
+            for (const student of rombel.student) {
+                // Upsert so re-run is idempotent
+                await prisma.exam_participation.upsert({
+                    where: { sessionId_studentId: { sessionId: session.id, studentId: student.id } },
+                    create: {
+                        sessionId: session.id,
+                        studentId: student.id,
+                        status: 'STARTED',
+                        startedAt: new Date(now.getTime() - Math.floor(Math.random() * 15 * 60 * 1000)),
+                        lastActive: new Date(),
+                        tabFocusCount: Math.floor(Math.random() * 5),
+                        resetCount: 0,
+                    },
+                    update: { lastActive: new Date(), status: 'STARTED' }
+                })
+                participationCount++
+            }
+        }
+
+        revalidatePath('/dashboard/academic/assessment')
+        return {
+            success: true,
+            sessionId: session.id,
+            message: `Simulasi dibuat: ${participationCount} siswa dari ${smkRombels.length} rombel sedang mengerjakan ujian.`
+        }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}

@@ -10,11 +10,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/logo.jpg" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <SessionProvider>
           {children}
           <Toaster position="top-center" richColors />

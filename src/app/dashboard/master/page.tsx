@@ -1,4 +1,4 @@
-import { getSchoolLevels, getClasses, getAcademicYears, getSemesters, getRombels, getTeachers } from "./actions"
+import { getSchoolLevels, getClasses, getAcademicYears, getSemesters, getRombels, getTeachers, getSubjects } from "./actions"
 import { getMajors } from "../settings/actions"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { RombelForm } from "./RombelForm"
+import { RombelActions } from "./RombelActions"
 import { ClassForm } from "./ClassForm"
 import { SchoolLevelForm } from "./SchoolLevelForm"
 import { AcademicYearForm } from "./AcademicYearForm"
@@ -27,8 +28,11 @@ import {
     Plus,
     MoreHorizontal,
     Pencil,
-    Trash2
+    Trash2,
+    Briefcase
 } from "lucide-react"
+import { MajorManager } from "../settings/MajorManager"
+import { SubjectManager } from "./SubjectManager"
 import { Button } from "@/components/ui/button"
 
 export default async function MasterDataPage() {
@@ -39,7 +43,8 @@ export default async function MasterDataPage() {
         semesters,
         rombels,
         teachers,
-        majors
+        majors,
+        subjects
     ] = await Promise.all([
         getSchoolLevels(),
         getClasses(),
@@ -47,7 +52,8 @@ export default async function MasterDataPage() {
         getSemesters(),
         getRombels(),
         getTeachers(),
-        getMajors()
+        getMajors(),
+        getSubjects()
     ])
 
     return (
@@ -70,6 +76,8 @@ export default async function MasterDataPage() {
                     <TabsList className="bg-transparent gap-2 h-auto p-0 flex-wrap">
                         <TabItem value="rombel" icon={Users2} label="Set Rombel" />
                         <TabItem value="kelas" icon={School} label="Kelas" />
+                        <TabItem value="jurusan" icon={Briefcase} label="Jurusan" />
+                        <TabItem value="mapel" icon={BookOpen} label="Mata Pelajaran" />
                         <TabItem value="tingkat" icon={Layers} label="Tingkatan" />
                         <TabItem value="akademik" icon={Calendar} label="Tahun Ajaran" />
                         <TabItem value="semester" icon={BookOpen} label="Semester" />
@@ -132,9 +140,13 @@ export default async function MasterDataPage() {
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="py-4 px-6 text-right">
-                                                    <Button variant="ghost" size="icon" className="rounded-full">
-                                                        <MoreHorizontal size={18} />
-                                                    </Button>
+                                                    <RombelActions
+                                                        rombel={r}
+                                                        classes={classes}
+                                                        semesters={semesters}
+                                                        teachers={teachers}
+                                                        majors={majors}
+                                                    />
                                                 </TableCell>
                                             </TableRow>
                                         ))}
@@ -150,7 +162,7 @@ export default async function MasterDataPage() {
                     <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
                         <CardHeader className="bg-muted/30 border-b border-primary/5 flex flex-row items-center justify-between py-4">
                             <CardTitle className="text-lg">Daftar Kelas Tersedia</CardTitle>
-                            <ClassForm schoolLevels={schoolLevels} />
+                            <ClassForm schoolLevels={schoolLevels} majors={majors} />
                         </CardHeader>
                         <Table>
                             <TableHeader>
@@ -179,6 +191,16 @@ export default async function MasterDataPage() {
                             </TableBody>
                         </Table>
                     </Card>
+                </TabsContent>
+
+                {/* --- Jurusan Content --- */}
+                <TabsContent value="jurusan" className="mt-0 focus-visible:ring-0">
+                    <MajorManager majors={majors} />
+                </TabsContent>
+
+                {/* --- Mapel Content --- */}
+                <TabsContent value="mapel" className="mt-0 focus-visible:ring-0">
+                    <SubjectManager subjects={subjects} />
                 </TabsContent>
 
                 {/* --- Tingkat Content --- */}

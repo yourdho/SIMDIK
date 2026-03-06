@@ -155,27 +155,7 @@ async function main() {
             'Revan Saparudin', 'Rido', 'Rifki Hanafiah', 'Rifki Almuharom', 'Salman Alfarij',
             'Sandi Sopandi', 'Siti Aisyah', 'Ulva Nurul Afiyah', 'Yuliah Pardah Saidah', 'Zainal Iksan Abana'
         ],
-        'VII B': [ // Using different list for variety if found, but images mostly show VII A and others. 
-            // Given image 1 and 2 are VII A/B mix, I will split or treat them as requested.
-            // I'll reuse and slightly vary or follow the full count logic.
-            'Adrian Pratama', 'Aisah Pradita', 'Alvin Oktavian Putra', 'Alwi Nurpadil', 'Anisa Ramadani',
-            'Aprilia Anggraini', 'Ashila Fitriani', 'Catresia Raisa Nuari', 'Dika Andika', 'Gentar Rahma',
-            'Hana Nurul Siti Padillah', 'Husna Nur Aliya', 'Ibnu Rizki Ramadan', 'Josva m Assidik',
-            'Kania Putri Sabila', 'Lio Hamdani', 'M. Alwi Firdaus', 'M. Fauzi Maulana', 'M. Futra Alpajar',
-            'M. Nizar Al-Kahfi', 'M. Rizal', 'M. Rizki Hidayat', 'Mustika Rahayu', 'Nazwa Azzahra Firdisya',
-            'Nuri Febrianti', 'Pasha Putra Triana', 'Raihan Padillah Syaputra', 'Raisya Salasabila',
-            'Revan Saparudin', 'Rido', 'Rifki Hanafiah', 'Rifki Almuharom', 'Salman Alfarij',
-            'Sandi Sopandi', 'Siti Aisyah', 'Ulva Nurul Afiyah', 'Yuliah Pardah Saidah', 'Zainal Iksan Abana'
-        ],
         'VIII A': [
-            'Ahmad Ramdan', 'Ahmad Sobari', 'Camelia Kania Putri', 'Dian Rusdiana', 'Dinda Putri',
-            'Eka Zahra Wibawanti', 'Fakih Muhammad Ramdan', 'Firdo Firdaus', 'Fitri Humairoh',
-            'Linda Anggraeni', 'Maulana Yusuf', 'Moh. Ramdani', 'Muhamad Alfiansyah', 'Muhamad Raihan S',
-            'Muhammad Andika', 'Muhammad Naufal Zaeni', 'Muhammad Salim A.S', 'Nafsiah Nur\' Syafira',
-            'Naila Sapa Afrilianti', 'Nazwa Syifa', 'Neng Zahra Aulia', 'Noverliana Sinta',
-            'Sabila Ainun Nazla', 'M. Handika', 'Siti Zakiysh Fauziah', 'Thalita Cahyani'
-        ],
-        'VIII B': [
             'Ahmad Ramdan', 'Ahmad Sobari', 'Camelia Kania Putri', 'Dian Rusdiana', 'Dinda Putri',
             'Eka Zahra Wibawanti', 'Fakih Muhammad Ramdan', 'Firdo Firdaus', 'Fitri Humairoh',
             'Linda Anggraeni', 'Maulana Yusuf', 'Moh. Ramdani', 'Muhamad Alfiansyah', 'Muhamad Raihan S',
@@ -255,7 +235,7 @@ async function main() {
                             billId: bill.id,
                             studentId: student.id,
                             amount: sppAmount,
-                            type: 'INCOME',
+                            type: 'IN',
                             category: 'SPP',
                             description: `Pembayaran SPP ${month} 2025`,
                             paymentMethod: 'CASH',
@@ -268,7 +248,7 @@ async function main() {
         }
     }
 
-    // 8. SMK Classes (X, XI, XII with 35 students each)
+    // 8. SMK Classes (X, XI, XII with NO dummy students)
     const levels = ['X', 'XI', 'XII'];
     const smkMajors = ['ATPH', 'MM', 'DPIB'];
 
@@ -279,7 +259,7 @@ async function main() {
                 data: { name: className, schoolLevelId: smk.id, majorId: majorMap[majorCode] }
             });
 
-            const rombel = await prisma.rombel.create({
+            await prisma.rombel.create({
                 data: {
                     name: `Rombel ${className} ${academicYear.name}`,
                     classId: cls.id,
@@ -288,47 +268,7 @@ async function main() {
                 }
             });
 
-            // Generate 35 students
-            for (let i = 1; i <= 35; i++) {
-                const isMale = i <= 20;
-                const firstName = isMale ? ['Budi', 'Andi', 'Rian', 'Fajar', 'Diki', 'Eko', 'Gani', 'Hendra', 'Ivan', 'Joko'] : ['Siti', 'Ani', 'Dewi', 'Eka', 'Fitri', 'Gita', 'Hani', 'Indah', 'Juli', 'Kiki'];
-                const lastName = ['Pratama', 'Santoso', 'Wijaya', 'Saputra', 'Ramadhan', 'Hidayat', 'Kurniawan', 'Assidiq', 'Amelia', 'Putri'];
-                const name = `${firstName[Math.floor(Math.random() * 10)]} ${lastName[Math.floor(Math.random() * 10)]} #${i}`;
-                const nis = `25${level}${majorCode}${String(i).padStart(3, '0')}`;
-
-                const u = await prisma.user.create({
-                    data: {
-                        username: nis,
-                        name,
-                        password: hashedPassword,
-                        roleId: roleMap['SISWA']
-                    }
-                });
-
-                const student = await prisma.student.create({
-                    data: {
-                        nis,
-                        name,
-                        rombelId: rombel.id,
-                        academicYearId: academicYear.id,
-                        userId: u.id
-                    }
-                });
-
-                // Bills
-                await prisma.bill.create({
-                    data: {
-                        studentId: student.id,
-                        semesterId: semesterGenap.id,
-                        title: `SPP Januari 2025`,
-                        amount: sppAmount,
-                        paidAmount: 0,
-                        status: 'UNPAID',
-                        type: 'MONTHLY',
-                        dueDate: new Date(2025, 1, 10),
-                    }
-                });
-            }
+            // No dummy students as requested
         }
     }
 

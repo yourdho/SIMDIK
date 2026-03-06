@@ -49,7 +49,11 @@ export default function LoginPage() {
         })
 
         if (res?.error) {
-            setError("Username atau password salah")
+            if (res.error === "USER_ALREADY_LOGGED_IN") {
+                setError("Anda masih login di perangkat lain. Silakan logout terlebih dahulu atau tunggu 2 menit.")
+            } else {
+                setError("Username atau password salah")
+            }
             setIsLoading(false)
         } else {
             // Let the middleware handle redirection by going to root

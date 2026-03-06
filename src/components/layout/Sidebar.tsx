@@ -34,7 +34,7 @@ import {
     ArrowUpRight
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { signOut } from "next-auth/react"
+import { signOut, useSession } from "next-auth/react"
 import Image from "next/image"
 
 interface SidebarProps {
@@ -44,7 +44,9 @@ interface SidebarProps {
 }
 
 export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
+    const { data: session } = useSession()
     const pathname = usePathname()
+    const userRole = session?.user?.role
 
     // Keep track of expanded sections - default all open for visibility or select ones
     const [expandedSections, setExpandedSections] = useState<string[]>([
@@ -59,7 +61,7 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
         )
     }
 
-    const menuGroups = [
+    const allGroups = [
         {
             groupLabel: "Main",
             items: [
@@ -210,6 +212,11 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
             ]
         }
     ]
+
+    // Filter based on role
+    const menuGroups = userRole === 'SISWA'
+        ? allGroups.filter(g => ["Main", "Akademik"].includes(g.groupLabel))
+        : allGroups
 
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>

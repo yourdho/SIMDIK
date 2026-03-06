@@ -9,8 +9,47 @@ import {
     ClassSchema,
     AcademicYearSchema,
     SemesterSchema,
-    RombelSchema
+    RombelSchema,
+    SubjectSchema
 } from "@/lib/schemas"
+
+// --- Subject Actions ---
+export async function getSubjects() {
+    return await prisma.subject.findMany({
+        orderBy: { name: 'asc' }
+    })
+}
+
+export async function createSubject(data: z.infer<typeof SubjectSchema>) {
+    try {
+        await prisma.subject.create({ data })
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: "Gagal membuat mapel: " + (e.message || "Unknown error") }
+    }
+}
+
+export async function updateSubject(id: string, data: z.infer<typeof SubjectSchema>) {
+    try {
+        await prisma.subject.update({ where: { id }, data })
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: "Gagal mengupdate mapel: " + (e.message || "Unknown error") }
+    }
+}
+
+export async function deleteSubject(id: string) {
+    try {
+        await prisma.subject.delete({ where: { id } })
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { error: "Gagal menghapus mapel. Pastikan tidak ada jadwal atau ujian terkait." }
+    }
+}
+
 
 // --- School Level Actions ---
 export async function getSchoolLevels() {

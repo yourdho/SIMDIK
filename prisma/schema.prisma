@@ -30,6 +30,7 @@ model academicyear {
   semester       semester[]
   student        student[]
   studenthistory studenthistory[]
+  packages       exam_package[]
 }
 
 model attendance {
@@ -208,6 +209,7 @@ model rombel {
   schedule          schedule[]
   student           student[]
   studenthistory    studenthistory[]
+  exam_sessions     exam_session_rombel[]
 
   @@index([classId], map: "Rombel_classId_fkey")
   @@index([homeroomTeacherId], map: "Rombel_homeroomTeacherId_fkey")
@@ -274,12 +276,17 @@ model schoollevel {
   updatedAt     DateTime        @updatedAt
   classes       Class[]
   feedefinition feedefinition[]
+  exam_packages exam_package[]
 }
 
 model schoolprofile {
   id        String   @id @default(cuid())
   name      String   @default("School Cash App")
   address   String?
+  village   String?
+  district  String?
+  city      String?
+  province  String?
   phone     String?
   email     String?
   website   String?
@@ -299,6 +306,8 @@ model semester {
   updatedAt      DateTime     @updatedAt
   bill           bill[]
   rombel         rombel[]
+  sessions       exam_session[]
+  packages       exam_package[]
   academicyear   academicyear @relation(fields: [academicYearId], references: [id], map: "Semester_academicYearId_fkey")
 
   @@index([academicYearId], map: "Semester_academicYearId_fkey")
@@ -341,6 +350,7 @@ model student {
   user             user               @relation(fields: [userId], references: [id], map: "Student_userId_fkey")
   studenthistory   studenthistory[]
   transaction      transaction[]
+  exam_participation exam_participation[]
 
   @@index([academicYearId], map: "Student_academicYearId_fkey")
   @@index([rombelId], map: "Student_rombelId_fkey")
@@ -372,7 +382,138 @@ model subject {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   schedule    schedule[]
+  packages    exam_package[]
 }
+
+model exam_package {
+  id            String          @id @default(cuid())
+  title         String
+  description   String?
+  subjectId     String
+  teacherId     String
+  schoolLevelId String?
+  grade         String?         // X, XI, XII, 7, 8, 9
+  academicYearId String?
+  semesterId     String?
+  passingGrade  Float           @default(75)
+  pgCount       Int             @default(0)
+  essayCount    Int             @default(0)
+  status        String          @default("DRAFT") // DRAFT, READY
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  subject       subject         @relation(fields: [subjectId], references: [id])
+  teacher       teacher         @relation(fields: [teacherId], references: [id])
+  schoolLevel   schoollevel?    @relation(fields: [schoolLevelId], references: [id])
+  academicyear  academicyear?   @relation(fields: [academicYearId], references: [id])
+  semester      semester?       @relation(fields: [semesterId], references: [id])
+  questions     question[]
+  sessions      exam_session[]
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([academicYearId])
+  @@index([semesterId])
+}
+
+model question {
+  id               String           @id @default(cuid())
+  packageId        String
+  text             String           @db.LongText
+  mediaUrl         String?          @db.VarChar(255)
+  mediaType        String?          @default("IMAGE") // IMAGE, VIDEO
+  type             String           @default("PG") // PG, ESSAY
+  options          String?          @db.LongText // JSON string for multiple choice options
+  correctAnswer    String?          @db.LongText // for PG: index, for ESSAY: keywords
+  weight           Float            @default(1.0)
+  order            Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  package          exam_package     @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  studentAnswers   student_answer[]
+
+  @@index([packageId])
+}
+
+model exam_session {
+  id             String           @id @default(cuid())
+  name           String
+  packageId      String
+  academicYearId String
+  semesterId     String
+  startTime      DateTime
+  endTime        DateTime
+  duration       Int              @default(60) // in minutes
+  isRandom       Boolean          @default(true)
+  status         String           @default("UPCOMING") // UPCOMING, RUNNING, COMPLETED, CANCELLED
+  proctor1Id     String?
+  proctor2Id     String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  package        exam_package     @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  semester       semester         @relation(fields: [semesterId], references: [id])
+  proctor1       teacher?         @relation("proctor1", fields: [proctor1Id], references: [id])
+  proctor2       teacher?         @relation("proctor2", fields: [proctor2Id], references: [id])
+  rombels        exam_session_rombel[]
+  participations exam_participation[]
+
+  @@index([packageId])
+  @@index([semesterId])
+}
+
+model exam_session_rombel {
+  id        String       @id @default(cuid())
+  sessionId String
+  rombelId  String
+  session   exam_session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  rombel    rombel       @relation(fields: [rombelId], references: [id])
+
+  @@unique([sessionId, rombelId])
+}
+
+model exam_participation {
+  id             String           @id @default(cuid())
+  sessionId      String
+  studentId      String
+  status         String           @default("STARTED") // STARTED, SUBMITTED, DISCONNECTED, FINISHED
+  score          Float?
+  selfieUrl      String?          @db.VarChar(255) // selfie photo for identity verification
+  startedAt      DateTime         @default(now())
+  finishedAt     DateTime?
+  lastActive     DateTime?        @default(now())
+  tabFocusCount  Int              @default(0)
+  isBlocked      Boolean          @default(false)
+  resetCount     Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  session        exam_session     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student        student          @relation(fields: [studentId], references: [id])
+  answers        student_answer[]
+
+  @@unique([sessionId, studentId])
+  @@index([sessionId])
+  @@index([studentId])
+}
+
+model student_answer {
+  id              String             @id @default(cuid())
+  participationId String
+  questionId      String
+  answerText      String?            @db.LongText
+  mediaUrl        String?            @db.VarChar(255)
+  isCorrect       Boolean?
+  score           Float?             @default(0)
+  aiFeedback      String?            @db.LongText
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  participation   exam_participation @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  question        question           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([participationId, questionId])
+  @@index([participationId])
+  @@index([questionId])
+}
+
+
 
 model supplier {
   id                  String                @id @default(cuid())
@@ -421,8 +562,11 @@ model teacher {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   rombel    rombel[]
-  schedule  schedule[]
-  user      user?      @relation(fields: [userId], references: [id], map: "Teacher_userId_fkey")
+  schedule        schedule[]
+  user            user?           @relation(fields: [userId], references: [id], map: "Teacher_userId_fkey")
+  packages        exam_package[]
+  proctored1      exam_session[]  @relation("proctor1")
+  proctored2      exam_session[]  @relation("proctor2")
 }
 
 model user {
@@ -434,6 +578,8 @@ model user {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   role      role     @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
+  lastActive DateTime?
+  sessionToken String? @unique
   student   student?
   teacher   teacher?
 

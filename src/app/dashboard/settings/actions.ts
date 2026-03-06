@@ -9,6 +9,10 @@ import { join } from "path"
 const ProfileSchema = z.object({
     name: z.string().min(1, "Nama sekolah wajib diisi"),
     address: z.string().optional().or(z.literal("")),
+    village: z.string().optional().or(z.literal("")),
+    district: z.string().optional().or(z.literal("")),
+    city: z.string().optional().or(z.literal("")),
+    province: z.string().optional().or(z.literal("")),
     phone: z.string().optional().or(z.literal("")),
     email: z.string().email("Email tidak valid").optional().or(z.literal("")),
     website: z.string().url("URL tidak valid").optional().or(z.literal("")),
@@ -27,6 +31,10 @@ export async function updateSchoolProfile(formData: FormData) {
     const rawData = {
         name: formData.get("name") as string,
         address: formData.get("address") as string,
+        village: formData.get("village") as string,
+        district: formData.get("district") as string,
+        city: formData.get("city") as string,
+        province: formData.get("province") as string,
         phone: formData.get("phone") as string,
         email: formData.get("email") as string,
         website: formData.get("website") as string,
@@ -51,7 +59,7 @@ export async function updateSchoolProfile(formData: FormData) {
             logoUrl = `/uploads/${fileName}`
         }
 
-        const { name, address, phone, email, website } = validated.data
+        const { name, address, village, district, city, province, phone, email, website } = validated.data
 
         // Check if profile exists
         const existingProfile = await prisma.schoolprofile.findFirst();
@@ -62,6 +70,10 @@ export async function updateSchoolProfile(formData: FormData) {
                 data: {
                     name,
                     address,
+                    village,
+                    district,
+                    city,
+                    province,
                     phone,
                     email,
                     website,
@@ -73,6 +85,10 @@ export async function updateSchoolProfile(formData: FormData) {
                 data: {
                     name,
                     address,
+                    village,
+                    district,
+                    city,
+                    province,
                     phone,
                     email,
                     website,

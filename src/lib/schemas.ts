@@ -128,3 +128,10 @@ export const UserSchema = z.object({
     phone: z.string().optional().nullable(),
     address: z.string().optional().nullable(),
 })
+
+export const SubjectSchema = z.object({
+    name: z.string().min(1, "Nama mata pelajaran harus diisi"),
+    code: z.string().min(1, "Kode mata pelajaran harus diisi"),
+    description: z.string().optional().nullable(),
+})
+

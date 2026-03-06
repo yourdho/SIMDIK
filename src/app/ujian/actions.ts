@@ -1,0 +1,340 @@
+'use server'
+
+import { prisma } from "@/lib/prisma"
+import { cookies } from "next/headers"
+import bcrypt from "bcryptjs"
+
+const UJIAN_SESSION_COOKIE = 'ujian_student_id'
+
+// Helper – get current student from cookie
+export async function getUjianStudent() {
+    const cookieStore = await cookies()
+    const studentId = cookieStore.get(UJIAN_SESSION_COOKIE)?.value
+    if (!studentId) return null
+
+    return prisma.student.findUnique({
+        where: { id: studentId },
+        include: {
+            rombel: { include: { Renamedclass: true } }
+        }
+    })
+}
+
+// 1. Login with NIS + password
+export async function loginSiswa(nis: string, password: string) {
+    const student = await prisma.student.findUnique({
+        where: { nis },
+        include: { user: true, rombel: { include: { Renamedclass: true } } }
+    })
+
+    if (!student?.user) return { error: 'NIS tidak ditemukan' }
+
+    const match = await bcrypt.compare(password, student.user.password)
+    if (!match) return { error: 'Password salah' }
+
+    const cookieStore = await cookies()
+    cookieStore.set(UJIAN_SESSION_COOKIE, student.id, {
+        httpOnly: true,
+        secure: false,
+        maxAge: 60 * 60 * 8, // 8 jam
+        path: '/ujian'
+    })
+
+    return { success: true, studentId: student.id }
+}
+
+// Logout
+export async function logoutSiswa() {
+    const cookieStore = await cookies()
+    cookieStore.delete(UJIAN_SESSION_COOKIE)
+    return { success: true }
+}
+
+// 2. Ambil sesi ujian yang tersedia (UPCOMING / RUNNING) sesuai rombel siswa
+export async function getAvailableSessions() {
+    const student = await getUjianStudent()
+    if (!student) return []
+
+    const now = new Date()
+
+    const sessions = await prisma.exam_session.findMany({
+        where: {
+            status: { in: ['UPCOMING', 'RUNNING'] },
+            rombels: {
+                some: { rombelId: student.rombelId }
+            }
+        },
+        include: {
+            package: {
+                include: { subject: true }
+            },
+            rombels: true,
+            participations: {
+                where: { studentId: student.id }
+            }
+        },
+        orderBy: { startTime: 'asc' }
+    })
+
+    return sessions.map(s => {
+        const participation = s.participations[0] || null
+        const isSubmitted = participation?.status === 'SUBMITTED'
+        return {
+            ...s,
+            participation,
+            isSubmitted,
+            canEnter: !isSubmitted &&
+                (s.status === 'RUNNING' || (s.startTime <= new Date(now.getTime() + 5 * 60 * 1000))) &&
+                (now < new Date(s.endTime))
+        }
+    })
+}
+
+// 3. Masuk ke sesi ujian – buat or get participation
+export async function enterSession(sessionId: string, selfieUrl?: string) {
+    const student = await getUjianStudent()
+    if (!student) return { error: 'Tidak terautentikasi' }
+
+    const session = await prisma.exam_session.findUnique({
+        where: { id: sessionId },
+        include: {
+            rombels: true
+        }
+    })
+
+    if (!session) return { error: 'Sesi tidak ditemukan' }
+    if (!['RUNNING', 'UPCOMING'].includes(session.status)) return { error: 'Sesi tidak aktif' }
+
+    // Cek rombel
+    const allowed = session.rombels.some(r => r.rombelId === student.rombelId)
+    if (!allowed) return { error: 'Kamu tidak terdaftar di sesi ini' }
+
+    // Upsert participation
+    const participation = await prisma.exam_participation.upsert({
+        where: { sessionId_studentId: { sessionId, studentId: student.id } },
+        update: { lastActive: new Date(), ...(selfieUrl ? { selfieUrl } : {}) },
+        create: {
+            sessionId,
+            studentId: student.id,
+            status: 'STARTED',
+            selfieUrl: selfieUrl || null
+        }
+    })
+
+    return { success: true, participationId: participation.id }
+}
+
+// 4. Ambil soal ujian untuk sesi tertentu
+export async function getSessionQuestions(sessionId: string, authenticatedStudentId?: string) {
+    const studentId = authenticatedStudentId || (await getUjianStudent())?.id
+    if (!studentId) return null
+
+    // Run fetching session and participation in parallel to save time
+    const [session, participation] = await Promise.all([
+        prisma.exam_session.findUnique({
+            where: { id: sessionId },
+            select: {
+                id: true,
+                name: true,
+                duration: true,
+                endTime: true,
+                status: true,
+                isRandom: true,
+                package: {
+                    select: {
+                        title: true,
+                        questions: {
+                            select: {
+                                id: true,
+                                text: true,
+                                type: true,
+                                options: true,
+                                mediaUrl: true,
+                                mediaType: true,
+                                weight: true,
+                                order: true
+                            },
+                            orderBy: { order: 'asc' }
+                        }
+                    }
+                }
+            }
+        }),
+        prisma.exam_participation.findUnique({
+            where: { sessionId_studentId: { sessionId, studentId } },
+            include: { answers: true }
+        })
+    ])
+
+    if (!session || !participation) return null
+
+    let questions = session.package.questions
+
+    // Acak jika isRandom
+    if (session.isRandom) {
+        questions = [...questions].sort(() => Math.random() - 0.5)
+    }
+
+    return {
+        session: {
+            id: session.id,
+            name: session.name,
+            duration: session.duration,
+            endTime: session.endTime,
+            status: session.status,
+            packageTitle: session.package.title
+        },
+        participation,
+        questions,
+        existingAnswers: participation.answers
+    }
+}
+
+// 5. Simpan jawaban
+export async function saveAnswer(sessionId: string, questionId: string, answerText: string) {
+    const student = await getUjianStudent()
+    if (!student) return { error: 'Tidak terautentikasi' }
+
+    const participation = await prisma.exam_participation.findUnique({
+        where: { sessionId_studentId: { sessionId, studentId: student.id } }
+    })
+    if (!participation || participation.status === 'SUBMITTED' || participation.isBlocked) return { error: 'Tidak dapat menyimpan jawaban' }
+
+    // Dapatkan info soal (Hanya jika PG untuk grading live)
+    const question = await prisma.question.findUnique({
+        where: { id: questionId },
+        select: { type: true, correctAnswer: true, weight: true }
+    })
+
+    let isCorrect = false
+    let score = 0
+
+    if (question?.type === 'PG') {
+        let correctText = (question.correctAnswer || '').trim().toUpperCase()
+        const parsedIdx = parseInt(correctText, 10)
+        // If correctAnswer is stored as numeric index (0, 1, 2...) convert to A, B, C...
+        if (!isNaN(parsedIdx)) {
+            correctText = String.fromCharCode(65 + parsedIdx)
+        }
+
+        const ansText = (answerText || '').trim().toUpperCase()
+        isCorrect = correctText === ansText
+        if (isCorrect) score = question.weight || 1
+    }
+
+    await prisma.student_answer.upsert({
+        where: {
+            participationId_questionId: { participationId: participation.id, questionId }
+        },
+        update: { answerText, isCorrect, score },
+        create: { participationId: participation.id, questionId, answerText, isCorrect, score }
+    })
+
+    // Update lastActive
+    await prisma.exam_participation.update({
+        where: { id: participation.id },
+        data: { lastActive: new Date() }
+    })
+
+    return { success: true }
+}
+
+// 6. Submit ujian
+export async function submitExam(sessionId: string) {
+    const student = await getUjianStudent()
+    if (!student) return { error: 'Tidak terautentikasi' }
+
+    const participation = await prisma.exam_participation.findUnique({
+        where: { sessionId_studentId: { sessionId, studentId: student.id } },
+        include: {
+            answers: true,
+            session: {
+                include: {
+                    package: {
+                        include: {
+                            questions: true
+                        }
+                    }
+                }
+            }
+        }
+    })
+
+    if (!participation) return { error: 'Partisipasi tidak ditemukan' }
+    if (participation.status === 'SUBMITTED') return { success: true, alreadySubmitted: true }
+    if (participation.isBlocked) return { error: 'Ujian kamu sedang diblokir' }
+
+    const allQuestions = participation.session.package.questions
+    const pgQuestions = allQuestions.filter(q => q.type === 'PG')
+
+    // Hitung skor PG otomatis
+    let totalScore = 0
+    let totalWeight = 0
+
+    // Calculate total weight from ALL PG questions in package
+    for (const q of pgQuestions) {
+        totalWeight += q.weight || 1 // Fallback to 1 if weight is undefined
+    }
+
+    // Mark each answer as correct/incorrect and sum up matching weights
+    for (const q of pgQuestions) {
+        const studentAns = participation.answers.find(a => a.questionId === q.id)
+
+        if (studentAns) {
+            // Safe checking: ensure neither is undefined, fallback to trimmed uppercase
+            let correctText = (q.correctAnswer || '').trim().toUpperCase()
+            const parsedIdx = parseInt(correctText, 10)
+            if (!isNaN(parsedIdx)) {
+                correctText = String.fromCharCode(65 + parsedIdx)
+            }
+
+            const answerText = (studentAns.answerText || '').trim().toUpperCase()
+            const isCorrect = correctText === answerText
+
+            if (isCorrect) {
+                totalScore += q.weight || 1
+            }
+
+            await prisma.student_answer.update({
+                where: { id: studentAns.id },
+                data: {
+                    isCorrect: isCorrect,
+                    score: isCorrect ? (q.weight || 1) : 0
+                }
+            })
+        }
+    }
+
+    const finalScore = totalWeight > 0 ? (totalScore / totalWeight) * 100 : 0
+
+    await prisma.exam_participation.update({
+        where: { id: participation.id },
+        data: {
+            status: 'SUBMITTED',
+            finishedAt: new Date(),
+            score: finalScore
+        }
+    })
+
+    return { success: true, score: finalScore }
+}
+
+export async function updateTabFocus(sessionId: string) {
+    const student = await getUjianStudent()
+    if (!student) return { error: 'Tidak terautentikasi' }
+
+    const participation = await prisma.exam_participation.findUnique({
+        where: { sessionId_studentId: { sessionId, studentId: student.id } }
+    })
+    if (!participation) return { error: 'Partisipasi tidak ditemukan' }
+
+    await prisma.exam_participation.update({
+        where: { id: participation.id },
+        data: {
+            tabFocusCount: { increment: 1 },
+            lastActive: new Date()
+        }
+    })
+
+    return { success: true }
+}

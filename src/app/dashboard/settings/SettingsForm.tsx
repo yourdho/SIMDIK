@@ -19,6 +19,10 @@ export function SettingsForm({ initialData }: { initialData: any }) {
     const [formData, setFormData] = useState({
         name: initialData?.name || "Sistem Informasi Sekolah",
         address: initialData?.address || "",
+        village: initialData?.village || "",
+        district: initialData?.district || "",
+        city: initialData?.city || "",
+        province: initialData?.province || "",
         phone: initialData?.phone || "",
         email: initialData?.email || "",
         website: initialData?.website || ""
@@ -141,15 +145,57 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                     </div>
                 </div>
 
-                <div className="space-y-2">
-                    <Label>Alamat Lengkap</Label>
-                    <Textarea
-                        name="address"
-                        value={formData.address}
-                        onChange={e => setFormData({ ...formData, address: e.target.value })}
-                        rows={3}
-                        className="rounded-xl min-h-[100px]"
-                    />
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Label>Alamat Lengkap (Nama Jalan / RT RW)</Label>
+                        <Textarea
+                            name="address"
+                            value={formData.address}
+                            onChange={e => setFormData({ ...formData, address: e.target.value })}
+                            rows={2}
+                            className="rounded-xl min-h-[60px]"
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div className="space-y-2">
+                            <Label>Desa / Kelurahan</Label>
+                            <Input
+                                name="village"
+                                value={formData.village}
+                                onChange={e => setFormData({ ...formData, village: e.target.value })}
+                                className="h-11 rounded-xl"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Kecamatan</Label>
+                            <Input
+                                name="district"
+                                value={formData.district}
+                                onChange={e => setFormData({ ...formData, district: e.target.value })}
+                                className="h-11 rounded-xl"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Kota / Kabupaten</Label>
+                            <Input
+                                name="city"
+                                value={formData.city}
+                                onChange={e => setFormData({ ...formData, city: e.target.value })}
+                                className="h-11 rounded-xl"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Provinsi</Label>
+                            <Input
+                                name="province"
+                                value={formData.province}
+                                onChange={e => setFormData({ ...formData, province: e.target.value })}
+                                className="h-11 rounded-xl"
+                                placeholder="Cth: JAWA BARAT"
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="pt-4 border-t flex justify-end">

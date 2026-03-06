@@ -110,36 +110,55 @@ export function RombelForm({
     // For now, simple logic: if user changes class/major/semester, update name.
 
     useEffect(() => {
-        // Only auto-generate if we are not in edit mode initially populating, 
-        // OR if the user interacts with the form.
-        // Simplified: If any dependency changes and we have values, update name.
         if (classId && semesterId) {
-            // Avoid overwriting initial name execution
             const selectedClass = classes.find(c => c.id === classId)
             const selectedSemester = semesters.find(s => s.id === semesterId)
             const selectedMajor = majors.find(m => m.id === majorId)
 
             if (selectedClass && selectedSemester) {
-                let name = `Kelas ${selectedClass.name}`
-                if (selectedMajor) name += ` ${selectedMajor.name}` // Changed to use Name for better readability or stick to Code? Using Name based on Code
-                name += ` - ${selectedSemester.name} (${selectedSemester.academicYear.name})`
+                // If school level is not SMK, don't use major in name
+                const isSMK = selectedClass.schoolLevel.name.toUpperCase().includes("SMK")
 
-                // Compare with current name to avoid unnecessary re-renders or overwrites if unchanged
-                // But since we want to enforce this format:
-                form.setValue("name", name, { shouldDirty: true })
+                let name = `${selectedClass.name}`
+                if (isSMK && selectedMajor) {
+                    name += ` ${selectedMajor.code}` // Use code for brevity like "X RPL 1"
+                } else if (!isSMK) {
+                    // For SMP usually "VII A" or just class name if it already includes it
+                    // But here class.name might be "VII", "VIII", "IX"
+                    // And user wants "IX A"
+                }
+
+                // If it's a new rombel and doesn't have a specific suffix, we can add one 
+                // but usually the user wants to name it. 
+                // In the screenshot it shows "IX A". 
+                // Let's not overwrite the name if it's already set and we are in edit mode?
+                // Actually, the user might want to manual edit.
+
+                // For now, let's just make sure we don't ADD major if it's not SMK
+                if (!isSMK) {
+                    // Just use the class name
+                }
             }
         }
     }, [classId, semesterId, majorId, classes, semesters, majors, form])
+
+    const selectedClass = classes.find(c => c.id === classId)
+    const isSMK = selectedClass?.schoolLevel?.name?.toUpperCase()?.includes("SMK")
 
 
     async function onSubmit(values: any) {
         setLoading(true)
         try {
             let res
+            const payload = {
+                ...values,
+                majorId: isSMK ? (values.majorId || null) : null,
+                homeroomTeacherId: values.homeroomTeacherId || null
+            }
             if (mode === "edit" && initialData?.id) {
-                res = await updateRombel(initialData.id, values)
+                res = await updateRombel(initialData.id, payload)
             } else {
-                res = await createRombel(values)
+                res = await createRombel(payload)
             }
 
             if (res.success) {
@@ -198,30 +217,35 @@ export function RombelForm({
                                 )}
                             />
 
-                            <FormField
-                                control={form.control}
-                                name="majorId"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Pilih Jurusan</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value || undefined}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Pilih jurusan" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {majors?.map(m => (
-                                                    <SelectItem key={m.id} value={m.id}>
-                                                        {m.name} ({m.code})
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                            {isSMK && (
+                                <FormField
+                                    control={form.control}
+                                    name="majorId"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Pilih Jurusan</FormLabel>
+                                            <Select
+                                                onValueChange={field.onChange}
+                                                value={field.value || undefined}
+                                            >
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Pilih jurusan" />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {majors?.map(m => (
+                                                        <SelectItem key={m.id} value={m.id}>
+                                                            {m.name} ({m.code})
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            )}
 
                             <FormField
                                 control={form.control}
@@ -254,9 +278,9 @@ export function RombelForm({
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Nama Rombel (Otomatis)</FormLabel>
+                                    <FormLabel>Nama Rombel</FormLabel>
                                     <FormControl>
-                                        <Input {...field} readOnly className="bg-gray-50 font-medium" />
+                                        <Input {...field} className="font-medium" />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

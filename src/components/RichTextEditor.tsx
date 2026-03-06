@@ -1,0 +1,180 @@
+"use client"
+
+import dynamic from "next/dynamic"
+import "react-quill-new/dist/quill.snow.css"
+import { forwardRef, useEffect, useRef } from "react"
+
+const ReactQuill = dynamic(
+  async () => {
+    const { default: RQ, Quill } = await import("react-quill-new")
+
+    // Register Image Resize module on client side
+    const { default: ImageResize } = await import("quill-image-resize-module-react")
+    Quill.register("modules/imageResize", ImageResize)
+
+    return ({ forwardedRef, ...props }: any) => <RQ ref={forwardedRef} {...props} />
+  },
+  { ssr: false }
+)
+
+interface RichTextEditorProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  className?: string
+}
+
+export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
+  ({ value, onChange, placeholder, className }, ref) => {
+    const quillRef = useRef<any>(null)
+
+    // Merge external ref with internal ref
+    useEffect(() => {
+      if (typeof ref === 'function') ref(quillRef.current)
+      else if (ref) (ref as any).current = quillRef.current
+    }, [ref, quillRef])
+
+    // Effect to attach paste listener directly to Quill
+    useEffect(() => {
+      const quill = quillRef.current?.getEditor();
+      if (!quill) return;
+
+      const handlePaste = (e: ClipboardEvent) => {
+        const clipboardData = e.clipboardData;
+        if (!clipboardData) return;
+
+        const items = clipboardData.items;
+        const html = clipboardData.getData('text/html');
+
+        // Handle images from clipboard items (direct copy-paste of image files)
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image") !== -1) {
+            const file = items[i].getAsFile();
+            if (file) {
+              e.preventDefault(); // Stop default paste if we found an image file
+              const reader = new FileReader();
+              reader.onload = (event: any) => {
+                const base64 = event.target.result;
+                const range = quill.getSelection(true);
+                quill.insertEmbed(range.index, "image", base64, "user");
+                quill.setSelection(range.index + 1);
+              };
+              reader.readAsDataURL(file);
+            }
+          }
+        }
+
+        // Word specific: If we have HTML but images are missing/broken
+        // We can't easily fetch local file:/// images, so we rely on the 
+        // browser's ability to provide the image as a separate item in the clipboard.
+        // If it's just a screenshot/single image, the block above handles it.
+      };
+
+      quill.root.addEventListener('paste', handlePaste);
+      return () => {
+        quill.root.removeEventListener('paste', handlePaste);
+      };
+    }, [quillRef.current]);
+
+    const modules = {
+      toolbar: [
+        [{ header: [1, 2, 3, false] }],
+        ["bold", "italic", "underline", "strike"],
+        [{ color: [] }, { background: [] }],
+        [{ list: "ordered" }, { list: "bullet" }],
+        [{ align: [] }],
+        ["link", "image", "video"],
+        ["blockquote", "code-block"],
+        ["clean"],
+      ],
+      imageResize: {
+        parchment: {
+          image: true,
+        },
+        modules: ["Resize", "DisplaySize", "Toolbar"],
+      },
+      clipboard: {
+        matchVisual: false,
+      }
+    }
+
+    const formats = [
+      "header",
+      "bold", "italic", "underline", "strike",
+      "color", "background",
+      "list", "align",
+      "link", "image", "video",
+      "blockquote", "code-block",
+    ]
+
+    return (
+      <div className={className}>
+        <ReactQuill
+          forwardedRef={quillRef}
+          theme="snow"
+          value={value}
+          onChange={onChange}
+          modules={modules}
+          formats={formats}
+          placeholder={placeholder}
+          className="bg-white rounded-[1.5rem] overflow-hidden min-h-[220px]"
+        />
+        <style jsx global>{`
+          .ql-toolbar.ql-snow {
+            border-top-left-radius: 1.5rem;
+            border-top-right-radius: 1.5rem;
+            border-color: #f1f5f9 !important;
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid #f1f5f9;
+          }
+          .ql-container.ql-snow {
+            border-bottom-left-radius: 1.5rem;
+            border-bottom-right-radius: 1.5rem;
+            border-color: #f1f5f9 !important;
+            min-height: 180px;
+            background: white;
+          }
+          .ql-editor {
+            min-height: 180px;
+            font-size: 0.95rem;
+            padding: 1.5rem;
+            line-height: 1.6;
+            color: #1e293b;
+          }
+          .ql-editor img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 1rem;
+            margin: 1rem 0;
+            display: inline-block;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            cursor: pointer;
+          }
+          .ql-editor.ql-blank::before {
+            color: #94a3b8;
+            font-style: normal;
+            left: 1.5rem;
+            font-size: 0.9rem;
+          }
+          .ql-snow .ql-picker.ql-header { width: 100px; }
+          
+          /* Image Resize Handles Styling */
+          .quill-image-resize-module-react__resizer {
+            border: 2px solid #6366f1 !important;
+            z-index: 100;
+          }
+          .quill-image-resize-module-react__handle {
+            background-color: #6366f1 !important;
+            border: 1px solid white !important;
+            border-radius: 4px !important;
+            width: 10px !important;
+            height: 10px !important;
+          }
+        `}</style>
+      </div>
+    )
+  }
+)
+
+RichTextEditor.displayName = "RichTextEditor"
