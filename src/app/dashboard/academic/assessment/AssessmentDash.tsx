@@ -34,7 +34,8 @@ import {
     KeySquare,
     Eye,
     EyeOff,
-    Printer
+    Printer,
+    GraduationCap
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import {
