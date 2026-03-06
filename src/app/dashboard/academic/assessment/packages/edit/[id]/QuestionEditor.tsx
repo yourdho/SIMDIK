@@ -687,6 +687,14 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                 .ql-preview b, .ql-preview strong {
                     font-weight: 800;
                 }
+                .ql-preview sub {
+                    vertical-align: sub;
+                    font-size: smaller;
+                }
+                .ql-preview sup {
+                    vertical-align: super;
+                    font-size: smaller;
+                }
             `}</style>
 
             <div className="hidden">

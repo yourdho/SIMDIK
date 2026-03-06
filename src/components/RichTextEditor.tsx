@@ -85,6 +85,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
       toolbar: [
         [{ header: [1, 2, 3, false] }],
         ["bold", "italic", "underline", "strike"],
+        [{ script: "sub" }, { script: "super" }],
         [{ color: [] }, { background: [] }],
         [{ list: "ordered" }, { list: "bullet" }],
         [{ direction: "rtl" }, { align: [] }],
@@ -107,6 +108,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
       "header",
       "bold", "italic", "underline", "strike",
       "color", "background",
+      "script",
       "list", "align",
       "link", "image", "video", "formula",
       "blockquote", "code-block",
@@ -165,6 +167,14 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
             font-style: normal;
             left: 1.5rem;
             font-size: 0.9rem;
+          }
+          .ql-editor sub {
+            vertical-align: sub;
+            font-size: smaller;
+          }
+          .ql-editor sup {
+            vertical-align: super;
+            font-size: smaller;
           }
           .ql-snow .ql-picker.ql-header { width: 100px; }
           

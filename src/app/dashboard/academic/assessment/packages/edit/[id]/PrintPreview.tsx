@@ -41,6 +41,8 @@ export const PrintPreview = React.forwardRef<HTMLDivElement, PrintPreviewProps>(
                         h4 { font-size: 11pt !important; }
                         .prose p { margin-top: 0.25em !important; margin-bottom: 0.25em !important; }
                         .question-container { margin-bottom: 0.75rem !important; }
+                        sub { vertical-align: sub; font-size: smaller; }
+                        sup { vertical-align: super; font-size: smaller; }
                     `}
                 </style>
 
