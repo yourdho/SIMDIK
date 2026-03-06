@@ -366,6 +366,9 @@ export async function getMonitoringData(sessionId: string) {
                         select: {
                             id: true,
                             name: true,
+                            majorId: true,
+                            major: { select: { id: true, name: true } },
+                            Renamedclass: { select: { id: true, name: true } },
                             student: {
                                 select: {
                                     id: true,

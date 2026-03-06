@@ -15,21 +15,28 @@ import {
     LogOut,
     Eye,
     ShieldAlert,
-    Lock,
     Unlock,
-    Loader2
+    Loader2,
+    Search,
+    Filter,
+    CalendarDays
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { resetStudentExam, forceFinishExam, toggleBlockStudent } from "../../actions"
 import { toast } from "sonner"
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { useMemo } from "react"
 
 import {
     AlertDialog,
@@ -71,6 +78,11 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
         isLoading: false
     })
     const [selectedStudent, setSelectedStudent] = useState<any>(null)
+    
+    // Filters state
+    const [searchTerm, setSearchTerm] = useState("")
+    const [classFilter, setClassFilter] = useState("ALL")
+    const [majorFilter, setMajorFilter] = useState("ALL")
 
     useEffect(() => {
         setMounted(true)
@@ -175,13 +187,45 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
     }
 
     // Combine participations with all students in the rombels
-    const allStudents: any[] = sessionData.rombels.flatMap((r: any) =>
-        r.rombel.student.map((s: any) => ({
-            ...s,
-            rombel: r.rombel,  // ← include rombel so student.rombel.name works
-            participation: sessionData.participations.find((p: any) => p.studentId === s.id)
+    const allStudentsRaw: any[] = useMemo(() => {
+        return sessionData.rombels.flatMap((r: any) =>
+            r.rombel.student.map((s: any) => ({
+                ...s,
+                rombel: r.rombel,
+                participation: sessionData.participations.find((p: any) => p.studentId === s.id)
+            }))
+        )
+    }, [sessionData])
+
+    // Unique classes and majors in this session for filter dropdowns
+    const uniqueClasses = useMemo(() => {
+        const classes = sessionData.rombels.map((r: any) => ({
+            id: r.rombel.id,
+            name: r.rombel.name
         }))
-    )
+        return Array.from(new Map(classes.map((c: any) => [c.id, c])).values())
+    }, [sessionData.rombels])
+
+    const uniqueMajors = useMemo(() => {
+        const majors = sessionData.rombels
+            .filter((r: any) => r.rombel.major)
+            .map((r: any) => ({
+                id: r.rombel.major.id,
+                name: r.rombel.major.name
+            }))
+        return Array.from(new Map(majors.map((m: any) => [m.id, m])).values())
+    }, [sessionData.rombels])
+
+    const filteredStudents = useMemo(() => {
+        return allStudentsRaw.filter((s: any) => {
+            const matchesSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                 s.nis.toLowerCase().includes(searchTerm.toLowerCase())
+            const matchesClass = classFilter === "ALL" || s.rombel.id === classFilter
+            const matchesMajor = majorFilter === "ALL" || s.rombel.majorId === majorFilter
+            
+            return matchesSearch && matchesClass && matchesMajor
+        })
+    }, [allStudentsRaw, searchTerm, classFilter, majorFilter])
 
     async function handleStopSession() {
         setConfirmConfig({
@@ -208,7 +252,7 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
         })
     }
 
-    const totalStudents = allStudents.length
+    const totalStudents = allStudentsRaw.length
     const participating = sessionData.participations.length
     const finished = sessionData.participations.filter((p: any) => p.status === 'SUBMITTED').length
     const online = sessionData.participations.filter((p: any) => p.status === 'STARTED').length
@@ -280,6 +324,56 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                 </Card>
             </div>
 
+            {/* Filters */}
+            <Card className="rounded-[32px] border-none shadow-xl shadow-primary/5 bg-white p-6">
+                <div className="flex flex-col md:flex-row gap-6 items-end">
+                    <div className="flex-1 space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-2">Cari Peserta</Label>
+                        <div className="relative">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                            <Input 
+                                placeholder="Ketik nama atau NIS siswa..." 
+                                className="pl-12 h-14 rounded-2xl bg-slate-50 border-none font-medium focus-visible:ring-primary/20"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <div className="w-full md:w-64 space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-2">Filter Kelas</Label>
+                        <Select value={classFilter} onValueChange={setClassFilter}>
+                            <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-none font-bold">
+                                <SelectValue placeholder="Semua Kelas" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl">
+                                <SelectItem value="ALL">Semua Kelas</SelectItem>
+                                {uniqueClasses.map((c: any) => (
+                                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="w-full md:w-64 space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-2">Filter Jurusan</Label>
+                        <Select value={majorFilter} onValueChange={setMajorFilter}>
+                            <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-none font-bold">
+                                <SelectValue placeholder="Semua Jurusan" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl">
+                                <SelectItem value="ALL">Semua Jurusan</SelectItem>
+                                {uniqueMajors.map((m: any) => (
+                                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="bg-primary/5 px-6 h-14 rounded-2xl flex flex-col justify-center border border-primary/10">
+                        <span className="text-[10px] font-black uppercase text-primary/50 text-center tracking-widest">Smt</span>
+                        <span className="text-sm font-black text-primary text-center leading-none">{sessionData.semester?.name || '-'}</span>
+                    </div>
+                </div>
+            </Card>
+
             {/* Live Table */}
             <Card className="rounded-[40px] border-none shadow-2xl shadow-primary/5 overflow-hidden">
                 <CardHeader className="bg-white p-8 border-b border-primary/5 flex flex-row justify-between items-center">
@@ -298,7 +392,7 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {allStudents.map(student => {
+                            {filteredStudents.map(student => {
                                 const p = student.participation
                                 const pgTotal = sessionData.package.pgCount || 0
                                 const essayTotal = sessionData.package.essayCount || 0
