@@ -920,6 +920,7 @@ export async function upsertStudentAnswerScore(participationId: string, question
     }
 }
 export async function getGradingData(participationId: string) {
+    if (!participationId) return null;
     const p = prisma as any;
     const current = await p.exam_participation.findUnique({
         where: { id: participationId },
