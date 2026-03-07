@@ -48,11 +48,12 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
     const [questionFilter, setQuestionFilter] = useState<'ALL' | 'PG' | 'ESSAY'>('ESSAY')
     const questionRefs = useRef<Record<string, HTMLTableRowElement | null>>({})
 
-    // Sidebar persists closed as requested to avoid distraction
+    // Sync sidebar state with URL dynamically
     useEffect(() => {
         closeMainSidebar()
-        setIsSidebarOpen(false)
-    }, [])
+        const open = searchParams.get('sidebar') === 'open'
+        setIsSidebarOpen(open)
+    }, [searchParams, closeMainSidebar])
 
     useEffect(() => {
         const scores: any = {}
@@ -270,11 +271,9 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                         <Link
                             key={s.id}
                             href={`/dashboard/academic/assessment/grading/${s.id}${isSidebarOpen ? '?sidebar=open' : ''}`}
-                            onClick={() => {
-                                // If sidebar is open, we want to keep it open in the state if Next.js optimizes too much
-                                if (isSidebarOpen) {
-                                    // isSidebarOpen is already true, and will be carried over by URL param for the new route
-                                }
+                            onClick={(e) => {
+                                // Prevent unnecessary full remount if only changing student
+                                // Actually Next.js Link handles this, but we want to ensure sidebar state is in URL
                             }}
                         >
                             <div className={cn(
