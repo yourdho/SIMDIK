@@ -514,7 +514,8 @@ export function AssessmentDash({
     }
 
     return (
-        <div className="p-6 space-y-8">
+        <div className="p-0 min-h-screen">
+            <div className="p-6 space-y-8 dashboard-no-print">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
@@ -1666,7 +1667,7 @@ export function AssessmentDash({
                     </div>
                 </TabsContent>
             </Tabs>
-
+            </div>
 
             <style jsx global>{`
                 @page {
@@ -1675,31 +1676,24 @@ export function AssessmentDash({
                 }
                 
                 @media print {
-                    /* Reset defaults for clean print */
+                    /* Hide everything except print-area */
                     html, body {
+                        height: auto !important;
+                        overflow: visible !important;
                         background: white !important;
                         margin: 0 !important;
                         padding: 0 !important;
-                        height: auto !important;
-                        overflow: visible !important;
                     }
 
-                    /* Hide ALL dashboard elements that aren't the print area */
-                    aside, nav, header, footer, 
-                    .no-print, 
-                    button, 
-                    [role="complementary"], 
-                    [role="navigation"],
-                    .fixed, .sticky {
+                    header, nav, aside, footer, .dashboard-no-print, [role="navigation"], [role="banner"], .no-print {
                         display: none !important;
                     }
-
-                    /* Important: Hide the main dashboard container children except print-area */
-                    main > div:not(.print-area),
-                    section:not(.print-area) {
-                        display: none !important;
+                    
+                    /* Reset visibility for everything else to be sure */
+                    body * {
+                        visibility: hidden !important;
                     }
-
+                    
                     .print-area, .print-area * {
                         visibility: visible !important;
                         font-family: "Times New Roman", Times, serif !important;
@@ -1714,24 +1708,27 @@ export function AssessmentDash({
                         margin: 0 !important;
                         padding: 0 !important;
                         background: white !important;
+                        top: 0 !important;
+                        left: 0 !important;
                     }
 
                     .kop-surat {
-                        border-bottom: 3px solid black;
-                        position: relative;
-                        padding-bottom: 2px;
-                        margin-bottom: 15px;
+                        border-bottom: 2.5px solid black;
                         display: flex !important;
                         align-items: center;
+                        gap: 15px;
+                        padding-bottom: 3px;
+                        margin-bottom: 12px;
+                        position: relative;
                     }
                     .kop-surat::after {
                         content: '';
                         display: block;
                         border-bottom: 1px solid black;
-                        margin-top: 2px;
                         width: 100%;
                         position: absolute;
                         bottom: -4px;
+                        left: 0;
                     }
 
                     .print-table {
@@ -1742,10 +1739,10 @@ export function AssessmentDash({
                     
                     .print-table th, .print-table td {
                         border: 1px solid black !important;
-                        padding: 5px 8px !important;
+                        padding: 4px 6px !important;
                         text-align: left !important;
                         font-size: 11pt !important;
-                        line-height: 1.2 !important;
+                        line-height: 1.15 !important;
                     }
                     
                     .print-table thead {
@@ -1766,11 +1763,13 @@ export function AssessmentDash({
                     .print-footer {
                         page-break-inside: avoid !important;
                         margin-top: 25px !important;
+                        display: flex !important;
+                        justify-content: space-between !important;
                     }
 
                     .meta-table {
                         width: 100%;
-                        margin-bottom: 5px;
+                        margin-bottom: 8px;
                         font-weight: bold;
                     }
                     .meta-table td {
@@ -1780,14 +1779,14 @@ export function AssessmentDash({
 
                     .sig-cell {
                         position: relative;
-                        height: 38px;
+                        height: 40px;
                         padding: 0 !important;
                     }
                     .sig-num-inner {
                         position: absolute;
                         top: 2px;
-                        left: 5px;
-                        font-size: 9pt;
+                        left: 4px;
+                        font-size: 8pt;
                     }
                 }
                 
@@ -1851,7 +1850,7 @@ export function AssessmentDash({
                             </div>
                             <div className="flex-1 text-center pr-16">
                                 <h1 className="uppercase font-bold m-0 leading-tight" style={{ fontSize: '14pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
-                                <p className="m-0" style={{ fontSize: '10pt' }}>Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk"}</p>
+                                <p className="m-0" style={{ fontSize: '10pt' }}>{schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk"}</p>
                                 <p className="m-0" style={{ fontSize: '10pt' }}>Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
                             </div>
                         </div>
