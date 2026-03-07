@@ -1670,58 +1670,40 @@ export function AssessmentDash({
 
             {/* --- PRINTABLE SECTION --- */}
             <style jsx global>{`
-                @media print {
-                    @page {
-                        size: legal;
-                        margin: 0.5cm;
-                    }
-                    /* Standard trick to print specific DOM while hiding others */
-                    body {
-                        visibility: hidden !important;
-                        background: white !important;
-                        font-family: "Times New Roman", Times, serif !important;
-                    }
-                    /* Hierarchy must be visible for children to be visible */
                 @page {
-                    size: auto;
+                    size: A4;
                     margin: 1.5cm 1.5cm 2cm 2.5cm !important;
                 }
+                
                 @media print {
-                    * {
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
+                    /* Standard print cleanup */
+                    body * {
+                        visibility: hidden !important;
                     }
-                    html, body {
-                        background: white !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        width: 100% !important;
-                    }
-                    .print-area {
-                        display: block !important;
+                    
+                    .print-area, .print-area * {
                         visibility: visible !important;
-                        position: static !important;
+                    }
+                    
+                    .print-area {
+                        position: absolute !important;
+                        left: 0 !important;
+                        top: 0 !important;
                         width: 100% !important;
-                        padding: 0 !important;
+                        display: block !important;
                         margin: 0 !important;
+                        padding: 0 !important;
+                        background: white !important;
                     }
-                    /* Force parent containers to show or not truncate */
-                    div, section, main, article {
-                        overflow: visible !important;
-                        height: auto !important;
-                    }
-                    .print-grid {
-                        display: grid !important;
-                        grid-template-columns: 1fr 1fr !important;
-                        gap: 15px !important;
-                        width: 100% !important;
-                    }
+
+                    /* Layout Stability */
                     .print-table {
                         width: 100% !important;
                         border-collapse: collapse !important;
                         margin-top: 10px !important;
                         font-family: "Times New Roman", Times, serif !important;
                     }
+                    
                     .print-table th, .print-table td {
                         border: 1px solid black !important;
                         padding: 6px 10px !important;
@@ -1729,47 +1711,34 @@ export function AssessmentDash({
                         font-size: 11pt !important;
                         color: black !important;
                     }
+                    
+                    .print-table thead {
+                        display: table-header-group !important;
+                    }
+                    
                     tr {
                         page-break-inside: avoid !important;
                     }
-                    .print-table th {
-                        background-color: #f1f1f1 !important;
-                        font-weight: bold !important;
-                        text-align: center !important;
-                        text-transform: uppercase !important;
-                        vertical-align: middle !important;
+                    
+                    .print-footer {
+                        page-break-inside: avoid !important;
+                        margin-top: 30px !important;
                     }
+
+                    /* Header Styles */
                     .print-header h1 {
                         font-family: "Times New Roman", Times, serif !important;
                         font-size: 16pt !important;
                         font-weight: bold !important;
-                        margin: 0 !important;
                     }
-                    .print-header h2 {
-                        font-family: "Times New Roman", Times, serif !important;
-                        font-size: 14pt !important;
-                        font-weight: bold !important;
-                        margin: 5px 0 !important;
-                    }
-                    .print-header p {
-                        font-size: 9pt !important;
-                        margin: 2px 0 !important;
-                    }
-                    .print-meta {
-                        font-size: 11pt !important;
-                        margin-bottom: 10px !important;
-                    }
-                    .sig-num {
-                        font-size: 10pt !important;
-                        font-weight: normal !important;
-                    }
-                    .print-footer {
-                        font-family: "Times New Roman", Times, serif !important;
-                        font-size: 12pt !important;
-                        margin-top: 30px !important;
-                        page-break-inside: avoid !important;
+                    
+                    .print-grid {
+                        display: grid !important;
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 15px !important;
                     }
                 }
+                
                 @media screen {
                     .print-area {
                         display: none !important;
