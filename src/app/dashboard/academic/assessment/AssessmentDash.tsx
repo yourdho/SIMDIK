@@ -82,6 +82,7 @@ export function AssessmentDash({
     students,
     majors,
     results,
+    schoolProfile,
     initialTab
 }: {
     packages: any[],
@@ -97,6 +98,7 @@ export function AssessmentDash({
     students: any[],
     majors: any[],
     results: any[],
+    schoolProfile: any,
     initialTab?: string
 }) {
     const [activeTab, setActiveTab] = useState("packages")
@@ -1814,210 +1816,192 @@ export function AssessmentDash({
                                                 {student.rombel?.Renamedclass?.name} - {student.rombel?.major?.name || 'UMUM'}
                                             </span>
                                         </div>
-                                        <div className="text-[7px] font-bold text-slate-300 italic">app.al-hawari.sch.id</div>
+                                        <div className="text-[7px] font-bold text-slate-300 italic">{schoolProfile?.website?.replace(/^https?:\/\//, '') || "app.al-hawari.sch.id"}</div>
                                     </div>
                                 </div>
                             </div>
                         ))}
                     </div>
-                ) : printMode === 'TABLE' ? (() => {
-                    const chunkSize = 25;
-                    const studentChunks = [];
-                    for (let i = 0; i < filteredStudents.length; i += chunkSize) {
-                        studentChunks.push(filteredStudents.slice(i, i + chunkSize));
-                    }
-                    if (studentChunks.length === 0) studentChunks.push([]);
+                ) : printMode === 'TABLE' ? (
+                    <div className="mb-6" style={{ color: 'black' }}>
+                        <div className="flex items-center gap-6 mb-2 relative px-2">
+                            <div className="w-24 h-24 flex items-center justify-center shrink-0">
+                                <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
+                            </div>
+                            <div className="flex-1 print-header text-center pr-24">
+                                <p className="text-base uppercase font-bold">{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
+                                <h1 className="uppercase text-xl font-bold">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                <p className="text-[10px]">Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk Garut 44193"}</p>
+                                <p className="text-[10px]">Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
+                            </div>
+                        </div>
+                        <div className="border-b-[1px] border-black mb-[2px]" />
+                        <div className="border-b-[3px] border-black mb-6" />
 
-                    return studentChunks.map((chunk, chunkIdx) => (
-                        <div key={chunkIdx} className="mb-6" style={{ pageBreakAfter: 'always', color: 'black' }}>
-                            <div className="flex items-center gap-6 mb-2 relative px-2">
-                                <div className="w-24 h-24 flex items-center justify-center shrink-0">
-                                    <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
+                        <div className="text-center mb-6">
+                            <h2 className="text-md font-bold uppercase leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
+                            <h2 className="text-md font-bold uppercase leading-tight">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI CIBIUK"}</h2>
+                            <h2 className="text-md font-bold uppercase leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
+                            <div className="mt-6 border-t-2 border-black pt-1 flex justify-center gap-10 font-bold">
+                                <span>Hari : ........................</span>
+                                <span>Tanggal ........................</span>
+                            </div>
+                            <div className="border-b-2 border-black w-full mb-6" />
+                        </div>
+
+                        <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
+                            <div className="space-y-1">
+                                <div className="flex gap-2">
+                                    <span className="w-20">RUANG</span>
+                                    <span>: ....................</span>
                                 </div>
-                                <div className="flex-1 print-header text-center pr-24">
-                                    <p className="text-base">YAYASAN NK AL-IRSYAD</p>
-                                    <h1 className="uppercase text-xl font-bold">SMP ISLAM TERPADU AL-HAWARI</h1>
-                                    <p className="text-[10px]">Alamat : Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk Garut 44193</p>
-                                    <p className="text-[10px]">Email : smpit_alhawari@gmail.com</p>
+                                <div className="flex gap-2 text-sm">
+                                    <span className="w-20 font-bold uppercase">KELAS</span>
+                                    <span className="font-bold uppercase">: {classes.find(c => c.id === selectedMonitorClass)?.name || '-'}</span>
                                 </div>
                             </div>
-                            <div className="border-b-[1px] border-black mb-[2px]" />
-                            <div className="border-b-[3px] border-black mb-6" />
-
-                            <div className="text-center mb-6">
-                                <h2 className="text-md font-bold uppercase leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
-                                <h2 className="text-md font-bold uppercase leading-tight">SMP ISLAM TERPADU AL-HAWARI CIBIUK</h2>
-                                <h2 className="text-md font-bold uppercase leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
-                                <div className="mt-6 border-t-2 border-black pt-1 flex justify-center gap-10 font-bold">
-                                    <span>Hari : ........................</span>
-                                    <span>Tanggal ........................</span>
-                                </div>
-                                <div className="border-b-2 border-black w-full mb-6" />
-                            </div>
-
-                            <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
-                                <div className="space-y-1">
-                                    <div className="flex gap-2">
-                                        <span className="w-20">RUANG</span>
-                                        <span>: ....................</span>
-                                    </div>
-                                    <div className="flex gap-2 text-sm">
-                                        <span className="w-20 font-bold uppercase">KELAS</span>
-                                        <span className="font-bold uppercase">: {classes.find(c => c.id === selectedMonitorClass)?.name || '-'}</span>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    <div className="flex justify-end gap-2 text-[10px]">
-                                        <span>MATA PELAJARAN : </span>
-                                        <span className="border-b border-dotted border-black min-w-[200px]"></span>
-                                    </div>
-                                    <div className="mt-1 text-[10px] text-slate-400">Halaman {chunkIdx + 1} dari {studentChunks.length}</div>
-                                </div>
-                            </div>
-
-                            <table className="print-table">
-                                <thead>
-                                    <tr>
-                                        <th style={{ width: '40px' }}>NO</th>
-                                        <th style={{ width: '130px' }}>NO. PESERTA</th>
-                                        <th>NAMA</th>
-                                        <th style={{ width: '80px' }}>NILAI</th>
-                                        <th style={{ width: '180px' }}>TANDA TANGAN</th>
-                                        <th style={{ width: '60px' }}>KET</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {chunk.map((s, i) => {
-                                        const globalIdx = (chunkIdx * chunkSize) + i;
-                                        return (
-                                            <tr key={s.id}>
-                                                <td style={{ textAlign: 'center', height: '32px' }}>{globalIdx + 1}</td>
-                                                <td style={{ textAlign: 'center' }}>{s.nis}</td>
-                                                <td style={{ paddingLeft: '10px', textTransform: 'uppercase', fontSize: '11pt' }}>{s.name}</td>
-                                                <td></td>
-                                                <td style={{ position: 'relative', padding: '0 8px' }}>
-                                                    {(globalIdx % 2 === 0) ? (
-                                                        <div className="sig-num flex items-center h-full">
-                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
-                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="sig-num flex items-center h-full pl-12">
-                                                            <span className="w-8 shrink-0">{globalIdx + 1}</span>
-                                                            <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                        </div>
-                                                    )}
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                            
-                            <div className="mt-12 flex justify-between px-10 font-bold print-footer">
-                                <div className="text-center">
-                                    <p>Mengetahui,</p>
-                                    <p>Kepala Sekolah</p>
-                                    <div className="h-20" />
-                                    <p>( .................................... )</p>
-                                </div>
-                                <div className="text-center">
-                                    <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                                    <p>Guru Mata Pelajaran</p>
-                                    <div className="h-20" />
-                                    <p>( .................................... )</p>
+                            <div className="text-right">
+                                <div className="flex justify-end gap-2 text-[10px]">
+                                    <span>MATA PELAJARAN : </span>
+                                    <span className="border-b border-dotted border-black min-w-[200px]"></span>
                                 </div>
                             </div>
                         </div>
-                    ));
-                })() : (() => {
-                    const chunkSize = 25;
-                    const resultChunks = [];
-                    for (let i = 0; i < filteredResults.length; i += chunkSize) {
-                        resultChunks.push(filteredResults.slice(i, i + chunkSize));
-                    }
-                    if (resultChunks.length === 0) resultChunks.push([]);
 
-                    const selectedSubjectName = resultSubject !== "ALL" ? subjects.find(s => s.id === resultSubject)?.name : null;
-
-                    return resultChunks.map((chunk, chunkIdx) => (
-                        <div key={chunkIdx} className="mb-6" style={{ pageBreakAfter: 'always', color: 'black' }}>
-                            <div className="flex items-center gap-6 mb-2 relative px-2 text-center">
-                                <div className="w-20 h-20 flex items-center justify-center shrink-0">
-                                    <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
-                                </div>
-                                <div className="flex-1 print-header">
-                                    <h1 className="uppercase text-xl font-bold">SMP ISLAM TERPADU AL-HAWARI</h1>
-                                    <p className="text-sm font-bold">REKAPITULASI HASIL UJIAN ONLINE</p>
-                                    {selectedSubjectName && <p className="text-lg font-black mt-2 underline">MATA PELAJARAN: {selectedSubjectName}</p>}
-                                    <p className="text-[10px] mt-1">Generated: {new Date().toLocaleString()}</p>
-                                </div>
-                            </div>
-                            <div className="border-b-[3px] border-black mb-6" />
-
-                            <div className="mb-4 font-bold text-sm px-2 flex justify-between uppercase">
-                                <div className="space-y-1">
-                                    <p>TINGKATAN: {schoolLevels.find(l => l.id === resultLevel)?.name || 'SEMUA'}</p>
-                                    <p>KELAS: {classes.find(c => c.id === resultClass)?.name || 'SEMUA'}</p>
-                                </div>
-                                <div className="text-right space-y-1">
-                                    <p>SESI: {sessions.find(s => s.id === resultSession)?.name || 'SEMUA SESI'}</p>
-                                    <p>HALAMAN {chunkIdx + 1} DARI {resultChunks.length}</p>
-                                </div>
-                            </div>
-
-                            <table className="print-table">
-                                <thead>
-                                    <tr>
-                                        <th style={{ width: '30px' }}>NO</th>
-                                        <th style={{ width: '80px' }}>NIS</th>
-                                        <th>NAMA</th>
-                                        {!selectedSubjectName && <th>MATA PELAJARAN</th>}
-                                        <th style={{ width: '60px' }}>PG</th>
-                                        <th style={{ width: '60px' }}>ESSAY</th>
-                                        <th style={{ width: '60px' }}>KKM</th>
-                                        <th style={{ width: '60px' }}>AKHIR</th>
-                                        <th style={{ width: '40px' }}>KET</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {chunk.map((r, i) => (
-                                        <tr key={r.id}>
-                                            <td style={{ textAlign: 'center', fontSize: '9px' }}>{(chunkIdx * chunkSize) + i + 1}</td>
-                                            <td style={{ textAlign: 'center', fontSize: '10px', fontWeight: 'bold' }}>{r.student?.nis}</td>
-                                            <td style={{ paddingLeft: '8px' }}>
-                                                <div className="font-black uppercase text-[10px] leading-tight">{r.student?.name}</div>
-                                                <div className="text-[8px] font-bold text-slate-400 uppercase">{r.student?.rombel?.Renamedclass?.name}</div>
+                        <table className="print-table">
+                            <thead style={{ display: 'table-header-group' }}>
+                                <tr>
+                                    <th style={{ width: '40px' }}>NO</th>
+                                    <th style={{ width: '130px' }}>NO. PESERTA</th>
+                                    <th>NAMA</th>
+                                    <th style={{ width: '80px' }}>NILAI</th>
+                                    <th style={{ width: '180px' }}>TANDA TANGAN</th>
+                                    <th style={{ width: '60px' }}>KET</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredStudents.map((s, globalIdx) => {
+                                    return (
+                                        <tr key={s.id}>
+                                            <td style={{ textAlign: 'center', height: '32px' }}>{globalIdx + 1}</td>
+                                            <td style={{ textAlign: 'center' }}>{s.nis}</td>
+                                            <td style={{ paddingLeft: '10px', textTransform: 'uppercase', fontSize: '11pt' }}>{s.name}</td>
+                                            <td></td>
+                                            <td style={{ position: 'relative', padding: '0 8px' }}>
+                                                {(globalIdx % 2 === 0) ? (
+                                                    <div className="sig-num flex items-center h-full">
+                                                        <span className="w-8 shrink-0">{globalIdx + 1}</span>
+                                                        <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="sig-num flex items-center h-full pl-12">
+                                                        <span className="w-8 shrink-0">{globalIdx + 1}</span>
+                                                        <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
+                                                    </div>
+                                                )}
                                             </td>
-                                            {!selectedSubjectName && <td style={{ fontSize: '9px', textAlign: 'center' }}>{r.session?.package?.subject?.name}</td>}
-                                            <td style={{ textAlign: 'center' }}>{r.pgScore?.toFixed(1) || 0}</td>
-                                            <td style={{ textAlign: 'center' }}>{r.essayScore?.toFixed(1) || 0}</td>
-                                            <td style={{ textAlign: 'center' }}>{r.session.package.passingGrade || 70}</td>
-                                            <td style={{ textAlign: 'center', fontWeight: 'bold' }}>{r.score?.toFixed(0) || 0}</td>
-                                            <td style={{ textAlign: 'center', fontSize: '9px', fontWeight: 'bold' }}>{(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'L' : 'R'}</td>
+                                            <td></td>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                            
-                            <div className="mt-12 flex justify-between px-10 font-bold print-footer">
-                                <div className="text-center">
-                                    <p>Mengetahui,</p>
-                                    <p>Kepala Sekolah</p>
-                                    <div className="h-20" />
-                                    <p>( .................................... )</p>
-                                </div>
-                                <div className="text-center">
-                                    <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                                    <p>Guru Mata Pelajaran</p>
-                                    <div className="h-20" />
-                                    <p>( .................................... )</p>
-                                </div>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                        
+                        <div className="mt-12 flex justify-between px-10 font-bold print-footer">
+                            <div className="text-center">
+                                <p>Mengetahui,</p>
+                                <p>Kepala Sekolah</p>
+                                <div className="h-20" />
+                                <p>( .................................... )</p>
+                            </div>
+                            <div className="text-center">
+                                <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                <p>Guru Mata Pelajaran</p>
+                                <div className="h-20" />
+                                <p>( .................................... )</p>
                             </div>
                         </div>
-                    ));
-                })()}
+                    </div>
+                ) : (
+                    (() => {
+                        const selectedSubjectName = resultSubject !== "ALL" ? subjects.find(s => s.id === resultSubject)?.name : null;
+                        return (
+                            <div className="mb-6" style={{ color: 'black' }}>
+                                <div className="flex items-center gap-6 mb-2 relative px-2 text-center">
+                                    <div className="w-20 h-20 flex items-center justify-center shrink-0">
+                                        <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
+                                    </div>
+                                    <div className="flex-1 print-header">
+                                        <h1 className="uppercase text-xl font-bold">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                        <p className="text-sm font-bold">REKAPITULASI HASIL UJIAN ONLINE</p>
+                                        {selectedSubjectName && <p className="text-lg font-black mt-2 underline">MATA PELAJARAN: {selectedSubjectName}</p>}
+                                        <p className="text-[10px] mt-1">Generated: {new Date().toLocaleString()}</p>
+                                    </div>
+                                </div>
+                                <div className="border-b-[3px] border-black mb-6" />
+
+                                <div className="mb-4 font-bold text-sm px-2 flex justify-between uppercase">
+                                    <div className="space-y-1">
+                                        <p>TINGKATAN: {schoolLevels.find(l => l.id === resultLevel)?.name || 'SEMUA'}</p>
+                                        <p>KELAS: {classes.find(c => c.id === resultClass)?.name || 'SEMUA'}</p>
+                                    </div>
+                                    <div className="text-right space-y-1">
+                                        <p>SESI: {sessions.find(s => s.id === resultSession)?.name || 'SEMUA SESI'}</p>
+                                    </div>
+                                </div>
+
+                                <table className="print-table">
+                                    <thead style={{ display: 'table-header-group' }}>
+                                        <tr>
+                                            <th style={{ width: '30px' }}>NO</th>
+                                            <th style={{ width: '80px' }}>NIS</th>
+                                            <th>NAMA</th>
+                                            {!selectedSubjectName && <th>MATA PELAJARAN</th>}
+                                            <th style={{ width: '60px' }}>PG</th>
+                                            <th style={{ width: '60px' }}>ESSAY</th>
+                                            <th style={{ width: '60px' }}>KKM</th>
+                                            <th style={{ width: '60px' }}>AKHIR</th>
+                                            <th style={{ width: '40px' }}>KET</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredResults.map((r, i) => (
+                                            <tr key={r.id}>
+                                                <td style={{ textAlign: 'center', fontSize: '9px' }}>{i + 1}</td>
+                                                <td style={{ textAlign: 'center', fontSize: '10px', fontWeight: 'bold' }}>{r.student?.nis}</td>
+                                                <td style={{ paddingLeft: '8px' }}>
+                                                    <div className="font-black uppercase text-[10px] leading-tight">{r.student?.name}</div>
+                                                    <div className="text-[8px] font-bold text-slate-400 uppercase">{r.student?.rombel?.Renamedclass?.name}</div>
+                                                </td>
+                                                {!selectedSubjectName && <td style={{ fontSize: '9px', textAlign: 'center' }}>{r.session?.package?.subject?.name}</td>}
+                                                <td style={{ textAlign: 'center' }}>{r.pgScore?.toFixed(1) || 0}</td>
+                                                <td style={{ textAlign: 'center' }}>{r.essayScore?.toFixed(1) || 0}</td>
+                                                <td style={{ textAlign: 'center' }}>{r.session.package.passingGrade || 70}</td>
+                                                <td style={{ textAlign: 'center', fontWeight: 'bold' }}>{r.score?.toFixed(0) || 0}</td>
+                                                <td style={{ textAlign: 'center', fontSize: '9px', fontWeight: 'bold' }}>{(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'L' : 'R'}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                                
+                                <div className="mt-12 flex justify-between px-10 font-bold print-footer">
+                                    <div className="text-center">
+                                        <p>Mengetahui,</p>
+                                        <p>Kepala Sekolah</p>
+                                        <div className="h-20" />
+                                        <p>( .................................... )</p>
+                                    </div>
+                                    <div className="text-center">
+                                        <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                        <p>Guru Mata Pelajaran</p>
+                                        <div className="h-20" />
+                                        <p>( .................................... )</p>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })()
+                )}
             </div>
         </div>
     )

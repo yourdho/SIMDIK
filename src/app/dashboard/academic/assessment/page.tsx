@@ -3,7 +3,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getExamPackages, getSessions, getStudentsForMonitoring, getExamResults } from "./actions"
 import { getSubjects, getSemesters, getTeachers, getSchoolLevels, getRombels, getClasses } from "../../master/actions"
-import { getMajors } from "../../settings/actions"
+import { getMajors, getSchoolProfile } from "../../settings/actions"
 import { AssessmentDash } from "./AssessmentDash"
 import { prisma } from "@/lib/prisma"
 import { Badge } from "@/components/ui/badge"
@@ -126,7 +126,7 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
         )
     }
 
-    const [packages, sessions, subjects, semesters, teachers, schoolLevels, rombels, classes, students, majors, results] = await Promise.all([
+    const [packages, sessions, subjects, semesters, teachers, schoolLevels, rombels, classes, students, majors, results, schoolProfile] = await Promise.all([
         getExamPackages(),
         getSessions(),
         getSubjects(),
@@ -137,7 +137,8 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
         getClasses(),
         getStudentsForMonitoring(),
         getMajors(),
-        getExamResults()
+        getExamResults(),
+        getSchoolProfile()
     ])
 
     let currentTeacherId = ""
@@ -161,6 +162,7 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
             students={students}
             majors={majors}
             results={results}
+            schoolProfile={schoolProfile}
             initialTab={tab}
         />
     )
