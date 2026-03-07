@@ -1668,21 +1668,22 @@ export function AssessmentDash({
             </Tabs>
 
 
-            {/* --- PRINTABLE SECTION --- */}
             <style jsx global>{`
                 @page {
                     size: A4;
-                    margin: 1.5cm 1.5cm 2cm 2.5cm !important;
+                    margin: 1cm 1.5cm 1cm 2cm !important;
                 }
                 
                 @media print {
-                    /* Standard print cleanup */
                     body * {
                         visibility: hidden !important;
                     }
                     
                     .print-area, .print-area * {
                         visibility: visible !important;
+                        font-family: "Times New Roman", Times, serif !important;
+                        color: black !important;
+                        font-size: 11pt !important;
                     }
                     
                     .print-area {
@@ -1693,27 +1694,30 @@ export function AssessmentDash({
                         display: block !important;
                         margin: 0 !important;
                         padding: 0 !important;
-                        background: white !important;
                     }
 
-                    /* Layout Stability */
                     .print-table {
                         width: 100% !important;
                         border-collapse: collapse !important;
-                        margin-top: 10px !important;
-                        font-family: "Times New Roman", Times, serif !important;
+                        margin-top: 5px !important;
                     }
                     
                     .print-table th, .print-table td {
                         border: 1px solid black !important;
-                        padding: 6px 10px !important;
+                        padding: 4px 6px !important;
                         text-align: left !important;
                         font-size: 11pt !important;
-                        color: black !important;
+                        line-height: 1.1 !important;
                     }
                     
                     .print-table thead {
                         display: table-header-group !important;
+                    }
+
+                    .print-table th {
+                        text-align: center !important;
+                        font-weight: bold !important;
+                        background: #f8f8f8 !important;
                     }
                     
                     tr {
@@ -1722,20 +1726,30 @@ export function AssessmentDash({
                     
                     .print-footer {
                         page-break-inside: avoid !important;
-                        margin-top: 30px !important;
+                        margin-top: 15px !important;
+                        font-size: 11pt !important;
                     }
 
-                    /* Header Styles */
                     .print-header h1 {
-                        font-family: "Times New Roman", Times, serif !important;
-                        font-size: 16pt !important;
+                        font-size: 11pt !important;
                         font-weight: bold !important;
+                        margin: 0 !important;
                     }
                     
+                    .print-header p, .print-meta, .sig-num {
+                        font-size: 10pt !important;
+                        margin: 0 !important;
+                    }
+                    
+                    /* Force 11pt for all text inside print area */
+                    .print-area div, .print-area span, .print-area p, .print-area h1, .print-area h2 {
+                        font-size: 11pt !important;
+                    }
+
                     .print-grid {
                         display: grid !important;
                         grid-template-columns: 1fr 1fr !important;
-                        gap: 15px !important;
+                        gap: 10px !important;
                     }
                 }
                 
@@ -1794,28 +1808,27 @@ export function AssessmentDash({
                 ) : printMode === 'TABLE' ? (
                     <div className="mb-6" style={{ color: 'black' }}>
                         <div className="flex items-center gap-6 mb-2 relative px-2">
-                            <div className="w-24 h-24 flex items-center justify-center shrink-0">
+                            <div className="w-16 h-16 flex items-center justify-center shrink-0">
                                 <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
                             </div>
-                            <div className="flex-1 print-header text-center pr-24">
-                                <p className="text-base uppercase font-bold">{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
-                                <h1 className="uppercase text-xl font-bold">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
-                                <p className="text-[10px]">Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk Garut 44193"}</p>
-                                <p className="text-[10px]">Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
+                            <div className="flex-1 print-header text-center pr-16" style={{ fontSize: '11pt' }}>
+                                <p className="font-bold uppercase m-0 leading-tight">{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
+                                <h1 className="uppercase font-bold m-0 leading-tight">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                <p className="text-[10pt] m-0">Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk"}</p>
+                                <p className="text-[10pt] m-0">Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
                             </div>
                         </div>
                         <div className="border-b-[1px] border-black mb-[2px]" />
                         <div className="border-b-[3px] border-black mb-6" />
 
-                        <div className="text-center mb-6">
-                            <h2 className="text-md font-bold uppercase leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
-                            <h2 className="text-md font-bold uppercase leading-tight">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI CIBIUK"}</h2>
-                            <h2 className="text-md font-bold uppercase leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
-                            <div className="mt-6 border-t-2 border-black pt-1 flex justify-center gap-10 font-bold">
+                        <div className="text-center mb-4">
+                            <h2 className="font-bold uppercase m-0 leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
+                            <h2 className="font-bold uppercase m-0 leading-tight">{schoolProfile?.name}</h2>
+                            <h2 className="font-bold uppercase m-0 leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
+                            <div className="mt-2 border-t border-black pt-1 flex justify-center gap-10 font-bold" style={{ fontSize: '11pt' }}>
                                 <span>Hari : ........................</span>
                                 <span>Tanggal ........................</span>
                             </div>
-                            <div className="border-b-2 border-black w-full mb-6" />
                         </div>
 
                         <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
@@ -1852,9 +1865,9 @@ export function AssessmentDash({
                                 {filteredStudents.map((s, globalIdx) => {
                                     return (
                                         <tr key={s.id}>
-                                            <td style={{ textAlign: 'center', height: '32px' }}>{globalIdx + 1}</td>
+                                            <td style={{ textAlign: 'center' }}>{globalIdx + 1}</td>
                                             <td style={{ textAlign: 'center' }}>{s.nis}</td>
-                                            <td style={{ paddingLeft: '10px', textTransform: 'uppercase', fontSize: '11pt' }}>{s.name}</td>
+                                            <td style={{ paddingLeft: '10px', textTransform: 'uppercase' }}>{s.name}</td>
                                             <td></td>
                                             <td style={{ position: 'relative', padding: '0 8px' }}>
                                                 {(globalIdx % 2 === 0) ? (
@@ -1876,17 +1889,16 @@ export function AssessmentDash({
                             </tbody>
                         </table>
                         
-                        <div className="mt-12 flex justify-between px-10 font-bold print-footer">
+                        <div className="mt-8 flex justify-between px-10 font-bold print-footer">
                             <div className="text-center">
-                                <p>Mengetahui,</p>
-                                <p>Kepala Sekolah</p>
-                                <div className="h-20" />
+                                <p>Mengetahui, Kepala Sekolah</p>
+                                <div className="h-16" />
                                 <p>( .................................... )</p>
                             </div>
                             <div className="text-center">
                                 <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                                 <p>Guru Mata Pelajaran</p>
-                                <div className="h-20" />
+                                <div className="h-16" />
                                 <p>( .................................... )</p>
                             </div>
                         </div>
@@ -1897,14 +1909,14 @@ export function AssessmentDash({
                         return (
                             <div className="mb-6" style={{ color: 'black' }}>
                                 <div className="flex items-center gap-6 mb-2 relative px-2 text-center">
-                                    <div className="w-20 h-20 flex items-center justify-center shrink-0">
+                                    <div className="w-16 h-16 flex items-center justify-center shrink-0">
                                         <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
                                     </div>
                                     <div className="flex-1 print-header">
-                                        <h1 className="uppercase text-xl font-bold">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
-                                        <p className="text-sm font-bold">REKAPITULASI HASIL UJIAN ONLINE</p>
-                                        {selectedSubjectName && <p className="text-lg font-black mt-2 underline">MATA PELAJARAN: {selectedSubjectName}</p>}
-                                        <p className="text-[10px] mt-1">Generated: {new Date().toLocaleString()}</p>
+                                        <h1 className="uppercase font-bold m-0">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                        <p className="font-bold m-0">REKAPITULASI HASIL UJIAN ONLINE</p>
+                                        {selectedSubjectName && <p className="font-black mt-1 underline m-0">MATA PELAJARAN: {selectedSubjectName}</p>}
+                                        <p className="text-[9px] mt-1">Generated: {new Date().toLocaleString()}</p>
                                     </div>
                                 </div>
                                 <div className="border-b-[3px] border-black mb-6" />
@@ -1939,8 +1951,8 @@ export function AssessmentDash({
                                                 <td style={{ textAlign: 'center', fontSize: '9px' }}>{i + 1}</td>
                                                 <td style={{ textAlign: 'center', fontSize: '10px', fontWeight: 'bold' }}>{r.student?.nis}</td>
                                                 <td style={{ paddingLeft: '8px' }}>
-                                                    <div className="font-black uppercase text-[10px] leading-tight">{r.student?.name}</div>
-                                                    <div className="text-[8px] font-bold text-slate-400 uppercase">{r.student?.rombel?.Renamedclass?.name}</div>
+                                                    <div className="uppercase text-[11pt] leading-tight">{r.student?.name}</div>
+                                                    <div className="text-[9pt] text-slate-500 uppercase">{r.student?.rombel?.Renamedclass?.name}</div>
                                                 </td>
                                                 {!selectedSubjectName && <td style={{ fontSize: '9px', textAlign: 'center' }}>{r.session?.package?.subject?.name}</td>}
                                                 <td style={{ textAlign: 'center' }}>{r.pgScore?.toFixed(1) || 0}</td>
@@ -1953,17 +1965,16 @@ export function AssessmentDash({
                                     </tbody>
                                 </table>
                                 
-                                <div className="mt-12 flex justify-between px-10 font-bold print-footer">
+                                <div className="mt-8 flex justify-between px-10 font-bold print-footer">
                                     <div className="text-center">
-                                        <p>Mengetahui,</p>
-                                        <p>Kepala Sekolah</p>
-                                        <div className="h-20" />
+                                        <p>Mengetahui, Kepala Sekolah</p>
+                                        <div className="h-16" />
                                         <p>( .................................... )</p>
                                     </div>
                                     <div className="text-center">
                                         <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                                         <p>Guru Mata Pelajaran</p>
-                                        <div className="h-20" />
+                                        <div className="h-16" />
                                         <p>( .................................... )</p>
                                     </div>
                                 </div>
