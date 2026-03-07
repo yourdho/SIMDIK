@@ -1680,16 +1680,28 @@ export function AssessmentDash({
                         font-family: "Times New Roman", Times, serif !important;
                     }
                     /* Hierarchy must be visible for children to be visible */
-                    .print-area, .print-area * {
-                        visibility: visible !important;
+                @page {
+                    size: auto;
+                    margin: 1.5cm 1.5cm 2cm 2.5cm !important;
+                }
+                @media print {
+                    * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    html, body {
+                        background: white !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        width: 100% !important;
                     }
                     .print-area {
-                        position: absolute !important;
-                        left: 0 !important;
-                        top: 0 !important;
-                        width: 100% !important;
-                        padding: 20px !important;
                         display: block !important;
+                        visibility: visible !important;
+                        position: static !important;
+                        width: 100% !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
                     }
                     /* Force parent containers to show or not truncate */
                     div, section, main, article {
@@ -1710,10 +1722,13 @@ export function AssessmentDash({
                     }
                     .print-table th, .print-table td {
                         border: 1px solid black !important;
-                        padding: 8px 12px !important;
+                        padding: 6px 10px !important;
                         text-align: left !important;
-                        font-size: 12pt !important;
+                        font-size: 11pt !important;
                         color: black !important;
+                    }
+                    tr {
+                        page-break-inside: avoid !important;
                     }
                     .print-table th {
                         background-color: #f1f1f1 !important;
@@ -1750,6 +1765,7 @@ export function AssessmentDash({
                         font-family: "Times New Roman", Times, serif !important;
                         font-size: 12pt !important;
                         margin-top: 30px !important;
+                        page-break-inside: avoid !important;
                     }
                 }
                 @media screen {
@@ -1813,8 +1829,8 @@ export function AssessmentDash({
                     if (studentChunks.length === 0) studentChunks.push([]);
 
                     return studentChunks.map((chunk, chunkIdx) => (
-                        <div key={chunkIdx} className="p-0 mb-10" style={{ pageBreakAfter: 'always', color: 'black', minHeight: '100vh' }}>
-                            <div className="flex items-center gap-6 mb-2 relative px-4">
+                        <div key={chunkIdx} className="mb-6" style={{ pageBreakAfter: 'always', color: 'black' }}>
+                            <div className="flex items-center gap-6 mb-2 relative px-2">
                                 <div className="w-24 h-24 flex items-center justify-center shrink-0">
                                     <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
                                 </div>
@@ -1898,6 +1914,21 @@ export function AssessmentDash({
                                     })}
                                 </tbody>
                             </table>
+                            
+                            <div className="mt-12 flex justify-between px-10 font-bold print-footer">
+                                <div className="text-center">
+                                    <p>Mengetahui,</p>
+                                    <p>Kepala Sekolah</p>
+                                    <div className="h-20" />
+                                    <p>( .................................... )</p>
+                                </div>
+                                <div className="text-center">
+                                    <p>Garut, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                    <p>Guru Mata Pelajaran</p>
+                                    <div className="h-20" />
+                                    <p>( .................................... )</p>
+                                </div>
+                            </div>
                         </div>
                     ));
                 })() : (() => {
@@ -1911,8 +1942,8 @@ export function AssessmentDash({
                     const selectedSubjectName = resultSubject !== "ALL" ? subjects.find(s => s.id === resultSubject)?.name : null;
 
                     return resultChunks.map((chunk, chunkIdx) => (
-                        <div key={chunkIdx} className="p-0 mb-10" style={{ pageBreakAfter: 'always', color: 'black', minHeight: '100vh' }}>
-                            <div className="flex items-center gap-6 mb-2 relative px-4 text-center">
+                        <div key={chunkIdx} className="mb-6" style={{ pageBreakAfter: 'always', color: 'black' }}>
+                            <div className="flex items-center gap-6 mb-2 relative px-2 text-center">
                                 <div className="w-20 h-20 flex items-center justify-center shrink-0">
                                     <img src="/logo.jpg" alt="Logo" className="max-h-full max-w-full object-contain" />
                                 </div>
@@ -1970,7 +2001,7 @@ export function AssessmentDash({
                                 </tbody>
                             </table>
                             
-                            <div className="mt-12 flex justify-between px-10 font-bold">
+                            <div className="mt-12 flex justify-between px-10 font-bold print-footer">
                                 <div className="text-center">
                                     <p>Mengetahui,</p>
                                     <p>Kepala Sekolah</p>
