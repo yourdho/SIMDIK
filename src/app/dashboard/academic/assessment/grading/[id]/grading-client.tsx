@@ -80,7 +80,7 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
         setIsSaving(true)
         try {
             const promises = Object.entries(gradingScores).map(([qId, score]) =>
-                upsertStudentAnswerScore(current.id, qId, score)
+                upsertStudentAnswerScore(current.id, qId, score, aiFeedbacks[qId])
             )
             await Promise.all(promises)
             toast.success("Penilaian berhasil disimpan")

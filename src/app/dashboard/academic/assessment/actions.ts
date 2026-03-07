@@ -943,7 +943,7 @@ export async function getExamResults() {
     });
 }
 
-export async function upsertStudentAnswerScore(participationId: string, questionId: string, score: number) {
+export async function upsertStudentAnswerScore(participationId: string, questionId: string, score: number, feedback?: string) {
     try {
         const p = prisma as any;
 
@@ -955,7 +955,10 @@ export async function upsertStudentAnswerScore(participationId: string, question
         if (existing) {
             await p.student_answer.update({
                 where: { id: existing.id },
-                data: { score }
+                data: {
+                    score,
+                    aiFeedback: feedback || undefined
+                }
             });
         } else {
             await p.student_answer.create({
@@ -963,7 +966,8 @@ export async function upsertStudentAnswerScore(participationId: string, question
                     participationId,
                     questionId,
                     score,
-                    answerText: "(Koreksi manual - Tidak dijawab siswa)"
+                    answerText: "(Koreksi manual - Tidak dijawab siswa)",
+                    aiFeedback: feedback
                 }
             });
         }
