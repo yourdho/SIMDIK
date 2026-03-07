@@ -44,21 +44,14 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
     const [gradingAI, setGradingAI] = useState<Record<string, boolean>>({})
     const [aiFeedbacks, setAiFeedbacks] = useState<Record<string, string>>({})
     const [isSidebarOpen, setIsSidebarOpen] = useState(isSidebarOpenParam)
-    const [selectedAgent, setSelectedAgent] = useState<'gemini' | 'groq'>('gemini')
-    const [questionFilter, setQuestionFilter] = useState<'ALL' | 'PG' | 'ESSAY'>('ALL')
+    const [selectedAgent, setSelectedAgent] = useState<'gemini' | 'groq'>('groq')
+    const [questionFilter, setQuestionFilter] = useState<'ALL' | 'PG' | 'ESSAY'>('ESSAY')
     const questionRefs = useRef<Record<string, HTMLTableRowElement | null>>({})
 
-    // Sync sidebar state with URL
-    useEffect(() => {
-        const open = searchParams.get('sidebar') === 'open'
-        if (open !== isSidebarOpen) {
-            setIsSidebarOpen(open)
-        }
-    }, [searchParams])
-
-    // Initialize scores when current participation changes
+    // Sidebar persists closed as requested to avoid distraction
     useEffect(() => {
         closeMainSidebar()
+        setIsSidebarOpen(false)
     }, [])
 
     useEffect(() => {
@@ -85,8 +78,8 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
             await Promise.all(promises)
             toast.success("Penilaian berhasil disimpan")
 
-            // Critical: reload to update the scores in header and sidebar
-            window.location.reload()
+            // Use router.refresh() instead of reload to avoid jumping/sidebar opening
+            router.refresh()
         } catch (error: any) {
             toast.error("Gagal menyimpan penilaian: " + error.message)
         } finally {
