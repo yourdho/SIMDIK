@@ -1694,6 +1694,20 @@ export function AssessmentDash({
                         display: block !important;
                         margin: 0 !important;
                         padding: 0 !important;
+                        background: white !important;
+                    }
+
+                    .kop-surat {
+                        border-bottom: 3.5px solid black;
+                        position: relative;
+                        padding-bottom: 2px;
+                        margin-bottom: 20px;
+                    }
+                    .kop-surat::after {
+                        content: '';
+                        display: block;
+                        border-bottom: 1px solid black;
+                        margin-top: 2px;
                     }
 
                     .print-table {
@@ -1704,10 +1718,10 @@ export function AssessmentDash({
                     
                     .print-table th, .print-table td {
                         border: 1px solid black !important;
-                        padding: 4px 6px !important;
+                        padding: 5px 8px !important;
                         text-align: left !important;
                         font-size: 11pt !important;
-                        line-height: 1.1 !important;
+                        line-height: 1.2 !important;
                     }
                     
                     .print-table thead {
@@ -1717,7 +1731,8 @@ export function AssessmentDash({
                     .print-table th {
                         text-align: center !important;
                         font-weight: bold !important;
-                        background: #f8f8f8 !important;
+                        background: #f2f2f2 !important;
+                        text-transform: uppercase;
                     }
                     
                     tr {
@@ -1726,30 +1741,29 @@ export function AssessmentDash({
                     
                     .print-footer {
                         page-break-inside: avoid !important;
-                        margin-top: 15px !important;
-                        font-size: 11pt !important;
+                        margin-top: 20px !important;
                     }
 
-                    .print-header h1 {
-                        font-size: 11pt !important;
-                        font-weight: bold !important;
-                        margin: 0 !important;
+                    .meta-table {
+                        width: 100%;
+                        margin-bottom: 10px;
+                        font-weight: bold;
                     }
-                    
-                    .print-header p, .print-meta, .sig-num {
-                        font-size: 10pt !important;
-                        margin: 0 !important;
-                    }
-                    
-                    /* Force 11pt for all text inside print area */
-                    .print-area div, .print-area span, .print-area p, .print-area h1, .print-area h2 {
-                        font-size: 11pt !important;
+                    .meta-table td {
+                        padding: 1px 0;
+                        vertical-align: top;
                     }
 
-                    .print-grid {
-                        display: grid !important;
-                        grid-template-columns: 1fr 1fr !important;
-                        gap: 10px !important;
+                    .sig-cell {
+                        position: relative;
+                        height: 35px;
+                        padding: 0 !important;
+                    }
+                    .sig-num-inner {
+                        position: absolute;
+                        top: 2px;
+                        left: 5px;
+                        font-size: 9pt;
                     }
                 }
                 
@@ -1807,85 +1821,75 @@ export function AssessmentDash({
                     </div>
                 ) : printMode === 'TABLE' ? (
                     <div className="mb-6" style={{ color: 'black' }}>
-                        <div className="flex items-center gap-6 mb-2 relative px-2">
-                            <div className="w-16 h-16 flex items-center justify-center shrink-0">
+                        <div className="kop-surat flex items-center gap-6 px-2">
+                            <div className="w-20 h-20 flex items-center justify-center shrink-0">
                                 <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
                             </div>
-                            <div className="flex-1 print-header text-center pr-16" style={{ fontSize: '11pt' }}>
-                                <p className="font-bold uppercase m-0 leading-tight">{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
-                                <h1 className="uppercase font-bold m-0 leading-tight">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
-                                <p className="text-[10pt] m-0">Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk"}</p>
-                                <p className="text-[10pt] m-0">Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
-                            </div>
-                        </div>
-                        <div className="border-b-[1px] border-black mb-[2px]" />
-                        <div className="border-b-[3px] border-black mb-6" />
-
-                        <div className="text-center mb-4">
-                            <h2 className="font-bold uppercase m-0 leading-tight">DAFTAR HADIR & NILAI SISWA UJIAN TENGAH SEMESTER II</h2>
-                            <h2 className="font-bold uppercase m-0 leading-tight">{schoolProfile?.name}</h2>
-                            <h2 className="font-bold uppercase m-0 leading-tight">TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
-                            <div className="mt-2 border-t border-black pt-1 flex justify-center gap-10 font-bold" style={{ fontSize: '11pt' }}>
-                                <span>Hari : ........................</span>
-                                <span>Tanggal ........................</span>
+                            <div className="flex-1 text-center pr-20">
+                                <p className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '12pt' }}>{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
+                                <h1 className="uppercase font-bold m-0 leading-tight" style={{ fontSize: '14pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                <p className="m-0" style={{ fontSize: '10pt' }}>Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk"}</p>
+                                <p className="m-0" style={{ fontSize: '10pt' }}>Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 mb-4 font-bold print-meta px-2">
-                            <div className="space-y-1">
-                                <div className="flex gap-2">
-                                    <span className="w-20">RUANG</span>
-                                    <span>: ....................</span>
-                                </div>
-                                <div className="flex gap-2 text-sm">
-                                    <span className="w-20 font-bold uppercase">KELAS</span>
-                                    <span className="font-bold uppercase">: {classes.find(c => c.id === selectedMonitorClass)?.name || '-'}</span>
-                                </div>
-                            </div>
-                            <div className="text-right">
-                                <div className="flex justify-end gap-2 text-[10px]">
-                                    <span>MATA PELAJARAN : </span>
-                                    <span className="border-b border-dotted border-black min-w-[200px]"></span>
-                                </div>
-                            </div>
+                        <div className="text-center mb-6">
+                            <h2 className="font-bold uppercase m-0 underline" style={{ fontSize: '13pt' }}>DAFTAR HADIR & NILAI SISWA</h2>
+                            <h2 className="font-bold uppercase m-0" style={{ fontSize: '12pt' }}>UJIAN TENGAH SEMESTER II</h2>
+                            <h2 className="font-bold uppercase m-0" style={{ fontSize: '12pt' }}>TAHUN PELAJARAN {sessions[0]?.academicYear?.name || '2025/2026'}</h2>
                         </div>
+
+                        <table className="meta-table">
+                            <tbody>
+                                <tr>
+                                    <td style={{ width: '120px' }}>MATA PELAJARAN</td>
+                                    <td style={{ width: '15px' }}>:</td>
+                                    <td className="border-b border-dotted border-black min-w-[200px]">............................................................</td>
+                                    <td style={{ width: '80px', paddingLeft: '30px' }}>KELAS</td>
+                                    <td style={{ width: '15px' }}>:</td>
+                                    <td className="uppercase">{classes.find(c => c.id === selectedMonitorClass)?.name || '-'}</td>
+                                </tr>
+                                <tr>
+                                    <td>HARI / TANGGAL</td>
+                                    <td>:</td>
+                                    <td>........................ / ............................</td>
+                                    <td style={{ paddingLeft: '30px' }}>RUANG</td>
+                                    <td>:</td>
+                                    <td>........................</td>
+                                </tr>
+                            </tbody>
+                        </table>
 
                         <table className="print-table">
-                            <thead style={{ display: 'table-header-group' }}>
+                            <thead>
                                 <tr>
-                                    <th style={{ width: '40px' }}>NO</th>
-                                    <th style={{ width: '130px' }}>NO. PESERTA</th>
-                                    <th>NAMA</th>
-                                    <th style={{ width: '80px' }}>NILAI</th>
+                                    <th style={{ width: '30px' }}>NO</th>
+                                    <th style={{ width: '110px' }}>NO. PESERTA</th>
+                                    <th>NAMA LENGKAP</th>
+                                    <th style={{ width: '70px' }}>L/P</th>
                                     <th style={{ width: '180px' }}>TANDA TANGAN</th>
-                                    <th style={{ width: '60px' }}>KET</th>
+                                    <th style={{ width: '70px' }}>NILAI</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredStudents.map((s, globalIdx) => {
-                                    return (
-                                        <tr key={s.id}>
-                                            <td style={{ textAlign: 'center' }}>{globalIdx + 1}</td>
-                                            <td style={{ textAlign: 'center' }}>{s.nis}</td>
-                                            <td style={{ paddingLeft: '10px', textTransform: 'uppercase' }}>{s.name}</td>
-                                            <td></td>
-                                            <td style={{ position: 'relative', padding: '0 8px' }}>
-                                                {(globalIdx % 2 === 0) ? (
-                                                    <div className="sig-num flex items-center h-full">
-                                                        <span className="w-8 shrink-0">{globalIdx + 1}</span>
-                                                        <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                    </div>
-                                                ) : (
-                                                    <div className="sig-num flex items-center h-full pl-12">
-                                                        <span className="w-8 shrink-0">{globalIdx + 1}</span>
-                                                        <span className="border-b border-dotted border-slate-400 w-full mb-2"></span>
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td></td>
-                                        </tr>
-                                    );
-                                })}
+                                {filteredStudents.map((s, globalIdx) => (
+                                    <tr key={s.id}>
+                                        <td style={{ textAlign: 'center' }}>{globalIdx + 1}.</td>
+                                        <td style={{ textAlign: 'center' }}>{s.nis}</td>
+                                        <td style={{ textTransform: 'uppercase' }}>{s.name}</td>
+                                        <td style={{ textAlign: 'center' }}>{s.gender === 'PEREMPUAN' ? 'P' : 'L'}</td>
+                                        <td className="sig-cell">
+                                            <div className="sig-num-inner">{globalIdx + 1}.</div>
+                                            <div style={{ 
+                                                width: '70%', 
+                                                marginLeft: globalIdx % 2 === 0 ? '10px' : '45px',
+                                                marginTop: '15px',
+                                                borderBottom: '1px dotted black' 
+                                            }} />
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                         
@@ -1908,58 +1912,72 @@ export function AssessmentDash({
                         const selectedSubjectName = resultSubject !== "ALL" ? subjects.find(s => s.id === resultSubject)?.name : null;
                         return (
                             <div className="mb-6" style={{ color: 'black' }}>
-                                <div className="flex items-center gap-6 mb-2 relative px-2 text-center">
-                                    <div className="w-16 h-16 flex items-center justify-center shrink-0">
+                                <div className="kop-surat flex items-center gap-6 px-2">
+                                    <div className="w-20 h-20 flex items-center justify-center shrink-0">
                                         <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
                                     </div>
-                                    <div className="flex-1 print-header">
-                                        <h1 className="uppercase font-bold m-0">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
-                                        <p className="font-bold m-0">REKAPITULASI HASIL UJIAN ONLINE</p>
-                                        {selectedSubjectName && <p className="font-black mt-1 underline m-0">MATA PELAJARAN: {selectedSubjectName}</p>}
-                                        <p className="text-[9px] mt-1">Generated: {new Date().toLocaleString()}</p>
+                                    <div className="flex-1 text-center pr-20">
+                                        <p className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '11pt' }}>{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
+                                        <h1 className="uppercase font-bold m-0 leading-tight" style={{ fontSize: '13pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                        <p className="m-0" style={{ fontSize: '10pt' }}>REKAPITULASI HASIL UJIAN ONLINE</p>
                                     </div>
                                 </div>
-                                <div className="border-b-[3px] border-black mb-6" />
 
-                                <div className="mb-4 font-bold text-sm px-2 flex justify-between uppercase">
-                                    <div className="space-y-1">
-                                        <p>TINGKATAN: {schoolLevels.find(l => l.id === resultLevel)?.name || 'SEMUA'}</p>
-                                        <p>KELAS: {classes.find(c => c.id === resultClass)?.name || 'SEMUA'}</p>
-                                    </div>
-                                    <div className="text-right space-y-1">
-                                        <p>SESI: {sessions.find(s => s.id === resultSession)?.name || 'SEMUA SESI'}</p>
-                                    </div>
+                                <div className="text-center mb-6">
+                                    <h2 className="font-bold uppercase m-0 underline" style={{ fontSize: '13pt' }}>REKAPITULASI NILAI AKHIR</h2>
+                                    {selectedSubjectName && <p className="font-bold mt-1 uppercase" style={{ fontSize: '12pt' }}>MATA PELAJARAN: {selectedSubjectName}</p>}
+                                    <p className="text-[9pt] mt-1 italic">Dicetak pada: {new Date().toLocaleString('id-ID')}</p>
                                 </div>
+
+                                <table className="meta-table" style={{ width: '60%', margin: '0 auto 15px auto' }}>
+                                    <tbody>
+                                        <tr>
+                                            <td style={{ width: '100px' }}>TINGKATAN</td>
+                                            <td style={{ width: '15px' }}>:</td>
+                                            <td className="uppercase">{schoolLevels.find(l => l.id === resultLevel)?.name || 'SEMUA'}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>KELAS</td>
+                                            <td>:</td>
+                                            <td className="uppercase">{classes.find(c => c.id === resultClass)?.name || 'SEMUA'}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>SESI</td>
+                                            <td>:</td>
+                                            <td className="uppercase">{sessions.find(s => s.id === resultSession)?.name || 'SEMUA SESI'}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
                                 <table className="print-table">
-                                    <thead style={{ display: 'table-header-group' }}>
+                                    <thead>
                                         <tr>
                                             <th style={{ width: '30px' }}>NO</th>
-                                            <th style={{ width: '80px' }}>NIS</th>
-                                            <th>NAMA</th>
+                                            <th style={{ width: '90px' }}>NIS</th>
+                                            <th>NAMA SISWA</th>
                                             {!selectedSubjectName && <th>MATA PELAJARAN</th>}
-                                            <th style={{ width: '60px' }}>PG</th>
-                                            <th style={{ width: '60px' }}>ESSAY</th>
-                                            <th style={{ width: '60px' }}>KKM</th>
+                                            <th style={{ width: '50px' }}>PG</th>
+                                            <th style={{ width: '50px' }}>ESSAY</th>
+                                            <th style={{ width: '50px' }}>KKM</th>
                                             <th style={{ width: '60px' }}>AKHIR</th>
-                                            <th style={{ width: '40px' }}>KET</th>
+                                            <th style={{ width: '50px' }}>KET</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {filteredResults.map((r, i) => (
                                             <tr key={r.id}>
-                                                <td style={{ textAlign: 'center', fontSize: '9px' }}>{i + 1}</td>
-                                                <td style={{ textAlign: 'center', fontSize: '10px', fontWeight: 'bold' }}>{r.student?.nis}</td>
+                                                <td style={{ textAlign: 'center' }}>{i + 1}.</td>
+                                                <td style={{ textAlign: 'center' }}>{r.student?.nis}</td>
                                                 <td style={{ paddingLeft: '8px' }}>
-                                                    <div className="uppercase text-[11pt] leading-tight">{r.student?.name}</div>
-                                                    <div className="text-[9pt] text-slate-500 uppercase">{r.student?.rombel?.Renamedclass?.name}</div>
+                                                    <div className="uppercase font-bold" style={{ fontSize: '11pt' }}>{r.student?.name}</div>
+                                                    <div className="text-[9pt] italic text-slate-600 uppercase" style={{ fontSize: '9pt' }}>{r.student?.rombel?.Renamedclass?.name}</div>
                                                 </td>
-                                                {!selectedSubjectName && <td style={{ fontSize: '9px', textAlign: 'center' }}>{r.session?.package?.subject?.name}</td>}
-                                                <td style={{ textAlign: 'center' }}>{r.pgScore?.toFixed(1) || 0}</td>
-                                                <td style={{ textAlign: 'center' }}>{r.essayScore?.toFixed(1) || 0}</td>
+                                                {!selectedSubjectName && <td style={{ textAlign: 'center' }}>{r.session?.package?.subject?.name}</td>}
+                                                <td style={{ textAlign: 'center' }}>{r.pgScore?.toFixed(0) || 0}</td>
+                                                <td style={{ textAlign: 'center' }}>{r.essayScore?.toFixed(0) || 0}</td>
                                                 <td style={{ textAlign: 'center' }}>{r.session.package.passingGrade || 70}</td>
                                                 <td style={{ textAlign: 'center', fontWeight: 'bold' }}>{r.score?.toFixed(0) || 0}</td>
-                                                <td style={{ textAlign: 'center', fontSize: '9px', fontWeight: 'bold' }}>{(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'L' : 'R'}</td>
+                                                <td style={{ textAlign: 'center', fontWeight: 'bold' }}>{(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'L' : 'R'}</td>
                                             </tr>
                                         ))}
                                     </tbody>
