@@ -117,10 +117,32 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
                                             {idx + 1}
                                         </div>
                                         <div className="flex-1 overflow-hidden">
-                                            <p className="text-white/80 text-sm line-clamp-2 mb-2 font-medium" dangerouslySetInnerHTML={{ __html: ans.question.text }}></p>
-                                            <div className="bg-black/20 rounded-xl p-3 border border-white/5">
-                                                <p className="text-white text-sm whitespace-pre-wrap">{ans.answerText || '-'}</p>
+                                            <div className="text-white/80 text-sm line-clamp-3 mb-3 font-medium opacity-90" dangerouslySetInnerHTML={{ __html: ans.question.text }}></div>
+
+                                            <div className="bg-black/20 rounded-xl p-4 border border-white/5 mb-3">
+                                                <p className="text-white text-sm whitespace-pre-wrap leading-relaxed">{ans.answerText || '-'}</p>
                                             </div>
+
+                                            {ans.question.type === 'ESSAY' && (ans.score !== null || ans.aiFeedback) && (
+                                                <div className="flex flex-col gap-2">
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-[10px] font-black uppercase tracking-widest text-white/30">Nilai Essay</span>
+                                                        <span className="text-sm font-black text-emerald-400">{ans.score || 0} / {ans.question.weight || 0}</span>
+                                                    </div>
+
+                                                    {ans.aiFeedback && (
+                                                        <div className="bg-slate-500/10 border border-white/10 rounded-xl p-3 relative overflow-hidden group">
+                                                            <div className="absolute -right-2 -top-2 text-white/5 group-hover:scale-110 transition-transform">
+                                                                <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                                            </div>
+                                                            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1 flex items-center gap-1.5">
+                                                                <span className="text-xs">📋</span> Hasil Pemeriksaan
+                                                            </p>
+                                                            <p className="text-white/70 text-xs italic leading-relaxed">{ans.aiFeedback}</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
