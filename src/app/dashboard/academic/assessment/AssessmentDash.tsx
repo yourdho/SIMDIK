@@ -1671,14 +1671,35 @@ export function AssessmentDash({
             <style jsx global>{`
                 @page {
                     size: A4;
-                    margin: 1cm 1.5cm 1cm 2cm !important;
+                    margin: 0.5cm 1.5cm 1.5cm 2cm !important;
                 }
                 
                 @media print {
-                    body * {
-                        visibility: hidden !important;
+                    /* Reset defaults for clean print */
+                    html, body {
+                        background: white !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        height: auto !important;
+                        overflow: visible !important;
                     }
-                    
+
+                    /* Hide ALL dashboard elements that aren't the print area */
+                    aside, nav, header, footer, 
+                    .no-print, 
+                    button, 
+                    [role="complementary"], 
+                    [role="navigation"],
+                    .fixed, .sticky {
+                        display: none !important;
+                    }
+
+                    /* Important: Hide the main dashboard container children except print-area */
+                    main > div:not(.print-area),
+                    section:not(.print-area) {
+                        display: none !important;
+                    }
+
                     .print-area, .print-area * {
                         visibility: visible !important;
                         font-family: "Times New Roman", Times, serif !important;
@@ -1687,27 +1708,30 @@ export function AssessmentDash({
                     }
                     
                     .print-area {
-                        position: absolute !important;
-                        left: 0 !important;
-                        top: 0 !important;
-                        width: 100% !important;
                         display: block !important;
+                        position: relative !important;
+                        width: 100% !important;
                         margin: 0 !important;
                         padding: 0 !important;
                         background: white !important;
                     }
 
                     .kop-surat {
-                        border-bottom: 3.5px solid black;
+                        border-bottom: 3px solid black;
                         position: relative;
                         padding-bottom: 2px;
-                        margin-bottom: 20px;
+                        margin-bottom: 15px;
+                        display: flex !important;
+                        align-items: center;
                     }
                     .kop-surat::after {
                         content: '';
                         display: block;
                         border-bottom: 1px solid black;
                         margin-top: 2px;
+                        width: 100%;
+                        position: absolute;
+                        bottom: -4px;
                     }
 
                     .print-table {
@@ -1741,22 +1765,22 @@ export function AssessmentDash({
                     
                     .print-footer {
                         page-break-inside: avoid !important;
-                        margin-top: 20px !important;
+                        margin-top: 25px !important;
                     }
 
                     .meta-table {
                         width: 100%;
-                        margin-bottom: 10px;
+                        margin-bottom: 5px;
                         font-weight: bold;
                     }
                     .meta-table td {
-                        padding: 1px 0;
+                        padding: 0.5px 0;
                         vertical-align: top;
                     }
 
                     .sig-cell {
                         position: relative;
-                        height: 35px;
+                        height: 38px;
                         padding: 0 !important;
                     }
                     .sig-num-inner {
@@ -1822,11 +1846,10 @@ export function AssessmentDash({
                 ) : printMode === 'TABLE' ? (
                     <div className="mb-6" style={{ color: 'black' }}>
                         <div className="kop-surat flex items-center gap-6 px-2">
-                            <div className="w-20 h-20 flex items-center justify-center shrink-0">
+                            <div className="w-16 h-16 flex items-center justify-center shrink-0">
                                 <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
                             </div>
-                            <div className="flex-1 text-center pr-20">
-                                <p className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '12pt' }}>{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
+                            <div className="flex-1 text-center pr-16">
                                 <h1 className="uppercase font-bold m-0 leading-tight" style={{ fontSize: '14pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
                                 <p className="m-0" style={{ fontSize: '10pt' }}>Alamat : {schoolProfile?.address || "Kp. Curug RT/RW. 02/06 Desa Cipareuan Kecamatan Cibiuk"}</p>
                                 <p className="m-0" style={{ fontSize: '10pt' }}>Email : {schoolProfile?.email || "smpit_alhawari@gmail.com"}</p>
@@ -1913,13 +1936,12 @@ export function AssessmentDash({
                         return (
                             <div className="mb-6" style={{ color: 'black' }}>
                                 <div className="kop-surat flex items-center gap-6 px-2">
-                                    <div className="w-20 h-20 flex items-center justify-center shrink-0">
+                                    <div className="w-16 h-16 flex items-center justify-center shrink-0">
                                         <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="max-h-full max-w-full object-contain" />
                                     </div>
-                                    <div className="flex-1 text-center pr-20">
-                                        <p className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '11pt' }}>{schoolProfile?.name || "YAYASAN NK AL-IRSYAD"}</p>
-                                        <h1 className="uppercase font-bold m-0 leading-tight" style={{ fontSize: '13pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
-                                        <p className="m-0" style={{ fontSize: '10pt' }}>REKAPITULASI HASIL UJIAN ONLINE</p>
+                                    <div className="flex-1 text-center pr-16">
+                                        <h1 className="uppercase font-bold m-0 leading-tight" style={{ fontSize: '14pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                                        <p className="m-0 font-bold" style={{ fontSize: '10pt' }}>REKAPITULASI HASIL UJIAN ONLINE</p>
                                     </div>
                                 </div>
 
