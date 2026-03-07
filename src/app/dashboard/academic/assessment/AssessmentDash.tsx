@@ -38,7 +38,8 @@ import {
     GraduationCap,
     FileDown,
     TrendingUp,
-    ClipboardCheck
+    ClipboardCheck,
+    Copy
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -61,7 +62,7 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs"
-import { createPackage, createSession, deletePackage, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore } from "./actions"
+import { createPackage, createSession, deletePackage, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore, duplicateSession } from "./actions"
 import { toast } from "sonner"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -1098,6 +1099,28 @@ export function AssessmentDash({
                                                     }}
                                                 >
                                                     <Pencil size={16} />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    title="Copy / Duplikat Sesi"
+                                                    disabled={loading}
+                                                    className="rounded-xl text-amber-600 hover:bg-amber-600/10"
+                                                    onClick={async () => {
+                                                        if (confirm(`Duplikat sesi: ${sess.name}?`)) {
+                                                            setLoading(true)
+                                                            const res = await duplicateSession(sess.id)
+                                                            setLoading(false)
+                                                            if (res.success) {
+                                                                toast.success("Sesi berhasil diduplikat")
+                                                                window.location.reload()
+                                                            } else {
+                                                                toast.error(res.error)
+                                                            }
+                                                        }
+                                                    }}
+                                                >
+                                                    {loading ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />}
                                                 </Button>
                                                 <Button
                                                     variant="ghost"

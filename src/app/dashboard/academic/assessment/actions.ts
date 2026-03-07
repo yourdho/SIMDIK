@@ -282,6 +282,37 @@ export async function editSession(id: string, data: {
     }
 }
 
+export async function duplicateSession(id: string) {
+    try {
+        const source = await prisma.exam_session.findUnique({
+            where: { id },
+            include: { rombels: true }
+        })
+
+        if (!source) return { success: false, error: "Sesi sumber tidak ditemukan" }
+
+        const { id: _, status, ...data } = source as any
+
+        const newSess = await prisma.exam_session.create({
+            data: {
+                ...data,
+                name: `${data.name} (Copy)`,
+                status: 'CREATED',
+                startTime: new Date(source.startTime),
+                endTime: new Date(source.endTime),
+                rombels: {
+                    create: source.rombels.map((r: any) => ({ rombelId: r.rombelId }))
+                }
+            }
+        })
+
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true, id: newSess.id }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
 export async function deleteSession(id: string) {
     try {
         const p = prisma as any
