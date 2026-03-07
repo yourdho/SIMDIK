@@ -1000,42 +1000,57 @@ export async function updateStudentAnswerScore(answerId: string, score: number) 
 export async function getGradingData(participationId: string) {
     if (!participationId) return null;
     const p = prisma as any;
-    const current = await p.exam_participation.findUnique({
-        where: { id: participationId },
-        include: {
-            student: true,
-            session: {
-                include: {
-                    package: {
-                        include: {
-                            questions: true,
-                            subject: true,
+
+    try {
+        // Single optimized query with nested includes (Inner Join pattern in Prisma)
+        const current = await p.exam_participation.findUnique({
+            where: { id: participationId },
+            include: {
+                student: true,
+                answers: {
+                    include: {
+                        question: true
+                    }
+                },
+                session: {
+                    include: {
+                        package: {
+                            include: {
+                                questions: { orderBy: { order: 'asc' } },
+                                subject: true,
+                            }
+                        },
+                        // Fetch all students in the same session in one go
+                        participations: {
+                            select: {
+                                id: true,
+                                status: true,
+                                score: true,
+                                student: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        nis: true
+                                    }
+                                }
+                            },
+                            orderBy: { student: { name: 'asc' } }
                         }
                     }
                 }
-            },
-            answers: {
-                include: {
-                    question: true
-                }
             }
-        }
-    });
+        });
 
-    if (!current) return null;
+        if (!current) return null;
 
-    // Get sibling students in the same session
-    const siblings = await p.exam_participation.findMany({
-        where: { sessionId: current.sessionId },
-        include: {
-            student: true
-        },
-        orderBy: {
-            student: { name: 'asc' }
-        }
-    });
+        // Sibling data is now part of the nested session object
+        const siblings = current.session?.participations || [];
 
-    return { current, siblings };
+        return { current, siblings };
+    } catch (error) {
+        console.error("Optimized Grading Data Fetch Error:", error);
+        return null;
+    }
 }
 
 export async function gradeWithAI(questionText: string, studentAnswer: string, maxScore: number) {
