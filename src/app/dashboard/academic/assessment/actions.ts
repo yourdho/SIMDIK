@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
+import { GoogleGenerativeAI } from "@google/generative-ai"
+import Groq from "groq-sdk"
 
 // --- Question Package (Bank Soal) Actions ---
 
@@ -520,7 +522,7 @@ async function calculateParticipationScore(participationId: string) {
 
     const pkg = participation.session.package;
     const allQuestions = pkg.questions;
-    
+
     // Separate PG and Essay questions
     const pgQuestions = allQuestions.filter((q: any) => q.type === 'PG');
     const essayQuestions = allQuestions.filter((q: any) => q.type !== 'PG');
@@ -550,7 +552,7 @@ async function calculateParticipationScore(participationId: string) {
     const rawEssay = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
 
     let finalScore = 0;
-    
+
     // Weighted Calculation
     // If both exist, apply the split (e.g. 70% / 30%)
     // If only one exists, that one takes 100% of the value
@@ -610,12 +612,12 @@ export async function forceFinishExam(participationId: string) {
                 const answerText = (studentAns.answerText || '').trim().toUpperCase()
 
                 const isCorrect = correctText === answerText
-                
+
                 await prisma.student_answer.update({
                     where: { id: studentAns.id },
-                    data: { 
-                        isCorrect, 
-                        score: isCorrect ? (q.weight || 1) : 0 
+                    data: {
+                        isCorrect,
+                        score: isCorrect ? (q.weight || 1) : 0
                     }
                 })
             }
@@ -852,7 +854,7 @@ export async function simulateExamSession() {
 export async function getStudentsForMonitoring() {
     const session = await auth()
     if (!session) return []
-    
+
     // Safety check for role - optional but good
     return await prisma.student.findMany({
         include: {
@@ -927,7 +929,7 @@ export async function getExamResults() {
         const pgEarned = (r.answers || []).filter((a: any) => a.question?.type === 'PG').reduce((sum: number, a: any) => {
             return sum + (a.isCorrect ? (a.question?.weight || 1) : 0);
         }, 0);
-        
+
         const essayEarned = (r.answers || []).filter((a: any) => a.question?.type !== 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
 
         const pgScore = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
@@ -944,7 +946,7 @@ export async function getExamResults() {
 export async function upsertStudentAnswerScore(participationId: string, questionId: string, score: number) {
     try {
         const p = prisma as any;
-        
+
         // Find if answer already exists
         const existing = await p.student_answer.findFirst({
             where: { participationId, questionId }
@@ -1030,4 +1032,179 @@ export async function getGradingData(participationId: string) {
     });
 
     return { current, siblings };
+}
+
+export async function gradeWithAI(questionText: string, studentAnswer: string, maxScore: number) {
+    try {
+        if (!process.env.GEMINI_API_KEY) {
+            return { success: false, error: "Gemini API Key belum disetel di .env" }
+        }
+
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+        const model = genAI.getGenerativeModel({
+            model: "gemini-flash-latest",
+            generationConfig: {
+                responseMimeType: "application/json",
+            }
+        });
+
+        const prompt = `
+            Andal adalah asisten guru profesional. Nilailah jawaban essay ini.
+            PERTANYAAN: ${questionText}
+            JAWABAN SISWA: ${studentAnswer}
+            SKOR MAKSIMAL: ${maxScore}
+            
+            Format JSON:
+            {
+              "score": number,
+              "feedback": "string"
+            }
+        `;
+
+        const result = await model.generateContent(prompt);
+        const responseText = result.response.text();
+        const data = JSON.parse(responseText);
+
+        return {
+            success: true,
+            score: typeof data.score === 'number' ? data.score : 0,
+            feedback: data.feedback || "Tidak ada feedback."
+        };
+
+    } catch (error: any) {
+        console.error("Gemini Grading Error:", error);
+        if (error.message?.includes("429")) {
+            return {
+                success: false,
+                error: "Quota Habis (429). Google membatasi akun gratis hanya 20x per hari. Silakan coba lagi besok atau gunakan API Key lain."
+            };
+        }
+        return { success: false, error: error.message };
+    }
+}
+
+export async function gradeBulkWithAI(items: { questionId: string, questionText: string, studentAnswer: string, maxScore: number }[]) {
+    try {
+        if (!process.env.GEMINI_API_KEY) {
+            return { success: false, error: "Gemini API Key belum disetel di .env" }
+        }
+
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+        const model = genAI.getGenerativeModel({
+            model: "gemini-flash-latest",
+            generationConfig: {
+                responseMimeType: "application/json",
+            }
+        });
+
+        const prompt = `
+            Tugas: Nilai daftar jawaban essay ini.
+            FORMAT DATA: ${JSON.stringify(items.map(i => ({ id: i.questionId, q: i.questionText, a: i.studentAnswer, max: i.maxScore })))}
+            FORMAT OUTPUT (JSON Array): [{"id": "...", "score": 0, "feedback": "..."}]
+        `;
+
+        const result = await model.generateContent(prompt);
+        const responseText = result.response.text();
+        const data = JSON.parse(responseText);
+
+        return {
+            success: true,
+            results: Array.isArray(data) ? data : []
+        };
+
+    } catch (error: any) {
+        console.error("Gemini Bulk Grading Error:", error);
+        if (error.message?.includes("429")) {
+            return {
+                success: false,
+                error: "Quota Habis (429). Limit harian Google tercapai. Silakan coba lagi besok atau ganti API Key."
+            };
+        }
+        return { success: false, error: error.message };
+    }
+}
+
+export async function gradeWithGroq(questionText: string, studentAnswer: string, maxScore: number) {
+    try {
+        if (!process.env.GROQ_API_KEY) {
+            return { success: false, error: "Groq API Key belum disetel di .env" }
+        }
+
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+        const prompt = `
+            Anda adalah asisten guru profesional. Nilailah jawaban essay ini secara objektif. 
+            PERTANYAAN: ${questionText}
+            JAWABAN SISWA: ${studentAnswer}
+            SKOR MAKSIMAL: ${maxScore}
+            
+            Berikan penilaian dalam format JSON sebagai berikut:
+            {
+              "score": number (antara 0 sampai ${maxScore}),
+              "feedback": "penjelasan singkat bahasa indonesia"
+            }
+        `;
+
+        const completion = await groq.chat.completions.create({
+            messages: [{ role: "user", content: prompt }],
+            model: "llama-3.3-70b-versatile",
+            response_format: { type: "json_object" }
+        });
+
+        const data = JSON.parse(completion.choices[0]?.message?.content || "{}");
+
+        return {
+            success: true,
+            score: typeof data.score === 'number' ? data.score : 0,
+            feedback: data.feedback || "Tidak ada feedback."
+        };
+
+    } catch (error: any) {
+        console.error("Groq Grading Error:", error);
+        return { success: false, error: error.message };
+    }
+}
+
+export async function gradeBulkWithGroq(items: { questionId: string, questionText: string, studentAnswer: string, maxScore: number }[]) {
+    try {
+        if (!process.env.GROQ_API_KEY) {
+            return { success: false, error: "Groq API Key belum disetel di .env" }
+        }
+
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+        const prompt = `
+            Tugas: Nilai daftar jawaban essay ini secara objektif.
+            DATA: ${JSON.stringify(items.map(i => ({ id: i.questionId, q: i.questionText, a: i.studentAnswer, max: i.maxScore })))}
+            
+            Format Output (JSON): 
+            {
+              "results": [
+                {
+                  "id": "string",
+                  "score": number,
+                  "feedback": "string"
+                }
+              ]
+            }
+        `;
+
+        const completion = await groq.chat.completions.create({
+            messages: [{ role: "user", content: prompt }],
+            model: "llama-3.3-70b-versatile",
+            response_format: { type: "json_object" }
+        });
+
+        const data = JSON.parse(completion.choices[0]?.message?.content || "{}");
+        const results = Array.isArray(data.results) ? data.results : [];
+
+        return {
+            success: true,
+            results: results
+        };
+
+    } catch (error: any) {
+        console.error("Groq Bulk Grading Error:", error);
+        return { success: false, error: error.message };
+    }
 }
