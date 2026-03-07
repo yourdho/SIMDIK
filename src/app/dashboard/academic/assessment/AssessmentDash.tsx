@@ -215,7 +215,14 @@ export function AssessmentDash({
         return res
     }, [results, resultSearch, resultClass, resultMajor, resultLevel, resultSession, resultSubject, sortCol, sortDir])
 
-    // Print configuration removed
+    const [printMode, setPrintMode] = useState<'STUDENT_LIST' | 'RESULTS' | 'CARDS' | 'TABLE'>('STUDENT_LIST')
+
+    const handlePrint = (mode: 'STUDENT_LIST' | 'RESULTS' | 'CARDS' | 'TABLE') => {
+        setPrintMode(mode)
+        setTimeout(() => {
+            window.print()
+        }, 500)
+    }
 
     const exportToExcel = () => {
         const selectedSubject = subjects.find(s => s.id === resultSubject);
@@ -507,8 +514,9 @@ export function AssessmentDash({
     }
 
     return (
-        <div className="p-6 space-y-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="min-h-screen p-0 m-0">
+            <div className="p-6 space-y-8 no-print">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
                         <div className="p-2 bg-primary rounded-2xl text-white">
@@ -1352,6 +1360,12 @@ export function AssessmentDash({
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <Button 
+                                onClick={() => handlePrint('STUDENT_LIST')}
+                                className="h-12 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2 shadow-lg shadow-indigo-100"
+                            >
+                                <Printer size={18} /> Cetak List Akun
+                            </Button>
                         </div>
 
                         <div className="rounded-[32px] border border-primary/5 overflow-hidden shadow-sm bg-white">
@@ -1637,6 +1651,134 @@ export function AssessmentDash({
                     </div>
                 </TabsContent>
             </Tabs>
+        </div>
+
+            <style jsx global>{`
+                @page {
+                    size: A4;
+                    margin: 0.5cm 1.5cm 1cm 2cm !important;
+                }
+                
+                @media print {
+                    /* Basic resets */
+                    html, body {
+                        height: auto !important;
+                        overflow: visible !important;
+                        background: white !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                    }
+                    
+                    /* Reset Tailwind overflow and height classes that block multi-page printing */
+                    .h-screen, .min-h-screen, .h-full, .overflow-hidden, .overflow-y-auto, .overflow-x-hidden, main, #__next {
+                        height: auto !important;
+                        min-height: auto !important;
+                        max-height: none !important;
+                        overflow: visible !important;
+                        position: static !important;
+                    }
+
+                    /* Hide everything that's not the print area */
+                    .no-print, nav, header, aside, footer, button, .no-print {
+                        display: none !important;
+                    }
+
+                    .print-area {
+                        display: block !important;
+                        position: relative !important;
+                        width: 100% !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        min-height: 100% !important;
+                    }
+
+                    .print-area * {
+                        font-family: "Times New Roman", Times, serif !important;
+                        color: black !important;
+                        font-size: 11pt !important;
+                    }
+
+                    .kop-surat {
+                        border-bottom: 2px solid black;
+                        padding-bottom: 8px;
+                        margin-bottom: 20px;
+                        text-align: center;
+                    }
+
+                    table {
+                        width: 100% !important;
+                        border-collapse: collapse !important;
+                        margin-bottom: 10px;
+                    }
+                    
+                    th, td {
+                        border: 1px solid black !important;
+                        padding: 6px 8px !important;
+                        text-align: left;
+                    }
+
+                    th {
+                        background-color: #f2f2f2 !important;
+                        text-align: center !important;
+                        font-weight: bold;
+                    }
+                    
+                    tr {
+                        page-break-inside: auto !important;
+                    }
+                }
+                
+                @media screen {
+                    .print-area {
+                        display: none !important;
+                    }
+                }
+            `}</style>
+
+            <div className="print-area">
+                {printMode === 'STUDENT_LIST' && (
+                    <div className="p-4" style={{ color: 'black' }}>
+                        <div className="kop-surat">
+                            <h1 className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '15pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                            <p className="m-0" style={{ fontSize: '11pt' }}>{schoolProfile?.address || "Kp. Curug Cibiuk Garut"}</p>
+                            {schoolProfile?.email && <p className="m-0" style={{ fontSize: '10pt' }}>Email: {schoolProfile.email}</p>}
+                            <h2 className="font-bold mt-6 mb-2 uppercase underline" style={{ fontSize: '13pt' }}>DAFTAR AKUN LOGIN SISWA</h2>
+                        </div>
+                        
+                        <table className="w-full border-collapse border border-black mt-4">
+                            <thead>
+                                <tr className="bg-gray-100">
+                                    <th className="border border-black p-2 text-center w-12">NO</th>
+                                    <th className="border border-black p-2">NIS / USERNAME</th>
+                                    <th className="border border-black p-2">NAMA SISWA</th>
+                                    <th className="border border-black p-2 text-center">NO. PESERTA</th>
+                                    <th className="border border-black p-2 text-center">PASSWORD</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredStudents.map((s, i) => (
+                                    <tr key={s.id}>
+                                        <td className="border border-black p-2 text-center">{i + 1}</td>
+                                        <td className="border border-black p-2">{s.nis}</td>
+                                        <td className="border border-black p-2 uppercase font-bold">{s.name}</td>
+                                        <td className="border border-black p-2 text-center">{s.nis}</td>
+                                        <td className="border border-black p-2 text-center font-mono font-bold">{s.nis}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        
+                        <div className="mt-8 flex justify-end">
+                            <div className="text-center w-64">
+                                <p>Dicetak pada: {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                <p className="mt-1">Petugas,</p>
+                                <div className="h-20"></div>
+                                <p className="font-bold underline">( ............................ )</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
         </div>
     )
 }
