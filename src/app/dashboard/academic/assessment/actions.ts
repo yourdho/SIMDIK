@@ -506,8 +506,12 @@ async function calculateParticipationScore(participationId: string) {
     let essayEarned = 0;
 
     for (const ans of participation.answers) {
-        if (ans.question.type === 'PG') pgEarned += ans.score || 0;
-        else essayEarned += ans.score || 0;
+        if (ans.question.type === 'PG') {
+            // Re-check correctness and use current question weight
+            pgEarned += (ans.isCorrect ? (ans.question.weight || 1) : 0);
+        } else {
+            essayEarned += ans.score || 0;
+        }
     }
 
     // Formulas: (earned / max) * 100
@@ -888,7 +892,11 @@ export async function getExamResults() {
         const pgMax = pgQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
         const essayMax = essayQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
 
-        const pgEarned = (r.answers || []).filter((a: any) => a.question?.type === 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
+        // Re-calculate PG Earned using current weights (isCorrect ? weight : 0) to avoid sync issues
+        const pgEarned = (r.answers || []).filter((a: any) => a.question?.type === 'PG').reduce((sum: number, a: any) => {
+            return sum + (a.isCorrect ? (a.question?.weight || 1) : 0);
+        }, 0);
+        
         const essayEarned = (r.answers || []).filter((a: any) => a.question?.type !== 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
 
         const pgScore = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
