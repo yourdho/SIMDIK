@@ -59,6 +59,9 @@ import {
 import {
     Dialog,
     DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
 } from "@/components/ui/dialog"
 
 import { useRouter } from "next/navigation"
@@ -87,7 +90,7 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
     const [selectedStudent, setSelectedStudent] = useState<any>(null)
     const [gradingScores, setGradingScores] = useState<Record<string, number>>({})
     const [isSavingGrading, setIsSavingGrading] = useState(false)
-    
+
     // Filters state
     const [searchTerm, setSearchTerm] = useState("")
     const [classFilter, setClassFilter] = useState("ALL")
@@ -227,11 +230,11 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
 
     const filteredStudents = useMemo(() => {
         return allStudentsRaw.filter((s: any) => {
-            const matchesSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                                 s.nis.toLowerCase().includes(searchTerm.toLowerCase())
+            const matchesSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                s.nis.toLowerCase().includes(searchTerm.toLowerCase())
             const matchesClass = classFilter === "ALL" || s.rombel.id === classFilter
             const matchesMajor = majorFilter === "ALL" || s.rombel.majorId === majorFilter
-            
+
             return matchesSearch && matchesClass && matchesMajor
         })
     }, [allStudentsRaw, searchTerm, classFilter, majorFilter])
@@ -271,9 +274,9 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
             {/* Header / Stats */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="space-y-4">
-                    <Button 
-                        variant="ghost" 
-                        size="sm" 
+                    <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => router.push('/dashboard/academic/assessment?tab=monitoring')}
                         className="rounded-xl gap-2 text-muted-foreground hover:text-primary transition-colors pl-0"
                     >
@@ -305,44 +308,7 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Card className="rounded-[24px] border-none shadow-lg shadow-primary/5 bg-indigo-600 text-white">
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <div className="text-3xl font-black leading-none mb-1">{totalStudents}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Peserta</div>
-                        </div>
-                        <div className="p-3 bg-white/10 rounded-xl"><Users size={20} className="opacity-80" /></div>
-                    </CardContent>
-                </Card>
-                <Card className="rounded-[24px] border-none shadow-lg shadow-primary/5 bg-emerald-500 text-white">
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <div className="text-3xl font-black leading-none mb-1">{finished}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">Selesai</div>
-                        </div>
-                        <div className="p-3 bg-white/10 rounded-xl"><CheckCircle2 size={20} className="opacity-80" /></div>
-                    </CardContent>
-                </Card>
-                <Card className="rounded-[24px] border-none shadow-lg shadow-primary/5 bg-amber-500 text-white">
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <div className="text-3xl font-black leading-none mb-1">{online}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">Sedang Ujian</div>
-                        </div>
-                        <div className="p-3 bg-white/10 rounded-xl"><Clock size={20} className="opacity-80" /></div>
-                    </CardContent>
-                </Card>
-                <Card className="rounded-[24px] border-none shadow-lg shadow-primary/5 bg-slate-800 text-white">
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <div className="text-3xl font-black leading-none mb-1">{totalStudents - participating}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">Belum Mulai</div>
-                        </div>
-                        <div className="p-3 bg-white/10 rounded-xl"><ShieldAlert size={20} className="opacity-80" /></div>
-                    </CardContent>
-                </Card>
-            </div>
+
 
             {/* Filters */}
             <Card className="rounded-[32px] border-none shadow-xl shadow-primary/5 bg-white p-6">
@@ -351,8 +317,8 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                         <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-2">Cari Peserta</Label>
                         <div className="relative">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                            <Input 
-                                placeholder="Ketik nama atau NIS siswa..." 
+                            <Input
+                                placeholder="Ketik nama atau NIS siswa..."
                                 className="pl-12 h-14 rounded-2xl bg-slate-50 border-none font-medium focus-visible:ring-primary/20"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -396,16 +362,36 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
 
             {/* Live Table */}
             <Card className="rounded-[40px] border-none shadow-2xl shadow-primary/5 overflow-hidden">
-                <CardHeader className="bg-white p-8 border-b border-primary/5 flex flex-row justify-between items-center">
-                    <CardTitle className="text-xl font-black">Pantauan Real-time Siswa</CardTitle>
-                    <Badge variant="outline" className="rounded-full px-4 py-1 animate-pulse border-red-200 text-red-600 bg-red-50">Polling Aktif</Badge>
+                <CardHeader className="bg-white p-8 border-b border-primary/5">
+                    <div className="flex justify-between items-center mb-4">
+                        <CardTitle className="text-xl font-black">Pantauan Real-time Siswa</CardTitle>
+                        <Badge variant="outline" className="rounded-full px-4 py-1 animate-pulse border-red-200 text-red-600 bg-red-50">Polling Aktif</Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-4 items-center">
+                        <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-2xl border border-indigo-100">
+                            <Users size={14} />
+                            <span className="text-xs font-bold uppercase tracking-wider">Total: {totalStudents}</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100">
+                            <CheckCircle2 size={14} />
+                            <span className="text-xs font-bold uppercase tracking-wider">Selesai: {finished}</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-2xl border border-amber-100">
+                            <Clock size={14} />
+                            <span className="text-xs font-bold uppercase tracking-wider">Sedang Ujian: {online}</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 text-slate-700 rounded-2xl border border-slate-100">
+                            <ShieldAlert size={14} />
+                            <span className="text-xs font-bold uppercase tracking-wider">Belum Mulai: {totalStudents - participating}</span>
+                        </div>
+                    </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
                         <TableHeader className="bg-muted/30">
                             <TableRow className="hover:bg-transparent">
                                 <TableHead className="py-6 px-10">Siswa & Kelas</TableHead>
-                                <TableHead className="text-center">Progress & Skor</TableHead>
+                                <TableHead className="text-center">Progres Ujian</TableHead>
                                 <TableHead className="text-center">Aktivitas</TableHead>
                                 <TableHead className="text-center">Anomali</TableHead>
                                 <TableHead className="text-right px-10 min-w-[220px]">Aksi Pengawas</TableHead>
@@ -425,8 +411,21 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                                 return (
                                     <TableRow key={student.id} className="group hover:bg-muted/5 transition-all">
                                         <TableCell className="py-6 px-10">
-                                            <div className="font-bold text-lg">{student.name}</div>
-                                            <div className="text-xs text-muted-foreground font-medium uppercase tracking-widest">{student.rombel.name} • {student.nis}</div>
+                                            <div className="flex items-center gap-4">
+                                                <div className="h-12 w-12 rounded-full overflow-hidden border-2 border-primary/10 bg-slate-100 flex-shrink-0">
+                                                    {p?.selfieUrl ? (
+                                                        <img src={p.selfieUrl} alt={student.name} className="h-full w-full object-cover" />
+                                                    ) : (
+                                                        <div className="h-full w-full flex items-center justify-center text-slate-300">
+                                                            <Users size={20} />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-lg">{student.name}</div>
+                                                    <div className="text-xs text-muted-foreground font-medium uppercase tracking-widest">{student.rombel.name} • {student.nis}</div>
+                                                </div>
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             {!p ? (
@@ -443,18 +442,12 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                                                         }>
                                                             {p.isBlocked ? "BLOCKED" : p.status}
                                                         </Badge>
-                                                        {p.score !== null && (
-                                                            <Badge variant="outline" className="border-emerald-500 text-emerald-600 bg-emerald-50 font-black">
-                                                                Skor: {p.score.toFixed(1)}
-                                                            </Badge>
-                                                        )}
                                                     </div>
 
                                                     {/* Progress Bars */}
                                                     <div className="w-40 space-y-1.5">
                                                         <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-tighter">
                                                             <span className="text-indigo-600">PG: {pgAnswered}/{pgTotal}</span>
-                                                            <span className="text-emerald-600">{pgCorrect} Benar</span>
                                                         </div>
                                                         <Progress value={(pgAnswered / (pgTotal || 1)) * 100} className="h-1 bg-indigo-100" />
 
@@ -589,9 +582,22 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                 <DialogContent className="max-w-3xl rounded-[40px] p-0 overflow-hidden border-none shadow-2xl">
                     <div className="bg-primary p-8 text-white relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-8 opacity-10"><Users size={120} /></div>
-                        <div className="relative z-10">
-                            <h2 className="text-3xl font-black">{selectedStudent?.name}</h2>
-                            <p className="opacity-70 font-bold uppercase tracking-widest text-sm mt-1">{selectedStudent?.rombel?.name} • {selectedStudent?.nis}</p>
+                        <div className="relative z-10 flex items-center gap-6">
+                            <div className="h-24 w-24 rounded-3xl overflow-hidden border-4 border-white/20 bg-white/10 backdrop-blur-md flex-shrink-0">
+                                {selectedStudent?.participation?.selfieUrl ? (
+                                    <img src={selectedStudent.participation.selfieUrl} alt={selectedStudent.name} className="h-full w-full object-cover" />
+                                ) : (
+                                    <div className="h-full w-full flex items-center justify-center text-white/30">
+                                        <Users size={40} />
+                                    </div>
+                                )}
+                            </div>
+                            <DialogHeader>
+                                <DialogTitle className="text-3xl font-black">{selectedStudent?.name}</DialogTitle>
+                                <DialogDescription className="opacity-70 font-bold uppercase tracking-widest text-sm mt-1 text-white">
+                                    {selectedStudent?.rombel?.name} • {selectedStudent?.nis}
+                                </DialogDescription>
+                            </DialogHeader>
 
                             <div className="flex gap-4 mt-8">
                                 <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 flex-1">

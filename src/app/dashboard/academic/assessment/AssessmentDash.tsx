@@ -140,6 +140,8 @@ export function AssessmentDash({
     const [resultLevel, setResultLevel] = useState("ALL")
     const [resultSession, setResultSession] = useState("ALL")
     const [resultSubject, setResultSubject] = useState("ALL")
+    const [packageSearch, setPackageSearch] = useState("")
+    const [sessionSearch, setSessionSearch] = useState("")
 
     // Sorting state for results
     const [sortCol, setSortCol] = useState<string>("name")
@@ -617,6 +619,26 @@ export function AssessmentDash({
         }
     }
 
+    const filteredPackages = useMemo(() => {
+        if (!packages) return []
+        const term = packageSearch.toLowerCase()
+        return packages.filter(p =>
+            p.title.toLowerCase().includes(term) ||
+            p.subject?.name?.toLowerCase().includes(term) ||
+            p.subject?.code?.toLowerCase().includes(term)
+        )
+    }, [packages, packageSearch])
+
+    const filteredSessionsList = useMemo(() => {
+        if (!sessions) return []
+        const term = sessionSearch.toLowerCase()
+        return sessions.filter(s =>
+            s.name.toLowerCase().includes(term) ||
+            s.package?.title?.toLowerCase().includes(term) ||
+            s.package?.subject?.name?.toLowerCase().includes(term)
+        )
+    }, [sessions, sessionSearch])
+
     return (
         <div className="min-h-screen p-0 m-0">
             <div className="p-6 space-y-8 no-print">
@@ -654,31 +676,16 @@ export function AssessmentDash({
                     {/* --- BANK SOAL CONTENT --- */}
                     <TabsContent value="packages" className="space-y-6 focus-visible:ring-0">
                         <div className="flex justify-between items-center bg-white/50 p-6 rounded-[32px] border border-primary/5">
+                            <h2 className="font-bold text-lg px-4 border-l-4 border-primary">Daftar Bank Soal</h2>
                             <div className="flex items-center gap-4">
-                                <div className="flex bg-muted/30 p-1 rounded-xl items-center border border-primary/5">
-                                    <Checkbox
-                                        className="mx-3"
-                                        checked={selectedPkgIds.length === packages.length && packages.length > 0}
-                                        onCheckedChange={(checked) => {
-                                            if (checked) setSelectedPkgIds(packages.map(p => p.id))
-                                            else setSelectedPkgIds([])
-                                        }}
-                                    />
-                                    <span className="text-[10px] font-bold uppercase text-muted-foreground mr-3">Pilih Semua</span>
-                                </div>
                                 <div className="relative w-64">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-                                    <Input placeholder="Cari bank soal..." className="pl-10 rounded-xl h-10" />
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <div className="flex bg-muted/30 p-1 rounded-xl items-center border border-primary/5 mr-2">
-                                    <Button variant="ghost" size="icon" className={cn("h-8 w-8 rounded-lg", viewMode === "card" ? "bg-white shadow-sm text-primary" : "text-muted-foreground hover:text-foreground")} onClick={() => setViewMode("card")}>
-                                        <LayoutGrid size={16} />
-                                    </Button>
-                                    <Button variant="ghost" size="icon" className={cn("h-8 w-8 rounded-lg", viewMode === "list" ? "bg-white shadow-sm text-primary" : "text-muted-foreground hover:text-foreground")} onClick={() => setViewMode("list")}>
-                                        <List size={16} />
-                                    </Button>
+                                    <Input
+                                        placeholder="Cari bank soal..."
+                                        className="pl-10 rounded-xl h-10"
+                                        value={packageSearch}
+                                        onChange={(e) => setPackageSearch(e.target.value)}
+                                    />
                                 </div>
                                 {selectedPkgIds.length > 0 && (
                                     <Button
@@ -918,153 +925,104 @@ export function AssessmentDash({
                             </DialogContent>
                         </Dialog>
 
-                        <div className={cn("grid gap-4", viewMode === "card" ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" : "grid-cols-1")}>
-                            {packages.map(pkg => viewMode === "card" ? (
-                                <div key={pkg.id} className={cn("bg-white rounded-[40px] border border-primary/5 p-8 shadow-sm hover:shadow-xl hover:translate-y-[-4px] transition-all group relative", selectedPkgIds.includes(pkg.id) && "bg-primary/5 border-primary/20")}>
-                                    <div className="absolute top-6 left-6 z-10">
-                                        <Checkbox
-                                            checked={selectedPkgIds.includes(pkg.id)}
-                                            onCheckedChange={(checked) => {
-                                                if (checked) setSelectedPkgIds([...selectedPkgIds, pkg.id])
-                                                else setSelectedPkgIds(selectedPkgIds.filter(id => id !== pkg.id))
-                                            }}
-                                        />
-                                    </div>
-                                    <div className="space-y-6">
-                                        <div className="flex justify-between items-start pl-8">
-                                            <div className="p-3 bg-primary/5 rounded-2xl text-primary font-black uppercase text-xs tracking-widest">
-                                                {pkg.subject.code}
-                                            </div>
-                                            <Badge variant="outline" className="rounded-full">{pkg.schoolLevel?.name} {pkg.grade === "ALL" ? "Umum" : pkg.grade}</Badge>
-                                        </div>
-                                        <div>
-                                            <h3 className="text-xl font-bold group-hover:text-primary transition-colors">{pkg.title}</h3>
-                                            <p className="text-sm text-muted-foreground mt-2">{pkg.description || "Belum ada deskripsi."}</p>
-                                        </div>
-                                        <div className="flex items-center gap-4 py-4 border-y border-dashed border-primary/10">
-                                            <div className="flex flex-col items-center">
-                                                <span className="text-lg font-black">{pkg._count.questions}</span>
-                                                <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">Total Soal</span>
-                                            </div>
-                                            <div className="flex flex-col items-center border-x px-4 border-primary/10">
-                                                <span className="text-lg font-black text-primary">{pkg.passingGrade}</span>
-                                                <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">KKM</span>
-                                            </div>
-                                            <div className="flex flex-col items-center flex-1">
-                                                <div className="flex gap-2">
-                                                    <Badge variant="secondary" className="text-[9px] h-4">{pkg.pgCount || 0} PG</Badge>
-                                                    <Badge variant="secondary" className="text-[9px] h-4">{pkg.essayCount || 0} Ess</Badge>
-                                                </div>
-                                                <span className="text-[9px] font-bold uppercase tracking-tighter mt-1">Konfigurasi</span>
-                                            </div>
-                                        </div>
-                                        <div className="flex gap-2 w-full pt-4">
-                                            <Button variant="outline" className="flex-1 rounded-2xl font-bold gap-2 hover:bg-primary/5 text-xs h-10" onClick={() => setEditPkg(pkg)}>
-                                                <Pencil size={14} /> Edit Detail
-                                            </Button>
-                                            <Link href={`/dashboard/academic/assessment/packages/edit/${pkg.id}`} className="flex-1">
-                                                <Button className="w-full rounded-2xl font-bold gap-2 text-xs h-10 shadow-sm bg-primary text-white hover:bg-primary/90">
-                                                    <List size={14} /> Daftar Soal
-                                                </Button>
-                                            </Link>
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                className="rounded-2xl hover:bg-emerald-50 text-emerald-600 border-emerald-200 h-10 w-10 shrink-0"
-                                                onClick={() => handlePrintSoal(pkg)}
-                                                title="Cetak Soal"
-                                            >
-                                                <Printer size={16} />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="rounded-2xl text-destructive hover:bg-destructive/10 h-10 w-10 shrink-0 border border-transparent hover:border-destructive/20"
-                                                onClick={async () => {
-                                                    if (confirm(`Hapus Paket: ${pkg.title}?`)) {
-                                                        const res = await (deletePackage as any)(pkg.id)
-                                                        if (res.success) {
-                                                            toast.success("Paket dihapus")
-                                                            window.location.reload()
-                                                        } else toast.error(res.error)
-                                                    }
+                        <div className="bg-white rounded-[40px] border border-primary/5 shadow-sm overflow-hidden mt-6">
+                            <Table>
+                                <TableHeader className="bg-muted/30">
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableHead className="w-12 px-8">
+                                            <Checkbox
+                                                checked={selectedPkgIds.length === filteredPackages.length && filteredPackages.length > 0}
+                                                onCheckedChange={(checked) => {
+                                                    if (checked) setSelectedPkgIds(filteredPackages.map(p => p.id))
+                                                    else setSelectedPkgIds([])
                                                 }}
-                                            >
-                                                <Trash2 size={16} />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div key={pkg.id} className={cn("bg-white rounded-3xl border border-primary/5 p-4 flex flex-col md:flex-row items-center justify-between shadow-sm hover:shadow-md transition-all gap-4", selectedPkgIds.includes(pkg.id) && "bg-primary/5 border-primary/20")}>
-                                    <Checkbox
-                                        className="ml-2"
-                                        checked={selectedPkgIds.includes(pkg.id)}
-                                        onCheckedChange={(checked) => {
-                                            if (checked) setSelectedPkgIds([...selectedPkgIds, pkg.id])
-                                            else setSelectedPkgIds(selectedPkgIds.filter(id => id !== pkg.id))
-                                        }}
-                                    />
-                                    <div className="flex items-center gap-4 flex-1">
-                                        <div className="p-3 bg-primary/5 rounded-2xl text-primary font-black uppercase text-xs tracking-widest shrink-0 w-16 text-center">
-                                            {pkg.subject.code}
-                                        </div>
-                                        <div>
-                                            <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{pkg.title}</h3>
-                                            <div className="flex gap-2 items-center text-xs text-muted-foreground mt-1">
-                                                <Badge variant="outline" className="rounded-full h-5 text-[10px]">{pkg.schoolLevel?.name} {pkg.grade === "ALL" ? "Umum" : pkg.grade}</Badge>
-                                                <span>•</span>
-                                                <span>KKM: <b className="text-primary">{pkg.passingGrade}</b></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-4 shrink-0 px-6 border-x border-primary/5 hidden lg:flex">
-                                        <div className="flex flex-col items-center">
-                                            <span className="font-black text-lg">{pkg._count.questions}</span>
-                                            <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">Total Soal</span>
-                                        </div>
-                                        <div className="flex gap-1 ml-4">
-                                            <Badge variant="secondary" className="bg-slate-100 text-[10px]">{pkg.pgCount || 0} PG</Badge>
-                                            <Badge variant="secondary" className="bg-slate-100 text-[10px]">{pkg.essayCount || 0} Ess</Badge>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0">
-                                        <Button variant="outline" className="rounded-2xl font-bold gap-2 hover:bg-primary/5" onClick={() => setEditPkg(pkg)}>
-                                            <Pencil size={14} /> Detail
-                                        </Button>
-                                        <Link href={`/dashboard/academic/assessment/packages/edit/${pkg.id}`}>
-                                            <Button className="rounded-2xl font-bold gap-2 shadow-sm bg-primary text-white hover:bg-primary/90">
-                                                <List size={14} /> Soal
-                                            </Button>
-                                        </Link>
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            className="rounded-2xl hover:bg-emerald-50 text-emerald-600 border-emerald-200 h-10 w-10 shrink-0"
-                                            onClick={() => handlePrintSoal(pkg)}
-                                            title="Cetak Soal"
-                                        >
-                                            <Printer size={16} />
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="rounded-xl text-destructive hover:bg-destructive/10 shrink-0"
-                                            onClick={async () => {
-                                                if (confirm(`Hapus Paket: ${pkg.title}?`)) {
-                                                    const res = await (deletePackage as any)(pkg.id)
-                                                    if (res.success) toast.success("Paket dihapus")
-                                                    else toast.error(res.error)
-                                                }
-                                            }}
-                                        >
-                                            <Trash2 size={16} />
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))}
+                                            />
+                                        </TableHead>
+                                        <TableHead className="py-6">Info Paket & Mapel</TableHead>
+                                        <TableHead className="text-center">Tingkat & Jenjang</TableHead>
+                                        <TableHead className="text-center">Konfigurasi Soal</TableHead>
+                                        <TableHead className="text-center">KKM</TableHead>
+                                        <TableHead className="text-right px-8">Aksi</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {filteredPackages.map(pkg => (
+                                        <TableRow key={pkg.id} className={cn("group hover:bg-muted/5 transition-colors", selectedPkgIds.includes(pkg.id) && "bg-primary/5")}>
+                                            <TableCell className="px-8">
+                                                <Checkbox
+                                                    checked={selectedPkgIds.includes(pkg.id)}
+                                                    onCheckedChange={(checked) => {
+                                                        if (checked) setSelectedPkgIds([...selectedPkgIds, pkg.id])
+                                                        else setSelectedPkgIds(selectedPkgIds.filter(id => id !== pkg.id))
+                                                    }}
+                                                />
+                                            </TableCell>
+                                            <TableCell className="py-6 px-8">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="p-3 bg-primary/5 rounded-2xl text-primary font-black uppercase text-xs tracking-widest shrink-0 w-16 text-center">
+                                                        {pkg.subject.code}
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="font-bold text-base group-hover:text-primary transition-colors leading-tight">{pkg.title}</h3>
+                                                        <p className="text-xs text-muted-foreground mt-0.5">{pkg.subject.name} • {pkg.teacher?.name || "No Teacher"}</p>
+                                                    </div>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <Badge variant="outline" className="rounded-full bg-slate-50 text-slate-700 border-slate-200">{pkg.schoolLevel?.name || "N/A"}</Badge>
+                                                <div className="text-[10px] text-muted-foreground mt-1 font-bold uppercase">{pkg.grade === "ALL" ? "UMUM" : `KELAS ${pkg.grade}`}</div>
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <div className="flex justify-center gap-1 mb-1">
+                                                    <Badge variant="secondary" className="bg-indigo-50 text-indigo-700 border-none text-[10px]">{pkg.pgCount || 0} PG</Badge>
+                                                    <Badge variant="secondary" className="bg-amber-50 text-amber-700 border-none text-[10px]">{pkg.essayCount || 0} Ess</Badge>
+                                                </div>
+                                                <div className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">Total {pkg._count.questions} Soal</div>
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <span className="font-black text-primary text-lg tracking-tighter">{pkg.passingGrade}</span>
+                                            </TableCell>
+                                            <TableCell className="text-right px-8">
+                                                <div className="flex justify-end gap-2">
+                                                    <Button variant="ghost" size="icon" className="rounded-xl text-primary hover:bg-primary/10" onClick={() => setEditPkg(pkg)} title="Edit Detail">
+                                                        <Pencil size={16} />
+                                                    </Button>
+                                                    <Link href={`/dashboard/academic/assessment/packages/edit/${pkg.id}`}>
+                                                        <Button variant="ghost" size="icon" className="rounded-xl text-indigo-600 hover:bg-indigo-600/10" title="Daftar Soal">
+                                                            <List size={16} />
+                                                        </Button>
+                                                    </Link>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="rounded-xl text-emerald-600 hover:bg-emerald-600/10"
+                                                        onClick={() => handlePrintSoal(pkg)}
+                                                        title="Cetak Soal"
+                                                    >
+                                                        <Printer size={16} />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="rounded-xl text-destructive hover:bg-destructive/10"
+                                                        onClick={async () => {
+                                                            if (confirm(`Hapus Paket: ${pkg.title}?`)) {
+                                                                const res = await (deletePackage as any)(pkg.id)
+                                                                if (res.success) {
+                                                                    toast.success("Paket dihapus")
+                                                                    window.location.reload()
+                                                                } else toast.error(res.error)
+                                                            }
+                                                        }}
+                                                    >
+                                                        <Trash2 size={16} />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         </div>
                     </TabsContent>
 
@@ -1072,9 +1030,18 @@ export function AssessmentDash({
                     <TabsContent value="sessions" className="space-y-6 focus-visible:ring-0">
                         <div className="flex justify-between items-center bg-white/50 p-6 rounded-[32px] border border-primary/5">
                             <h2 className="font-bold text-lg px-4 border-l-4 border-primary">Daftar Jadwal Ujian</h2>
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-4">
+                                <div className="relative w-64">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+                                    <Input
+                                        placeholder="Cari sesi atau paket..."
+                                        className="pl-10 rounded-xl h-10"
+                                        value={sessionSearch}
+                                        onChange={(e) => setSessionSearch(e.target.value)}
+                                    />
+                                </div>
                                 {selectedSessIds.length > 0 && (
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 mr-2">
                                         <Button
                                             onClick={() => {
                                                 const sessResults = results.filter((r: any) => selectedSessIds.includes(r.sessionId));
@@ -1254,9 +1221,9 @@ export function AssessmentDash({
                                     <TableRow className="hover:bg-transparent">
                                         <TableHead className="w-12 px-8">
                                             <Checkbox
-                                                checked={selectedSessIds.length === sessions.length && sessions.length > 0}
+                                                checked={selectedSessIds.length === filteredSessionsList.length && filteredSessionsList.length > 0}
                                                 onCheckedChange={(checked) => {
-                                                    if (checked) setSelectedSessIds(sessions.map(s => s.id))
+                                                    if (checked) setSelectedSessIds(filteredSessionsList.map(s => s.id))
                                                     else setSelectedSessIds([])
                                                 }}
                                             />
@@ -1269,7 +1236,7 @@ export function AssessmentDash({
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {sessions.map(sess => (
+                                    {filteredSessionsList.map(sess => (
                                         <TableRow key={sess.id} className={cn("group hover:bg-muted/5 transition-colors", selectedSessIds.includes(sess.id) && "bg-primary/5 hover:bg-primary/5")}>
                                             <TableCell className="px-8">
                                                 <Checkbox
@@ -1314,16 +1281,20 @@ export function AssessmentDash({
                                             <TableCell className="text-center">
                                                 <Badge className={cn(
                                                     "rounded-lg px-3 py-1 font-bold text-[10px] uppercase border-none",
-                                                    sess.status === 'RUNNING' ? 'bg-emerald-500 text-white animate-pulse shadow-sm shadow-emerald-200' :
-                                                        sess.status === 'CLOSED' || sess.status === 'STOPPED' || sess.status === 'COMPLETED' ? 'bg-slate-700 text-slate-100 shadow-sm' :
-                                                            sess.status === 'CREATED' || sess.status === 'UPCOMING' ? 'bg-indigo-500 text-white shadow-sm shadow-indigo-100' :
-                                                                'bg-slate-200 text-slate-600'
+                                                    sess.status?.toUpperCase() === 'RUNNING' ? 'bg-red-500 text-white animate-pulse shadow-sm shadow-red-200' :
+                                                        ['CLOSED', 'COMPLETED'].includes(sess.status?.toUpperCase()) ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-100' :
+                                                            sess.status?.toUpperCase() === 'STOPPED' ? 'bg-orange-500 text-white shadow-sm' :
+                                                                sess.status?.toUpperCase() === 'CREATED' ? 'bg-indigo-600 text-white shadow-sm' :
+                                                                    sess.status?.toUpperCase() === 'UPCOMING' ? 'bg-blue-600 text-white shadow-sm' :
+                                                                        'bg-slate-200 text-slate-600'
                                                 )}>
                                                     {
-                                                        sess.status === 'RUNNING' ? 'Sedang Berjalan' :
-                                                            sess.status === 'STOPPED' || sess.status === 'CLOSED' || sess.status === 'COMPLETED' ? 'Selesai' :
-                                                                sess.status === 'CREATED' || sess.status === 'UPCOMING' ? 'Akan Datang' :
-                                                                    sess.status
+                                                        sess.status?.toUpperCase() === 'RUNNING' ? 'Sedang Berjalan' :
+                                                            ['CLOSED', 'COMPLETED'].includes(sess.status?.toUpperCase()) ? 'Selesai' :
+                                                                sess.status?.toUpperCase() === 'STOPPED' ? 'Dihentikan' :
+                                                                    sess.status?.toUpperCase() === 'CREATED' ? 'Siap' :
+                                                                        sess.status?.toUpperCase() === 'UPCOMING' ? 'Akan Datang' :
+                                                                            sess.status
                                                     }
                                                 </Badge>
                                             </TableCell>
@@ -1960,8 +1931,8 @@ export function AssessmentDash({
                             </div>
                         </div>
                     </TabsContent>
-                </Tabs>
-            </div>
+                </Tabs >
+            </div >
 
             <style jsx global>{`
                 @page {
@@ -2097,6 +2068,6 @@ export function AssessmentDash({
                     />
                 )}
             </div>
-        </div>
+        </div >
     )
 }

@@ -25,6 +25,8 @@ export function ExamInterface({ session, studentId, participationId }: { session
     const [answers, setAnswers] = useState<Record<string, { text: string, media?: string }>>({})
     const [timeLeft, setTimeLeft] = useState(session.duration * 60)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isFullscreen, setIsFullscreen] = useState(false)
+    const [exitCount, setExitCount] = useState(0)
 
     const questions = useMemo(() => {
         let qs = [...session.package.questions]
@@ -45,15 +47,49 @@ export function ExamInterface({ session, studentId, participationId }: { session
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'hidden') {
                 updateHeartbeat(participationId, true)
+                setExitCount(prev => prev + 1)
+                toast.error("Peringatan: Jangan keluar dari halaman ujian!", {
+                    description: "Tindakan ini tercatat di sistem pengawas."
+                })
+            }
+        }
+
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (!isSubmitting) {
+                e.preventDefault()
+                e.returnValue = ''
+            }
+        }
+
+        const handleFullscreenChange = () => {
+            const isFull = !!document.fullscreenElement
+            setIsFullscreen(isFull)
+            if (!isFull && !isSubmitting) {
+                updateHeartbeat(participationId, true)
+                setExitCount(prev => prev + 1)
             }
         }
 
         document.addEventListener('visibilitychange', handleVisibilityChange)
+        window.addEventListener('beforeunload', handleBeforeUnload)
+        document.addEventListener('fullscreenchange', handleFullscreenChange)
+
         return () => {
             clearInterval(interval)
             document.removeEventListener('visibilitychange', handleVisibilityChange)
+            window.removeEventListener('beforeunload', handleBeforeUnload)
+            document.removeEventListener('fullscreenchange', handleFullscreenChange)
         }
-    }, [participationId])
+    }, [participationId, isSubmitting])
+
+    const enterFullscreen = () => {
+        const elem = document.documentElement
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen().catch(() => {
+                toast.error("Gagal masuk mode aman. Gunakan browser modern.")
+            })
+        }
+    }
 
     // Timer logic
     useEffect(() => {
@@ -103,7 +139,28 @@ export function ExamInterface({ session, studentId, participationId }: { session
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 flex flex-col">
+        <div className="min-h-screen bg-slate-50 flex flex-col relative">
+            {/* Security Overlay */}
+            {!isFullscreen && !isSubmitting && (
+                <div className="fixed inset-0 z-[99999] bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
+                    <div className="bg-white/10 p-6 rounded-[40px] mb-8">
+                        <AlertCircle size={80} className="text-amber-400 animate-bounce" />
+                    </div>
+                    <h2 className="text-3xl font-black text-white mb-4">Mode Ujian Terkunci</h2>
+                    <p className="text-slate-300 max-w-md mb-10 leading-relaxed font-medium">
+                        Untuk menjaga integritas, ujian harus dilakukan dalam mode layar penuh. Klik tombol di bawah untuk masuk kembali.
+                    </p>
+                    <Button
+                        onClick={enterFullscreen}
+                        className="rounded-2xl h-16 px-12 bg-primary hover:bg-primary/90 text-white font-black text-xl shadow-2xl shadow-primary/40 hover:scale-105 active:scale-95 transition-all"
+                    >
+                        Masuk Mode Ujian Aman
+                    </Button>
+                    <p className="mt-8 text-slate-500 text-xs font-bold uppercase tracking-widest">
+                        Keluar dari halaman ini akan dicatat sebagai pelanggaran
+                    </p>
+                </div>
+            )}
             {/* Header */}
             <header className="sticky top-0 z-50 bg-white border-b border-slate-200 px-6 h-20 flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-4">

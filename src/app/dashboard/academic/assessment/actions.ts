@@ -511,6 +511,7 @@ export async function getMonitoringData(sessionId: string) {
                     tabFocusCount: true,
                     resetCount: true,
                     isBlocked: true,
+                    selfieUrl: true,
                     answers: {
                         select: {
                             questionId: true,
