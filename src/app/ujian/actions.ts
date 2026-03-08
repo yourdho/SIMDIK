@@ -331,13 +331,16 @@ export async function updateTabFocus(sessionId: string) {
     })
     if (!participation) return { error: 'Partisipasi tidak ditemukan' }
 
+    const newCount = (participation.tabFocusCount || 0) + 1
+
     await prisma.exam_participation.update({
         where: { id: participation.id },
         data: {
-            tabFocusCount: { increment: 1 },
+            tabFocusCount: newCount,
+            isBlocked: newCount > 3,
             lastActive: new Date()
         }
     })
 
-    return { success: true }
+    return { success: true, blocked: newCount > 3 }
 }

@@ -120,7 +120,10 @@ export default function ExamClient({ sessionId, data, studentName }: {
                     description: 'Aksi ini tercatat di sistem monitoring.',
                     duration: 5000,
                 })
-                await updateTabFocus(sessionId)
+                const res = await updateTabFocus(sessionId)
+                if (res?.blocked) {
+                    router.refresh()
+                }
             } else {
                 // Student came back
                 setIsFocused(true)
