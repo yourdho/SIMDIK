@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import Groq from "groq-sdk"
+import fs from "fs"
+import path from "path"
 
 // --- Question Package (Bank Soal) Actions ---
 
@@ -87,17 +89,39 @@ export async function deletePackage(id: string) {
         const sessionIds = sessions.map((s: any) => s.id)
 
         if (sessionIds.length > 0) {
+            // Collect and delete media files before removing records
             const participations = await p.exam_participation.findMany({
                 where: { sessionId: { in: sessionIds } },
-                select: { id: true }
+                select: { id: true, selfieUrl: true }
             })
             const partIds = participations.map((p: any) => p.id)
 
             if (partIds.length > 0) {
+                const answers = await p.student_answer.findMany({
+                    where: { participationId: { in: partIds } },
+                    select: { mediaUrl: true }
+                })
+
+                // Delete answer media
+                answers.forEach((ans: any) => {
+                    if (ans.mediaUrl) {
+                        const filePath = path.join(process.cwd(), 'public', ans.mediaUrl)
+                        if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+                    }
+                })
+
                 await p.student_answer.deleteMany({
                     where: { participationId: { in: partIds } }
                 })
             }
+
+            // Delete selfie media
+            participations.forEach((part: any) => {
+                if (part.selfieUrl) {
+                    const filePath = path.join(process.cwd(), 'public', part.selfieUrl)
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+                }
+            })
 
             await p.exam_participation.deleteMany({
                 where: { sessionId: { in: sessionIds } }
@@ -108,9 +132,21 @@ export async function deletePackage(id: string) {
             })
         }
 
-        const questions = await p.question.findMany({ where: { packageId: id }, select: { id: true } })
+        const questions = await p.question.findMany({
+            where: { packageId: id },
+            select: { id: true, mediaUrl: true }
+        })
         const questionIds = questions.map((q: any) => q.id)
+
         if (questionIds.length > 0) {
+            // Delete question media
+            questions.forEach((q: any) => {
+                if (q.mediaUrl) {
+                    const filePath = path.join(process.cwd(), 'public', q.mediaUrl)
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+                }
+            })
+
             await p.student_answer.deleteMany({
                 where: { questionId: { in: questionIds } }
             })
@@ -347,15 +383,36 @@ export async function deleteSession(id: string) {
         // Manually delete related data to ensure clean cascading
         const participations = await p.exam_participation.findMany({
             where: { sessionId: id },
-            select: { id: true }
+            select: { id: true, selfieUrl: true }
         })
         const partIds = participations.map((p: any) => p.id)
 
         if (partIds.length > 0) {
+            const answers = await p.student_answer.findMany({
+                where: { participationId: { in: partIds } },
+                select: { mediaUrl: true }
+            })
+
+            // Delete answer media
+            answers.forEach((ans: any) => {
+                if (ans.mediaUrl) {
+                    const filePath = path.join(process.cwd(), 'public', ans.mediaUrl)
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+                }
+            })
+
             await p.student_answer.deleteMany({
                 where: { participationId: { in: partIds } }
             })
         }
+
+        // Delete selfie media
+        participations.forEach((part: any) => {
+            if (part.selfieUrl) {
+                const filePath = path.join(process.cwd(), 'public', part.selfieUrl)
+                if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+            }
+        })
 
         await p.exam_participation.deleteMany({
             where: { sessionId: id }
@@ -391,30 +448,52 @@ export async function bulkDeleteSessions(ids: string[]) {
             }
         }
 
-        // 1. Student Answers
+        // 1. Collect and delete media files
         const participations = await p.exam_participation.findMany({
             where: { sessionId: { in: ids } },
-            select: { id: true }
+            select: { id: true, selfieUrl: true }
         })
         const partIds = participations.map((p: any) => p.id)
 
         if (partIds.length > 0) {
+            const answers = await p.student_answer.findMany({
+                where: { participationId: { in: partIds } },
+                select: { mediaUrl: true }
+            })
+
+            // Delete answer media
+            answers.forEach((ans: any) => {
+                if (ans.mediaUrl) {
+                    const filePath = path.join(process.cwd(), 'public', ans.mediaUrl)
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+                }
+            })
+
+            // Delete selfie media
+            participations.forEach((part: any) => {
+                if (part.selfieUrl) {
+                    const filePath = path.join(process.cwd(), 'public', part.selfieUrl)
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+                }
+            })
+
+            // 2. Student Answers
             await p.student_answer.deleteMany({
                 where: { participationId: { in: partIds } }
             })
         }
 
-        // 2. Participations
+        // 3. Participations
         await p.exam_participation.deleteMany({
             where: { sessionId: { in: ids } }
         })
 
-        // 3. Session Rombels
+        // 4. Session Rombels
         await p.exam_session_rombel.deleteMany({
             where: { sessionId: { in: ids } }
         })
 
-        // 4. Sessions
+        // 5. Sessions
         await p.exam_session.deleteMany({
             where: { id: { in: ids } }
         })
@@ -545,6 +624,18 @@ export async function resetStudentExam(participationId: string) {
                 resetCount: { increment: 1 },
                 score: null,
                 finishedAt: null
+            }
+        })
+
+        const answers = await prisma.student_answer.findMany({
+            where: { participationId },
+            select: { mediaUrl: true }
+        })
+
+        answers.forEach((ans: any) => {
+            if (ans.mediaUrl) {
+                const filePath = path.join(process.cwd(), 'public', ans.mediaUrl)
+                if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
             }
         })
 
@@ -713,9 +804,35 @@ export async function forceFinishExam(participationId: string) {
 export async function deleteQuestion(id: string, packageId: string) {
     try {
         const p = prisma as any
+
+        // 1. Delete Student Answer Media
+        const answers = await p.student_answer.findMany({
+            where: { questionId: id },
+            select: { mediaUrl: true }
+        })
+
+        answers.forEach((ans: any) => {
+            if (ans.mediaUrl) {
+                const filePath = path.join(process.cwd(), 'public', ans.mediaUrl)
+                if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+            }
+        })
+
         await p.student_answer.deleteMany({
             where: { questionId: id }
         })
+
+        // 2. Delete Question Media
+        const question = await p.question.findUnique({
+            where: { id },
+            select: { mediaUrl: true }
+        })
+
+        if (question?.mediaUrl) {
+            const filePath = path.join(process.cwd(), 'public', question.mediaUrl)
+            if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+        }
+
         await p.question.delete({ where: { id } })
         revalidatePath(`/dashboard/academic/assessment/packages/edit/${packageId}`)
         return { success: true }
@@ -782,7 +899,7 @@ export async function submitExam(participationId: string, answers: any[]) {
 
 export async function updateHeartbeat(participationId: string, isFocusLost: boolean = false) {
     try {
-        const participation = await prisma.exam_participation.update({
+        let participation = await prisma.exam_participation.update({
             where: { id: participationId },
             include: { student: true },
             data: {
@@ -791,13 +908,26 @@ export async function updateHeartbeat(participationId: string, isFocusLost: bool
             }
         })
 
+        // Auto block if focus lost > 3
+        if (participation.tabFocusCount > 3 && !participation.isBlocked) {
+            participation = await prisma.exam_participation.update({
+                where: { id: participationId },
+                data: { isBlocked: true },
+                include: { student: true }
+            })
+        }
+
         // Update user activity for login lock
         await (prisma as any).user.update({
             where: { id: participation.student.userId },
             data: { lastActive: new Date() }
         })
 
-        return { success: true }
+        return {
+            success: true,
+            isBlocked: participation.isBlocked,
+            tabFocusCount: participation.tabFocusCount
+        }
     } catch (e: any) {
         return { success: false, error: e.message }
     }
@@ -1300,23 +1430,91 @@ export async function gradeBulkWithGroq(items: { questionId: string, questionTex
 export async function deleteParticipation(id: string) {
     try {
         const p = prisma as any;
+
+        // 1. Collect and delete media files
+        const participation = await p.exam_participation.findUnique({
+            where: { id },
+            select: { selfieUrl: true }
+        });
+
+        if (participation) {
+            // Delete student answer media
+            const answers = await p.student_answer.findMany({
+                where: { participationId: id },
+                select: { mediaUrl: true }
+            });
+
+            answers.forEach((ans: any) => {
+                if (ans.mediaUrl) {
+                    const filePath = path.join(process.cwd(), 'public', ans.mediaUrl);
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+                }
+            });
+
+            // Delete selfie
+            if (participation.selfieUrl) {
+                const selfiePath = path.join(process.cwd(), 'public', participation.selfieUrl);
+                if (fs.existsSync(selfiePath)) fs.unlinkSync(selfiePath);
+            }
+        }
+
         await p.student_answer.deleteMany({ where: { participationId: id } });
         await p.exam_participation.delete({ where: { id } });
+
         revalidatePath("/dashboard/academic/assessment");
         return { success: true };
     } catch (e: any) {
+        console.error("Delete Participation Error:", e);
         return { success: false, error: e.message };
     }
 }
 
 export async function bulkDeleteParticipations(ids: string[]) {
     try {
-        for (const id of ids) {
-            await deleteParticipation(id);
+        const p = prisma as any;
+
+        // 1. Collect and delete media files for all participations
+        const participations = await p.exam_participation.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, selfieUrl: true }
+        });
+
+        if (participations.length > 0) {
+            const answers = await p.student_answer.findMany({
+                where: { participationId: { in: ids } },
+                select: { mediaUrl: true }
+            });
+
+            // Delete answer media
+            answers.forEach((ans: any) => {
+                if (ans.mediaUrl) {
+                    const filePath = path.join(process.cwd(), 'public', ans.mediaUrl);
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+                }
+            });
+
+            // Delete selfies
+            participations.forEach((part: any) => {
+                if (part.selfieUrl) {
+                    const selfiePath = path.join(process.cwd(), 'public', part.selfieUrl);
+                    if (fs.existsSync(selfiePath)) fs.unlinkSync(selfiePath);
+                }
+            });
+
+            // 2. Delete database records
+            await p.student_answer.deleteMany({
+                where: { participationId: { in: ids } }
+            });
         }
+
+        await p.exam_participation.deleteMany({
+            where: { id: { in: ids } }
+        });
+
         revalidatePath("/dashboard/academic/assessment");
         return { success: true };
     } catch (error: any) {
+        console.error("Bulk Delete Participations Error:", error);
         return { success: false, error: error.message };
     }
 }

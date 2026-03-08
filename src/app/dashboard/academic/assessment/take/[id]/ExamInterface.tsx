@@ -9,6 +9,7 @@ import {
     Send,
     Timer,
     AlertCircle,
+    ShieldAlert,
     Image as ImageIcon,
     Video,
     Camera
@@ -27,6 +28,7 @@ export function ExamInterface({ session, studentId, participationId }: { session
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
     const [exitCount, setExitCount] = useState(0)
+    const [isBlocked, setIsBlocked] = useState(false)
 
     const questions = useMemo(() => {
         let qs = [...session.package.questions]
@@ -40,14 +42,19 @@ export function ExamInterface({ session, studentId, participationId }: { session
 
     // Heartbeat & Tab Focus Tracking
     useEffect(() => {
-        const interval = setInterval(() => {
-            updateHeartbeat(participationId)
-        }, 30000)
+        const checkStatus = async (isFocusLost: boolean = false) => {
+            const res = await updateHeartbeat(participationId, isFocusLost)
+            if (res.success) {
+                if (res.isBlocked) setIsBlocked(true)
+                if (res.tabFocusCount !== undefined) setExitCount(res.tabFocusCount)
+            }
+        }
+
+        const interval = setInterval(() => checkStatus(), 30000)
 
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'hidden') {
-                updateHeartbeat(participationId, true)
-                setExitCount(prev => prev + 1)
+                checkStatus(true)
                 toast.error("Peringatan: Jangan keluar dari halaman ujian!", {
                     description: "Tindakan ini tercatat di sistem pengawas."
                 })
@@ -65,8 +72,7 @@ export function ExamInterface({ session, studentId, participationId }: { session
             const isFull = !!document.fullscreenElement
             setIsFullscreen(isFull)
             if (!isFull && !isSubmitting) {
-                updateHeartbeat(participationId, true)
-                setExitCount(prev => prev + 1)
+                checkStatus(true)
             }
         }
 
@@ -140,8 +146,25 @@ export function ExamInterface({ session, studentId, participationId }: { session
 
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col relative">
+            {/* Blocked Overlay */}
+            {isBlocked && (
+                <div className="fixed inset-0 z-[100000] bg-red-600 flex flex-col items-center justify-center p-8 text-center text-white">
+                    <div className="bg-white/20 p-8 rounded-[40px] mb-8 animate-pulse">
+                        <ShieldAlert size={100} />
+                    </div>
+                    <h2 className="text-4xl font-black mb-4 uppercase tracking-tighter">UJIAN ANDA TERKUNCI!</h2>
+                    <p className="text-red-100 max-w-lg mb-10 text-xl font-medium leading-relaxed">
+                        Sistem mendeteksi Anda keluar dari halaman ujian lebih dari 3 kali. Hubungi pengawas untuk membuka blokir agar dapat melanjutkan.
+                    </p>
+                    <div className="bg-black/20 p-6 rounded-3xl backdrop-blur-sm border border-white/10">
+                        <p className="text-sm font-bold opacity-70 mb-1">DATA PELANGGARAN</p>
+                        <p className="text-2xl font-black">Laporan Anomali: {exitCount} Kali Keluar</p>
+                    </div>
+                </div>
+            )}
+
             {/* Security Overlay */}
-            {!isFullscreen && !isSubmitting && (
+            {!isFullscreen && !isSubmitting && !isBlocked && (
                 <div className="fixed inset-0 z-[99999] bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
                     <div className="bg-white/10 p-6 rounded-[40px] mb-8">
                         <AlertCircle size={80} className="text-amber-400 animate-bounce" />

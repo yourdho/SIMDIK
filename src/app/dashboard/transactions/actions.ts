@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { TransactionSchema } from "@/lib/schemas"
+import fs from "fs"
+import path from "path"
 
 export async function getTransactions({
     page = 1,
@@ -178,12 +180,23 @@ export async function updateTransaction(id: string, data: z.infer<typeof Transac
 
 export async function deleteTransaction(id: string) {
     try {
+        const transaction = await prisma.transaction.findUnique({
+            where: { id },
+            select: { proofImage: true }
+        })
+
+        if (transaction?.proofImage) {
+            const filePath = path.join(process.cwd(), 'public', transaction.proofImage)
+            if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+        }
+
         await prisma.transaction.delete({
             where: { id }
         })
         revalidatePath("/dashboard/transactions")
         return { success: true }
     } catch (e) {
+        console.error("Delete Transaction Error:", e)
         return { error: "Gagal menghapus transaksi" }
     }
 }

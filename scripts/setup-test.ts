@@ -13,17 +13,17 @@ async function main() {
 
     let sl = await p.schoollevel.findFirst()
     if (!sl) {
-        sl = await p.schoollevel.create({ data: { name: 'SMK', code: 'SMK' } })
+        sl = await p.schoollevel.create({ data: { name: 'SMK', description: 'SMK' } })
     }
 
     let ay = await p.academicyear.findFirst()
     if (!ay) {
-        ay = await p.academicyear.create({ data: { name: '2023/2024', status: 'ACTIVE' } })
+        ay = await p.academicyear.create({ data: { name: '2023/2024', isActive: true } })
     }
 
     let sem = await p.semester.findFirst()
     if (!sem) {
-        sem = await p.semester.create({ data: { name: 'Ganjil', status: 'ACTIVE', academicYearId: ay.id } })
+        sem = await p.semester.create({ data: { name: 'Ganjil', isActive: true, academicYearId: ay.id } })
     }
 
     let roleGuru = await p.role.findFirst({ where: { name: 'GURU' } })
