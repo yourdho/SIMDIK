@@ -191,23 +191,51 @@ export function RombelForm({
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="classId"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Pilih Kelas</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Pilih kelas" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {classes.map(c => (
+                                                <SelectItem key={c.id} value={c.id}>
+                                                    {c.name} ({c.schoolLevel.name})
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        {isSMK && (
                             <FormField
                                 control={form.control}
-                                name="classId"
+                                name="majorId"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Pilih Kelas</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                                        <FormLabel>Pilih Jurusan</FormLabel>
+                                        <Select
+                                            onValueChange={field.onChange}
+                                            value={field.value || undefined}
+                                        >
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Pilih kelas" />
+                                                    <SelectValue placeholder="Pilih jurusan" />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {classes.map(c => (
-                                                    <SelectItem key={c.id} value={c.id}>
-                                                        {c.name} ({c.schoolLevel.name})
+                                                {majors?.map(m => (
+                                                    <SelectItem key={m.id} value={m.id}>
+                                                        {m.name} ({m.code})
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -216,62 +244,32 @@ export function RombelForm({
                                     </FormItem>
                                 )}
                             />
+                        )}
 
-                            {isSMK && (
-                                <FormField
-                                    control={form.control}
-                                    name="majorId"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Pilih Jurusan</FormLabel>
-                                            <Select
-                                                onValueChange={field.onChange}
-                                                value={field.value || undefined}
-                                            >
-                                                <FormControl>
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Pilih jurusan" />
-                                                    </SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent>
-                                                    {majors?.map(m => (
-                                                        <SelectItem key={m.id} value={m.id}>
-                                                            {m.name} ({m.code})
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
+                        <FormField
+                            control={form.control}
+                            name="semesterId"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Pilih Semester</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Pilih semester" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {semesters.map(s => (
+                                                <SelectItem key={s.id} value={s.id}>
+                                                    {s.name} - {s.academicYear.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
                             )}
-
-                            <FormField
-                                control={form.control}
-                                name="semesterId"
-                                render={({ field }) => (
-                                    <FormItem className="col-span-1 md:col-span-2">
-                                        <FormLabel>Pilih Semester</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Pilih semester" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {semesters.map(s => (
-                                                    <SelectItem key={s.id} value={s.id}>
-                                                        {s.name} - {s.academicYear.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
+                        />
 
                         <FormField
                             control={form.control}

@@ -13,6 +13,17 @@ import {
     SubjectSchema
 } from "@/lib/schemas"
 
+const normalizeGradeName = (name: string) => {
+    if (!name) return name;
+    return name
+        .replace(/007/g, "VII")
+        .replace(/008/g, "VIII")
+        .replace(/009/g, "IX")
+        .replace(/010/g, "X")
+        .replace(/011/g, "XI")
+        .replace(/012/g, "XII");
+}
+
 // --- Subject Actions ---
 export async function getSubjects() {
     return await prisma.subject.findMany({
@@ -104,9 +115,10 @@ export async function createClass(data: z.infer<typeof ClassSchema>) {
     try {
         const newId = randomUUID()
         const now = new Date()
+        const normalizedName = normalizeGradeName(data.name)
         await prisma.$executeRaw`
             INSERT INTO class (id, name, schoolLevelId, majorId, createdAt, updatedAt)
-            VALUES (${newId}, ${data.name}, ${data.schoolLevelId}, ${data.majorId || null}, ${now}, ${now})
+            VALUES (${newId}, ${normalizedName}, ${data.schoolLevelId}, ${data.majorId || null}, ${now}, ${now})
         `
         revalidatePath("/dashboard/settings")
         return { success: true }
@@ -187,7 +199,11 @@ export async function getRombels() {
 }
 
 export async function createRombel(data: z.infer<typeof RombelSchema>) {
-    await prisma.rombel.create({ data })
+    const normalizedData = {
+        ...data,
+        name: normalizeGradeName(data.name)
+    }
+    await prisma.rombel.create({ data: normalizedData })
     revalidatePath("/dashboard/master")
     return { success: true }
 }
@@ -228,9 +244,10 @@ export async function deleteSchoolLevel(id: string) {
 export async function updateClass(id: string, data: z.infer<typeof ClassSchema>) {
     try {
         const now = new Date()
+        const normalizedName = normalizeGradeName(data.name)
         await prisma.$executeRaw`
             UPDATE class 
-            SET name=${data.name}, schoolLevelId=${data.schoolLevelId}, majorId=${data.majorId || null}, updatedAt=${now}
+            SET name=${normalizedName}, schoolLevelId=${data.schoolLevelId}, majorId=${data.majorId || null}, updatedAt=${now}
             WHERE id=${id}
         `
         revalidatePath("/dashboard/master")
@@ -311,7 +328,11 @@ export async function deleteSemester(id: string) {
 
 // Rombel
 export async function updateRombel(id: string, data: z.infer<typeof RombelSchema>) {
-    await prisma.rombel.update({ where: { id }, data })
+    const normalizedData = {
+        ...data,
+        name: normalizeGradeName(data.name)
+    }
+    await prisma.rombel.update({ where: { id }, data: normalizedData })
     revalidatePath("/dashboard/master")
     revalidatePath("/dashboard/settings")
     return { success: true }
@@ -325,5 +346,18 @@ export async function deleteRombel(id: string) {
         return { success: true }
     } catch (e) {
         return { error: "Gagal menghapus rombel. Pastikan tidak ada siswa atau tagihan terkait." }
+    }
+}
+
+export async function bulkDeleteRombels(ids: string[]) {
+    try {
+        await prisma.rombel.deleteMany({
+            where: { id: { in: ids } }
+        })
+        revalidatePath("/dashboard/master")
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (error) {
+        return { success: false, error: "Gagal menghapus beberapa rombel. Pastikan tidak ada data terkait (siswa/tagihan)." }
     }
 }

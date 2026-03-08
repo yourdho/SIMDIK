@@ -8,9 +8,10 @@ export default async function GradingPage(props: { params: Promise<{ id: string 
     if (!data) return redirect("/dashboard/academic/assessment");
 
     return (
-        <GradingClient 
-            initialParticipation={data.current} 
-            siblings={data.siblings} 
+        <GradingClient
+            key={params.id}
+            initialParticipation={data.current}
+            siblings={data.siblings}
         />
     );
 }

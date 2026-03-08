@@ -128,13 +128,28 @@ export async function deletePackage(id: string) {
     }
 }
 
+export async function bulkDeletePackages(ids: string[]) {
+    try {
+        for (const id of ids) {
+            const res = await deletePackage(id)
+            if (!res.success) throw new Error(res.error)
+        }
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: error.message }
+    }
+}
+
 export async function getPackageWithQuestions(id: string) {
     return await prisma.exam_package.findUnique({
         where: { id },
         include: {
             questions: { orderBy: { order: 'asc' } },
             subject: true,
-            schoolLevel: true
+            schoolLevel: true,
+            academicyear: true,
+            semester: true
         }
     })
 }
@@ -355,6 +370,59 @@ export async function deleteSession(id: string) {
         return { success: true }
     } catch (e: any) {
         console.error("Delete Session Error:", e)
+        return { success: false, error: e.message }
+    }
+}
+
+export async function bulkDeleteSessions(ids: string[]) {
+    try {
+        const p = prisma as any
+
+        // Check if any session is running
+        const running = await p.exam_session.findMany({
+            where: { id: { in: ids }, status: 'RUNNING' },
+            select: { name: true }
+        })
+
+        if (running.length > 0) {
+            return {
+                success: false,
+                error: `Gagal menghapus. Sesi "${running[0].name}" (dan mungkin lainnya) sedang berjalan.`
+            }
+        }
+
+        // 1. Student Answers
+        const participations = await p.exam_participation.findMany({
+            where: { sessionId: { in: ids } },
+            select: { id: true }
+        })
+        const partIds = participations.map((p: any) => p.id)
+
+        if (partIds.length > 0) {
+            await p.student_answer.deleteMany({
+                where: { participationId: { in: partIds } }
+            })
+        }
+
+        // 2. Participations
+        await p.exam_participation.deleteMany({
+            where: { sessionId: { in: ids } }
+        })
+
+        // 3. Session Rombels
+        await p.exam_session_rombel.deleteMany({
+            where: { sessionId: { in: ids } }
+        })
+
+        // 4. Sessions
+        await p.exam_session.deleteMany({
+            where: { id: { in: ids } }
+        })
+
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (e: any) {
+        console.error("Bulk Delete Sessions Error:", e)
         return { success: false, error: e.message }
     }
 }
@@ -1224,6 +1292,30 @@ export async function gradeBulkWithGroq(items: { questionId: string, questionTex
 
     } catch (error: any) {
         console.error("Groq Bulk Grading Error:", error);
+        return { success: false, error: error.message };
+    }
+}
+
+export async function deleteParticipation(id: string) {
+    try {
+        const p = prisma as any;
+        await p.student_answer.deleteMany({ where: { participationId: id } });
+        await p.exam_participation.delete({ where: { id } });
+        revalidatePath("/dashboard/academic/assessment");
+        return { success: true };
+    } catch (e: any) {
+        return { success: false, error: e.message };
+    }
+}
+
+export async function bulkDeleteParticipations(ids: string[]) {
+    try {
+        for (const id of ids) {
+            await deleteParticipation(id);
+        }
+        revalidatePath("/dashboard/academic/assessment");
+        return { success: true };
+    } catch (error: any) {
         return { success: false, error: error.message };
     }
 }

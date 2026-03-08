@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { RombelForm } from "./RombelForm"
+import { RombelList } from "./RombelList"
 import { RombelActions } from "./RombelActions"
 import { ClassForm } from "./ClassForm"
 import { SchoolLevelForm } from "./SchoolLevelForm"
@@ -109,50 +110,13 @@ export default async function MasterDataPage() {
                             </Card>
                         </div>
                         <div className="lg:col-span-2">
-                            <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-                                <CardHeader className="bg-muted/30 border-b border-primary/5">
-                                    <CardTitle className="text-lg">Daftar Rombel Aktif</CardTitle>
-                                </CardHeader>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow className="hover:bg-transparent border-none">
-                                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-left">Nama Rombel</TableHead>
-                                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-left">Wali Kelas</TableHead>
-                                            <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-left">Semester</TableHead>
-                                            <TableHead className="py-4 px-6"></TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {rombels.map((r) => (
-                                            <TableRow key={r.id} className="group hover:bg-muted/20 border-primary/5">
-                                                <TableCell className="py-4 px-6 font-bold text-foreground">{r.name}</TableCell>
-                                                <TableCell className="py-4 px-6 text-sm">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-[10px]">
-                                                            {r.homeroomTeacher?.name?.split(' ').map((n: string) => n[0]).join('') || '-'}
-                                                        </div>
-                                                        {r.homeroomTeacher?.name || <span className="text-muted-foreground italic text-xs">Belum diatur</span>}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="py-4 px-6">
-                                                    <Badge variant="secondary" className="rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px] border-none px-3">
-                                                        {r.semester.name}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell className="py-4 px-6 text-right">
-                                                    <RombelActions
-                                                        rombel={r}
-                                                        classes={classes}
-                                                        semesters={semesters}
-                                                        teachers={teachers}
-                                                        majors={majors}
-                                                    />
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </Card>
+                            <RombelList
+                                rombels={rombels}
+                                classes={classes}
+                                semesters={semesters}
+                                teachers={teachers}
+                                majors={majors}
+                            />
                         </div>
                     </div>
                 </TabsContent>
