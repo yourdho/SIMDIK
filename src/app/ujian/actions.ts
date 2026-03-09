@@ -271,12 +271,12 @@ export async function submitExam(sessionId: string) {
     const pgQuestions = allQuestions.filter(q => q.type === 'PG')
 
     // Hitung skor PG otomatis
-    let totalScore = 0
-    let totalWeight = 0
+    let pgEarned = 0
+    let pgMax = 0
 
     // Calculate total weight from ALL PG questions in package
     for (const q of pgQuestions) {
-        totalWeight += q.weight || 1 // Fallback to 1 if weight is undefined
+        pgMax += q.weight || 1
     }
 
     // Mark each answer as correct/incorrect and sum up matching weights
@@ -284,7 +284,6 @@ export async function submitExam(sessionId: string) {
         const studentAns = participation.answers.find(a => a.questionId === q.id)
 
         if (studentAns) {
-            // Safe checking: ensure neither is undefined, fallback to trimmed uppercase
             let correctText = (q.correctAnswer || '').trim().toUpperCase()
             const parsedIdx = parseInt(correctText, 10)
             if (!isNaN(parsedIdx)) {
@@ -295,7 +294,7 @@ export async function submitExam(sessionId: string) {
             const isCorrect = correctText === answerText
 
             if (isCorrect) {
-                totalScore += q.weight || 1
+                pgEarned += q.weight || 1
             }
 
             await prisma.student_answer.update({
@@ -308,7 +307,28 @@ export async function submitExam(sessionId: string) {
         }
     }
 
-    const finalScore = totalWeight > 0 ? (totalScore / totalWeight) * 100 : 0
+    // Calculate initial Essay earned points (usually 0 at submission unless AI graded)
+    const essayQuestions = allQuestions.filter(q => q.type !== 'PG')
+    let essayEarned = 0
+    let essayMax = 0
+    for (const q of essayQuestions) {
+        essayMax += q.weight || 1
+        const studentAns = participation.answers.find(a => a.questionId === q.id)
+        if (studentAns) {
+            essayEarned += studentAns.score || 0
+        }
+    }
+
+    const rawPg = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0
+    const rawEssay = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0
+
+    // Use weights from the package
+    const pkg = participation.session.package
+    const pgWeightVal = pkg.pgWeight ?? 100
+    const essayWeightVal = pkg.essayWeight ?? 0
+
+    // Strict additive formula as requested: (PG_Raw * Weight/100) + (Essay_Raw * Weight/100)
+    const finalScore = (rawPg * (pgWeightVal / 100)) + (rawEssay * (essayWeightVal / 100));
 
     await prisma.exam_participation.update({
         where: { id: participation.id },

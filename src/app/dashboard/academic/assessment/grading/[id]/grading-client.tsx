@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import {
     BookCheck,
@@ -50,10 +51,9 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
 
     // Sync sidebar state with URL dynamically
     useEffect(() => {
-        closeMainSidebar()
         const open = searchParams.get('sidebar') === 'open'
         setIsSidebarOpen(open)
-    }, [searchParams, closeMainSidebar])
+    }, [searchParams])
 
     useEffect(() => {
         const scores: any = {}
@@ -63,8 +63,8 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
             if (q.type !== 'PG') {
                 scores[q.id] = ans?.score || 0
             }
-            if (ans?.feedback) {
-                setAiFeedbacks(prev => ({ ...prev, [q.id]: ans.feedback }))
+            if (ans?.aiFeedback) {
+                setAiFeedbacks(prev => ({ ...prev, [q.id]: ans.aiFeedback }))
             }
         })
         setGradingScores(scores)
@@ -242,14 +242,26 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                                 <ChevronLeft size={14} /> Kembali
                             </Button>
                         </Link>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-slate-400"
-                            onClick={() => toggleSidebar(false)}
-                        >
-                            <PanelLeftClose size={18} />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-slate-400 hover:text-indigo-600"
+                                onClick={() => openMainSidebar()}
+                                title="Buka Sidebar Utama"
+                            >
+                                <Menu size={18} />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-slate-400"
+                                onClick={() => toggleSidebar(false)}
+                                title="Tutup Daftar Siswa"
+                            >
+                                <PanelLeftClose size={18} />
+                            </Button>
+                        </div>
                     </div>
                     <div className="space-y-0.5">
                         <h2 className="text-lg font-black text-slate-800 leading-none">Daftar Siswa</h2>
@@ -584,14 +596,18 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                                                             )}
                                                         </div>
 
-                                                        {!isPG && aiFeedbacks[q.id] && (
+                                                        {!isPG && (
                                                             <div className="p-3 bg-white border-l-4 border-l-purple-400 rounded-r-xl shadow-sm border border-slate-100 text-[11px] font-medium text-slate-700 animate-in fade-in slide-in-from-top-1">
-                                                                <div className="flex items-center gap-1.5 font-black uppercase text-purple-600 mb-1.5 px-1">
-                                                                    <MessageSquareText size={14} /> saran koreksi AI
+                                                                <div className="flex items-center gap-1.5 font-black uppercase text-purple-600 mb-2 px-1">
+                                                                    <MessageSquareText size={14} /> Feedback / Bahasan Guru
                                                                 </div>
-                                                                <div className="bg-slate-50/50 p-2 rounded-lg italic border border-slate-50">
-                                                                    {aiFeedbacks[q.id]}
-                                                                </div>
+                                                                <Textarea
+                                                                    placeholder="Tulis feedback atau bahasan untuk jawaban siswa di sini..."
+                                                                    className="text-xs min-h-[80px] bg-slate-50/50 border-slate-100 focus:bg-white transition-all font-medium leading-relaxed"
+                                                                    value={aiFeedbacks[q.id] || ""}
+                                                                    onChange={(e) => setAiFeedbacks(prev => ({ ...prev, [q.id]: e.target.value }))}
+                                                                />
+                                                                <p className="text-[9px] text-slate-400 mt-2 italic">* Feedback ini akan tersimpan saat Anda menekan tombol "Simpan Semua Nilai".</p>
                                                             </div>
                                                         )}
                                                         {ans?.mediaUrl && (

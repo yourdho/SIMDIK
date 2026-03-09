@@ -538,44 +538,26 @@ export async function stopSession(id: string) {
 }
 
 export async function getMonitoringData(sessionId: string) {
-    return await prisma.exam_session.findUnique({
+    const session = await prisma.exam_session.findUnique({
         where: { id: sessionId },
-        select: {
-            id: true,
-            name: true,
-            status: true,
-            startTime: true,
-            endTime: true,
-            duration: true,
-            package: {
-                select: {
-                    id: true,
-                    title: true,
-                    description: true,
-                    subject: { select: { name: true } },
-                    pgCount: true,
-                    essayCount: true,
-                    _count: { select: { questions: true } }
-                }
-            },
+        include: {
+            semester: true,
             rombels: {
-                select: {
+                include: {
                     rombel: {
-                        select: {
-                            id: true,
-                            name: true,
-                            majorId: true,
-                            major: { select: { id: true, name: true } },
-                            Renamedclass: { select: { id: true, name: true } },
+                        include: {
+                            major: true,
                             student: {
-                                select: {
-                                    id: true,
-                                    name: true,
-                                    nis: true
-                                }
+                                select: { id: true, name: true, nis: true, photo: true }
                             }
                         }
                     }
+                }
+            },
+            package: {
+                include: {
+                    subject: true,
+                    questions: true
                 }
             },
             participations: {
@@ -598,7 +580,7 @@ export async function getMonitoringData(sessionId: string) {
                             isCorrect: true,
                             score: true,
                             question: {
-                                select: { type: true }
+                                select: { type: true, weight: true }
                             }
                         }
                     }
@@ -606,6 +588,47 @@ export async function getMonitoringData(sessionId: string) {
             }
         }
     })
+
+    if (!session) return null;
+
+    // Recalculate scores for live view consistency
+    const pkg = session.package;
+    const pgQuestions = pkg.questions.filter((q: any) => q.type === 'PG');
+    const essayQuestions = pkg.questions.filter((q: any) => q.type !== 'PG');
+    const pgMax = pgQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
+    const essayMax = essayQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
+
+    const pgWeightVal = pkg.pgWeight ?? 100;
+    const essayWeightVal = pkg.essayWeight ?? 0;
+
+    session.participations = session.participations.map((p: any) => {
+        const pgEarned = p.answers.filter((a: any) => a.question.type === 'PG').reduce((sum: number, a: any) => {
+            // Robust on-the-fly correctness check
+            let correctText = (a.question.correctAnswer || '').trim().toUpperCase();
+            const parsedIdx = parseInt(correctText, 10);
+            if (!isNaN(parsedIdx)) {
+                correctText = String.fromCharCode(65 + parsedIdx);
+            }
+            const studentAnsText = (a.answerText || '').trim().toUpperCase();
+            const isCorrect = correctText === studentAnsText;
+
+            return sum + (isCorrect ? (a.question.weight || 1) : 0);
+        }, 0);
+
+        const essayEarned = p.answers.filter((a: any) => a.question.type !== 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
+
+        const rawPg = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
+        const rawEssay = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
+
+        const recalculatedScore = (rawPg * (pgWeightVal / 100)) + (rawEssay * (essayWeightVal / 100));
+
+        return {
+            ...p,
+            score: recalculatedScore
+        };
+    }) as any;
+
+    return session;
 }
 
 
@@ -700,8 +723,16 @@ async function calculateParticipationScore(participationId: string) {
 
     for (const ans of participation.answers) {
         if (ans.question.type === 'PG') {
-            // Re-check correctness and use current question weight
-            pgEarned += (ans.isCorrect ? (ans.question.weight || 1) : 0);
+            // Robust on-the-fly correctness check
+            let correctText = (ans.question.correctAnswer || '').trim().toUpperCase();
+            const parsedIdx = parseInt(correctText, 10);
+            if (!isNaN(parsedIdx)) {
+                correctText = String.fromCharCode(65 + parsedIdx);
+            }
+            const studentAnsText = (ans.answerText || '').trim().toUpperCase();
+            const isCorrect = correctText === studentAnsText;
+            
+            pgEarned += (isCorrect ? (ans.question.weight || 1) : 0);
         } else {
             essayEarned += ans.score || 0;
         }
@@ -711,21 +742,13 @@ async function calculateParticipationScore(participationId: string) {
     const rawPg = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
     const rawEssay = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
 
-    let finalScore = 0;
-
-    // Weighted Calculation
-    // If both exist, apply the split (e.g. 70% / 30%)
-    // If only one exists, that one takes 100% of the value
+    // Use weights strictly from the package
     const pgWeightVal = pkg.pgWeight ?? 100;
     const essayWeightVal = pkg.essayWeight ?? 0;
 
-    if (pgMax > 0 && essayMax > 0) {
-        finalScore = (rawPg * (pgWeightVal / 100)) + (rawEssay * (essayWeightVal / 100));
-    } else if (pgMax > 0) {
-        finalScore = rawPg;
-    } else if (essayMax > 0) {
-        finalScore = rawEssay;
-    }
+    // Strict additive formula as requested: (Raw % * weight / 100) + (Raw % * weight / 100)
+    // This allows PG=70 and Essay=30 to sum to 100 correctly.
+    const finalScore = (rawPg * (pgWeightVal / 100)) + (rawEssay * (essayWeightVal / 100));
 
     await p.exam_participation.update({
         where: { id: participationId },
@@ -1124,9 +1147,17 @@ export async function getExamResults() {
         const pgMax = pgQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
         const essayMax = essayQuestions.reduce((sum: number, q: any) => sum + (q.weight || 1), 0);
 
-        // Re-calculate PG Earned using current weights (isCorrect ? weight : 0) to avoid sync issues
+        // Re-calculate PG Earned using current weights + robust correctness check
         const pgEarned = (r.answers || []).filter((a: any) => a.question?.type === 'PG').reduce((sum: number, a: any) => {
-            return sum + (a.isCorrect ? (a.question?.weight || 1) : 0);
+            let correctText = (a.question?.correctAnswer || '').trim().toUpperCase();
+            const parsedIdx = parseInt(correctText, 10);
+            if (!isNaN(parsedIdx)) {
+                correctText = String.fromCharCode(65 + parsedIdx);
+            }
+            const studentAnsText = (a.answerText || '').trim().toUpperCase();
+            const isCorrect = correctText === studentAnsText;
+            
+            return sum + (isCorrect ? (a.question?.weight || 1) : 0);
         }, 0);
 
         const essayEarned = (r.answers || []).filter((a: any) => a.question?.type !== 'PG').reduce((sum: number, a: any) => sum + (a.score || 0), 0);
@@ -1134,10 +1165,19 @@ export async function getExamResults() {
         const pgScore = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
         const essayScore = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
 
+        // Calculate weighted score based on current package weights
+        const pkg = r.session.package;
+        const pgWeightVal = pkg.pgWeight ?? 100;
+        const essayWeightVal = pkg.essayWeight ?? 0;
+
+        // Strict additive formula: (PG_Raw * Weight/100) + (Essay_Raw * Weight/100)
+        const recalculatedScore = (pgScore * (pgWeightVal / 100)) + (essayScore * (essayWeightVal / 100));
+
         return {
             ...r,
             pgScore,
-            essayScore
+            essayScore,
+            score: recalculatedScore // Override the DB score with recalculated one for the view
         };
     });
 }
