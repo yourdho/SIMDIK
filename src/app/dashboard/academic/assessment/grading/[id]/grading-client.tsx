@@ -55,6 +55,11 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
         setIsSidebarOpen(open)
     }, [searchParams])
 
+    // Sync current state when initialParticipation changes (e.g., after router.refresh())
+    useEffect(() => {
+        setCurrent(initialParticipation)
+    }, [initialParticipation])
+
     useEffect(() => {
         const scores: any = {}
         const pkgQuestions = current.session?.package?.questions || []
@@ -68,18 +73,23 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
             }
         })
         setGradingScores(scores)
-    }, [current])
+    }, [current.id]) // Depend on current.id to re-initialize ONLY when student changes
 
     const handleSave = async () => {
         setIsSaving(true)
         try {
-            const promises = Object.entries(gradingScores).map(([qId, score]) =>
-                upsertStudentAnswerScore(current.id, qId, score, aiFeedbacks[qId])
-            )
-            await Promise.all(promises)
+            let lastScore = current.score
+            for (const [qId, score] of Object.entries(gradingScores)) {
+                const res = await upsertStudentAnswerScore(current.id, qId, score, aiFeedbacks[qId])
+                if (res.success) {
+                    lastScore = res.score
+                }
+            }
+            
+            // Update local state for immediate feedback
+            setCurrent(prev => ({ ...prev, score: lastScore }))
+            
             toast.success("Penilaian berhasil disimpan")
-
-            // Use router.refresh() instead of reload to avoid jumping/sidebar opening
             router.refresh()
         } catch (error: any) {
             toast.error("Gagal menyimpan penilaian: " + error.message)
