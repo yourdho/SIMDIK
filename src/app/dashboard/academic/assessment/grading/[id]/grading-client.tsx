@@ -87,7 +87,7 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
             }
             
             // Update local state for immediate feedback
-            setCurrent(prev => ({ ...prev, score: lastScore }))
+            setCurrent((prev: any) => ({ ...prev, score: lastScore }))
             
             toast.success("Penilaian berhasil disimpan")
             router.refresh()
