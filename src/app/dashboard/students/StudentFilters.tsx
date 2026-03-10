@@ -14,14 +14,16 @@ import { useRouter, useSearchParams } from "next/navigation"
 
 export function StudentFilters({
     rombels,
-    semesters,
     academicYears,
     teachers,
+    userRole,
+    defaultAcademicYearId
 }: {
     rombels: any[],
-    semesters: any[],
     academicYears: any[],
     teachers: any[],
+    userRole?: string,
+    defaultAcademicYearId?: string
 }) {
     const router = useRouter()
     const searchParams = useSearchParams()
@@ -71,24 +73,6 @@ export function StudentFilters({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row items-end gap-3 w-full lg:w-auto">
                 <div className="space-y-1.5 w-full lg:w-auto">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Semester</label>
-                    <Select
-                        defaultValue={searchParams.get("semesterId") || "all"}
-                        onValueChange={(val) => updateFilters({ semesterId: val })}
-                    >
-                        <SelectTrigger className="w-full lg:w-[140px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
-                            <SelectValue placeholder="Semua Semester" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl shadow-xl">
-                            <SelectItem value="all">Semua Semester</SelectItem>
-                            {semesters.map((s) => (
-                                <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                <div className="space-y-1.5 w-full lg:w-auto">
                     <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Rombel</label>
                     <Select
                         defaultValue={searchParams.get("rombelId") || "all"}
@@ -106,23 +90,25 @@ export function StudentFilters({
                     </Select>
                 </div>
 
-                <div className="space-y-1.5 w-full lg:w-auto">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Wali Kelas</label>
-                    <Select
-                        defaultValue={searchParams.get("teacherId") || "all"}
-                        onValueChange={(val) => updateFilters({ teacherId: val })}
-                    >
-                        <SelectTrigger className="w-full lg:w-[160px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
-                            <SelectValue placeholder="Semua Wali" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl shadow-xl">
-                            <SelectItem value="all">Semua Wali</SelectItem>
-                            {teachers.map((t) => (
-                                <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                {userRole !== "GURU" && (
+                    <div className="space-y-1.5 w-full lg:w-auto">
+                        <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Wali Kelas</label>
+                        <Select
+                            defaultValue={searchParams.get("teacherId") || "all"}
+                            onValueChange={(val) => updateFilters({ teacherId: val })}
+                        >
+                            <SelectTrigger className="w-full lg:w-[160px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
+                                <SelectValue placeholder="Semua Wali" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-xl shadow-xl">
+                                <SelectItem value="all">Semua Wali</SelectItem>
+                                {teachers.map((t) => (
+                                    <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                )}
 
                 <div className="space-y-1.5 w-full lg:w-auto">
                     <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Tampilkan</label>

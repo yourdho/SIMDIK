@@ -1,4 +1,3 @@
-
 import { auth } from "@/auth"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -12,6 +11,11 @@ import {
 } from "lucide-react"
 import { getDashboardData } from "./actions"
 import { DashboardChart } from "./DashboardChart"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Dashboard",
+}
 
 export default async function DashboardPage() {
     const session = await auth()

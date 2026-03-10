@@ -13,6 +13,11 @@ import { getClasses, getSemesters, getAcademicYears } from "../master/actions"
 import { GenerateBillDialog } from "./GenerateBillDialog"
 import { PayBillDialog } from "./PayBillDialog"
 import { BillDetailDialog } from "./BillDetailDialog"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Tagihan SPP",
+}
 
 import { BillsDateFilter } from "./BillsDateFilter"
 import { BillFilters } from "./BillFilters"

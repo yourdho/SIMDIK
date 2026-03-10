@@ -172,9 +172,10 @@ export async function generateMonthlySPP(data: { title: string, amount: number, 
         where.rombelId = data.rombelId
     }
 
-    const students = await prisma.student.findMany({
-        where
-    })
+    const [activeSemester, students] = await Promise.all([
+        prisma.semester.findFirst({ where: { isActive: true } }),
+        prisma.student.findMany({ where })
+    ])
 
     if (students.length === 0) return { error: "Tidak ada siswa aktif" }
 
@@ -182,6 +183,7 @@ export async function generateMonthlySPP(data: { title: string, amount: number, 
         students.map(student => prisma.bill.create({
             data: {
                 studentId: student.id,
+                semesterId: activeSemester?.id || null,
                 title: data.title,
                 amount: data.amount,
                 type: "SPP",

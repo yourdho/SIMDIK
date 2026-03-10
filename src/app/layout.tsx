@@ -1,9 +1,21 @@
-"use client"
+import { Metadata } from "next"
 import "@/app/globals.css"
-import { SessionProvider } from "next-auth/react"
+import { Providers } from "@/components/Providers"
 
-import { Toaster } from "sonner"
-import { PWAInstallPrompt } from "@/components/PWAInstallPrompt"
+import { getSchoolProfile } from "./dashboard/settings/actions"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getSchoolProfile()
+  const schoolName = profile?.name || "SIMDIK Al-Hawari"
+  
+  return {
+    title: {
+      default: schoolName,
+      template: `%s : ${schoolName}`,
+    },
+    description: `Sistem Informasi Manajemen Pendidikan ${schoolName}`,
+  }
+}
 
 export default function RootLayout({
   children,
@@ -22,11 +34,9 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/logo.jpg" />
       </head>
       <body suppressHydrationWarning>
-        <SessionProvider>
-          {children}
-          <PWAInstallPrompt />
-          <Toaster position="top-center" richColors />
-        </SessionProvider>
+        <Providers>
+            {children}
+        </Providers>
       </body>
     </html>
   );

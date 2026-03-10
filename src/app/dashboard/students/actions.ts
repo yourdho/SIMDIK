@@ -7,6 +7,7 @@ import { StudentSchema } from "@/lib/schemas"
 import bcrypt from "bcryptjs"
 import fs from "fs"
 import path from "path"
+import { auth } from "@/auth"
 
 async function savePhoto(photoData: string | null | undefined, nis: string): Promise<string | null> {
     if (!photoData || !photoData.startsWith('data:image')) {
@@ -59,7 +60,6 @@ function deletePhoto(photoPath: string | null | undefined) {
 export async function getStudents({
     search,
     rombelId,
-    semesterId,
     academicYearId,
     teacherId,
     page = 1,
@@ -67,15 +67,33 @@ export async function getStudents({
 }: {
     search?: string,
     rombelId?: string,
-    semesterId?: string,
     academicYearId?: string,
     teacherId?: string,
     page?: number,
     pageSize?: number
 }) {
+    const session = await auth()
+    const userRole = session?.user?.role
+    const currentUserId = session?.user?.id
+
     const skip = (page - 1) * pageSize
 
     const where: any = {}
+
+    // Role-based filtering
+    if (userRole === "GURU") {
+        const teacherProfile = await prisma.teacher.findUnique({
+            where: { userId: currentUserId }
+        })
+        if (teacherProfile) {
+            where.rombel = {
+                homeroomTeacherId: teacherProfile.id
+            }
+        } else {
+            // If user is GURU but has no teacher profile, return empty
+            return { students: [], pagination: { total: 0, page, pageSize, totalPages: 0 } }
+        }
+    }
 
     if (search) {
         where.OR = [
@@ -88,21 +106,16 @@ export async function getStudents({
         where.rombelId = rombelId
     }
 
-    if (semesterId && semesterId !== 'all') {
-        where.rombel = {
-            semesterId: semesterId
-        }
-    }
-
     if (academicYearId && academicYearId !== 'all') {
         where.academicYearId = academicYearId
     }
 
     if (teacherId && teacherId !== 'all') {
-        where.rombel = {
-            ...where.rombel,
+        const teacherCriteria = {
+            ...(where.rombel || {}),
             homeroomTeacherId: teacherId
         }
+        where.rombel = teacherCriteria
     }
 
     const [studentsData, total] = await Promise.all([
@@ -207,13 +220,15 @@ export async function createStudent(data: z.infer<typeof StudentSchema>) {
             return { error: "Role SISWA tidak ditemukan" }
         }
 
-        const hashedPassword = await bcrypt.hash('password123', 10)
+        const studentUsername = data.username && data.username.trim() !== "" ? data.username : data.nis
+        const studentPassword = data.password && data.password.trim() !== "" ? data.password : 'password123'
+        const hashedPassword = await bcrypt.hash(studentPassword, 10)
 
         await prisma.$transaction(async (tx) => {
             // 1. Create User
             const user = await tx.user.create({
                 data: {
-                    username: data.nis,
+                    username: studentUsername,
                     password: hashedPassword,
                     name: data.name,
                     roleId: studentRole.id
@@ -342,12 +357,20 @@ export async function updateStudent(id: string, data: z.infer<typeof StudentSche
         await prisma.$transaction(async (tx) => {
             // 1. Update User
             console.log("Updating user record for ID:", student.userId)
+            const studentUsername = data.username && data.username.trim() !== "" ? data.username : data.nis
+            
+            const userDataToUpdate: any = {
+                name: data.name,
+                username: studentUsername,
+            }
+
+            if (data.password && data.password.trim() !== "") {
+                userDataToUpdate.password = await bcrypt.hash(data.password, 10)
+            }
+
             await tx.user.update({
                 where: { id: student.userId },
-                data: {
-                    name: data.name,
-                    username: data.nis,
-                }
+                data: userDataToUpdate
             })
 
             // 2. Handle Photo Upload
@@ -420,8 +443,8 @@ export async function getStudentById(id: string) {
                     }
                 },
                 user: {
-                    include: {
-                        role: true
+                    select: {
+                        username: true
                     }
                 },
                 academicyear: true,

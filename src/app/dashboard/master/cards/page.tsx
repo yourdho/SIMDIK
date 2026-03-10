@@ -1,5 +1,5 @@
 
-import { getStudents, getRombels, getSemesters, getAcademicYears, getTeachers } from "@/app/dashboard/students/actions"
+import { getStudents, getRombels, getAcademicYears, getTeachers } from "@/app/dashboard/students/actions"
 import { StudentFilters } from "@/app/dashboard/students/StudentFilters"
 import { StudentCard } from "./StudentCard"
 import { PrintButton } from "@/app/dashboard/bills/print/PrintButton"
@@ -14,7 +14,7 @@ export default async function StudentCardsPage({
     // Extract filter values
     const search = typeof params.search === 'string' ? params.search : undefined
     const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
-    const semesterId = typeof params.semesterId === 'string' ? params.semesterId : undefined
+
     const academicYearId = typeof params.academicYearId === 'string' ? params.academicYearId : undefined
     const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
 
@@ -22,16 +22,15 @@ export default async function StudentCardsPage({
     const { students } = await getStudents({
         search,
         rombelId,
-        semesterId,
+
         academicYearId,
         teacherId,
         page: 1,
         pageSize: 100
     })
 
-    const [rombels, semesters, academicYears, teachers] = await Promise.all([
+    const [rombels, academicYears, teachers] = await Promise.all([
         getRombels(),
-        getSemesters(),
         getAcademicYears(),
         getTeachers()
     ])
@@ -49,7 +48,7 @@ export default async function StudentCardsPage({
             <div className="no-print bg-white p-6 rounded-3xl shadow-sm border border-primary/5">
                 <StudentFilters
                     rombels={rombels}
-                    semesters={semesters}
+
                     academicYears={academicYears}
                     teachers={teachers}
                 />

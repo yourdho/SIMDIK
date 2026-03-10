@@ -16,6 +16,11 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ReportDateFilter } from "./ReportDateFilter"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Laporan Keuangan",
+}
 
 export default async function ReportsPage({
     searchParams

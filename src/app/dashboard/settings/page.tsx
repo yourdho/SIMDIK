@@ -1,7 +1,11 @@
-
 import { getSchoolProfile, getMajors } from "./actions"
 import { getSchoolLevels, getClasses, getAcademicYears, getSemesters, getRombels, getTeachers } from "../master/actions"
 import { SettingsForm } from "./SettingsForm"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Pengaturan",
+}
 import { MajorManager } from "./MajorManager"
 import { SettingsTableActions } from "./SettingsTableActions"
 import { RombelForm } from "../master/RombelForm"

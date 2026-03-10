@@ -61,7 +61,7 @@ export function SemesterForm({
         resolver: zodResolver(SemesterSchema),
         defaultValues: {
             name: "",
-            academicYearId: "",
+            academicYearId: academicYears.find(y => y.isActive)?.id || "",
             isActive: false,
         },
     })
@@ -81,14 +81,14 @@ export function SemesterForm({
                 academicYearId: initialData.academicYearId,
                 isActive: initialData.isActive,
             })
-        } else if (!open) {
+        } else if (!open && mode === "create") {
             form.reset({
                 name: "",
-                academicYearId: "",
+                academicYearId: academicYears.find(y => y.isActive)?.id || "", // Reset to active academic year for create mode
                 isActive: false,
             })
         }
-    }, [mode, initialData, open, form])
+    }, [mode, initialData, open, form, academicYears]) // Added academicYears to dependency array
 
     async function onSubmit(values: z.infer<typeof SemesterSchema>) {
         setLoading(true)
@@ -153,9 +153,9 @@ export function SemesterForm({
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {academicYears.map((y) => (
+                                            {academicYears.map(y => (
                                                 <SelectItem key={y.id} value={y.id}>
-                                                    {y.name}
+                                                    {y.name} {y.isActive && "(Aktif)"}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>

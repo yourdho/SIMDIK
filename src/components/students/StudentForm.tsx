@@ -78,6 +78,8 @@ export function StudentForm({
             name: student?.name || "",
             nis: student?.nis || "",
             nisn: student?.nisn || "",
+            username: student?.user?.username || "",
+            password: "",
             rombelId: student?.rombelId || "",
             academicYearId: student?.academicYearId || academicYears.find(y => y.isActive)?.id || "",
             gender: student?.gender || "LAKI_LAKI",
@@ -228,6 +230,44 @@ export function StudentForm({
                                                     </FormItem>
                                                 )}
                                             />
+
+                                            {/* Credentials Section */}
+                                            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-4 my-2">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <div className="h-6 w-6 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                                    </div>
+                                                    <h4 className="text-sm font-black text-slate-700">Akses Pengguna</h4>
+                                                </div>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <FormField
+                                                        control={control}
+                                                        name="username"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel className="font-bold text-xs text-slate-500">Username <span className="text-muted-foreground/50 font-normal">(Opsional)</span></FormLabel>
+                                                                <FormControl>
+                                                                    <Input placeholder="Default: NIS" className="rounded-xl h-11 bg-white" {...field} value={field.value || ""} disabled={isReadOnly} />
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    <FormField
+                                                        control={control}
+                                                        name="password"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel className="font-bold text-xs text-slate-500">Password {(student && !isReadOnly) ? 'Baru' : ''} <span className="text-muted-foreground/50 font-normal">(Opsional)</span></FormLabel>
+                                                                <FormControl>
+                                                                    <Input type="password" placeholder={student ? "Biarkan kosong..." : "Default: password123"} className="rounded-xl h-11 bg-white" {...field} value={field.value || ""} disabled={isReadOnly} />
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </div>
+                                            </div>
 
                                             <div className="grid grid-cols-2 gap-4">
                                                 <FormField
@@ -381,30 +421,15 @@ export function StudentForm({
                                                         </FormItem>
                                                     )}
                                                 />
-                                                <FormField
-                                                    control={control}
-                                                    name="academicYearId"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormLabel className="font-bold">Tahun Ajaran</FormLabel>
-                                                            <Select onValueChange={field.onChange} defaultValue={field.value || undefined} disabled={isReadOnly}>
-                                                                <FormControl>
-                                                                    <SelectTrigger className="rounded-xl h-11">
-                                                                        <SelectValue placeholder="Pilih Tahun" />
-                                                                    </SelectTrigger>
-                                                                </FormControl>
-                                                                <SelectContent className="rounded-xl">
-                                                                    {academicYears.map((y) => (
-                                                                        <SelectItem key={y.id} value={y.id}>
-                                                                            {y.name}
-                                                                        </SelectItem>
-                                                                    ))}
-                                                                </SelectContent>
-                                                            </Select>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
+                                                <div className="flex flex-col justify-center p-3 rounded-xl bg-primary/5 border border-primary/10">
+                                                    <p className="text-[10px] uppercase font-black text-primary/60 tracking-wider mb-1">Tahun Ajaran</p>
+                                                    <p className="text-sm font-bold text-slate-700">
+                                                        {academicYears.find(y => y.id === form.watch("academicYearId"))?.name || "Belum Ada"}
+                                                        <span className="ml-2 text-[10px] text-emerald-600">(Aktif)</span>
+                                                    </p>
+                                                    {/* Hidden input to keep form submission working */}
+                                                    <input type="hidden" {...form.register("academicYearId")} />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

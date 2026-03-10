@@ -114,8 +114,7 @@ async function main() {
 
     for (let i = 0; i < students.length; i++) {
         const name = students[i]
-        // NIS format: 26XDPIB + 3-digit number
-        const nis = `26XDPIB${String(i + 1).padStart(3, '0')}`
+        const nis = `2526010${String(i + 1 + 100).padStart(3, '0')}`
 
         const existing = await prisma.student.findUnique({ where: { nis } })
         if (existing) {

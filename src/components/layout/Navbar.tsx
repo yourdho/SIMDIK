@@ -11,14 +11,22 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import { Menu, Bell, Search } from "lucide-react"
+import { Menu, Bell, Search, Calendar } from "lucide-react"
 import { Sidebar } from "./Sidebar"
 import { signOut, useSession } from "next-auth/react"
 import { useSidebar } from "./SidebarContext"
 import { useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 
-export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: string }) {
+export function Navbar({
+    logo,
+    schoolName,
+    activePeriod
+}: {
+    logo?: string,
+    schoolName?: string,
+    activePeriod?: { semester: string, academicYear: string } | null
+}) {
     const { data: session } = useSession()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const { toggle } = useSidebar()
@@ -90,6 +98,19 @@ export function Navbar({ logo, schoolName }: { logo?: string, schoolName?: strin
             </div>
 
             <div className="ml-auto flex items-center gap-2 md:gap-4">
+                {/* Academic Period Indicator */}
+                {activePeriod && (
+                    <div className="hidden sm:flex items-center gap-2.5 group px-4 py-1.5 rounded-2xl bg-primary/5 hover:bg-primary/10 transition-all border border-primary/10 cursor-default">
+                        <div className="flex flex-col items-end">
+                            <span className="text-[9px] uppercase font-black text-primary/60 leading-none tracking-widest">SMST {activePeriod.semester}</span>
+                            <span className="text-[11px] font-black text-slate-700 mt-1 uppercase">{activePeriod.academicYear}</span>
+                        </div>
+                        <div className="h-8 w-8 rounded-xl bg-white shadow-sm border border-primary/10 flex items-center justify-center text-primary">
+                            <Calendar className="h-4 w-4" />
+                        </div>
+                    </div>
+                )}
+
                 {/* Notifications */}
                 <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary rounded-full">
                     <Bell className="h-5 w-5" />

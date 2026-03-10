@@ -123,36 +123,58 @@ async function main() {
 
     // Teachers (GURU)
     const teacherNames = [
-        "Dian Nurhamdani, S.Pd",
+        "Aditya Wijaya, S.Pd",
+        "Budi Pratama, S.Pd",
+        "Cahyo Hidayat, S.Pd",
+        "Dewi Santoso, S.Pd",
+        "Eko Setiawan, S.Pd",
+        "Fitri Lestari, S.Pd",
+        "Guntur Purnama, S.Pd",
+        "Hendra Sari, S.Pd",
+        "Indah Wijaya, S.Pd",
+        "Joko Pratama, S.Pd",
+        "Yang Yang Budiman, S.Pd",
+        "Hendra Firmansyah, S.Pd",
+        "H. Nunuk Komara, M.M.Pd",
         "Cecep Herlan, S.Pd",
-        "Tresna Anisya Amelia, SE",
-        "M. Arkan Assidik, MT",
-        "Neng Desy Lestary, S.Pd",
-        "Tanti Nurkomalasari, S.Pd.",
-        "Dini Puspita, S.Pd",
+        "Taufik Dwi SR, S.Pd",
+        "Tanti Nurkomalasari, S.Pd",
         "Yoga Yudistira, S.Pd",
-        "Deri Sundara, S.Pd",
-        "Yayu Sriwahyuni, S.P.",
-        "Neng Ajeng Tiardini, S.Pd.",
-        "Siti Laras Maemunah, S.Pd.",
-        "Dede Jaenudin, S.Pd.I",
-        "Fahmi Al-Kalam",
+        "Asep Saepudin, S.Pd",
+        "Trisna Anisya Amelia, SE",
+        "Deri Sundana, S.Pd",
+        "Dini Puspita, S.Pd",
+        "Dede Jenudin, S.Pd",
+        "Neng Deny Lestary, S.Pd",
+        "Rd. Mustika, S.Pd",
+        "Neng Ajeng Tiardini, S.Pd",
+        "Yayu Sriwahyuni, S.P",
+        "Anggi Kurniawan",
+        "M. Hudori, SP",
+        "Fahmi Alkalam",
+        "Kiki Kamaludin",
         "Ranran Rahayu, A.md.",
+        "Yola Yuliyanti, S.Pd",
+        "Laras Siti Maemunah, S.Pd",
+        "M. Arkan Assyidik, MT",
+        "Salsabila Kania Putri",
+        "Dian Nurhamdani, S.Pd",
+        "Ibnu Kholdun",
         "Risna Dwi Anggraeni, S.Pd.",
         "Mega Aprilianti, ST.",
-        "Ine Purwanti",
-        "Taufik Dwi SR, S.Pd.",
-        "Yola Yuliyanti, S.Pd.",
-        "Ibnu Kholdun"
+        "Ine Purwanti"
     ]
     const teacherIds: string[] = []
     for (let i = 0; i < teacherNames.length; i++) {
+        const name = teacherNames[i]
+        const username = `guru${i + 1}`
+        
         // Create User Account for Teacher
         const user = await prisma.user.create({
             data: {
-                username: `guru${i + 1}`,
+                username,
                 password: hashedPassword,
-                name: teacherNames[i],
+                name,
                 roleId: roleMap['GURU']
             }
         })
@@ -160,7 +182,7 @@ async function main() {
         // Create Teacher Data linked to User
         const teacher = await (prisma as any).teacher.create({
             data: {
-                name: teacherNames[i],
+                name,
                 userId: user.id,
                 nip: `198${getRandomInt(0, 9)}0${getRandomInt(1, 9)}${getRandomInt(10, 28)}${getRandomInt(1000, 9999)}`
             }
@@ -232,30 +254,6 @@ async function main() {
         majorMap[m.code] = created.id;
     }
 
-    // 5. Teachers (Extracted from image)
-    const rawTeachers = [
-        'Yang Yang Budiman, S.Pd', 'Hendra Firmansyah, S.Pd', 'H. Nunuk Komara, M.M.Pd', 'Cecep Herlan, S.Pd',
-        'Taufik Dwi SR, S.Pd', 'Tanti Nurkomalasari, S.Pd', 'Yoga Yudistira, S.Pd', 'Asep Saepudin, S.Pd',
-        'Trisna Anisya Amelia, SE', 'Deri Sundana, S.Pd', 'Dini Puspita, S.Pd', 'Dede Jenudin, S.Pd',
-        'Neng Deny Lestary, S.Pd', 'Rd. Mustika, S.Pd', 'Neng Ajeng Tiardini, S.Pd', 'Yayu Sriwahyuni, S.P',
-        'Anggi Kurniawan', 'M. Hudori, SP', 'Fahmi Alkalam', 'Kiki Kamaludin', 'Rannan R/ M. Arkan',
-        'Yola Yuliyanti, S.Pd', 'Laras Siti Maemunah, S.Pd', 'M. Arkan Assyidik ST', 'Salsabila Kania Putri',
-        'Dian Nurhamdani, S.Pd', 'Ibnu Kholdun'
-    ];
-
-    for (const teacherName of rawTeachers) {
-        const username = teacherName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 15);
-        await prisma.user.upsert({
-            where: { username },
-            update: { name: teacherName },
-            create: {
-                username,
-                name: teacherName,
-                password: hashedPassword,
-                roleId: roleMap['GURU'],
-            },
-        });
-    }
 
     // 6. Classes & Students (SMP)
     const smpClasses = ['VII A', 'VII B', 'VIII A', 'VIII B', 'IX A'];
@@ -381,7 +379,7 @@ async function main() {
         }
     }
 
-    // 8. SMK Classes (X, XI, XII with 35 students each)
+    // 8. SMK Classes (X, XI, XII)
     const levels = ['X', 'XI', 'XII'];
     const smkMajors = ['ATPH', 'MM', 'DPIB'];
 
@@ -401,47 +399,7 @@ async function main() {
                 }
             });
 
-            // Generate 35 students
-            for (let i = 1; i <= 35; i++) {
-                const isMale = i <= 20;
-                const firstName = isMale ? ['Budi', 'Andi', 'Rian', 'Fajar', 'Diki', 'Eko', 'Gani', 'Hendra', 'Ivan', 'Joko'] : ['Siti', 'Ani', 'Dewi', 'Eka', 'Fitri', 'Gita', 'Hani', 'Indah', 'Juli', 'Kiki'];
-                const lastName = ['Pratama', 'Santoso', 'Wijaya', 'Saputra', 'Ramadhan', 'Hidayat', 'Kurniawan', 'Assidiq', 'Amelia', 'Putri'];
-                const name = `${firstName[Math.floor(Math.random() * 10)]} ${lastName[Math.floor(Math.random() * 10)]} #${i}`;
-                const nis = `25${level}${majorCode}${String(i).padStart(3, '0')}`;
-
-                const u = await prisma.user.create({
-                    data: {
-                        username: nis,
-                        name,
-                        password: hashedPassword,
-                        roleId: roleMap['SISWA']
-                    }
-                });
-
-                const student = await prisma.student.create({
-                    data: {
-                        nis,
-                        name,
-                        rombelId: rombel.id,
-                        academicYearId: academicYear.id,
-                        userId: u.id
-                    }
-                });
-
-                // Bills
-                await prisma.bill.create({
-                    data: {
-                        studentId: student.id,
-                        semesterId: semesterGenap.id,
-                        title: `SPP Januari 2025`,
-                        amount: sppAmount,
-                        paidAmount: 0,
-                        status: 'UNPAID',
-                        type: 'MONTHLY',
-                        dueDate: new Date(2025, 1, 10),
-                    }
-                });
-            }
+            // No dummy students are generated anymore for empty classes.
         }
     }
 

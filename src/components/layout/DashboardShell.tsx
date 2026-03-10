@@ -5,7 +5,17 @@ import { Navbar } from "@/components/layout/Navbar"
 import { useSidebar } from "./SidebarContext"
 import { cn } from "@/lib/utils"
 
-export function DashboardShell({ children, schoolName, schoolLogo }: { children: React.ReactNode, schoolName?: string, schoolLogo?: string }) {
+export function DashboardShell({
+    children,
+    schoolName,
+    schoolLogo,
+    activePeriod
+}: {
+    children: React.ReactNode,
+    schoolName?: string,
+    schoolLogo?: string,
+    activePeriod?: { semester: string, academicYear: string } | null
+}) {
     const { isOpen } = useSidebar()
 
     return (
@@ -22,7 +32,7 @@ export function DashboardShell({ children, schoolName, schoolLogo }: { children:
             </aside>
 
             <div className="flex flex-1 flex-col h-full min-w-0 transition-all duration-300">
-                <Navbar schoolName={schoolName} logo={schoolLogo} />
+                <Navbar schoolName={schoolName} logo={schoolLogo} activePeriod={activePeriod} />
                 <main className="flex-1 overflow-x-hidden overflow-y-auto bg-background/50 custom-scrollbar">
                     <div className="mx-auto h-full w-full animate-in fade-in slide-in-from-bottom-3 duration-500">
                         <div className="p-4 md:p-6 w-full h-full">

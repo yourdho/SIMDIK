@@ -1,17 +1,36 @@
 import { SidebarProvider } from "@/components/layout/SidebarContext"
 import { DashboardShell } from "@/components/layout/DashboardShell"
 import { getSchoolProfile } from "./settings/actions"
+import { getActivePeriod } from "./master/actions"
+import { Metadata } from "next"
+
+export async function generateMetadata(): Promise<Metadata> {
+    const profile = await getSchoolProfile()
+    return {
+        title: "Dashboard",
+        // The template in RootLayout will make this "Dashboard : SIMDIK Al-Hawari"
+        // if we want to be explicit or use the profile name:
+        // title: `Dashboard : ${profile?.name || "SIMDIK Al-Hawari"}`,
+    }
+}
 
 export default async function DashboardLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
-    const profile = await getSchoolProfile()
+    const [profile, activePeriod] = await Promise.all([
+        getSchoolProfile(),
+        getActivePeriod()
+    ])
 
     return (
         <SidebarProvider>
-            <DashboardShell schoolName={profile?.name} schoolLogo={profile?.logo || undefined}>
+            <DashboardShell
+                schoolName={profile?.name}
+                schoolLogo={profile?.logo || undefined}
+                activePeriod={activePeriod}
+            >
                 {children}
             </DashboardShell>
         </SidebarProvider>

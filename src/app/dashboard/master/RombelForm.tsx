@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { Loader2, Plus, Edit } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import {
     Dialog,
     DialogContent,
@@ -66,9 +67,9 @@ export function RombelForm({
         defaultValues: {
             name: "",
             classId: "",
-            semesterId: "",
+            semesterId: semesters.find(s => s.isActive)?.id || "",
             majorId: "",
-            homeroomTeacherId: undefined, // undefined to fix controlled/uncontrolled warning
+            homeroomTeacherId: undefined,
         },
     })
 
@@ -97,7 +98,7 @@ export function RombelForm({
             form.reset({
                 name: "",
                 classId: "",
-                semesterId: "",
+                semesterId: semesters.find(s => s.isActive)?.id || "",
                 majorId: "",
                 homeroomTeacherId: undefined,
             })
@@ -110,37 +111,33 @@ export function RombelForm({
     // For now, simple logic: if user changes class/major/semester, update name.
 
     useEffect(() => {
-        if (classId && semesterId) {
+        if (classId && semesterId && mode === "create") {
             const selectedClass = classes.find(c => c.id === classId)
             const selectedSemester = semesters.find(s => s.id === semesterId)
             const selectedMajor = majors.find(m => m.id === majorId)
 
             if (selectedClass && selectedSemester) {
-                // If school level is not SMK, don't use major in name
-                const isSMK = selectedClass.schoolLevel.name.toUpperCase().includes("SMK")
-
-                let name = `${selectedClass.name}`
-                if (isSMK && selectedMajor) {
-                    name += ` ${selectedMajor.code}` // Use code for brevity like "X RPL 1"
-                } else if (!isSMK) {
-                    // For SMP usually "VII A" or just class name if it already includes it
-                    // But here class.name might be "VII", "VIII", "IX"
-                    // And user wants "IX A"
+                const isSMK = selectedClass.schoolLevel?.name?.toUpperCase()?.includes("SMK")
+                
+                let nameArr = [selectedClass.name]
+                
+                // Add Semester 
+                if (selectedSemester.name) nameArr.push(selectedSemester.name)
+                
+                // Add Major code if SMK
+                if (isSMK && selectedMajor?.code) {
+                    nameArr.push(selectedMajor.code)
+                }
+                
+                // Add Academic Year 
+                if (selectedSemester.academicYear?.name) {
+                    nameArr.push(selectedSemester.academicYear.name)
                 }
 
-                // If it's a new rombel and doesn't have a specific suffix, we can add one 
-                // but usually the user wants to name it. 
-                // In the screenshot it shows "IX A". 
-                // Let's not overwrite the name if it's already set and we are in edit mode?
-                // Actually, the user might want to manual edit.
-
-                // For now, let's just make sure we don't ADD major if it's not SMK
-                if (!isSMK) {
-                    // Just use the class name
-                }
+                form.setValue("name", nameArr.join(" "))
             }
         }
-    }, [classId, semesterId, majorId, classes, semesters, majors, form])
+    }, [classId, semesterId, majorId, classes, semesters, majors, form, mode])
 
     const selectedClass = classes.find(c => c.id === classId)
     const isSMK = selectedClass?.schoolLevel?.name?.toUpperCase()?.includes("SMK")
@@ -191,6 +188,24 @@ export function RombelForm({
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 flex justify-between items-center group transition-all hover:bg-primary/10">
+                            <div className="space-y-0.5">
+                                <p className="text-[10px] font-black uppercase text-primary/60 tracking-widest">Periode Akademik</p>
+                                <p className="font-bold text-primary flex items-center gap-2 italic">
+                                    Semester {semesters.find(s => s.id === form.watch("semesterId"))?.name || "---"}
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                    <span className="text-[10px] not-italic text-slate-500">
+                                        ({semesters.find(s => s.id === form.watch("semesterId"))?.academicYear.name})
+                                    </span>
+                                </p>
+                            </div>
+                            <Badge className="bg-emerald-50 text-emerald-600 hover:bg-emerald-50 border-none px-3 font-black text-[10px] uppercase">
+                                Otomatis Aktif
+                            </Badge>
+                            {/* Hidden field to keep RombelSchema happy */}
+                            <input type="hidden" {...form.register("semesterId")} />
+                        </div>
+
                         <FormField
                             control={form.control}
                             name="classId"
@@ -248,37 +263,12 @@ export function RombelForm({
 
                         <FormField
                             control={form.control}
-                            name="semesterId"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Pilih Semester</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Pilih semester" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {semesters.map(s => (
-                                                <SelectItem key={s.id} value={s.id}>
-                                                    {s.name} - {s.academicYear.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Nama Rombel</FormLabel>
                                     <FormControl>
-                                        <Input {...field} className="font-medium" />
+                                        <Input {...field} className="font-medium" placeholder="Auto-generate: Kelas + Semester + Jurusan + Tahun Ajaran" />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

@@ -207,7 +207,13 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     label: "Pengaturan",
                     href: "/dashboard/settings",
                     icon: Settings,
-                    active: pathname.startsWith("/dashboard/settings"),
+                    active: pathname === "/dashboard/settings",
+                },
+                {
+                    label: "Manajemen Akses",
+                    href: "/dashboard/settings/access-control",
+                    icon: UserCog,
+                    active: pathname.startsWith("/dashboard/settings/access-control"),
                 }
             ]
         }

@@ -581,6 +581,7 @@ model user {
   updatedAt DateTime @updatedAt
   role      role     @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
   lastActive DateTime?
+  isActive  Boolean  @default(true)
   sessionToken String? @unique
   student   student?
   teacher   teacher?

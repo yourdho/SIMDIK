@@ -62,6 +62,22 @@ export async function deleteSubject(id: string) {
 }
 
 
+export async function getActivePeriod() {
+    try {
+        const semester = await prisma.semester.findFirst({
+            where: { isActive: true },
+            include: { academicyear: true }
+        })
+        if (!semester) return null
+        return {
+            semester: semester.name,
+            academicYear: semester.academicyear.name
+        }
+    } catch (e) {
+        return null
+    }
+}
+
 // --- School Level Actions ---
 export async function getSchoolLevels() {
     return await prisma.schoollevel.findMany({
@@ -151,12 +167,42 @@ export async function createAcademicYear(data: z.infer<typeof AcademicYearSchema
 export async function getSemesters() {
     const data = await prisma.semester.findMany({
         include: { academicyear: true },
-        orderBy: { academicyear: { name: 'desc' } }
+        orderBy: [
+            { isActive: 'desc' },
+            { academicyear: { name: 'desc' } }
+        ]
     })
     return data.map(s => ({
         ...s,
         academicYear: s.academicyear
     }))
+}
+
+export async function toggleSemesterStatus(id: string) {
+    try {
+        const semester = await prisma.semester.findUnique({ where: { id } })
+        if (!semester) return { error: "Semester tidak ditemukan" }
+
+        const newStatus = !semester.isActive
+
+        if (newStatus) {
+            // Deactivate all others globally
+            await prisma.semester.updateMany({
+                where: { isActive: true },
+                data: { isActive: false }
+            })
+        }
+
+        await prisma.semester.update({
+            where: { id },
+            data: { isActive: newStatus }
+        })
+
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal mengubah status" }
+    }
 }
 
 export async function createSemester(data: z.infer<typeof SemesterSchema>) {
@@ -284,6 +330,33 @@ export async function updateAcademicYear(id: string, data: z.infer<typeof Academ
     revalidatePath("/dashboard/master")
     revalidatePath("/dashboard/settings")
     return { success: true }
+}
+
+export async function toggleAcademicYearStatus(id: string) {
+    try {
+        const year = await prisma.academicyear.findUnique({ where: { id } })
+        if (!year) return { error: "Tahun ajaran tidak ditemukan" }
+
+        const newStatus = !year.isActive
+
+        if (newStatus) {
+            // Deactivate all others
+            await prisma.academicyear.updateMany({
+                where: { isActive: true },
+                data: { isActive: false }
+            })
+        }
+
+        await prisma.academicyear.update({
+            where: { id },
+            data: { isActive: newStatus }
+        })
+
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal mengubah status" }
+    }
 }
 
 export async function deleteAcademicYear(id: string) {

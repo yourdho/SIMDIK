@@ -25,6 +25,11 @@ import { id } from "date-fns/locale"
 import { Button } from "@/components/ui/button"
 import { DeleteStaffButton } from "./DeleteStaffButton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Kepegawaian",
+}
 
 export default async function StaffPage() {
     const [staffList, teacherList, roles] = await Promise.all([

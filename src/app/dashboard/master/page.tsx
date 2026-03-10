@@ -35,6 +35,13 @@ import {
 import { MajorManager } from "../settings/MajorManager"
 import { SubjectManager } from "./SubjectManager"
 import { Button } from "@/components/ui/button"
+import { Metadata } from "next"
+import { SemesterStatusToggle } from "./SemesterStatusToggle"
+import { YearStatusToggle } from "./YearStatusToggle"
+
+export const metadata: Metadata = {
+    title: "Master Data Sekolah",
+}
 
 export default async function MasterDataPage() {
     const [
@@ -212,7 +219,7 @@ export default async function MasterDataPage() {
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent border-none">
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Nama</TableHead>
-                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Status</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Status Aktif</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -220,10 +227,7 @@ export default async function MasterDataPage() {
                                         <TableRow key={y.id} className="group hover:bg-muted/20 border-primary/5">
                                             <TableCell className="py-4 px-6 font-bold text-foreground">{y.name}</TableCell>
                                             <TableCell className="py-4 px-6 text-right">
-                                                {y.isActive ?
-                                                    <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :
-                                                    <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">Non-aktif</Badge>
-                                                }
+                                                <YearStatusToggle id={y.id} isActive={y.isActive} />
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -244,21 +248,19 @@ export default async function MasterDataPage() {
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent border-none">
                                     <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Semester</TableHead>
-                                    <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Tahun Ajaran</TableHead>
-                                    <TableHead className="py-4 px-6 text-right">Status</TableHead>
+                                    <TableHead className="py-4 px-6 text-right font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Status Aktif</TableHead>
                                     <TableHead className="py-4 px-6 text-right"></TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {semesters.map((s) => (
                                     <TableRow key={s.id} className="group hover:bg-muted/20 border-primary/5">
-                                        <TableCell className="py-4 px-6 font-bold text-foreground">{s.name}</TableCell>
-                                        <TableCell className="py-4 px-6 text-sm text-muted-foreground">{s.academicyear.name}</TableCell>
+                                        <TableCell className="py-4 px-6 font-bold text-foreground">
+                                            {s.name}
+                                            <span className="ml-2 text-[10px] font-medium text-muted-foreground">({s.academicyear.name})</span>
+                                        </TableCell>
                                         <TableCell className="py-4 px-6 text-right">
-                                            {s.isActive ?
-                                                <Badge className="rounded-full bg-emerald-50 text-emerald-700 border-none font-bold px-3">Aktif</Badge> :
-                                                <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">Non-aktif</Badge>
-                                            }
+                                            <SemesterStatusToggle id={s.id} isActive={s.isActive} />
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-right">
                                             <SemesterForm

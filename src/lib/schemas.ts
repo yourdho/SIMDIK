@@ -7,6 +7,10 @@ export const StudentSchema = z.object({
     rombelId: z.string().min(1, "Pilih Rombel"),
     academicYearId: z.string().min(1, "Pilih Tahun Ajaran"),
 
+    // User Credentials
+    username: z.string().optional().nullable(),
+    password: z.string().optional().nullable(),
+
     // Identitas Pribadi
     gender: z.string().optional().nullable(),
     pob: z.string().optional().nullable(),

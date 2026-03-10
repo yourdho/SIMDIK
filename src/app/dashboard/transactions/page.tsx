@@ -2,6 +2,11 @@ import { Suspense } from "react"
 import { getTransactions } from "./actions"
 import { getStudents } from "../students/actions"
 import { TransactionFilters } from "./TransactionFilters"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Transaksi Keuangan",
+}
 import { TransactionForm } from "./TransactionForm"
 import { TransactionDateFilter } from "./TransactionDateFilter"
 import { TransactionReportActions } from "./TransactionReportActions"

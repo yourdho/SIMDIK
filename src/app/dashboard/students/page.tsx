@@ -8,6 +8,11 @@ import {
 } from "@/components/ui/table"
 import { getStudents, getRombels, getAcademicYears, getSemesters, getTeachers } from "./actions"
 import { StudentForm } from "@/components/students/StudentForm"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Data Siswa",
+}
 import { StudentFilters } from "./StudentFilters"
 import { StudentAvatar } from "@/components/students/StudentAvatar"
 import { StudentActions } from "@/components/students/StudentActions"
@@ -16,18 +21,34 @@ import { Button } from "@/components/ui/button"
 import { GraduationCap, Users } from "lucide-react"
 import Link from "next/link"
 import { Suspense } from "react"
+import { auth } from "@/auth"
 
 export default async function StudentsPage({
     searchParams
 }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
-    const [rombels, semesters, academicYears, teachers] = await Promise.all([
+    const session = await auth()
+    const userRole = session?.user?.role
+    const currentUserId = session?.user?.id
+
+    const [rombelsData, semesters, academicYears, teachersData] = await Promise.all([
         getRombels(),
         getSemesters(),
         getAcademicYears(),
         getTeachers()
     ])
+
+    let rombels = rombelsData
+    let teachers = teachersData
+
+    if (userRole === "GURU") {
+        const currentTeacher = teachersData.find(t => t.userId === currentUserId)
+        if (currentTeacher) {
+            rombels = rombelsData.filter(r => r.homeroomTeacherId === currentTeacher.id)
+            teachers = [currentTeacher]
+        }
+    }
 
     const activeYear = academicYears.find(y => y.isActive)
     const activeSemester = semesters.find(s => s.isActive)
@@ -35,7 +56,6 @@ export default async function StudentsPage({
     const params = await searchParams
     const search = typeof params.search === 'string' ? params.search : undefined
     const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
-    const semesterId = typeof params.semesterId === 'string' ? params.semesterId : (activeSemester?.id || undefined)
     const academicYearId = typeof params.academicYearId === 'string' ? params.academicYearId : (activeYear?.id || undefined)
     const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
     const page = typeof params.page === 'string' ? parseInt(params.page) : 1
@@ -45,7 +65,6 @@ export default async function StudentsPage({
     const { students, pagination } = await getStudents({
         search,
         rombelId,
-        semesterId,
         academicYearId,
         teacherId,
         page,
@@ -78,9 +97,10 @@ export default async function StudentsPage({
                 <Suspense fallback={<div className="h-11 w-full bg-muted animate-pulse rounded-2xl" />}>
                     <StudentFilters
                         rombels={rombels}
-                        semesters={semesters}
                         academicYears={academicYears}
                         teachers={teachers}
+                        userRole={userRole}
+                        defaultAcademicYearId={activeYear?.id}
                     />
                 </Suspense>
             </div>
