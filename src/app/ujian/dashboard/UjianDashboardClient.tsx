@@ -70,6 +70,7 @@ export default function UjianDashboardClient({ student, sessions }: { student: S
     }
 
     async function handleLogout() {
+        if (!window.confirm('Apakah kamu yakin ingin keluar dari ujian?')) return
         await logoutSiswa()
         router.push('/ujian/login')
     }
