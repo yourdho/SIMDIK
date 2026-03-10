@@ -8,7 +8,7 @@ export default auth((req) => {
 
     const isOnDashboard = pathname.startsWith("/dashboard")
     const isOnMobileGuru = pathname.startsWith("/mobile/guru")
-    const isOnMobileStudent = pathname.startsWith("/mobile") && !isOnMobileGuru
+    const isOnMobileStudent = pathname.startsWith("/mobile-siswa")
     const isOnLogin = pathname.startsWith("/login")
     const isOnRoot = pathname === "/"
 
@@ -23,7 +23,7 @@ export default auth((req) => {
         // Handle Root/Login redirects
         if (isOnLogin || isOnRoot) {
             if (dashboardLayout === 'MOBILE_STUDENT') {
-                return NextResponse.redirect(new URL("/mobile", req.nextUrl))
+                return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
             } else if (dashboardLayout === 'MOBILE_GURU') {
                 return NextResponse.redirect(new URL("/mobile/guru", req.nextUrl))
             } else {
@@ -33,8 +33,8 @@ export default auth((req) => {
 
         // Redirect based on dashboardLayout
         if (dashboardLayout === 'MOBILE_STUDENT') {
-            if (isOnDashboard || isOnMobileGuru) {
-                return NextResponse.redirect(new URL("/mobile", req.nextUrl))
+            if (isOnDashboard || isOnMobileGuru || pathname.startsWith("/mobile") && !isOnMobileStudent) {
+                return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
             }
         } else if (dashboardLayout === 'MOBILE_GURU') {
             // Teachers can access both /dashboard and /mobile/guru

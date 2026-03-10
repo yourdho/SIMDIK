@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { toast } from "sonner"
 import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson } from "./actions"
-import { LogOut, MapPin, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen } from "lucide-react"
+import { LogOut, MapPin, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { signOut } from "next-auth/react"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
+import Link from "next/link"
 
 export function MobileDashboard({ student, initialAttendance, user }: { student: any, initialAttendance: any, user: any }) {
     const [attendance, setAttendance] = useState(initialAttendance)
@@ -25,7 +26,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
 
     // Fetch Data on Tab Change
     useEffect(() => {
-        if (activeTab === 'home') {
+        if (activeTab === 'home' || activeTab === 'academic') {
             getTodaySchedule().then(setSchedule)
         }
         if (activeTab === 'finance' && !financeData) {
@@ -156,7 +157,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
     }
 
     return (
-        <div className="max-w-md mx-auto bg-gray-50 min-h-screen relative shadow-2xl overflow-hidden pb-20">
+        <div className="max-w-md mx-auto bg-gray-50 min-h-screen relative shadow-2xl overflow-hidden pb-24">
             {/* Header */}
             <div className="bg-primary px-6 pt-10 pb-20 rounded-b-[2.5rem] shadow-lg relative overflow-hidden">
                 <div className="absolute -top-10 -right-10 opacity-10 rotate-12">
@@ -174,9 +175,6 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                             <p className="text-[10px] bg-white/20 px-3 py-1 rounded-full inline-block mt-1 font-mono">{student.nis}</p>
                         </div>
                     </div>
-                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 rounded-full" onClick={() => signOut()}>
-                        <LogOut className="h-5 w-5" />
-                    </Button>
                 </div>
             </div>
 
@@ -185,6 +183,85 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
 
                 {activeTab === 'home' && (
                     <div className="space-y-6">
+                        {/* Quick Menu Grid */}
+                        <div className="bg-white rounded-3xl p-5 shadow-sm">
+                            <h3 className="font-bold text-gray-800 mb-4 px-1">Menu Utama</h3>
+                            <div className="grid grid-cols-4 gap-y-6 gap-x-2">
+                                <button onClick={() => setActiveTab('absen')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 group-active:scale-95 transition-all">
+                                        <Fingerprint className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">Absensi</span>
+                                </button>
+                                
+                                <Link href="https://app.al-hawari.sch.id/ujian/dashboard" className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-600 group-active:scale-95 transition-all outline-none">
+                                        <PenTool className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">Ujian</span>
+                                </Link>
+
+                                <button onClick={() => setActiveTab('absen')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-active:scale-95 transition-all">
+                                        <History className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">History<br/>Absen</span>
+                                </button>
+                                
+                                <button onClick={() => setActiveTab('academic')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 group-active:scale-95 transition-all">
+                                        <ClipboardList className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">Nilai<br/>Siswa</span>
+                                </button>
+
+                                <button onClick={() => setActiveTab('academic')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 group-active:scale-95 transition-all">
+                                        <BookOpen className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">Jadwal<br/>Pelajaran</span>
+                                </button>
+                                
+                                <button onClick={() => setActiveTab('academic')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 group-active:scale-95 transition-all">
+                                        <LayoutDashboard className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">Materi<br/>Pelajaran</span>
+                                </button>
+
+                                <button onClick={() => setActiveTab('finance')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 group-active:scale-95 transition-all">
+                                        <CreditCard className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">SPP &<br/>Tagihan</span>
+                                </button>
+                                
+                                <button onClick={() => setActiveTab('store')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-sky-50 flex items-center justify-center text-sky-600 group-active:scale-95 transition-all">
+                                        <ShoppingBag className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">Pembelian<br/>Seragam</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Pinned Info (Optional) */}
+                        <div className="bg-gradient-to-br from-primary to-indigo-600 rounded-3xl p-5 shadow-lg text-white relative overflow-hidden">
+                            <div className="absolute top-0 right-0 opacity-10">
+                                <GraduationCap className="w-32 h-32 -mt-4 -mr-4" />
+                            </div>
+                            <h3 className="font-bold mb-1 relative z-10">Selamat Datang!</h3>
+                            <p className="text-sm text-indigo-100 relative z-10">Semangat belajar hari ini. Jangan lupa absensi melalui tombol Fingerprint di tengah bawah layar ya.</p>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'absen' && (
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between mb-2">
+                            <h2 className="font-bold text-xl text-gray-800">Absensi KBM</h2>
+                            <Button variant="ghost" size="sm" onClick={() => setActiveTab('home')}>Kembali</Button>
+                        </div>
                         {/* Attendance Card */}
                         <Card className="rounded-3xl border-none shadow-xl bg-white overflow-hidden">
                             <CardContent className="p-6 flex flex-col items-center text-center">
@@ -240,12 +317,28 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                                 </p>
                             </CardContent>
                         </Card>
+                        
+                        {/* History Absen section placeholder */}
+                        <div className="text-center bg-white p-6 rounded-2xl shadow-sm border border-dashed text-gray-400">
+                            <History className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                            <p className="text-sm font-semibold mb-1">History Absensi</p>
+                            <p className="text-xs">Lihat daftar kehadiran lengkapnya di fitur ini yang akan datang.</p>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'academic' && (
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between mb-2">
+                            <h2 className="font-bold text-xl text-gray-800">Akademik</h2>
+                            <Button variant="ghost" size="sm" onClick={() => setActiveTab('home')}>Kembali</Button>
+                        </div>
 
                         {/* Lesson Schedule */}
                         <div>
                             <h3 className="font-bold text-gray-800 mb-3 px-1 flex items-center gap-2">
                                 <BookOpen className="w-5 h-5 text-primary" />
-                                Jadwal Pelajaran
+                                Jadwal Pelajaran Hari Ini
                             </h3>
                             <div className="space-y-3">
                                 {schedule.length === 0 && <p className="text-sm text-gray-500 text-center py-4 bg-white rounded-2xl">Tidak ada jadwal hari ini</p>}
@@ -268,7 +361,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                                                     </div>
                                                 ) : (
                                                     <Button size="sm" onClick={() => handleLessonCheckIn(sch.id)} disabled={loading} className="rounded-xl px-4 h-9">
-                                                        Absen
+                                                        Absen Kelas
                                                     </Button>
                                                 )}
                                             </CardContent>
@@ -278,20 +371,11 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                             </div>
                         </div>
 
-                        {/* Quick Menu */}
-                        <div className="grid grid-cols-2 gap-4">
-                            <Button variant="outline" className="h-28 rounded-3xl flex flex-col gap-3 bg-white hover:bg-orange-50 hover:border-orange-200 border-transparent shadow-sm transition-all" onClick={() => setActiveTab('finance')}>
-                                <div className="h-12 w-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600 shadow-sm">
-                                    <CreditCard className="h-6 w-6" />
-                                </div>
-                                <span className="font-bold text-sm text-gray-700">Tagihan & SPP</span>
-                            </Button>
-                            <Button variant="outline" className="h-28 rounded-3xl flex flex-col gap-3 bg-white hover:bg-blue-50 hover:border-blue-200 border-transparent shadow-sm transition-all" onClick={() => setActiveTab('store')}>
-                                <div className="h-12 w-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600 shadow-sm">
-                                    <ShoppingBag className="h-6 w-6" />
-                                </div>
-                                <span className="font-bold text-sm text-gray-700">Koperasi</span>
-                            </Button>
+                        {/* Nilai / Materi Section Placeholder */}
+                        <div className="text-center bg-white p-6 rounded-2xl shadow-sm border border-dashed text-gray-400 mt-6">
+                            <ClipboardList className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                            <p className="text-sm font-semibold mb-1">Nilai & Materi Pelajaran</p>
+                            <p className="text-xs">Segera hadir fitur raport dan unduh materi pelajaran.</p>
                         </div>
                     </div>
                 )}
@@ -299,7 +383,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                 {activeTab === 'finance' && (
                     <div className="space-y-4 pb-20">
                         <div className="flex items-center justify-between mb-2">
-                            <h2 className="font-bold text-xl text-gray-800">Keuangan</h2>
+                            <h2 className="font-bold text-xl text-gray-800">Keuangan & SPP</h2>
                             <Button variant="ghost" size="sm" onClick={() => setActiveTab('home')}>Tutup</Button>
                         </div>
 
@@ -363,7 +447,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                     <div className="space-y-4 pb-32">
                         <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                                <h2 className="font-bold text-xl text-gray-800">Koperasi</h2>
+                                <h2 className="font-bold text-xl text-gray-800">Pembelian Seragam</h2>
                                 <Badge className="bg-primary text-white">{products.length} Item</Badge>
                             </div>
                             <Button variant="ghost" size="sm" onClick={() => setActiveTab('home')}>Tutup</Button>
@@ -463,7 +547,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
 
             {/* Cart Overlay for Store */}
             {activeTab === 'store' && cart.length > 0 && (
-                <div className="fixed bottom-0 left-0 right-0 bg-white border-t rounded-t-[2rem] shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] p-6 z-50 max-w-md mx-auto">
+                <div className="fixed bottom-24 left-0 right-0 bg-white border-t rounded-t-[2rem] shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] p-6 z-40 max-w-md mx-auto mb-2">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="font-bold text-lg">Keranjang ({cart.length})</h3>
                         <p className="font-bold text-xl text-primary">{formatRupiah(cartTotal)}</p>
@@ -506,20 +590,37 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                 </div>
             )}
 
-            {/* Bottom Nav */}
-            <div className="fixed bottom-6 left-0 right-0 z-50 px-6 max-w-md mx-auto">
-                <div className="bg-white/90 backdrop-blur-md rounded-full shadow-lg border border-white/50 p-2 flex justify-around items-center">
-                    <Button variant="ghost" className={`rounded-full h-12 w-12 p-0 ${activeTab === 'home' ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`} onClick={() => setActiveTab('home')}>
-                        <Home className="h-6 w-6" />
+            {/* Bottom Nav 5 Buttons Layout */}
+            <div className="fixed bottom-6 left-0 right-0 z-50 px-6 max-w-md mx-auto mb-safe">
+                <div className="bg-white/95 backdrop-blur-xl rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 p-2 flex justify-between items-center relative h-[72px]">
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 ${activeTab === 'home' ? 'text-primary bg-primary/5' : 'text-gray-400 hover:bg-transparent hover:text-gray-600'}`} onClick={() => setActiveTab('home')}>
+                        <Home className={`${activeTab === 'home' ? 'fill-primary/20 bg-primary h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-bold ${activeTab === 'home' ? 'hidden' : 'inline-block'}`}>Home</span>
                     </Button>
-                    <Button variant="ghost" className={`rounded-full h-12 w-12 p-0 ${activeTab === 'finance' ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`} onClick={() => setActiveTab('finance')}>
-                        <CreditCard className="h-6 w-6" />
+                    
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 ${activeTab === 'academic' ? 'text-primary bg-primary/5' : 'text-gray-400 hover:bg-transparent hover:text-gray-600'}`} onClick={() => setActiveTab('academic')}>
+                        <GraduationCap className={`text-blue-500 ${activeTab === 'academic' ? 'fill-blue-500/20 bg-blue-600/10 h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-bold ${activeTab === 'academic' ? 'hidden' : 'inline-block'}`}>Akademik</span>
                     </Button>
-                    <Button variant="ghost" className={`rounded-full h-12 w-12 p-0 ${activeTab === 'store' ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`} onClick={() => setActiveTab('store')}>
-                        <ShoppingBag className="h-6 w-6" />
+                    
+                    {/* Center Action Button (Absen) */}
+                    <div className="relative -top-6 flex-1 flex justify-center w-16 px-1">
+                        <Button 
+                            className={`rounded-full h-[70px] w-[70px] p-0 shadow-[0_8px_20px_rgba(79,70,229,0.4)] border-4 border-white flex items-center justify-center transition-transform active:scale-95 ${activeTab === 'absen' ? 'bg-indigo-700' : 'bg-indigo-600'}`}
+                            onClick={() => setActiveTab('absen')}
+                        >
+                            <Fingerprint className="h-8 w-8 text-white" />
+                        </Button>
+                    </div>
+
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 ${activeTab === 'finance' ? 'text-primary bg-primary/5' : 'text-gray-400 hover:bg-transparent hover:text-gray-600'}`} onClick={() => setActiveTab('finance')}>
+                        <CreditCard className={`text-orange-500 ${activeTab === 'finance' ? 'fill-orange-500/20 bg-orange-600/10 h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-bold ${activeTab === 'finance' ? 'hidden' : 'inline-block'}`}>Keuangan</span>
                     </Button>
-                    <Button variant="ghost" className={`rounded-full h-12 w-12 p-0 ${activeTab === 'profile' ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`} onClick={() => setActiveTab('profile')}>
-                        <User className="h-6 w-6" />
+                    
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 ${activeTab === 'profile' ? 'text-primary bg-primary/5' : 'text-gray-400 hover:bg-transparent hover:text-gray-600'}`} onClick={() => setActiveTab('profile')}>
+                        <User className={`text-emerald-500 ${activeTab === 'profile' ? 'fill-emerald-500/20 bg-emerald-600/10 h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-bold ${activeTab === 'profile' ? 'hidden' : 'inline-block'}`}>Profile</span>
                     </Button>
                 </div>
             </div>
