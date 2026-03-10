@@ -16,6 +16,9 @@ const ProfileSchema = z.object({
     phone: z.string().optional().or(z.literal("")),
     email: z.string().email("Email tidak valid").optional().or(z.literal("")),
     website: z.string().url("URL tidak valid").optional().or(z.literal("")),
+    latitude: z.coerce.number().optional().default(-6.2),
+    longitude: z.coerce.number().optional().default(106.816666),
+    radius: z.coerce.number().optional().default(100),
 })
 
 export async function getSchoolProfile() {
@@ -38,6 +41,9 @@ export async function updateSchoolProfile(formData: FormData) {
         phone: formData.get("phone") as string,
         email: formData.get("email") as string,
         website: formData.get("website") as string,
+        latitude: formData.get("latitude") || undefined,
+        longitude: formData.get("longitude") || undefined,
+        radius: formData.get("radius") || undefined,
     }
 
     const validated = ProfileSchema.safeParse(rawData)
@@ -59,7 +65,7 @@ export async function updateSchoolProfile(formData: FormData) {
             logoUrl = `/uploads/${fileName}`
         }
 
-        const { name, address, village, district, city, province, phone, email, website } = validated.data
+        const { name, address, village, district, city, province, phone, email, website, latitude, longitude, radius } = validated.data
 
         // Check if profile exists
         const existingProfile = await prisma.schoolprofile.findFirst();
@@ -77,6 +83,9 @@ export async function updateSchoolProfile(formData: FormData) {
                     phone,
                     email,
                     website,
+                    latitude,
+                    longitude,
+                    radius,
                     ...(logoUrl ? { logo: logoUrl } : {})
                 }
             })
@@ -92,6 +101,9 @@ export async function updateSchoolProfile(formData: FormData) {
                     phone,
                     email,
                     website,
+                    latitude,
+                    longitude,
+                    radius,
                     logo: logoUrl
                 }
             })

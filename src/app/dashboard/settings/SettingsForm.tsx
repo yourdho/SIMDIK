@@ -25,7 +25,10 @@ export function SettingsForm({ initialData }: { initialData: any }) {
         province: initialData?.province || "",
         phone: initialData?.phone || "",
         email: initialData?.email || "",
-        website: initialData?.website || ""
+        website: initialData?.website || "",
+        latitude: initialData?.latitude || -6.2,
+        longitude: initialData?.longitude || 106.816666,
+        radius: initialData?.radius || 100
     })
 
     // Preview for new logo selection
@@ -141,6 +144,45 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                                 placeholder="https://..."
                                 className="h-11 rounded-xl"
                             />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-muted/30">
+                            <div className="col-span-full">
+                                <Label className="text-primary font-bold">Pengaturan Lokasi Absensi</Label>
+                                <p className="text-xs text-muted-foreground mt-1 mb-2">Koordinat pusat sekolah dan jarak toleransi (radius) absen via GPS.</p>
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Latitude (Garis Lintang)</Label>
+                                <Input
+                                    name="latitude"
+                                    type="number"
+                                    step="any"
+                                    value={formData.latitude}
+                                    onChange={e => setFormData({ ...formData, latitude: e.target.value })}
+                                    className="h-11 rounded-xl font-mono text-sm"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Longitude (Garis Bujur)</Label>
+                                <Input
+                                    name="longitude"
+                                    type="number"
+                                    step="any"
+                                    value={formData.longitude}
+                                    onChange={e => setFormData({ ...formData, longitude: e.target.value })}
+                                    className="h-11 rounded-xl font-mono text-sm"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Radius (Meter)</Label>
+                                <Input
+                                    name="radius"
+                                    type="number"
+                                    value={formData.radius}
+                                    onChange={e => setFormData({ ...formData, radius: e.target.value })}
+                                    className="h-11 rounded-xl font-mono text-sm"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
