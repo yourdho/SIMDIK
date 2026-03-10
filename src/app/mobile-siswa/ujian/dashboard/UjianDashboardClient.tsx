@@ -81,7 +81,7 @@ type Session = {
                 setLoading(null)
                 return
             }
-            router.push(`/ujian/sesi/${sessionId}`)
+            router.push(`/mobile-siswa/ujian/sesi/${sessionId}`)
         }
 
         async function handleLogout() {
@@ -229,7 +229,7 @@ type Session = {
 
                                         {sess.isSubmitted && (
                                             <button
-                                                onClick={() => router.push(`/ujian/hasil/${sess.id}`)}
+                                                onClick={() => router.push(`/mobile-siswa/ujian/hasil/${sess.id}`)}
                                                 className="w-full h-13 mt-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-black text-sm py-3 hover:bg-emerald-500/30 active:scale-95 transition-all"
                                             >
                                                 ✓  Lihat Hasil
@@ -253,7 +253,7 @@ type Session = {
                                 {history.map(item => (
                                     <div 
                                         key={item.id} 
-                                        onClick={() => router.push(`/ujian/hasil/${item.session.id}`)}
+                                        onClick={() => router.push(`/mobile-siswa/ujian/hasil/${item.session.id}`)}
                                         className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
                                     >
                                         <div className="flex-1 min-w-0 pr-4">

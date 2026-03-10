@@ -173,13 +173,13 @@ export default function ExamClient({ sessionId, data, studentName }: {
 
     const handleAutoSubmit = useCallback(async () => {
         await submitExam(sessionId)
-        router.push(`/ujian/hasil/${sessionId}`)
+        router.push(`/mobile-siswa/ujian/hasil/${sessionId}`)
     }, [sessionId, router])
 
     const handleSubmit = async () => {
         setSubmitting(true)
         const res = await submitExam(sessionId)
-        if (res.success) router.push(`/ujian/hasil/${sessionId}`)
+        if (res.success) router.push(`/mobile-siswa/ujian/hasil/${sessionId}`)
         else {
             alert('Gagal submit. Coba lagi.')
             setSubmitting(false)

@@ -7,7 +7,7 @@ import { AutoRefresh } from '@/components/AutoRefresh'
 export default async function HasilPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
     const student = await getUjianStudent()
-    if (!student) redirect('/ujian/login')
+    if (!student) redirect('/mobile-siswa/login')
 
     const participation = await prisma.exam_participation.findUnique({
         where: { sessionId_studentId: { sessionId: id, studentId: student.id } },
@@ -30,7 +30,7 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
         }
     })
 
-    if (!participation) redirect('/ujian/dashboard')
+    if (!participation) redirect('/mobile-siswa/ujian/dashboard')
 
     const allQuestions = participation.session.package.questions
     const pgQuestionsPackage = allQuestions.filter(q => q.type === 'PG')
@@ -46,7 +46,7 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
 
     // If suddenly the participation is reset by an admin to "STARTED", boot them back to the exam portal instead of keeping them on the results page
     if (participation.status === 'STARTED' && !participation.finishedAt) {
-        redirect(`/ujian/sesi/${id}`)
+        redirect(`/mobile-siswa/ujian/sesi/${id}`)
     }
 
     return (
@@ -167,7 +167,7 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
                     </div>
                 </div>
 
-                <Link href="/ujian/dashboard" className="block w-full h-14 rounded-2xl bg-white text-indigo-900 font-black text-base text-center leading-[3.5rem] shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <Link href="/mobile-siswa/ujian/dashboard" className="block w-full h-14 rounded-2xl bg-white text-indigo-900 font-black text-base text-center leading-[3.5rem] shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Kembali ke Dashboard
                 </Link>
             </div>

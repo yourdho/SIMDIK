@@ -667,9 +667,9 @@ export async function resetStudentExam(participationId: string) {
         })
 
         revalidatePath("/dashboard/academic/assessment/monitoring")
-        revalidatePath("/ujian/dashboard")
+        revalidatePath("/mobile-siswa/ujian/dashboard")
         if (participation) {
-            revalidatePath(`/ujian/sesi/${participation.sessionId}`)
+            revalidatePath(`/mobile-siswa/ujian/sesi/${participation.sessionId}`)
         }
 
         return { success: true }

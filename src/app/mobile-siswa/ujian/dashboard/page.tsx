@@ -4,7 +4,7 @@ import UjianDashboardClient from './UjianDashboardClient'
 
 export default async function UjianDashboardPage() {
     const student = await getUjianStudent()
-    if (!student) redirect('/ujian/login')
+    if (!student) redirect('/mobile-siswa/login')
 
     const sessions = await getAvailableSessions()
     const history = await getHistorySessions()

@@ -219,7 +219,7 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Absensi</span>
                                 </button>
                                 
-                                <Link href="/ujian/dashboard" className="flex flex-col items-center gap-2 group">
+                                <Link href="/mobile-siswa/ujian/dashboard" className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-orange-300 group-active:scale-95 transition-all outline-none">
                                         <PenTool className="w-6 h-6 drop-shadow-md" />
                                     </div>

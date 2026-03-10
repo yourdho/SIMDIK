@@ -40,7 +40,7 @@ export default function Home() {
 
                 {/* Primary Card - Student Portal */}
                 <div className="max-w-md mx-auto w-full">
-                    <Link href="/ujian" className="group block">
+                    <Link href="/mobile-siswa/ujian" className="group block">
                         <div className="relative h-64 bg-slate-900 p-8 rounded-[48px] shadow-2xl shadow-slate-900/20 hover:shadow-primary/30 hover:-translate-y-2 transition-all duration-500 overflow-hidden">
                             {/* Decorative Icon Background */}
                             <div className="absolute -top-4 -right-4 p-8 opacity-10 group-hover:opacity-20 transition-opacity text-white rotate-12">

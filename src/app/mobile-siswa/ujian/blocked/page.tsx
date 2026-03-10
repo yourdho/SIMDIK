@@ -5,7 +5,7 @@ import { ShieldAlert } from 'lucide-react'
 
 export default async function BlockedPage({ searchParams }: { searchParams: Promise<{ session?: string }> }) {
     const student = await getUjianStudent()
-    if (!student) redirect('/ujian/login')
+    if (!student) redirect('/mobile-siswa/login')
 
     const params = await searchParams
 
@@ -30,13 +30,13 @@ export default async function BlockedPage({ searchParams }: { searchParams: Prom
 
                 <div className="space-y-3">
                     <Link
-                        href={`/ujian/sesi/${params.session || ''}`}
+                        href={`/mobile-siswa/ujian/sesi/${params.session || ''}`}
                         className="block w-full h-14 rounded-2xl bg-white text-indigo-900 font-black text-base flex items-center justify-center shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all"
                     >
                         Coba Muat Ulang
                     </Link>
                     <Link
-                        href="/ujian/dashboard"
+                        href="/mobile-siswa/ujian/dashboard"
                         className="block w-full h-14 rounded-2xl bg-white/5 text-white/60 font-bold text-base flex items-center justify-center hover:bg-white/10 transition-all"
                     >
                         Kembali ke Dashboard

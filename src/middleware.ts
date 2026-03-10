@@ -12,12 +12,11 @@ export default auth((req) => {
     const isOnMobileStudent = pathname.startsWith("/mobile-siswa")
     const isOnLogin = pathname.startsWith("/login") || isOnMobileStudentLogin
     const isOnRoot = pathname === "/"
-    const isOnUjian = pathname.startsWith("/ujian")
 
     // 1. Unauthenticated -> Redirect to Login
-    if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru || isOnUjian || isOnRoot) && !isLoggedIn && !isOnMobileStudentLogin) {
+    if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru || isOnRoot) && !isLoggedIn && !isOnMobileStudentLogin) {
         if (isOnRoot) return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
-        if (isOnMobileStudent || isOnUjian) return NextResponse.redirect(new URL("/mobile-siswa/login", req.nextUrl))
+        if (isOnMobileStudent) return NextResponse.redirect(new URL("/mobile-siswa/login", req.nextUrl))
         return NextResponse.redirect(new URL("/login", req.nextUrl))
     }
 

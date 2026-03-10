@@ -55,7 +55,7 @@ export default function SelfiePage() {
         // Skip selfie — store a placeholder so downstream code doesn't break
         sessionStorage.setItem('ujian_selfie_url', '')
         sessionStorage.setItem('ujian_selfie_skipped', 'true')
-        router.push('/ujian/dashboard')
+        router.push('/mobile-siswa/ujian/dashboard')
     }
 
     const submit = async () => {
@@ -75,7 +75,7 @@ export default function SelfiePage() {
             if (uploadData.url) {
                 // Store selfie URL in sessionStorage for use when entering exam
                 sessionStorage.setItem('ujian_selfie_url', uploadData.url)
-                router.push('/ujian/dashboard')
+                router.push('/mobile-siswa/ujian/dashboard')
             } else {
                 setError('Gagal mengunggah foto. Coba lagi.')
             }
