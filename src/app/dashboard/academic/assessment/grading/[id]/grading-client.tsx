@@ -21,7 +21,7 @@ import {
     PanelLeftOpen,
     Menu
 } from "lucide-react"
-import { upsertStudentAnswerScore, gradeWithAI, gradeBulkWithAI, gradeWithGroq, gradeBulkWithGroq } from "../../actions"
+import { upsertStudentAnswerScore, gradeWithAI, gradeBulkWithAI, gradeWithGroq, gradeBulkWithGroq, bulkGradeParticipations } from "../../actions"
 import { toast } from "sonner"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -41,6 +41,7 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
     const [gradingScores, setGradingScores] = useState<Record<string, number>>({})
     const [isSaving, setIsSaving] = useState(false)
     const [isAIGradingAll, setIsAIGradingAll] = useState(false)
+    const [isBulkGradingSiblings, setIsBulkGradingSiblings] = useState(false)
     const [searchStudent, setSearchStudent] = useState("")
     const [gradingAI, setGradingAI] = useState<Record<string, boolean>>({})
     const [aiFeedbacks, setAiFeedbacks] = useState<Record<string, string>>({})
@@ -95,6 +96,30 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
             toast.error("Gagal menyimpan penilaian: " + error.message)
         } finally {
             setIsSaving(false)
+        }
+    }
+
+    const handleBulkAIGradeSiblings = async () => {
+        const studentIds = siblings.map(s => s.id)
+        if (studentIds.length === 0) return
+
+        if (!confirm(`Mulai pemeriksaan AI untuk SEMUA (${studentIds.length}) siswa di sesi ini? Progres akan otomatis tersimpan.`)) return
+
+        setIsBulkGradingSiblings(true)
+        toast.info(`Memulai pemeriksaan massal via ${selectedAgent.toUpperCase()}...`)
+
+        try {
+            const res = await bulkGradeParticipations(studentIds, selectedAgent)
+            if (res.success) {
+                toast.success(`Selesai! Berhasil memeriksa ${res.count} siswa.`)
+                router.refresh()
+            } else {
+                toast.error(res.error)
+            }
+        } catch (error: any) {
+            toast.error(error.message)
+        } finally {
+            setIsBulkGradingSiblings(false)
         }
     }
 
@@ -277,15 +302,28 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                         <h2 className="text-lg font-black text-slate-800 leading-none">Daftar Siswa</h2>
                         <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 truncate">Sesi: {current.session?.name}</p>
                     </div>
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
-                        <Input
-                            placeholder="Cari Nama / NIS..."
-                            className="pl-9 h-9 rounded-xl border-slate-100 bg-slate-50/50 text-[11px]"
-                            value={searchStudent}
-                            onChange={(e) => setSearchStudent(e.target.value)}
-                        />
+                    <div className="flex gap-2">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+                            <Input
+                                placeholder="Cari Nama / NIS..."
+                                className="pl-9 h-9 rounded-xl border-slate-100 bg-slate-50/50 text-[11px]"
+                                value={searchStudent}
+                                onChange={(e) => setSearchStudent(e.target.value)}
+                            />
+                        </div>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-9 w-9 shrink-0 rounded-xl border-purple-200 bg-purple-50 text-purple-600 hover:bg-purple-100 shadow-sm"
+                            onClick={handleBulkAIGradeSiblings}
+                            disabled={isBulkGradingSiblings || siblings.length === 0}
+                            title="Periksa AI Semua Siswa"
+                        >
+                            {isBulkGradingSiblings ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
+                        </Button>
                     </div>
+
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-slate-50/30">

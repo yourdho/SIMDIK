@@ -691,7 +691,7 @@ export async function toggleBlockStudent(participationId: string, block: boolean
     }
 }
 
-async function calculateParticipationScore(participationId: string) {
+export async function calculateParticipationScore(participationId: string) {
     const p = prisma as any;
     const participation = await p.exam_participation.findUnique({
         where: { id: participationId },
@@ -1569,3 +1569,63 @@ export async function bulkDeleteParticipations(ids: string[]) {
         return { success: false, error: error.message };
     }
 }
+
+export async function bulkGradeParticipations(participationIds: string[], agent: 'gemini' | 'groq' = 'gemini') {
+    try {
+        const p = prisma as any;
+        let count = 0;
+
+        for (const pid of participationIds) {
+            const participation = await p.exam_participation.findUnique({
+                where: { id: pid },
+                include: {
+                    answers: { 
+                        include: { question: true },
+                        where: { question: { type: 'ESSAY' } }
+                    },
+                }
+            });
+
+            if (!participation || participation.answers.length === 0) continue;
+
+            // Only grade those not yet graded or with score 0
+            const itemsToGrade = participation.answers
+                .filter((a: any) => a.answerText && a.answerText.trim() !== "")
+                .map((a: any) => ({
+                    questionId: a.questionId,
+                    questionText: a.question.text,
+                    studentAnswer: a.answerText,
+                    maxScore: a.question.weight || 10
+                }));
+
+            if (itemsToGrade.length === 0) continue;
+
+            const result = agent === 'gemini'
+                ? await gradeBulkWithAI(itemsToGrade)
+                : await gradeBulkWithGroq(itemsToGrade);
+
+            if (result.success && result.results) {
+                for (const res of result.results) {
+                    await p.student_answer.update({
+                        where: { 
+                            participationId_questionId: { 
+                                participationId: pid, 
+                                questionId: res.id 
+                            } 
+                        },
+                        data: { score: res.score, aiFeedback: res.feedback }
+                    });
+                }
+                await calculateParticipationScore(pid);
+                count++;
+            }
+        }
+
+        revalidatePath("/dashboard/academic/assessment");
+        return { success: true, count };
+    } catch (error: any) {
+        console.error("Bulk AI Grading Error:", error);
+        return { success: false, error: error.message };
+    }
+}
+

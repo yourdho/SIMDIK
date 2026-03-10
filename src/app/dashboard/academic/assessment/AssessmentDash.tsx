@@ -39,7 +39,10 @@ import {
     FileDown,
     TrendingUp,
     ClipboardCheck,
-    Copy
+    Copy,
+    MessageSquare,
+    Wand2,
+    Check
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -63,7 +66,7 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs"
-import { createPackage, createSession, deletePackage, bulkDeletePackages, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore, duplicateSession, getPackageWithQuestions, bulkDeleteSessions, deleteParticipation, bulkDeleteParticipations } from "./actions"
+import { createPackage, createSession, deletePackage, bulkDeletePackages, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore, duplicateSession, getPackageWithQuestions, bulkDeleteSessions, deleteParticipation, bulkDeleteParticipations, bulkGradeParticipations } from "./actions"
 import { toast } from "sonner"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -155,6 +158,48 @@ export function AssessmentDash({
             setSortDir("asc")
         }
     }
+
+    const handleWhatsAppSend = (result: any) => {
+        const student = result.student;
+        const parentPhone = student?.parentPhone || student?.phone;
+        if (!parentPhone) {
+            toast.error("Nomor HP orang tua/siswa tidak ditemukan.")
+            return;
+        }
+
+        const cleanPhone = parentPhone.replace(/\D/g, '').replace(/^0/, '62');
+        const score = result.score?.toFixed(0) || 0;
+        const passingGrade = (result.session?.package?.passingGrade || 70);
+        const status = (result.score || 0) >= passingGrade ? 'LULUS' : 'REMIDI';
+        const schoolName = schoolProfile?.name || "SMP IT AL-HAWARI";
+
+        const message = `Assalamualaikum Bapak/Ibu Orang Tua, Berikut adalah laporan hasil ujian ananda *${student.name}* di ${schoolName}:%0A%0A*Mata Pelajaran:* ${result.session?.package?.subject?.name || "-"}%0A*Sesi:* ${result.session?.name}%0A*Skor Akhir:* ${score}%0A*KKM:* ${passingGrade}%0A*Status:* ${status}%0A%0ATerima kasih atas perhatiannya.`;
+
+        window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
+    }
+
+    const [isBulkGrading, setIsBulkGrading] = useState(false);
+    const handleBulkAIGrade = async () => {
+        if (selectedResultIds.length === 0) return;
+        
+        if (!confirm(`Mulai pemeriksaan AI untuk ${selectedResultIds.length} data terpilih? Ini akan memakan waktu tergantung jumlah soal essay.`)) return;
+
+        setIsBulkGrading(true);
+        try {
+            const res = await bulkGradeParticipations(selectedResultIds);
+            if (res.success) {
+                toast.success(`Berhasil memeriksa ${res.count} data siswa.`);
+                window.location.reload();
+            } else {
+                toast.error(res.error);
+            }
+        } catch (e: any) {
+            toast.error(e.message);
+        } finally {
+            setIsBulkGrading(false);
+        }
+    }
+
 
 
 
@@ -1765,17 +1810,38 @@ export function AssessmentDash({
                                         />
                                     </div>
                                     {selectedResultIds.length > 0 && (
-                                        <Button
-                                            variant="destructive"
-                                            className="rounded-2xl h-11 gap-2 font-bold px-6 shadow-lg shadow-destructive/20 animate-in slide-in-from-right-4 duration-300 shrink-0"
-                                            onClick={handleBulkDeleteResults}
-                                            disabled={loading}
-                                        >
-                                            <Trash2 size={18} />
-                                            Hapus {selectedResultIds.length}
-                                        </Button>
+                                        <div className="flex items-center gap-2 animate-in slide-in-from-right-4 duration-300">
+                                            <Button
+                                                variant="outline"
+                                                className="rounded-2xl h-11 gap-2 font-black px-6 border-purple-200 bg-purple-50 text-purple-600 hover:bg-purple-100 shadow-sm shrink-0"
+                                                onClick={handleBulkAIGrade}
+                                                disabled={loading || isBulkGrading}
+                                            >
+                                                {isBulkGrading ? <Loader2 size={18} className="animate-spin" /> : <Wand2 size={18} />}
+                                                AI Periksa ({selectedResultIds.length})
+                                            </Button>
+                                            <Button
+                                                variant="destructive"
+                                                className="rounded-2xl h-11 gap-2 font-bold px-6 shadow-lg shadow-destructive/20 shrink-0"
+                                                onClick={handleBulkDeleteResults}
+                                                disabled={loading || isBulkGrading}
+                                            >
+                                                <Trash2 size={18} />
+                                                Hapus
+                                            </Button>
+                                        </div>
                                     )}
+                                    <Button
+                                        variant="outline"
+                                        className="rounded-2xl h-11 gap-2 font-black px-6 border-emerald-100 bg-emerald-50/50 text-emerald-600 hover:bg-emerald-100 shadow-sm shrink-0 ml-auto md:ml-0"
+                                        onClick={() => exportToExcel()}
+                                    >
+                                        <FileDown size={18} />
+                                        Rekap Excel
+                                    </Button>
                                 </div>
+
+
                             </div>
 
                             <div className="overflow-x-auto">
@@ -1875,15 +1941,40 @@ export function AssessmentDash({
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-center">
-                                                    <Badge className={cn(
-                                                        "rounded-lg px-2.5 py-1 font-bold text-[10px] uppercase border-none shadow-none",
-                                                        (r.score || 0) >= (r.session.package.passingGrade || 70)
-                                                            ? "bg-emerald-50 text-emerald-700"
-                                                            : "bg-rose-50 text-rose-700"
-                                                    )}>
-                                                        {(r.score || 0) >= (r.session.package.passingGrade || 70) ? 'Lulus' : 'Remidi'}
-                                                    </Badge>
+                                                    {(() => {
+                                                        const hasEssays = r.session?.package?.essayCount > 0;
+                                                        const isLulus = (r.score || 0) >= (r.session?.package?.passingGrade || 70);
+                                                        
+                                                        // A result is considered "Sudah Diperiksa" if it has essay questions 
+                                                        // and all student answers for that participation have a score assigned.
+                                                        const allEssaysGraded = !hasEssays || (
+                                                            r.answers && r.answers.length > 0 && 
+                                                            r.answers.filter((a: any) => a.question?.type === 'ESSAY')
+                                                            .every((a: any) => a.score !== null && a.score !== undefined && a.score > 0)
+                                                        );
+
+                                                        return (
+                                                            <div className="flex flex-col items-center gap-1">
+                                                                <Badge className={cn(
+                                                                    "rounded-lg px-2.5 py-1 font-bold text-[10px] uppercase border-none shadow-none",
+                                                                    isLulus ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
+                                                                )}>
+                                                                    {isLulus ? 'Lulus' : 'Remidi'}
+                                                                </Badge>
+                                                                {hasEssays && (
+                                                                    <span className={cn(
+                                                                        "text-[8px] font-black uppercase tracking-tighter flex items-center gap-0.5",
+                                                                        allEssaysGraded ? "text-indigo-600" : "text-amber-500"
+                                                                    )}>
+                                                                        {allEssaysGraded ? <Check size={8} /> : null}
+                                                                        {allEssaysGraded ? 'Sudah Diperiksa' : 'Butuh Koreksi'}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        )
+                                                    })()}
                                                 </TableCell>
+
                                                 <TableCell className="text-center">
                                                     <div className="flex items-center justify-center gap-1">
                                                         <Link href={`/dashboard/academic/assessment/grading/${r.id}`}>
@@ -1896,6 +1987,15 @@ export function AssessmentDash({
                                                                 <BookCheck size={18} />
                                                             </Button>
                                                         </Link>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-9 w-9 rounded-xl text-emerald-600 hover:bg-emerald-50"
+                                                            title="Kirim ke WhatsApp Ortu"
+                                                            onClick={() => handleWhatsAppSend(r)}
+                                                        >
+                                                            <MessageSquare size={18} />
+                                                        </Button>
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
@@ -1913,6 +2013,7 @@ export function AssessmentDash({
                                                         >
                                                             <Trash2 size={18} />
                                                         </Button>
+
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
