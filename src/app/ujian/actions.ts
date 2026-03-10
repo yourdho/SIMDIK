@@ -93,6 +93,32 @@ export async function getAvailableSessions() {
     })
 }
 
+// 2b. Ambil riwayat hasil ujian (SUBMITTED) pada semester aktif
+export async function getHistorySessions() {
+    const student = await getUjianStudent()
+    if (!student) return []
+
+    return prisma.exam_participation.findMany({
+        where: {
+            studentId: student.id,
+            status: 'SUBMITTED',
+            session: {
+                semester: { isActive: true }
+            }
+        },
+        include: {
+            session: {
+                include: {
+                    package: {
+                        include: { subject: true }
+                    }
+                }
+            }
+        },
+        orderBy: { finishedAt: 'desc' }
+    })
+}
+
 // 3. Masuk ke sesi ujian – buat or get participation
 export async function enterSession(sessionId: string, selfieUrl?: string) {
     const student = await getUjianStudent()
