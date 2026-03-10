@@ -1,57 +1,28 @@
 'use server'
 
 import { prisma } from "@/lib/prisma"
-import { cookies } from "next/headers"
-import bcrypt from "bcryptjs"
+import { auth } from "@/auth"
 
 const UJIAN_SESSION_COOKIE = 'ujian_student_id'
 
-// Helper – get current student from cookie
 export async function getUjianStudent() {
-    const cookieStore = await cookies()
-    const studentId = cookieStore.get(UJIAN_SESSION_COOKIE)?.value
-    if (!studentId) return null
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return null;
 
-    return prisma.student.findUnique({
-        where: { id: studentId },
+    const user = await prisma.user.findUnique({
+        where: { id: session.user.id },
         include: {
-            rombel: { include: { Renamedclass: true } }
+            student: {
+                include: {
+                    rombel: { include: { Renamedclass: true } }
+                }
+            }
         }
     })
+    return user?.student || null
 }
 
-// 1. Login with NIS + password
-export async function loginSiswa(nis: string, password: string) {
-    const student = await prisma.student.findUnique({
-        where: { nis },
-        include: { user: true, rombel: { include: { Renamedclass: true } } }
-    })
 
-    if (!student?.user) return { error: 'NIS tidak ditemukan' }
-
-    const match = await bcrypt.compare(password, student.user.password)
-    if (!match) return { error: 'Password salah' }
-
-    const cookieStore = await cookies()
-    cookieStore.set(UJIAN_SESSION_COOKIE, student.id, {
-        httpOnly: true,
-        secure: false,
-        maxAge: 60 * 60 * 8, // 8 jam
-        path: '/ujian'
-    })
-
-    return { success: true, studentId: student.id }
-}
-
-// Logout
-export async function logoutSiswa() {
-    const cookieStore = await cookies()
-    cookieStore.set(UJIAN_SESSION_COOKIE, "", {
-        path: '/ujian',
-        maxAge: 0
-    })
-    return { success: true }
-}
 
 // 2. Ambil sesi ujian yang tersedia (UPCOMING / RUNNING) sesuai rombel siswa
 export async function getAvailableSessions() {

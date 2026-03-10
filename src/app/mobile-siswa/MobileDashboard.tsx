@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { toast } from "sonner"
 import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson } from "./actions"
+import CameraCapture from "./CameraCapture"
 import { LogOut, MapPin, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +15,7 @@ import Link from "next/link"
 export function MobileDashboard({ student, initialAttendance, user }: { student: any, initialAttendance: any, user: any }) {
     const [attendance, setAttendance] = useState(initialAttendance)
     const [loading, setLoading] = useState(false)
+    const [cameraState, setCameraState] = useState<{ isOpen: boolean; type: 'CHECKIN' | 'CHECKOUT' }>({ isOpen: false, type: 'CHECKIN' })
     const [activeTab, setActiveTab] = useState("home")
 
     // Data State
@@ -67,8 +69,18 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
         }, () => setLoading(false))
     }
 
-    const handleCheckIn = async () => {
+    const handleCheckIn = () => {
+        setCameraState({ isOpen: true, type: 'CHECKIN' })
+    }
+
+    const handleCheckOut = () => {
+        setCameraState({ isOpen: true, type: 'CHECKOUT' })
+    }
+
+    const onCameraCapture = (photoUrl: string) => {
+        setCameraState(prev => ({ ...prev, isOpen: false }))
         setLoading(true)
+
         if (!navigator.geolocation) {
             toast.error("Geolocation is not supported")
             setLoading(false)
@@ -78,37 +90,29 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
         navigator.geolocation.getCurrentPosition(async (position) => {
             try {
                 const { latitude, longitude } = position.coords
-                const result = await checkIn(latitude, longitude)
+                const isCheckIn = cameraState.type === 'CHECKIN'
+                const action = isCheckIn ? checkIn : checkOut
+                const result = await action(latitude, longitude, photoUrl)
+
                 if (result.success) {
-                    toast.success(result.message)
-                    setAttendance({ ...attendance, checkIn: new Date(), status: "PRESENT" })
+                    toast.success((result as any).message || "Aksi berhasil")
+                    if (isCheckIn) {
+                        setAttendance((prev: any) => prev ? { ...prev, checkIn: new Date(), status: "PRESENT" } : { checkIn: new Date(), status: "PRESENT" })
+                    } else {
+                        setAttendance((prev: any) => prev ? { ...prev, checkOut: new Date() } : { checkOut: new Date() })
+                    }
                 } else {
                     toast.error(result.error)
                 }
             } catch (err) {
-                toast.error("Failed to get location")
+                toast.error("Gagal menghubungi server")
             } finally {
                 setLoading(false)
             }
         }, () => {
-            toast.error("Please enable location services")
+            toast.error("Akses lokasi ditolak. Harap izinkan lokasi untuk absensi.")
             setLoading(false)
         })
-    }
-
-    const handleCheckOut = async () => {
-        setLoading(true)
-        navigator.geolocation.getCurrentPosition(async (position) => {
-            const { latitude, longitude } = position.coords
-            const result = await checkOut(latitude, longitude)
-            if (result.success) {
-                toast.success("Checked out successfully")
-                setAttendance({ ...attendance, checkOut: new Date() })
-            } else {
-                toast.error(result.error)
-            }
-            setLoading(false)
-        }, () => setLoading(false))
     }
 
     // Store Logic
@@ -663,6 +667,13 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                     </Button>
                 </div>
             </div>
+
+            <CameraCapture
+                isOpen={cameraState.isOpen}
+                onClose={() => setCameraState(prev => ({ ...prev, isOpen: false }))}
+                onCapture={onCameraCapture}
+                title={cameraState.type === 'CHECKIN' ? 'Absen Masuk' : 'Absen Keluar'}
+            />
         </div>
     )
 }

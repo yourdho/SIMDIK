@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { logoutSiswa, enterSession } from '../actions'
+import { signOut } from 'next-auth/react'
+import { enterSession } from '../actions'
 
 type Student = {
     id: string
@@ -84,9 +85,8 @@ type Session = {
         }
 
         async function handleLogout() {
-            if (!window.confirm('Apakah kamu yakin ingin keluar dari ujian?')) return
-            await logoutSiswa()
-            router.push('/ujian/login')
+            if (!window.confirm('Apakah kamu yakin ingin keluar dari aplikasi?')) return
+            await signOut({ callbackUrl: '/login' })
         }
 
         const initials = student.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()

@@ -23,7 +23,7 @@ function deg2rad(deg: number) {
     return deg * (Math.PI / 180)
 }
 
-export async function checkIn(latitude: number, longitude: number) {
+export async function checkIn(latitude: number, longitude: number, photoUrl: string) {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') {
         return { error: "Unauthorized" }
@@ -90,7 +90,8 @@ export async function checkIn(latitude: number, longitude: number) {
             checkIn: now,
             status: status,
             locationLat: latitude,
-            locationLng: longitude
+            locationLng: longitude,
+            photoUrl: photoUrl
         },
         create: {
             studentId: user.student.id,
@@ -98,7 +99,8 @@ export async function checkIn(latitude: number, longitude: number) {
             checkIn: now,
             status: status,
             locationLat: latitude,
-            locationLng: longitude
+            locationLng: longitude,
+            photoUrl: photoUrl
         }
     })
 
@@ -106,7 +108,7 @@ export async function checkIn(latitude: number, longitude: number) {
     return { success: true, message: `Checked in successfully (${status})` }
 }
 
-export async function checkOut(latitude: number, longitude: number) {
+export async function checkOut(latitude: number, longitude: number, photoUrl: string) {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') {
         return { error: "Unauthorized" }
@@ -147,7 +149,8 @@ export async function checkOut(latitude: number, longitude: number) {
         data: {
             checkOut: new Date(),
             locationLat: latitude, // Update last known loc
-            locationLng: longitude
+            locationLng: longitude,
+            photoUrl: photoUrl
         }
     })
 
