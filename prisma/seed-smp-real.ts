@@ -196,7 +196,7 @@ const smpData = [
 
 async function cleanOldSmpStudents() {
     console.log('Cleaning old SMP students...')
-    
+
     const smpLevel = await prisma.schoollevel.findUnique({ where: { name: 'SMP' } })
     if (!smpLevel) return
 
@@ -217,11 +217,11 @@ async function cleanOldSmpStudents() {
     }
 
     await prisma.student.deleteMany({ where: { rombelId: { in: rombelIds } } })
-    
+
     if (userIds.length > 0) {
         await prisma.user.deleteMany({ where: { id: { in: userIds } } })
     }
-    
+
     console.log(`Deleted ${deletedStudents.length} old SMP students.`)
 }
 
@@ -278,9 +278,9 @@ async function main() {
             }
             classMap.set(cName, cls)
         }
-        
+
         const cls = classMap.get(cName)
-        
+
         let rombelName = `Rombel ${cName} ${academicYear!.name}`
         if (!rombelMap.has(rombelName)) {
             let rombel = await prisma.rombel.findFirst({
@@ -320,14 +320,14 @@ async function main() {
 
     for (let i = 0; i < smpData.length; i++) {
         const item = smpData[i]
-        
+
         const prefix = getPrefix(item.className);
-        
+
         if (!(prefix in nisCounters)) {
             nisCounters[prefix] = 0;
         }
         nisCounters[prefix]++;
-        
+
         // Match the SMK sequence padding (starts from 201)
         const seq = String(nisCounters[prefix] + 200).padStart(3, '0');
         const nis = `${prefix}${seq}`;
@@ -343,15 +343,16 @@ async function main() {
         }
 
         const existingUser = await prisma.user.findUnique({ where: { username: nis } })
-        let user = existingUser
-        if (!user) {
-            user = await prisma.user.create({
-                data: { username: nis, name: item.name, password: hashedPassword, roleId: siswaRole.id },
-            })
-        }
+        const user = await prisma.user.upsert({
+            where: { username: nis },
+            update: { name: item.name, roleId: siswaRole.id },
+            create: { username: nis, name: item.name, password: hashedPassword, roleId: siswaRole.id },
+        })
 
-        await prisma.student.create({
-            data: { nis, name: item.name, rombelId: rombel.id, academicYearId: academicYear.id, userId: user.id },
+        await prisma.student.upsert({
+            where: { nis },
+            update: { name: item.name, rombelId: rombel.id, academicYearId: academicYear.id, userId: user.id },
+            create: { nis, name: item.name, rombelId: rombel.id, academicYearId: academicYear.id, userId: user.id },
         })
 
         console.log(`✓ Created SMP Student: ${item.name} (NIS: ${nis}, Rombel: ${rombel.name})`)

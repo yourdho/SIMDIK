@@ -36,9 +36,10 @@ function getRandomInt(min: number, max: number) {
 async function cleanDatabase() {
     console.log('Cleaning database...')
     const models = [
-        'transaction', 'purchasedetail', 'purchasetransaction', 'saledetail', 'sale',
-        'bill', 'attendance', 'lessonattendance', 'studenthistory', 'student',
-        'schedule', 'rombel', 'class', 'semester', 'feedefinition', 'bosfund',
+        'student_answer', 'exam_participation', 'exam_session_rombel', 'exam_session',
+        'question', 'exam_package', 'transaction', 'purchasedetail', 'purchasetransaction',
+        'saledetail', 'sale', 'bill', 'attendance', 'lessonattendance', 'studenthistory',
+        'student', 'schedule', 'rombel', 'class', 'semester', 'feedefinition', 'bosfund',
         'academicyear', 'schoollevel', 'major', 'product', 'supplier', 'teacher',
         'user', 'role', 'schoolprofile'
     ]
@@ -47,9 +48,12 @@ async function cleanDatabase() {
         try {
             // @ts-ignore
             const m = prisma[model] || (model === 'class' ? prismaClass : null)
-            if (m) await m.deleteMany()
-        } catch (e) {
-            // console.log(`Skipping ${model} deletion...`)
+            if (m) {
+                await m.deleteMany()
+                console.log(`Deleted all from ${model}`)
+            }
+        } catch (e: any) {
+            console.log(`Skipping ${model} deletion: ${e.message}`)
         }
     }
     console.log('Database cleaned.')
@@ -82,44 +86,26 @@ async function main() {
 
     const hashedPassword = await hash('password123', 10);
 
-    // Ketua Yayasan
-    await prisma.user.create({
-        data: {
-            username: 'yayasan',
-            password: hashedPassword,
-            name: 'Ketua Yayasan',
-            roleId: roleMap['KETUA_YAYASAN']
-        }
-    })
+    // Initial Users
+    const initialUsers = [
+        { username: 'yayasan', name: 'Ketua Yayasan', role: 'KETUA_YAYASAN' },
+        { username: 'keuangan', name: 'Bagian Keuangan', role: 'KEUANGAN' },
+        { username: 'admin', name: 'Administrator', role: 'ADMIN' },
+        { username: 'superadmin', name: 'Super Administrator', role: 'ADMIN' },
+    ];
 
-    // Keuangan
-    await prisma.user.create({
-        data: {
-            username: 'keuangan',
-            password: hashedPassword,
-            name: 'Bagian Keuangan',
-            roleId: roleMap['KEUANGAN']
-        }
-    })
-
-    // Admin & Super Admin
-    await prisma.user.create({
-        data: {
-            username: 'admin',
-            password: hashedPassword,
-            name: 'Administrator',
-            roleId: roleMap['ADMIN']
-        }
-    })
-
-    await prisma.user.create({
-        data: {
-            username: 'superadmin',
-            password: hashedPassword,
-            name: 'Super Administrator',
-            roleId: roleMap['ADMIN'] // Assuming Super Admin uses ADMIN role or you can map to another if exists
-        }
-    })
+    for (const uData of initialUsers) {
+        await prisma.user.upsert({
+            where: { username: uData.username },
+            update: { name: uData.name, roleId: roleMap[uData.role] },
+            create: {
+                username: uData.username,
+                password: hashedPassword,
+                name: uData.name,
+                roleId: roleMap[uData.role]
+            }
+        });
+    }
 
     // Teachers (GURU)
     const teacherNames = [
@@ -168,7 +154,7 @@ async function main() {
     for (let i = 0; i < teacherNames.length; i++) {
         const name = teacherNames[i]
         const username = `guru${i + 1}`
-        
+
         // Create User Account for Teacher
         const user = await prisma.user.create({
             data: {
@@ -268,7 +254,7 @@ async function main() {
             'Revan Saparudin', 'Rido', 'Rifki Hanafiah', 'Rifki Almuharom', 'Salman Alfarij',
             'Sandi Sopandi', 'Siti Aisyah', 'Ulva Nurul Afiyah', 'Yuliah Pardah Saidah', 'Zainal Iksan Abana'
         ],
-        'VII B': [ 
+        'VII B': [
             'Adrian Pratama', 'Aisah Pradita', 'Alvin Oktavian Putra', 'Alwi Nurpadil', 'Anisa Ramadani',
             'Aprilia Anggraini', 'Ashila Fitriani', 'Catresia Raisa Nuari', 'Dika Andika', 'Gentar Rahma',
             'Hana Nurul Siti Padillah', 'Husna Nur Aliya', 'Ibnu Rizki Ramadan', 'Josva m Assidik',
