@@ -15,7 +15,7 @@ export default auth((req) => {
 
     // 1. Unauthenticated -> Redirect to Login
     if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru || isOnRoot) && !isLoggedIn && !isOnMobileStudentLogin) {
-        if (isOnRoot) return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
+        if (isOnRoot) return NextResponse.next()
         if (isOnMobileStudent) return NextResponse.redirect(new URL("/mobile-siswa/login", req.nextUrl))
         return NextResponse.redirect(new URL("/login", req.nextUrl))
     }
