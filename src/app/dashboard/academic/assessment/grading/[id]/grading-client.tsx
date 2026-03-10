@@ -289,42 +289,60 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-slate-50/30">
-                    {filteredSiblings.map((s) => (
-                        <Link
-                            key={s.id}
-                            href={`/dashboard/academic/assessment/grading/${s.id}${isSidebarOpen ? '?sidebar=open' : ''}`}
-                            scroll={false}
-                            onClick={(e) => {
-                                // Prevent unnecessary full remount if only changing student
-                                // Actually Next.js Link handles this, but we want to ensure sidebar state is in URL
-                            }}
-                        >
-                            <div className={cn(
-                                "p-3 rounded-xl transition-all cursor-pointer group flex items-center gap-3",
-                                s.id === current.id
-                                    ? "bg-indigo-600 shadow-lg shadow-indigo-100 ring-2 ring-indigo-50"
-                                    : "hover:bg-white hover:shadow-sm border border-transparent"
-                            )}>
+                    {filteredSiblings.map((s) => {
+                        const totalEssays = essayQuestions.length;
+                        const gradedEssaysCount = (s.answers || []).filter((a: any) => a.question.type !== 'PG' && (a.score > 0 || (a.aiFeedback && a.aiFeedback.trim() !== ""))).length;
+                        const hasEssays = totalEssays > 0;
+                        const isFullyGraded = hasEssays && gradedEssaysCount === totalEssays;
+                        const isPartialGraded = hasEssays && gradedEssaysCount > 0 && gradedEssaysCount < totalEssays;
+
+                        return (
+                            <Link
+                                key={s.id}
+                                href={`/dashboard/academic/assessment/grading/${s.id}${isSidebarOpen ? '?sidebar=open' : ''}`}
+                                scroll={false}
+                            >
                                 <div className={cn(
-                                    "h-8 w-8 rounded-lg flex items-center justify-center font-black text-xs",
-                                    s.id === current.id ? "bg-white/20 text-white" : "bg-slate-200 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600"
+                                    "p-3 rounded-xl transition-all cursor-pointer group flex items-center gap-3",
+                                    s.id === current.id
+                                        ? "bg-indigo-600 shadow-lg shadow-indigo-100 ring-2 ring-indigo-50"
+                                        : "hover:bg-white hover:shadow-sm border border-transparent"
                                 )}>
-                                    {s.student?.name?.[0].toUpperCase()}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <div className={cn("font-black text-xs truncate block", s.id === current.id ? "text-white" : "text-slate-700")}>
-                                        {s.student?.name}
+                                    <div className={cn(
+                                        "h-8 w-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0",
+                                        s.id === current.id ? "bg-white/20 text-white" : "bg-slate-200 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600"
+                                    )}>
+                                        {s.student?.name?.[0].toUpperCase()}
                                     </div>
-                                    <div className={cn("text-[9px] font-bold uppercase tracking-wider", s.id === current.id ? "text-indigo-100/70" : "text-slate-400")}>
-                                        NIS: {s.student?.nis}
+                                    <div className="min-w-0 flex-1">
+                                        <div className={cn("font-black text-xs truncate block", s.id === current.id ? "text-white" : "text-slate-700")}>
+                                            {s.student?.name}
+                                        </div>
+                                        <div className={cn("text-[9px] font-bold uppercase tracking-wider", s.id === current.id ? "text-indigo-100/70" : "text-slate-400")}>
+                                            NIS: {s.student?.nis}
+                                        </div>
+                                        {hasEssays && (
+                                            <div className="mt-1">
+                                                <Badge variant="outline" className={cn(
+                                                    "text-[8px] font-black uppercase tracking-wider px-1.5 h-3.5 border-none",
+                                                    isFullyGraded 
+                                                        ? (s.id === current.id ? "bg-indigo-400/30 text-indigo-100" : "bg-emerald-100 text-emerald-600")
+                                                        : isPartialGraded 
+                                                            ? (s.id === current.id ? "bg-amber-400/30 text-amber-100" : "bg-amber-100 text-amber-600")
+                                                            : (s.id === current.id ? "bg-white/20 text-white" : "bg-rose-100 text-rose-500")
+                                                )}>
+                                                    {isFullyGraded ? '✓ Essay Selesai' : isPartialGraded ? '⏰ Essay Tertunda' : '✗ Essay Belum'}
+                                                </Badge>
+                                            </div>
+                                        )}
                                     </div>
+                                    {s.score > 0 && !hasEssays && (
+                                        <CheckCircle2 size={12} className={s.id === current.id ? "text-indigo-200 shrink-0" : "text-emerald-500 shrink-0"} />
+                                    )}
                                 </div>
-                                {s.score > 0 && (
-                                    <CheckCircle2 size={12} className={s.id === current.id ? "text-indigo-200" : "text-emerald-500"} />
-                                )}
-                            </div>
-                        </Link>
-                    ))}
+                            </Link>
+                        )
+                    })}
                 </div>
             </div>
 

@@ -1265,6 +1265,17 @@ export async function getGradingData(participationId: string) {
                                 id: true,
                                 status: true,
                                 score: true,
+                                answers: {
+                                    select: {
+                                        score: true,
+                                        aiFeedback: true,
+                                        question: {
+                                            select: {
+                                                type: true
+                                            }
+                                        }
+                                    }
+                                },
                                 student: {
                                     select: {
                                         id: true,
