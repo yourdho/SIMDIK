@@ -293,8 +293,7 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                         const totalEssays = essayQuestions.length;
                         const gradedEssaysCount = (s.answers || []).filter((a: any) => a.question.type !== 'PG' && (a.score > 0 || (a.aiFeedback && a.aiFeedback.trim() !== ""))).length;
                         const hasEssays = totalEssays > 0;
-                        const isFullyGraded = hasEssays && gradedEssaysCount === totalEssays;
-                        const isPartialGraded = hasEssays && gradedEssaysCount > 0 && gradedEssaysCount < totalEssays;
+                        const isGraded = hasEssays && gradedEssaysCount > 0;
 
                         return (
                             <Link
@@ -325,13 +324,11 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                                             <div className="mt-1">
                                                 <Badge variant="outline" className={cn(
                                                     "text-[8px] font-black uppercase tracking-wider px-1.5 h-3.5 border-none",
-                                                    isFullyGraded 
-                                                        ? (s.id === current.id ? "bg-indigo-400/30 text-indigo-100" : "bg-emerald-100 text-emerald-600")
-                                                        : isPartialGraded 
-                                                            ? (s.id === current.id ? "bg-amber-400/30 text-amber-100" : "bg-amber-100 text-amber-600")
-                                                            : (s.id === current.id ? "bg-white/20 text-white" : "bg-rose-100 text-rose-500")
+                                                    isGraded 
+                                                        ? (s.id === current.id ? "bg-emerald-400/30 text-emerald-100" : "bg-emerald-100 text-emerald-600")
+                                                        : (s.id === current.id ? "bg-white/20 text-white" : "bg-rose-100 text-rose-500")
                                                 )}>
-                                                    {isFullyGraded ? '✓ Essay Selesai' : isPartialGraded ? '⏰ Essay Tertunda' : '✗ Essay Belum'}
+                                                    {isGraded ? '✓ Sudah Diperiksa' : '✗ Belum Diperiksa'}
                                                 </Badge>
                                             </div>
                                         )}
