@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signOut } from 'next-auth/react'
 import { enterSession } from '../actions'
@@ -41,8 +41,12 @@ type Session = {
     // 2c. Update component definition to accept history
     export default function UjianDashboardClient({ student, sessions, history = [] }: { student: Student; sessions: Session[]; history?: HistoryItem[] }) {
         const router = useRouter()
+        const searchParams = useSearchParams()
+        const initialView = searchParams.get('view') === 'riwayat' ? 'riwayat' : 'jadwal'
+        
         const [loading, setLoading] = useState<string | null>(null)
         const [now, setNow] = useState<Date | null>(null)
+        const [view, setView] = useState<'jadwal' | 'riwayat'>(initialView)
 
         useEffect(() => {
             setNow(new Date())
@@ -156,12 +160,32 @@ type Session = {
                     </div>
                 </div>
 
-                {/* Sessions */}
-                <div className="flex-1 px-5 pb-8">
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-white font-black text-xl">Jadwal Ujian</h2>
-                        <div className="text-white/40 text-xs font-bold">{sessions.length} jadwal</div>
+                {/* Tabs */}
+                <div className="px-5 mb-6">
+                    <div className="bg-white/5 border border-white/10 p-1 rounded-2xl flex">
+                        <button
+                            onClick={() => setView('jadwal')}
+                            className={`flex-1 h-12 rounded-xl text-sm font-black transition-all ${view === 'jadwal' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
+                        >
+                            Jadwal Ujian
+                        </button>
+                        <button
+                            onClick={() => setView('riwayat')}
+                            className={`flex-1 h-12 rounded-xl text-sm font-black transition-all ${view === 'riwayat' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
+                        >
+                            Riwayat Ujian
+                        </button>
                     </div>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 px-5 pb-8">
+                    {view === 'jadwal' ? (
+                        <>
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-white font-black text-xl">Jadwal Ujian</h2>
+                                <div className="text-white/40 text-xs font-bold">{sessions.length} jadwal</div>
+                            </div>
 
                     {sessions.length === 0 ? (
                         <div className="bg-white/5 border border-white/10 rounded-3xl p-10 text-center mb-8">
@@ -241,42 +265,49 @@ type Session = {
                         </div>
                     )}
 
-                    {/* History Section */}
-                    {history && history.length > 0 && (
-                        <div>
-                            <div className="flex items-center justify-between mb-4 mt-8">
-                                <h2 className="text-white font-black text-lg">Riwayat Ujian</h2>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-white font-black text-xl">Riwayat Ujian</h2>
                                 <div className="text-white/40 text-xs font-bold">{history.length} selesai</div>
                             </div>
                             
-                            <div className="flex flex-col gap-3">
-                                {history.map(item => (
-                                    <div 
-                                        key={item.id} 
-                                        onClick={() => router.push(`/mobile-siswa/ujian/hasil/${item.session.id}`)}
-                                        className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
-                                    >
-                                        <div className="flex-1 min-w-0 pr-4">
-                                            <h4 className="text-white font-bold text-sm truncate">{item.session.name}</h4>
-                                            <p className="text-white/50 text-xs mt-0.5 truncate">{item.session.package.subject.name}</p>
-                                            <div className="flex items-center gap-2 mt-2">
-                                                <span className="inline-block px-1.5 py-0.5 rounded bg-white/10 text-white/60 text-[10px] uppercase font-bold tracking-wider">
-                                                    {item.finishedAt ? formatShortDate(item.finishedAt) : 'Selesai'}
-                                                </span>
+                            {history.length === 0 ? (
+                                <div className="bg-white/5 border border-white/10 rounded-3xl p-10 text-center">
+                                    <div className="text-5xl mb-4">📜</div>
+                                    <p className="text-white font-bold text-lg">Belum ada riwayat</p>
+                                    <p className="text-white/40 text-sm mt-1">Kamu belum menyelesaikan ujian apapun semester ini</p>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col gap-3">
+                                    {history.map(item => (
+                                        <div 
+                                            key={item.id} 
+                                            onClick={() => router.push(`/mobile-siswa/ujian/hasil/${item.session.id}`)}
+                                            className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-5 flex items-center justify-between hover:bg-white/15 active:scale-95 transition-all cursor-pointer shadow-lg shadow-black/10"
+                                        >
+                                            <div className="flex-1 min-w-0 pr-4">
+                                                <h4 className="text-white font-black text-base truncate leading-tight">{item.session.name}</h4>
+                                                <p className="text-white/50 text-xs mt-1 truncate font-medium">{item.session.package.subject.name}</p>
+                                                <div className="mt-3">
+                                                    <span className="inline-block px-2 py-1 rounded-lg bg-white/5 text-white/40 text-[10px] uppercase font-black tracking-widest border border-white/5">
+                                                        {item.finishedAt ? formatShortDate(item.finishedAt) : 'Selesai'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="text-right flex-shrink-0 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 min-w-[70px]">
+                                                <div className="text-emerald-400 font-black text-2xl leading-none">
+                                                    {item.score !== null ? Math.round(item.score * 10) / 10 : '-'}
+                                                </div>
+                                                <div className="text-white/30 text-[10px] font-black uppercase tracking-widest mt-1">Nilai</div>
                                             </div>
                                         </div>
-                                        <div className="text-right flex-shrink-0">
-                                            <div className="text-emerald-400 font-black text-xl">
-                                                {item.score !== null ? Math.round(item.score * 10) / 10 : '-'}
-                                            </div>
-                                            <div className="text-white/30 text-[10px] font-bold uppercase tracking-wider">Nilai</div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </>
                     )}
-
                 </div>
             </div>
         )

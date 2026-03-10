@@ -53,10 +53,11 @@ export default function MobileStudentLoginPage() {
 
                 {/* Card */}
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-7 shadow-2xl">
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-5" suppressHydrationWarning>
                         <div className="flex flex-col gap-2">
                             <label className="text-xs font-bold uppercase tracking-widest text-white/60">NIS / Username</label>
                             <input
+                                suppressHydrationWarning
                                 type="text"
                                 value={nis}
                                 onChange={e => setNis(e.target.value)}
@@ -68,6 +69,7 @@ export default function MobileStudentLoginPage() {
                         <div className="flex flex-col gap-2">
                             <label className="text-xs font-bold uppercase tracking-widest text-white/60">Password</label>
                             <input
+                                suppressHydrationWarning
                                 type="password"
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}

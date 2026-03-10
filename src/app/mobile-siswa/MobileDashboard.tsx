@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { toast } from "sonner"
 import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson } from "./actions"
 import CameraCapture from "./CameraCapture"
-import { LogOut, MapPin, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard } from "lucide-react"
+import { LogOut, MapPin, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard, ClipboardCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { signOut } from "next-auth/react"
@@ -232,6 +232,13 @@ export function MobileDashboard({ student, initialAttendance, user }: { student:
                                     </div>
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">History<br/>Absen</span>
                                 </button>
+
+                                <Link href="/mobile-siswa/ujian/dashboard?view=riwayat" className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-rose-400 group-active:scale-95 transition-all outline-none">
+                                        <ClipboardCheck className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">History<br/>Ujian</span>
+                                </Link>
                                 
                                 <button onClick={() => setActiveTab('academic')} className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-blue-300 group-active:scale-95 transition-all">
