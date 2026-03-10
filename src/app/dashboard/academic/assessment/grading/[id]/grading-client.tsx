@@ -293,6 +293,7 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                         <Link
                             key={s.id}
                             href={`/dashboard/academic/assessment/grading/${s.id}${isSidebarOpen ? '?sidebar=open' : ''}`}
+                            scroll={false}
                             onClick={(e) => {
                                 // Prevent unnecessary full remount if only changing student
                                 // Actually Next.js Link handles this, but we want to ensure sidebar state is in URL
