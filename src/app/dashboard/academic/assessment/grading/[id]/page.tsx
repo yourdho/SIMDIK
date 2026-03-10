@@ -9,7 +9,6 @@ export default async function GradingPage(props: { params: Promise<{ id: string 
 
     return (
         <GradingClient
-            key={params.id}
             initialParticipation={data.current}
             siblings={data.siblings}
         />
