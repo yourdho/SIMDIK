@@ -97,28 +97,28 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: CalendarDays,
                     href: "/dashboard/academic/schedule",
                     active: pathname.startsWith("/dashboard/academic/schedule"),
-                    permission: "academic:schedule"
+                    permission: "Jadwal Pelajaran"
                 },
                 {
                     label: "Absensi KBM",
                     icon: ClipboardList,
                     href: "/dashboard/academic/attendance",
                     active: pathname.startsWith("/dashboard/academic/attendance"),
-                    permission: "academic:attendance"
+                    permission: "Absensi KBM"
                 },
                 {
                     label: "E-Raport",
                     icon: GraduationCap,
                     href: "/dashboard/academic/raport",
                     active: pathname.startsWith("/dashboard/academic/raport"),
-                    permission: "academic:raport"
+                    permission: "E-Raport"
                 },
                 {
                     label: "Kenaikan Kelas",
                     icon: ArrowUpRight,
                     href: "/dashboard/academic/promotion",
                     active: pathname.startsWith("/dashboard/academic/promotion"),
-                    permission: "academic:promotion"
+                    permission: "Kenaikan Kelas"
                 }
             ]
         },
@@ -130,28 +130,28 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: LibraryBig,
                     href: "/dashboard/academic/assessment?tab=packages",
                     active: pathname.startsWith("/dashboard/academic/assessment") && (!currentTab || currentTab === "packages"),
-                    permission: "assessment:packages"
+                    permission: "Bank Soal"
                 },
                 {
                     label: "Sesi Ujian",
                     icon: Timer,
                     href: "/dashboard/academic/assessment?tab=sessions",
                     active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "sessions",
-                    permission: "assessment:sessions"
+                    permission: "Sesi Ujian"
                 },
                 {
                     label: "Monitoring Live",
                     icon: MonitorDot,
                     href: "/dashboard/academic/assessment?tab=monitoring",
                     active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "monitoring",
-                    permission: "assessment:monitoring"
+                    permission: "Monitoring Live"
                 },
                 {
                     label: "Hasil Ujian",
                     icon: BookCheck,
                     href: "/dashboard/academic/assessment?tab=results",
                     active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "results",
-                    permission: "assessment:results"
+                    permission: "Hasil Ujian"
                 }
             ]
         },
@@ -163,21 +163,21 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     href: "/dashboard/students",
                     icon: Users,
                     active: pathname === "/dashboard/students" || pathname.startsWith("/dashboard/students/detail"),
-                    permission: "student:data"
+                    permission: "Data Siswa"
                 },
                 {
                     label: "PPDB Online",
                     href: "/dashboard/ppdb",
                     icon: UserPlus,
                     active: pathname.startsWith("/dashboard/ppdb"),
-                    permission: "student:ppdb"
+                    permission: "PPDB Online"
                 },
                 {
                     label: "Konseling & Catatan",
                     href: "/dashboard/students/counseling",
                     icon: ScrollText,
                     active: pathname.startsWith("/dashboard/students/counseling"),
-                    permission: "student:counseling"
+                    permission: "Konseling & Catatan"
                 }
             ]
         },
@@ -189,14 +189,14 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: UserCog,
                     href: "/dashboard/staff",
                     active: pathname === "/dashboard/staff",
-                    permission: "staff:data"
+                    permission: "Data Guru & Staff"
                 },
                 {
                     label: "Absensi Pegawai",
                     icon: Briefcase,
                     href: "/dashboard/staff/attendance",
                     active: pathname.startsWith("/dashboard/staff/attendance"),
-                    permission: "staff:attendance"
+                    permission: "Absensi Pegawai"
                 }
             ]
         },
@@ -208,42 +208,42 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: FileText,
                     href: "/dashboard/bills",
                     active: pathname.startsWith("/dashboard/bills"),
-                    permission: "finance:bills"
+                    permission: "Tagihan & SPP"
                 },
                 {
                     label: "Transaksi",
                     icon: CreditCard,
                     href: "/dashboard/transactions",
                     active: pathname === "/dashboard/transactions",
-                    permission: "finance:transactions"
+                    permission: "Transaksi"
                 },
                 {
                     label: "Pembayaran Hutang",
                     icon: LucideHistory,
                     href: "/dashboard/transactions/debts",
                     active: pathname.startsWith("/dashboard/transactions/debts"),
-                    permission: "finance:debts"
+                    permission: "Pembayaran Hutang"
                 },
                 {
                     label: "Kas & Dana BOS",
                     icon: Wallet,
                     href: "/dashboard/cash",
                     active: pathname.startsWith("/dashboard/cash") && !pathname.includes("/deposit"),
-                    permission: "finance:cash"
+                    permission: "Kas & Dana BOS"
                 },
                 {
                     label: "Tabungan & Deposit",
                     icon: Receipt,
                     href: "/dashboard/cash/deposit",
                     active: pathname.startsWith("/dashboard/cash/deposit"),
-                    permission: "finance:savings"
+                    permission: "Tabungan & Deposit"
                 },
                 {
                     label: "Laporan Keuangan",
                     icon: BarChart3,
                     href: "/dashboard/reports",
                     active: pathname.startsWith("/dashboard/reports"),
-                    permission: "finance:reports"
+                    permission: "Laporan Keuangan"
                 }
             ]
         },
@@ -255,21 +255,21 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: ShoppingBag,
                     href: "/dashboard/sales",
                     active: pathname.startsWith("/dashboard/sales"),
-                    permission: "sales:store"
+                    permission: "Kantin / Toko"
                 },
                 {
                     label: "Data Barang",
                     icon: Database,
                     href: "/dashboard/inventory?tab=products",
                     active: pathname.startsWith("/dashboard/inventory") && currentTab === "products",
-                    permission: "inventory:products"
+                    permission: "Data Barang"
                 },
                 {
                     label: "Persediaan Barang",
                     icon: LayoutGrid,
                     href: "/dashboard/inventory",
                     active: pathname.startsWith("/dashboard/inventory") && !currentTab,
-                    permission: "inventory:stock"
+                    permission: "Persediaan Barang"
                 }
             ]
         },
@@ -281,28 +281,28 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: Database,
                     href: "/dashboard/master",
                     active: pathname.startsWith("/dashboard/master"),
-                    permission: "system:academic_year"
+                    permission: "Master Data"
                 },
                 {
                     label: "Cetak Kartu",
                     href: "/dashboard/master/cards",
                     icon: IdCard,
                     active: pathname.startsWith("/dashboard/master/cards"),
-                    permission: "system:academic_year"
+                    permission: "Cetak Kartu"
                 },
                 {
                     label: "Pengaturan",
                     href: "/dashboard/settings",
                     icon: Settings,
                     active: pathname === "/dashboard/settings",
-                    permission: "system:web_settings"
+                    permission: "Pengaturan"
                 },
                 {
                     label: "Manajemen Akses",
                     href: "/dashboard/settings/access-control",
                     icon: UserCog,
                     active: pathname.startsWith("/dashboard/settings/access-control"),
-                    permission: "system:access_control"
+                    permission: "Manajemen Akses"
                 }
             ]
         }
@@ -320,34 +320,16 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
     }
 
     // Filter based on role + permissions
+    // SISWA: fixed view (mobile redirect anyway)
+    // All other roles (termasuk GURU): berbasis permission yang di-assign via Manajemen Akses
     const menuGroups = userRole === 'SISWA'
         ? allGroups.filter(g => ["Main", "Akademik"].includes(g.groupLabel))
-        : userRole === 'GURU'
-            ? allGroups
-                .filter(g => ["Main", "Akademik"].includes(g.groupLabel))
-                .map(group => {
-                    if (group.groupLabel === "Akademik") {
-                        return {
-                            ...group,
-                            items: group.items
-                                .filter(item => ["Jadwal Pelajaran", "Absensi KBM", "Kegiatan Belajar Mengajar (KBM)", "Bank Soal", "Hasil Ujian", "Ujian & Nilai"].includes(item.label))
-                                .map(item => {
-                                    if (item.label === "Absensi KBM") {
-                                        return { ...item, label: "Kegiatan Belajar Mengajar (KBM)" }
-                                    }
-                                    return item
-                                })
-                        }
-                    }
-                    return group
-                })
-            : // For admin roles: filter each item by permission, hide empty groups
-              allGroups
-                .map(group => ({
-                    ...group,
-                    items: (group.items as any[]).filter(item => hasPermission(item.permission))
-                }))
-                .filter(group => group.items.length > 0)
+        : allGroups
+            .map(group => ({
+                ...group,
+                items: (group.items as any[]).filter(item => hasPermission(item.permission))
+            }))
+            .filter(group => group.items.length > 0)
 
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>

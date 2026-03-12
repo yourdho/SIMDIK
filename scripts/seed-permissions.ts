@@ -4,45 +4,44 @@ const prisma = new PrismaClient()
 
 const permissionsList = [
     // Akademik
-    { name: 'academic:schedule', description: 'Akses menu Jadwal Pelajaran' },
-    { name: 'academic:attendance', description: 'Akses menu Absensi KBM' },
-    { name: 'academic:raport', description: 'Akses menu E-Raport' },
-    { name: 'academic:promotion', description: 'Akses menu Kenaikan Kelas' },
+    { name: 'Jadwal Pelajaran', description: 'Akses menu Jadwal Pelajaran' },
+    { name: 'Absensi KBM', description: 'Akses menu Absensi KBM' },
+    { name: 'E-Raport', description: 'Akses menu E-Raport' },
+    { name: 'Kenaikan Kelas', description: 'Akses menu Kenaikan Kelas' },
 
     // Ujian & CBT
-    { name: 'assessment:packages', description: 'Akses menu Bank Soal' },
-    { name: 'assessment:sessions', description: 'Akses menu Sesi Ujian' },
-    { name: 'assessment:monitoring', description: 'Akses menu Monitoring Live' },
-    { name: 'assessment:results', description: 'Akses menu Hasil Ujian' },
+    { name: 'Bank Soal', description: 'Akses menu Bank Soal' },
+    { name: 'Sesi Ujian', description: 'Akses menu Sesi Ujian' },
+    { name: 'Monitoring Live', description: 'Akses menu Monitoring Live' },
+    { name: 'Hasil Ujian', description: 'Akses menu Hasil Ujian' },
 
     // Kesiswaan
-    { name: 'student:data', description: 'Akses menu Data Siswa' },
-    { name: 'student:ppdb', description: 'Akses menu PPDB Online' },
-    { name: 'student:counseling', description: 'Akses menu Konseling & Catatan' },
+    { name: 'Data Siswa', description: 'Akses menu Data Siswa' },
+    { name: 'PPDB Online', description: 'Akses menu PPDB Online' },
+    { name: 'Konseling & Catatan', description: 'Akses menu Konseling & Catatan' },
 
     // Kepegawaian
-    { name: 'staff:data', description: 'Akses menu Data Guru & Staff' },
-    { name: 'staff:attendance', description: 'Akses menu Absensi Pegawai' },
+    { name: 'Data Guru & Staff', description: 'Akses menu Data Guru & Staff' },
+    { name: 'Absensi Pegawai', description: 'Akses menu Absensi Pegawai' },
 
     // Keuangan
-    { name: 'finance:bills', description: 'Akses menu Tagihan & SPP' },
-    { name: 'finance:transactions', description: 'Akses menu Transaksi' },
-    { name: 'finance:debts', description: 'Akses menu Pembayaran Hutang' },
-    { name: 'finance:cash', description: 'Akses menu Kas & Dana BOS' },
-    { name: 'finance:savings', description: 'Akses menu Tabungan & Deposit' },
-    { name: 'finance:reports', description: 'Akses menu Laporan Keuangan' },
+    { name: 'Tagihan & SPP', description: 'Akses menu Tagihan & SPP' },
+    { name: 'Transaksi', description: 'Akses menu Transaksi' },
+    { name: 'Pembayaran Hutang', description: 'Akses menu Pembayaran Hutang' },
+    { name: 'Kas & Dana BOS', description: 'Akses menu Kas & Dana BOS' },
+    { name: 'Tabungan & Deposit', description: 'Akses menu Tabungan & Deposit' },
+    { name: 'Laporan Keuangan', description: 'Akses menu Laporan Keuangan' },
 
     // Unit Usaha
-    { name: 'sales:store', description: 'Akses menu Kantin / Toko' },
-    { name: 'inventory:products', description: 'Akses menu Data Barang' },
-    { name: 'inventory:stock', description: 'Akses menu Persediaan Barang' },
+    { name: 'Kantin / Toko', description: 'Akses menu Kantin / Toko' },
+    { name: 'Data Barang', description: 'Akses menu Data Barang' },
+    { name: 'Persediaan Barang', description: 'Akses menu Persediaan Barang' },
 
     // Sistem
-    { name: 'system:academic_year', description: 'Akses menu Tahun Akademik & Smt' },
-    { name: 'system:levels_majors', description: 'Akses menu Tingkat & Jurusan' },
-    { name: 'system:subjects', description: 'Akses menu Mata Pelajaran' },
-    { name: 'system:web_settings', description: 'Akses menu Pengaturan Web' },
-    { name: 'system:access_control', description: 'Akses menu Hak Akses' },
+    { name: 'Master Data', description: 'Akses menu Master Data' },
+    { name: 'Cetak Kartu', description: 'Akses menu Cetak Kartu' },
+    { name: 'Pengaturan', description: 'Akses menu Pengaturan' },
+    { name: 'Manajemen Akses', description: 'Akses menu Manajemen Akses' },
 ]
 
 async function main() {
