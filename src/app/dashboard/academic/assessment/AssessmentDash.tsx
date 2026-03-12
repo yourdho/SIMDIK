@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
 import { Button } from "@/components/ui/button"
 import {
     Table,
@@ -77,7 +77,15 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { PrintPreview } from "./PrintPreview"
 
-export function AssessmentDash({
+export function AssessmentDash(props: any) {
+    return (
+        <Suspense fallback={<div className="p-8 text-center">Loading Assessment...</div>}>
+            <AssessmentDashContent {...props} />
+        </Suspense>
+    )
+}
+
+function AssessmentDashContent({
     packages,
     sessions,
     subjects,

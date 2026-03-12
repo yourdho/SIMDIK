@@ -6,9 +6,21 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { getStudents, getRombels, getAcademicYears, getSemesters, getTeachers } from "./actions"
+import { getStudents, getRombels, getAcademicYears, getSemesters, getTeachers, getOnlineStudents, getRecentActivities } from "./actions"
 import { StudentForm } from "@/components/students/StudentForm"
 import { Metadata } from "next"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Activity, Circle, ExternalLink, MessageSquare, MapPin, Clock, Bell, Fingerprint, LayoutDashboard, Camera, MoreVertical, GraduationCap, User, Users, CheckCircle, Settings, Trash2, BellOff, ShieldAlert } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { formatDistanceToNowStrict, isToday } from "date-fns"
+import { id } from "date-fns/locale"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import ActivityFeed from "./ActivityFeed"
 
 export const metadata: Metadata = {
     title: "Data Siswa",
@@ -18,7 +30,7 @@ import { StudentAvatar } from "@/components/students/StudentAvatar"
 import { StudentActions } from "@/components/students/StudentActions"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, Users } from "lucide-react"
+
 import Link from "next/link"
 import { Suspense } from "react"
 import { auth } from "@/auth"
@@ -32,11 +44,13 @@ export default async function StudentsPage({
     const userRole = session?.user?.role
     const currentUserId = session?.user?.id
 
-    const [rombelsData, semesters, academicYears, teachersData] = await Promise.all([
+    const [rombelsData, semesters, academicYears, teachersData, onlineStudents, activities] = await Promise.all([
         getRombels(),
         getSemesters(),
         getAcademicYears(),
-        getTeachers()
+        getTeachers(),
+        getOnlineStudents(),
+        getRecentActivities()
     ])
 
     let rombels = rombelsData
@@ -92,18 +106,43 @@ export default async function StudentsPage({
                 </div>
             </div>
 
-            {/* Filter Section Container */}
-            <div className="bg-white p-5 rounded-2xl shadow-md border border-border/40">
-                <Suspense fallback={<div className="h-11 w-full bg-muted animate-pulse rounded-2xl" />}>
-                    <StudentFilters
-                        rombels={rombels}
-                        academicYears={academicYears}
-                        teachers={teachers}
-                        userRole={userRole}
-                        defaultAcademicYearId={activeYear?.id}
-                    />
-                </Suspense>
-            </div>
+            <Tabs defaultValue="database" className="w-full space-y-8">
+                <TabsList className="bg-white/50 border border-border/40 p-1 rounded-2xl h-14 shadow-sm w-fit">
+                    <TabsTrigger value="database" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20 transition-all duration-300 gap-2">
+                        <Users className="h-4 w-4" />
+                        Database Siswa
+                    </TabsTrigger>
+                    <TabsTrigger value="online" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-emerald-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-500/20 transition-all duration-300 gap-2">
+                        <div className="relative">
+                            <Circle className="h-4 w-4 fill-current" />
+                            <span className="absolute -top-1 -right-1 h-2 w-2 bg-white rounded-full animate-ping" />
+                        </div>
+                        Siswa Online
+                        <Badge variant="secondary" className="ml-1 bg-white/20 text-current border-none h-5 px-1.5 min-w-[20px] justify-center font-black">
+                            {onlineStudents.length}
+                        </Badge>
+                    </TabsTrigger>
+                    {['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(userRole || '') && (
+                        <TabsTrigger value="activities" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-indigo-500/20 transition-all duration-300 gap-2">
+                            <Activity className="h-4 w-4" />
+                            Aktivitas Terbaru
+                        </TabsTrigger>
+                    )}
+                </TabsList>
+
+                <TabsContent value="database" className="space-y-8 focus-visible:outline-none">
+                    {/* Filter Section Container */}
+                    <div className="bg-white p-5 rounded-2xl shadow-md border border-border/40">
+                        <Suspense fallback={<div className="h-11 w-full bg-muted animate-pulse rounded-2xl" />}>
+                            <StudentFilters
+                                rombels={rombels}
+                                academicYears={academicYears}
+                                teachers={teachers}
+                                userRole={userRole}
+                                defaultAcademicYearId={activeYear?.id}
+                            />
+                        </Suspense>
+                    </div>
 
             {/* Table Section */}
             {/* Table Section */}
@@ -113,6 +152,7 @@ export default async function StudentsPage({
                         <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
                             <TableRow className="hover:bg-transparent border-none">
                                 <TableHead className="w-[60px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">No</TableHead>
+                                <TableHead className="w-[80px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Foto</TableHead>
                                 <TableHead className="w-[120px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">ID / NIS</TableHead>
                                 <TableHead className="min-w-[250px] py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Profil Siswa</TableHead>
                                 <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Kelas & Rombel</TableHead>
@@ -132,11 +172,32 @@ export default async function StudentsPage({
                                     <TableCell className="py-4 px-6 font-bold text-muted-foreground/60 text-xs">
                                         {(pagination.page - 1) * pagination.pageSize + index + 1}
                                     </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <Link href={`/dashboard/students/${student.id}`} className="block group/avatar relative">
+                                            <StudentAvatar 
+                                                name={student.name} 
+                                                nis={student.nis} 
+                                                src={student.photo} 
+                                                showDetails={false}
+                                                avatarClassName="h-14 w-14 rounded-2xl border-2 border-white shadow-md transition-all duration-300 group-hover/avatar:scale-105 group-hover/avatar:shadow-xl group-hover/avatar:border-primary/20"
+                                            />
+                                            <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover/avatar:opacity-100 transition-opacity rounded-2xl flex items-center justify-center">
+                                                <User className="h-5 w-5 text-primary" />
+                                            </div>
+                                        </Link>
+                                    </TableCell>
                                     <TableCell className="py-4 px-6 font-mono text-xs text-muted-foreground font-bold">
                                         <span className="bg-muted/50 px-2 py-1 rounded-md border border-primary/10">{student.nis}</span>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
-                                        <StudentAvatar name={student.name} nis={student.nis} src={student.photo} />
+                                        <div className="flex flex-col">
+                                            <span className="font-bold text-foreground group-hover:text-primary transition-colors leading-tight text-sm">
+                                                {student.name}
+                                            </span>
+                                            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter mt-1">
+                                                ID: {student.id.substring(0, 8)}...
+                                            </span>
+                                        </div>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
                                         <div className="flex flex-col gap-1">
@@ -176,7 +237,7 @@ export default async function StudentsPage({
                             ))}
                             {students.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center py-32">
+                                    <TableCell colSpan={8} className="text-center py-32">
                                         <div className="flex flex-col items-center gap-3">
                                             <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
                                                 <Users className="h-8 w-8 text-muted-foreground/50" />
@@ -292,6 +353,69 @@ export default async function StudentsPage({
                     </div>
                 </div>
             </div>
+        </TabsContent>
+
+                <TabsContent value="online" className="focus-visible:outline-none">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {onlineStudents.map((student: any) => (
+                            <div key={student.id} className="bg-white rounded-3xl p-6 border border-border/40 shadow-sm hover:shadow-md transition-all duration-300 relative group overflow-hidden">
+                                <div className="absolute top-0 right-0 p-4">
+                                    <div className="flex h-3 w-3 relative">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center text-center space-y-4">
+                                    <Link href={`/dashboard/students/${student.id}`}>
+                                        <StudentAvatar 
+                                            name={student.name} 
+                                            nis={student.nis} 
+                                            src={student.photo} 
+                                            showDetails={false}
+                                            avatarClassName="h-20 w-20 rounded-2xl border-4 border-emerald-50 shadow-inner group-hover:scale-105 transition-transform duration-500"
+                                        />
+                                    </Link>
+                                    <div>
+                                        <h4 className="font-black text-foreground group-hover:text-primary transition-colors">{student.name}</h4>
+                                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{student.rombelName || "Tanpa Rombel"}</p>
+                                    </div>
+                                    <Badge variant="outline" className="rounded-full bg-emerald-50 text-emerald-600 border-emerald-100 font-bold text-[10px] gap-1.5 px-3">
+                                        <Clock className="h-3 w-3" />
+                                        Aktif {new Date(student.lastActive).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                                    </Badge>
+                                    <Button variant="ghost" size="sm" asChild className="w-full rounded-xl hover:bg-primary/5 hover:text-primary font-bold text-xs mt-2 border border-border/40 group-hover:border-primary/20">
+                                        <Link href={`/dashboard/students/${student.id}`}>
+                                            Lihat Profil
+                                            <ExternalLink className="ml-2 h-3.5 w-3.5 opacity-50" />
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
+                        {onlineStudents.length === 0 && (
+                            <div className="col-span-full py-32 bg-white rounded-3xl border border-dashed border-border/60 flex flex-col items-center justify-center text-center">
+                                <div className="h-20 w-20 rounded-full bg-muted/20 flex items-center justify-center mb-4">
+                                    <Circle className="h-10 w-10 text-muted-foreground/30" />
+                                </div>
+                                <h4 className="text-xl font-black text-foreground/70">Tidak Ada Siswa Online</h4>
+                                <p className="text-sm text-muted-foreground max-w-xs mt-2">Saat ini belum ada siswa yang sedang aktif di aplikasi mobile.</p>
+                            </div>
+                        )}
+                    </div>
+                </TabsContent>
+
+                <TabsContent value="activities" className="focus-visible:outline-none">
+                    {['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(userRole || '') ? (
+                        <div className="max-w-4xl mx-auto mb-12">
+                            <ActivityFeed initialActivities={activities} />
+                        </div>
+                    ) : (
+                        <div className="text-center py-20 text-muted-foreground">
+                            Akses dibatasi.
+                        </div>
+                    )}
+                </TabsContent>
+            </Tabs>
         </div>
     )
 }

@@ -24,7 +24,7 @@ import {
     ArrowLeft
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { resetStudentExam, forceFinishExam, toggleBlockStudent, updateStudentAnswerScore } from "../../actions"
+import { resetStudentExam, forceFinishExam, toggleBlockStudent, updateStudentAnswerScore, permitLateStudent, permitAllLateStudents } from "../../actions"
 import { toast } from "sonner"
 import {
     Table,
@@ -95,6 +95,7 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
     const [searchTerm, setSearchTerm] = useState("")
     const [classFilter, setClassFilter] = useState("ALL")
     const [majorFilter, setMajorFilter] = useState("ALL")
+    const [statusFilter, setStatusFilter] = useState("ALL")
 
     useEffect(() => {
         setMounted(true)
@@ -198,6 +199,52 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
         })
     }
 
+    async function handlePermitLate(studentId: string, studentName: string) {
+        setConfirmConfig({
+            open: true,
+            title: "Izinkan Siswa Terlambat?",
+            description: `Siswa ${studentName} akan diizinkan untuk masuk dan mengerjakan ujian meskipun sudah melewati batas waktu terlambat.`,
+            actionLabel: "Izinkan Masuk",
+            variant: 'default',
+            isLoading: false,
+            onConfirm: async () => {
+                setConfirmConfig(prev => ({ ...prev, isLoading: true }))
+                const res = await permitLateStudent(sessionData.id, studentId)
+                if (res.success) {
+                    toast.success("Siswa berhasil diizinkan")
+                    router.refresh()
+                    setConfirmConfig(prev => ({ ...prev, open: false, isLoading: false }))
+                } else {
+                    toast.error(res.error)
+                    setConfirmConfig(prev => ({ ...prev, open: false, isLoading: false }))
+                }
+            }
+        })
+    }
+
+    async function handlePermitAllLate() {
+        setConfirmConfig({
+            open: true,
+            title: "Izinkan SEMUA Siswa Terlambat?",
+            description: "Aksi ini akan memberikan akses kepada SELURUH siswa yang belum mulai ujian di semua rombel yang terdaftar dalam sesi ini, melewati batas waktu keterlambatan.",
+            actionLabel: "Ya, Izinkan Semua",
+            variant: 'amber',
+            isLoading: false,
+            onConfirm: async () => {
+                setConfirmConfig(prev => ({ ...prev, isLoading: true }))
+                const res = await permitAllLateStudents(sessionData.id)
+                if (res.success) {
+                    toast.success(res.message || `Berhasil mengizinkan ${res.count} siswa`)
+                    router.refresh()
+                    setConfirmConfig(prev => ({ ...prev, open: false, isLoading: false }))
+                } else {
+                    toast.error(res.error)
+                    setConfirmConfig(prev => ({ ...prev, open: false, isLoading: false }))
+                }
+            }
+        })
+    }
+
     // Combine participations with all students in the rombels
     const allStudentsRaw: any[] = useMemo(() => {
         return sessionData.rombels.flatMap((r: any) =>
@@ -235,9 +282,29 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
             const matchesClass = classFilter === "ALL" || s.rombel.id === classFilter
             const matchesMajor = majorFilter === "ALL" || s.rombel.majorId === majorFilter
 
-            return matchesSearch && matchesClass && matchesMajor
+            let matchesStatus = true
+            if (statusFilter !== "ALL") {
+                const p = s.participation
+                switch (statusFilter) {
+                    case "OFFLINE":
+                        matchesStatus = !p
+                        break
+                    case "STARTED":
+                        matchesStatus = p?.status === 'STARTED' && !p.isBlocked
+                        break
+                    case "SUBMITTED":
+                        matchesStatus = p?.status === 'SUBMITTED'
+                        break
+                    case "BLOCKED":
+                        matchesStatus = p?.isBlocked
+                        break
+                }
+            }
+
+            return matchesSearch && matchesClass && matchesMajor && matchesStatus
         })
-    }, [allStudentsRaw, searchTerm, classFilter, majorFilter])
+    }, [allStudentsRaw, searchTerm, classFilter, majorFilter, statusFilter])
+
 
     async function handleStopSession() {
         setConfirmConfig({
@@ -269,6 +336,12 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
     const finished = sessionData.participations.filter((p: any) => p.status === 'SUBMITTED').length
     const online = sessionData.participations.filter((p: any) => p.status === 'STARTED').length
 
+    // Global Essay Stats
+    const essayQuestionsCount = sessionData.package.questions?.filter((q: any) => q.type !== 'PG').length || 0
+    const studentsWithEssayStarted = sessionData.participations.filter((p: any) => 
+        p.answers?.some((a: any) => a.question?.type !== 'PG')
+    ).length
+
     return (
         <div className="space-y-8 max-w-7xl mx-auto">
             {/* Header / Stats */}
@@ -297,16 +370,27 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                         <span className="text-4xl font-black font-mono tracking-tighter text-primary">{mounted ? timeLeft : "--:--:--"}</span>
                     </div>
                     <div className="h-12 w-[2px] bg-primary/10" />
-                    <Button
-                        variant="ghost"
-                        size="lg"
-                        onClick={handleStopSession}
-                        className="rounded-2xl gap-2 font-bold hover:bg-red-50 hover:text-red-600"
-                    >
-                        <Power size={20} /> Stop Sesi
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handlePermitAllLate}
+                            className="rounded-xl gap-2 font-bold hover:bg-amber-50 hover:text-amber-600 h-9"
+                        >
+                            <Clock size={16} /> Izinkan Semua Terlambat
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleStopSession}
+                            className="rounded-xl gap-2 font-bold hover:bg-red-50 hover:text-red-600 h-9"
+                        >
+                            <Power size={16} /> Stop Sesi
+                        </Button>
+                    </div>
                 </div>
             </div>
+
 
 
 
@@ -353,6 +437,21 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                             </SelectContent>
                         </Select>
                     </div>
+                    <div className="w-full md:w-56 space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-2">Status</Label>
+                        <Select value={statusFilter} onValueChange={setStatusFilter}>
+                            <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-none font-bold">
+                                <SelectValue placeholder="Semua Status" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl">
+                                <SelectItem value="ALL">Semua Status</SelectItem>
+                                <SelectItem value="OFFLINE">Belum Mulai</SelectItem>
+                                <SelectItem value="STARTED">Sedang Mengerjakan</SelectItem>
+                                <SelectItem value="SUBMITTED">Selesai</SelectItem>
+                                <SelectItem value="BLOCKED">Diblokir</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
                     <div className="bg-primary/5 px-6 h-14 rounded-2xl flex flex-col justify-center border border-primary/10">
                         <span className="text-[10px] font-black uppercase text-primary/50 text-center tracking-widest">Smt</span>
                         <span className="text-sm font-black text-primary text-center leading-none">{sessionData.semester?.name || '-'}</span>
@@ -384,7 +483,14 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                             <ShieldAlert size={14} />
                             <span className="text-xs font-bold uppercase tracking-wider">Belum Mulai: {totalStudents - participating}</span>
                         </div>
+                        {essayQuestionsCount > 0 && (
+                            <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 text-purple-700 rounded-2xl border border-purple-100">
+                                <Activity size={14} className="animate-pulse" />
+                                <span className="text-xs font-bold uppercase tracking-wider">Progres Essay: {studentsWithEssayStarted}/{participating} Siswa</span>
+                            </div>
+                        )}
                     </div>
+
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
@@ -400,8 +506,9 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                         <TableBody>
                             {filteredStudents.map(student => {
                                 const p = student.participation
-                                const pgTotal = sessionData.package.pgCount || 0
-                                const essayTotal = sessionData.package.essayCount || 0
+                                const questions = sessionData.package.questions || []
+                                const pgTotal = questions.filter((q: any) => q.type === 'PG').length
+                                const essayTotal = questions.filter((q: any) => q.type !== 'PG').length
 
                                 const pgAnswered = p?.answers?.filter((a: any) => a.question.type === 'PG').length || 0
                                 const essayAnswered = p?.answers?.filter((a: any) => a.question.type !== 'PG').length || 0
@@ -445,23 +552,34 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                                                     </div>
 
                                                     {/* Progress Bars */}
-                                                    <div className="w-40 space-y-1.5">
+                                                    <div className="w-44 space-y-2">
                                                         <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-tighter">
                                                             <span className="text-indigo-600">PG: {pgAnswered}/{pgTotal}</span>
+                                                            <span className="text-slate-400">{Math.round((pgAnswered / (pgTotal || 1)) * 100)}%</span>
                                                         </div>
-                                                        <Progress value={(pgAnswered / (pgTotal || 1)) * 100} className="h-1 bg-indigo-100" />
+                                                        <Progress 
+                                                            value={(pgAnswered / (pgTotal || 1)) * 100} 
+                                                            className="h-1.5 bg-indigo-50" 
+                                                            indicatorClassName="bg-indigo-500"
+                                                        />
 
                                                         {essayTotal > 0 && (
                                                             <>
                                                                 <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-tighter pt-1">
                                                                     <span className="text-purple-600">Essay: {essayAnswered}/{essayTotal}</span>
+                                                                    <span className="text-slate-400">{Math.round((essayAnswered / (essayTotal || 1)) * 100)}%</span>
                                                                 </div>
-                                                                <Progress value={(essayAnswered / (essayTotal || 1)) * 100} className="h-1 bg-purple-100 placeholder:bg-purple-400" />
+                                                                <Progress 
+                                                                    value={(essayAnswered / (essayTotal || 1)) * 100} 
+                                                                    className="h-1.5 bg-purple-50" 
+                                                                    indicatorClassName="bg-purple-500" 
+                                                                />
                                                             </>
                                                         )}
                                                     </div>
                                                 </div>
                                             )}
+
                                         </TableCell>
                                         <TableCell className="text-center">
                                             {p ? (
@@ -541,7 +659,23 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                                                     </Button>
                                                 </div>
                                             )}
+                                            {!p && sessionData.status === 'RUNNING' && (
+                                                <div className="flex justify-end gap-2 relative z-50 pointer-events-auto">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handlePermitLate(student.id, student.name);
+                                                        }}
+                                                        className="rounded-xl border-dashed border-indigo-200 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 gap-2 font-bold h-9 cursor-pointer transition-transform hover:scale-105"
+                                                    >
+                                                        <Clock size={14} /> Izinkan Terlambat
+                                                    </Button>
+                                                </div>
+                                            )}
                                         </TableCell>
+
                                     </TableRow>
                                 );
                             })}

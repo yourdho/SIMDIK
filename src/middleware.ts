@@ -14,7 +14,7 @@ export default auth((req) => {
 
 
     // 1. Unauthenticated -> Redirect to Login
-    if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru || isOnRoot) && !isLoggedIn && !isOnMobileStudentLogin) {
+    if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru) && !isLoggedIn && !isOnMobileStudentLogin) {
         if (isOnMobileStudent) return NextResponse.redirect(new URL("/mobile-siswa/login", req.nextUrl))
         return NextResponse.redirect(new URL("/login", req.nextUrl))
     }
@@ -69,5 +69,6 @@ export default auth((req) => {
 })
 
 export const config = {
-    matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+    matcher: ["/((?!api|_next/static|_next/image|uploads|favicon.ico).*)"],
 }
+

@@ -2,20 +2,31 @@
 
 import { useState, useEffect, useRef } from "react"
 import { toast } from "sonner"
-import { Plus, Trash2, Edit3, Save, MoreVertical, CheckCircle2, FileText, ChevronRight, HelpCircle, Users, Home, ClipboardList, PenTool, LayoutDashboard, X, ChevronLeft, Camera, Settings, Video, Image as ImageIcon, Calendar, BookOpen, Clock, LogOut, CheckCircle, MapPin, Scan, LibraryBig, GraduationCap } from "lucide-react"
+import { Plus, Trash2, Edit3, Save, MoreVertical, CheckCircle2, FileText, ChevronRight, HelpCircle, Users, Home, ClipboardList, PenTool, LayoutDashboard, X, ChevronLeft, Camera, Settings, Video, Image as ImageIcon, Calendar, BookOpen, Clock, LogOut, CheckCircle, MapPin as MapPinIcon, Scan, LibraryBig, GraduationCap, User, Wallet, ShieldCheck, ToggleLeft, ToggleRight, ArrowRight, Banknote, ChevronDown, Globe, Palmtree, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
 import { format } from "date-fns"
-import { id } from "date-fns/locale"
-import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile } from "./actions"
+import { useRouter } from "next/navigation"
+import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday } from "./actions"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { RichTextEditor } from "@/components/RichTextEditor"
 import "katex/dist/katex.min.css"
+import { SocialFeed } from "../mobile-common/SocialFeed/SocialFeed"
+import { PublicProfileModal } from "../mobile-common/SocialFeed/PublicProfileModal"
 
-export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, user: any }) {
+export default function MobileGuruDashboard({ teacher, user, initialSchoolProfile }: { teacher?: any, user: any, initialSchoolProfile?: any }) {
+    const router = useRouter()
     const [activeTab, setActiveTab] = useState("home")
     const [loading, setLoading] = useState(false)
+    const [schoolProfile, setSchoolProfile] = useState<any>(initialSchoolProfile)
+    const [holiday, setHoliday] = useState<any>(null)
+
+    useEffect(() => {
+        if (!initialSchoolProfile) {
+            getSchoolProfile().then(setSchoolProfile)
+        }
+    }, [initialSchoolProfile])
     const [now, setNow] = useState<Date | null>(null)
     const [attendanceToday, setAttendanceToday] = useState<any>(null)
     const [schedules, setSchedules] = useState<any[]>([])
@@ -30,6 +41,37 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
     const [selectedSessionResults, setSelectedSessionResults] = useState<any[]>([])
     const [selectedSessionId, setSelectedSessionId] = useState<string>("")
     const [examLoading, setExamLoading] = useState(false)
+
+    // Profile Edit State
+    const [profileForm, setProfileForm] = useState({
+        name: teacher?.name || user?.name || '',
+        religion: teacher?.religion || '',
+        pob: teacher?.pob || '',
+        dob: teacher?.dob ? format(new Date(teacher.dob), "yyyy-MM-dd") : '',
+        address: teacher?.address || '',
+        phone: teacher?.phone || '',
+        photo: teacher?.photo || '',
+        gender: teacher?.gender || '',
+        maritalStatus: teacher?.maritalStatus || ''
+    })
+    const [isEditingProfile, setIsEditingProfile] = useState(false)
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+    const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+    
+    // Settings toggles (following student pattern)
+    const [profileSettings, setProfileSettings] = useState({
+        publishProfile: teacher?.publishProfile ?? true,
+        publishActivities: teacher?.publishActivities ?? true,
+        showPrivateInfo: teacher?.showPrivateInfo ?? false
+    })
+    
+    const [publicProfileModal, setPublicProfileModal] = useState({
+        isOpen: false,
+        id: '',
+        type: 'STUDENT' as 'STUDENT' | 'TEACHER'
+    })
+    
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
     
     // UI state
     const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false)
@@ -137,17 +179,20 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
         const t = setInterval(() => setNow(new Date()), 1000)
         fetchAttendanceData(targetDateStr)
         fetchClasses()
+        checkHoliday().then(setHoliday)
         return () => clearInterval(t)
     }, [targetDateStr])
 
     const fetchAttendanceData = async (dateStr?: string) => {
         try {
-            const [att, sch] = await Promise.all([
+            const [att, sch, h] = await Promise.all([
                 getTeacherAttendanceToday(),
-                getTodaySchedules(dateStr || undefined)
+                getTodaySchedules(dateStr || undefined),
+                checkHoliday()
             ])
             setAttendanceToday(att)
             setSchedules(sch)
+            setHoliday(h)
         } catch (error) {
             console.error("Error fetching attendance:", error)
         }
@@ -456,6 +501,10 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
     }
 
     const handleLogout = async () => {
+        setShowLogoutConfirm(true)
+    }
+
+    const confirmLogout = async () => {
         toast.promise(signOut({ callbackUrl: "/login" }), {
             loading: "Mengeluarkan akun...",
             success: "Berhasil keluar",
@@ -678,6 +727,36 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
         }
     }
 
+    const handleSaveProfile = async () => {
+        setLoading(true)
+        const result = await updateTeacherProfile(profileForm)
+        if (result.success) {
+            toast.success("Profil berhasil diperbarui")
+            setIsEditingProfile(false)
+            router.refresh()
+        } else {
+            toast.error(result.error)
+        }
+        setLoading(false)
+    }
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+        if (!file) return
+
+        if (file.size > 2 * 1024 * 1024) {
+            toast.error("File terlalu besar. Maksimal 2MB.")
+            return
+        }
+
+        const reader = new FileReader()
+        reader.onloadend = () => {
+            setProfileForm(prev => ({ ...prev, photo: reader.result as string }))
+            toast.success("Foto terpilih. Klik 'Simpan Perubahan' untuk memperbarui.")
+        }
+        reader.readAsDataURL(file)
+    }
+
     return (
         <div className="min-h-screen flex flex-col transition-colors duration-300 overflow-x-hidden pb-24 bg-slate-50 text-slate-900 font-sans relative">
             {/* Header */}
@@ -688,44 +767,61 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shadow-sm">
-                            <img src="/logo.jpg" alt="Logo" className="w-6 h-6 object-contain" />
+                            <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="w-7 h-7 object-contain" />
                         </div>
                         <div>
-                            <h1 className="text-lg font-black tracking-tight leading-none text-slate-800">SIMDIK Guru</h1>
-                            <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal Akademik</p>
+                            <h1 className="text-[#0866ff] font-black text-xl tracking-tighter leading-none">
+                                {activeTab === 'social' ? 'SapaTeman' : (schoolProfile?.name || 'SIMDIK SEKOLAH')}
+                            </h1>
+                            <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal Akademik Guru</p>
                         </div>
                     </div>
-                    <button onClick={handleLogout} className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 hover:text-rose-600 transition-colors border border-slate-200 active:scale-95">
-                        <LogOut className="w-5 h-5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button 
+                            onClick={() => setIsProfileMenuOpen(true)}
+                            className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center border-2 border-slate-200 active:scale-95 shadow-sm hover:border-indigo-200 transition-all relative"
+                        >
+                            <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                                {teacher?.photo ? (
+                                    <img src={teacher.photo} className="w-full h-full object-cover" alt="Profile" />
+                                ) : (
+                                    <User className="w-5 h-5 text-slate-400" />
+                                )}
+                            </div>
+                            {/* Small Arrow Indicator */}
+                            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-white rounded-full border border-slate-200 shadow-sm flex items-center justify-center">
+                                <ChevronDown className="w-2.5 h-2.5 text-slate-600" strokeWidth={3} />
+                            </div>
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <main className={cn(
                 "flex-1 px-5 pt-4",
+                activeTab === 'social' && "px-0",
                 (showQuestionManager || showQuestionModal || showPackageModal || showCamera || selectedLessonForDetail) && "hidden"
             )}>
                 {activeTab === 'home' && (
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-400">
-                    {/* Welcome Card - Simplified */}
-                    <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden mb-6">
-                        <div className="relative z-10 flex items-center justify-between">
-                            <div>
-                                <p className="text-indigo-600 text-[10px] font-black uppercase tracking-widest mb-1">Beranda Guru</p>
-                                <h2 className="text-xl font-black text-slate-900">Halo, {displayName.split(' ')[0]}! 👋</h2>
-                                <p className="text-slate-500 text-xs mt-1 font-medium">Selamat datang kembali di sistem.</p>
-                            </div>
-                            <div className="w-14 h-14 rounded-2xl bg-indigo-600 border border-indigo-500 shadow-lg flex items-center justify-center text-white text-xl font-black">
-                                {displayName[0] || 'G'}
-                            </div>
-                        </div>
-                    </div>
+
 
                     {/* Action Cards Grid */}
-                    <div className="grid grid-cols-2 gap-4 mb-8">
+                    <div className="grid grid-cols-2 gap-y-6 mb-8 mt-2">
+                        {holiday && (
+                            <div className="col-span-2 bg-amber-500/10 border border-amber-500/20 rounded-[2rem] p-8 text-center backdrop-blur-md mb-2">
+                                <Palmtree className="w-16 h-16 text-amber-500 mx-auto mb-4" />
+                                <h2 className="text-slate-900 font-black text-2xl tracking-tighter">Hari Libur</h2>
+                                <p className="text-slate-500 font-bold text-sm mt-2 leading-relaxed">
+                                    {holiday.name} <br />
+                                    {holiday.description || "Presensi dinonaktifkan sementara."}
+                                </p>
+                            </div>
+                        )}
+
                         {/* Main Attendance Card */}
-                        <div className="col-span-2 relative group overflow-hidden">
-                            <div className={`absolute inset-0 transition-all rounded-2xl ${attendanceToday?.checkIn ? 'bg-emerald-600' : 'bg-indigo-600'}`} />
+                        <div className={cn("col-span-2 relative group overflow-hidden", (holiday || schedules.length === 0) && "opacity-80")}>
+                            <div className={`absolute inset-0 transition-all rounded-2xl ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || schedules.length === 0) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
                             <div className="relative p-6">
                                 <div className="flex items-center justify-between mb-6 text-white">
                                     <div className="flex items-center gap-4">
@@ -745,9 +841,13 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
                                 
                                 <div className="grid grid-cols-2 gap-3">
                                     {!attendanceToday?.checkIn ? (
-                                        <Button onClick={() => handleDailyCheckIn()} disabled={loading} className="col-span-2 h-12 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-xl flex items-center gap-3 shadow-xl">
+                                        <Button 
+                                            onClick={() => handleDailyCheckIn()} 
+                                            disabled={loading || !!holiday || schedules.length === 0} 
+                                            className="col-span-2 h-12 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-xl flex items-center gap-3 shadow-xl disabled:opacity-50"
+                                        >
                                             <Scan className="w-4 h-4" />
-                                            ABSEN MASUK
+                                            {holiday ? "LIBUR SEKOLAH" : schedules.length === 0 ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
                                         </Button>
                                     ) : (
                                         <>
@@ -812,7 +912,17 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
                         </div>
                         
                         <div className="space-y-4">
+                            {(schedules.length === 0 || holiday) && (
+                                <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
+                                    <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4 border border-slate-50 shadow-inner">
+                                        <Palmtree className="w-8 h-8 text-slate-400" />
+                                    </div>
+                                    <p className="text-slate-500 font-black text-sm">{holiday ? "Libur Sekolah" : "Tidak ada jadwal mengajar."}</p>
+                                    <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-widest">{holiday ? holiday.name : "Selamat beristirahat"}</p>
+                                </div>
+                            )}
                             {schedules.map((sch) => {
+                                if (holiday) return null
                                 const hasAbsen = sch.teacher_lesson_attendance && sch.teacher_lesson_attendance.length > 0
                                 
                                 const isPastDate = targetDateStr && targetDateStr !== format(new Date(), 'yyyy-MM-dd')
@@ -1321,125 +1431,164 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
                     </div>
                 )}
 
-                {activeTab === 'exam_results' && (
-                    <div className="animate-in fade-in slide-in-from-right-4 duration-300 pb-32">
-                        <div className="flex items-center gap-2 mb-6">
-                            <button 
-                                onClick={() => {
-                                    if (selectedSessionId) {
-                                        setSelectedSessionId("")
-                                        setSelectedSessionResults([])
-                                    } else {
-                                        setActiveTab('home')
-                                    }
-                                }} 
-                                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"
+                {activeTab === 'social' && (
+                    <SocialFeed 
+                        user={user} 
+                        profile={teacher} 
+                        type="TEACHER" 
+                        setPublicProfileModal={setPublicProfileModal} 
+                    />
+                )}
+
+                {activeTab === 'profile' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 pb-32">
+                        {/* Profile Header */}
+                        <div className="flex flex-col items-center mb-8">
+                            <div className="relative group">
+                                <div className="w-28 h-28 rounded-3xl bg-indigo-600 border-[6px] border-white shadow-xl flex items-center justify-center text-white text-4xl font-black overflow-hidden relative">
+                                    {profileForm.photo ? (
+                                        <img src={profileForm.photo} className="w-full h-full object-cover" alt="Profile" />
+                                    ) : (
+                                        displayName[0]
+                                    )}
+                                    {isEditingProfile && (
+                                        <label className="absolute inset-0 bg-black/40 flex items-center justify-center cursor-pointer backdrop-blur-[2px] transition-all">
+                                            <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
+                                            <Camera className="w-8 h-8 text-white animate-bounce" />
+                                        </label>
+                                    )}
+                                </div>
+                                <div className="absolute -bottom-2 -right-2 bg-emerald-500 text-white p-2 rounded-xl border-4 border-white shadow-lg">
+                                    <CheckCircle2 className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <div className="mt-6 text-center">
+                                <h2 className="text-2xl font-black text-slate-800 leading-tight">{profileForm.name}</h2>
+                                <p className="text-xs text-slate-400 font-black uppercase tracking-widest mt-1">NIP: {teacher?.nip || '-'}</p>
+                            </div>
+
+                            <Button 
+                                onClick={() => setIsEditingProfile(!isEditingProfile)}
+                                variant="outline" 
+                                className={cn(
+                                    "mt-6 h-11 px-6 rounded-2xl font-black text-[10px] uppercase tracking-widest gap-2 transition-all shadow-sm",
+                                    isEditingProfile ? "bg-rose-50 text-rose-600 border-rose-100" : "bg-white border-slate-100 text-indigo-600 hover:bg-indigo-50"
+                                )}
                             >
-                                <ChevronLeft className="w-5 h-5" />
-                            </button>
-                            <h2 className="text-xl font-black text-slate-900">{selectedSessionId ? 'Detail Nilai' : 'Hasil Ujian'}</h2>
+                                {isEditingProfile ? <X className="w-4 h-4" /> : <Edit3 className="w-4 h-4" />}
+                                {isEditingProfile ? 'Batal Edit' : 'Edit Profil'}
+                            </Button>
                         </div>
 
-                        {!selectedSessionId ? (
-                            examLoading ? (
-                                <div className="flex flex-col items-center justify-center py-20 gap-4">
-                                    <div className="w-10 h-10 border-4 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
-                                </div>
-                            ) : examSessions.length === 0 ? (
-                                <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
-                                    <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4">
-                                        <GraduationCap className="w-8 h-8" />
-                                    </div>
-                                    <p className="text-slate-400 font-bold text-sm">Belum ada sesi ujian yang terjadwal.</p>
-                                </div>
-                            ) : (
+                        {/* Profile Form */}
+                        <div className="bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm space-y-6">
+                            <div className="space-y-4">
+                                <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                                    <span className="w-1 h-4 bg-indigo-600 rounded-full"></span>
+                                    Informasi Pribadi
+                                </h3>
+                                
                                 <div className="grid gap-4">
-                                    {examSessions.map((sess) => (
-                                        <button 
-                                            key={sess.id} 
-                                            onClick={() => fetchExamResults(sess.id)}
-                                            className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-3 active:scale-[0.98] transition-all text-left group"
-                                        >
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                                                    <GraduationCap className="w-6 h-6" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <h4 className="font-black text-slate-800 break-words">{sess.name}</h4>
-                                                    <p className="text-[10px] text-slate-400 font-bold uppercase truncate">
-                                                        {sess.package?.subject?.name} • {sess.rombels?.map((r: any) => r.rombel.name).join(', ')}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center justify-between pt-2 border-t border-slate-50">
-                                                <div className="flex gap-4">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <Clock className="w-3 h-3 text-slate-400" />
-                                                        <span className="text-[10px] font-black text-slate-500 uppercase">{format(new Date(sess.startTime), 'dd MMM')}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-1.5">
-                                                        <Users className="w-3 h-3 text-slate-400" />
-                                                        <span className="text-[10px] font-black text-slate-500 uppercase">{sess._count?.participations || 0} Siswa</span>
-                                                    </div>
-                                                </div>
-                                                <Badge className={cn(
-                                                    "rounded-lg font-black text-[9px] uppercase border-none px-2 py-0.5",
-                                                    sess.status === 'RUNNING' ? "bg-emerald-500 text-white" :
-                                                    sess.status === 'CLOSED' ? "bg-slate-500 text-white" : "bg-blue-500 text-white"
-                                                )}>
-                                                    {sess.status}
-                                                </Badge>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            )
-                        ) : (
-                            <div className="animate-in slide-in-from-right-4 duration-300">
-                                <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm mb-4">
-                                    <h3 className="font-black text-slate-800 text-sm mb-1">{examSessions.find(s => s.id === selectedSessionId)?.name}</h3>
-                                    <p className="text-[10px] text-slate-400 font-bold uppercase">{examSessions.find(s => s.id === selectedSessionId)?.package?.subject?.name}</p>
-                                </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Nama Lengkap</label>
+                                        <input 
+                                            disabled={!isEditingProfile}
+                                            className="w-full h-12 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70"
+                                            value={profileForm.name}
+                                            onChange={(e) => setProfileForm(prev => ({ ...prev, name: e.target.value }))}
+                                        />
+                                    </div>
 
-                                {examLoading ? (
-                                    <div className="flex flex-col items-center justify-center py-20 gap-4">
-                                        <div className="w-10 h-10 border-4 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Tempat Lahir</label>
+                                            <input 
+                                                disabled={!isEditingProfile}
+                                                className="w-full h-12 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70"
+                                                value={profileForm.pob}
+                                                onChange={(e) => setProfileForm(prev => ({ ...prev, pob: e.target.value }))}
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Tanggal Lahir</label>
+                                            <input 
+                                                type="date"
+                                                disabled={!isEditingProfile}
+                                                className="w-full h-12 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70"
+                                                value={profileForm.dob}
+                                                onChange={(e) => setProfileForm(prev => ({ ...prev, dob: e.target.value }))}
+                                            />
+                                        </div>
                                     </div>
-                                ) : (
-                                    <div className="space-y-3">
-                                        {selectedSessionResults.map((result, idx) => (
-                                            <div key={result.id} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between group">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 font-black text-xs">
-                                                        {idx + 1}
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-black text-slate-800 text-sm">{result.student.name}</p>
-                                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">NIS: {result.student.nis}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex flex-col items-end">
-                                                    <span className={cn(
-                                                        "text-lg font-black",
-                                                        (result.score || 0) >= 70 ? "text-emerald-600" : "text-rose-600"
-                                                    )}>
-                                                        {result.score !== null ? result.score.toFixed(1) : '--'}
-                                                    </span>
-                                                    <span className="text-[8px] font-black text-slate-400 uppercase">Score</span>
-                                                </div>
-                                            </div>
-                                        ))}
-                                        {selectedSessionResults.length === 0 && (
-                                            <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
-                                                <p className="text-slate-400 font-bold text-sm">Belum ada siswa yang mengerjakan.</p>
-                                            </div>
-                                        )}
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Jenis Kelamin</label>
+                                            <select 
+                                                disabled={!isEditingProfile}
+                                                className="w-full h-12 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70 appearance-none"
+                                                value={profileForm.gender}
+                                                onChange={(e) => setProfileForm(prev => ({ ...prev, gender: e.target.value }))}
+                                            >
+                                                <option value="MALE">Laki-laki</option>
+                                                <option value="FEMALE">Perempuan</option>
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Agama</label>
+                                            <input 
+                                                disabled={!isEditingProfile}
+                                                className="w-full h-12 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70"
+                                                value={profileForm.religion}
+                                                onChange={(e) => setProfileForm(prev => ({ ...prev, religion: e.target.value }))}
+                                            />
+                                        </div>
                                     </div>
-                                )}
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Telepon</label>
+                                        <input 
+                                            disabled={!isEditingProfile}
+                                            className="w-full h-12 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70"
+                                            value={profileForm.phone}
+                                            onChange={(e) => setProfileForm(prev => ({ ...prev, phone: e.target.value }))}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Alamat Lengkap</label>
+                                        <textarea 
+                                            disabled={!isEditingProfile}
+                                            className="w-full min-h-[100px] py-4 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white transition-all disabled:opacity-70 resize-none"
+                                            value={profileForm.address}
+                                            onChange={(e) => setProfileForm(prev => ({ ...prev, address: e.target.value }))}
+                                        />
+                                    </div>
+                                </div>
                             </div>
-                        )}
+
+                            {isEditingProfile && (
+                                <Button 
+                                    onClick={handleSaveProfile}
+                                    disabled={loading}
+                                    className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 uppercase tracking-widest gap-2 flex items-center justify-center animate-in zoom-in-95 duration-300"
+                                >
+                                    <Save className="w-5 h-5" />
+                                    Simpan Perubahan
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 )}
+
+                <PublicProfileModal 
+                    isOpen={publicProfileModal.isOpen}
+                    id={publicProfileModal.id}
+                    type={publicProfileModal.type}
+                    onClose={() => setPublicProfileModal(prev => ({ ...prev, isOpen: false }))}
+                    currentUser={user}
+                />
+
                 <style jsx global>{`
                     .ql-preview {
                         word-break: break-word;
@@ -1495,6 +1644,7 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
                 {[
                     { id: 'home', icon: LayoutDashboard, label: 'Beranda' },
                     { id: 'academic', icon: BookOpen, label: 'Akademik' },
+                    { id: 'social', icon: Globe, label: 'Social' },
                     { id: 'attendance_report', icon: ClipboardList, label: 'Absensi' },
                     { id: 'profile', icon: Settings, label: 'Akun' }
                 ].map((tab) => (
@@ -2076,6 +2226,229 @@ export default function MobileGuruDashboard({ teacher, user }: { teacher?: any, 
                                 <Save className="w-4 h-4 mr-2" />
                                 {editingQuestion ? 'Perbarui' : 'Tambah'}
                             </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Facebook-style Profile Menu */}
+            {isProfileMenuOpen && (
+                <div className="fixed inset-0 z-[700] animate-in fade-in duration-300">
+                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsProfileMenuOpen(false)}></div>
+                    <div className="absolute right-4 top-20 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-top-4 zoom-in-95 duration-300 origin-top-right">
+                        {/* Profile Header Card */}
+                        <div className="p-4 border-b border-slate-50">
+                            <button 
+                                onClick={() => {
+                                    setActiveTab('profile');
+                                    setIsProfileMenuOpen(false);
+                                }}
+                                className="w-full p-2 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:bg-slate-50 transition-all active:scale-[0.98]"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-indigo-600 border border-indigo-100">
+                                        {teacher?.photo ? (
+                                            <img src={teacher.photo} className="w-full h-full object-cover" alt="Profile" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-white font-black text-xs">{displayName[0]}</div>
+                                        )}
+                                    </div>
+                                    <div className="text-left">
+                                        <p className="text-sm font-black text-slate-800 leading-tight truncate max-w-[140px]">{displayName}</p>
+                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Edit Profil</p>
+                                    </div>
+                                </div>
+                                <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400">
+                                    <ChevronRight className="w-4 h-4" />
+                                </div>
+                            </button>
+                        </div>
+
+                        {/* Menu Items */}
+                        <div className="p-2 space-y-1">
+                            <button 
+                                onClick={() => {
+                                    setIsSettingsOpen(true);
+                                    setIsProfileMenuOpen(false);
+                                }}
+                                className="w-full h-12 px-4 rounded-xl flex items-center justify-between hover:bg-slate-50 transition-all group active:scale-[0.98]"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                        <ShieldCheck className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-xs font-black text-slate-700 uppercase tracking-tight">Setelan & Privasi</span>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-slate-300" />
+                            </button>
+
+                            <button 
+                                onClick={() => toast.info("Modul Gaji & Honor akan segera hadir!")}
+                                className="w-full h-12 px-4 rounded-xl flex items-center justify-between hover:bg-slate-50 transition-all group active:scale-[0.98]"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                                        <Banknote className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-xs font-black text-slate-700 uppercase tracking-tight">Gaji / Honor & Tunjangan</span>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-slate-300" />
+                            </button>
+
+                            <div className="h-px bg-slate-50 mx-4 my-1"></div>
+
+                            <button 
+                                onClick={() => {
+                                    setShowLogoutConfirm(true);
+                                    setIsProfileMenuOpen(false);
+                                }}
+                                className="w-full h-12 px-4 rounded-xl flex items-center justify-between hover:bg-rose-50 transition-all group active:scale-[0.98]"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-white transition-all">
+                                        <LogOut className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-xs font-black text-rose-600 uppercase tracking-tight">Keluar Sesi</span>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-rose-300" />
+                            </button>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="p-4 bg-slate-50/50 flex flex-center items-center justify-center gap-2">
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">v2.0 Beta</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Settings Overlay - Updated with Toggles */}
+            {isSettingsOpen && (
+                <div className="fixed inset-0 z-[800] bg-white/60 backdrop-blur-xl flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div className="bg-white w-full max-w-lg rounded-[3rem] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-500 border border-slate-100">
+                        <div className="px-8 pt-8 pb-4 flex items-center justify-between border-b border-slate-50">
+                            <div>
+                                <h3 className="text-xl font-black text-slate-800">Pengaturan</h3>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Sistem & Keamanan</p>
+                            </div>
+                            <button onClick={() => setIsSettingsOpen(false)} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 active:scale-90 transition-all">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        
+                        <div className="p-8 space-y-8 max-h-[70vh] overflow-y-auto no-scrollbar">
+                            {/* Privacy Toggles Segment */}
+                            <div className="space-y-4">
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Privasi & Keamanan</p>
+                                <div className="bg-slate-50 rounded-[2rem] border border-slate-100 p-2 space-y-1">
+                                    <div className="flex items-center justify-between p-4 px-6 bg-white rounded-2xl mb-1">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                                <User className="w-4 h-4" />
+                                            </div>
+                                            <div className="space-y-0.5">
+                                                <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Publikasikan Profil</p>
+                                                <p className="text-[9px] font-bold text-slate-400 uppercase">Dapat dilihat oleh rekan kerja</p>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={() => setProfileSettings(prev => ({ ...prev, publishProfile: !prev.publishProfile }))}
+                                            className="text-indigo-600 transition-all active:scale-90"
+                                        >
+                                            {profileSettings.publishProfile ? <ToggleRight className="w-10 h-10" /> : <ToggleLeft className="w-10 h-10 text-slate-300" />}
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center justify-between p-4 px-6 bg-white rounded-2xl mb-1">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                                                <ImageIcon className="w-4 h-4" />
+                                            </div>
+                                            <div className="space-y-0.5">
+                                                <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Share Aktivitas</p>
+                                                <p className="text-[9px] font-bold text-slate-400 uppercase">Otomatis posting ke linimasa</p>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={() => setProfileSettings(prev => ({ ...prev, publishActivities: !prev.publishActivities }))}
+                                            className="text-orange-600 transition-all active:scale-90"
+                                        >
+                                            {profileSettings.publishActivities ? <ToggleRight className="w-10 h-10" /> : <ToggleLeft className="w-10 h-10 text-slate-300" />}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Tampilan</p>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="p-5 rounded-3xl bg-slate-50 border border-indigo-100 flex flex-col gap-3">
+                                        <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+                                            <Scan className="w-4 h-4" />
+                                        </div>
+                                        <p className="text-xs font-black text-slate-800">Tema Terang</p>
+                                        <Badge className="bg-emerald-500 text-white w-fit border-none text-[8px] uppercase">Aktif</Badge>
+                                    </div>
+                                    <div className="p-5 rounded-3xl bg-slate-50 border border-slate-100 flex flex-col gap-3 opacity-50">
+                                        <div className="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-white">
+                                            <Video className="w-4 h-4" />
+                                        </div>
+                                        <p className="text-xs font-black text-slate-800">Tema Gelap</p>
+                                        <Badge className="bg-slate-200 text-slate-400 w-fit border-none text-[8px] uppercase">Segera</Badge>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Bantuan & Dukungan</p>
+                                <div className="bg-slate-50 rounded-[2rem] border border-slate-100 overflow-hidden">
+                                    <button className="w-full h-16 px-6 flex items-center justify-between hover:bg-white transition-all group">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                                <HelpCircle className="w-4 h-4" />
+                                            </div>
+                                            <span className="text-xs font-black text-slate-800 uppercase tracking-tight">Pusat Bantuan</span>
+                                        </div>
+                                        <ChevronRight className="w-4 h-4 text-slate-300" />
+                                    </button>
+                                    <div className="h-px bg-slate-100 mx-6"></div>
+                                    <button className="w-full h-16 px-6 flex items-center justify-between hover:bg-white transition-all group">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                                <FileText className="w-4 h-4" />
+                                            </div>
+                                            <span className="text-xs font-black text-slate-800 uppercase tracking-tight">Syarat & Ketentuan</span>
+                                        </div>
+                                        <ChevronRight className="w-4 h-4 text-slate-300" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-4 pt-4">
+                                <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center overflow-hidden">
+                                    <img src="/logo.jpg" alt="Logo" className="w-6 h-6 object-contain" />
+                                </div>
+                                <div className="text-center">
+                                    <p className="text-[10px] font-black text-slate-800 uppercase">SIMDIK Guru v2.0</p>
+                                    <p className="text-[8px] font-bold text-slate-400 uppercase mt-0.5 tracking-[0.2em]">Build with Passion • 2026</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Logout Confirmation Overlay */}
+            {showLogoutConfirm && (
+                <div className="fixed inset-0 z-[700] bg-black/40 backdrop-blur-md flex items-center justify-center p-6">
+                    <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-100 text-center">
+                        <div className="w-20 h-20 rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-6">
+                            <LogOut className="w-10 h-10" />
+                        </div>
+                        <h3 className="text-xl font-black text-slate-800 mb-2">Konfirmasi Keluar</h3>
+                        <p className="text-slate-500 text-sm font-medium mb-8">Apakah Anda yakin ingin mengakhiri sesi ini? Anda perlu login kembali untuk mengakses sistem.</p>
+                        <div className="grid grid-cols-2 gap-4">
+                            <Button variant="ghost" onClick={() => setShowLogoutConfirm(false)} className="h-14 rounded-2xl font-black text-slate-400">BATAL</Button>
+                            <Button onClick={confirmLogout} className="h-14 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl shadow-lg shadow-rose-100">YA, KELUAR</Button>
                         </div>
                     </div>
                 </div>

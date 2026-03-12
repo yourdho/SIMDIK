@@ -111,3 +111,54 @@ export async function getDashboardData() {
         }
     }
 }
+
+export async function getTeacherDashboardData(userId: string) {
+    try {
+        const teacher = await prisma.teacher.findFirst({
+            where: { userId },
+            include: {
+                schedule: {
+                    include: {
+                        rombel: {
+                            include: {
+                                student: true
+                            }
+                        }
+                    }
+                },
+                packages: true
+            }
+        })
+
+        if (!teacher) return null;
+
+        const allStudentsSet = new Set();
+        const rombelSet = new Set();
+        
+        teacher.schedule.forEach(s => {
+            rombelSet.add(s.rombelId);
+            s.rombel.student.forEach(student => allStudentsSet.add(student.id));
+        });
+
+        // Current Day in Jakarta
+        const now = new Date();
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
+        const dayOfWeek = dayMap[jakartaDayStr] ?? now.getDay()
+        
+        const schedulesToday = teacher.schedule.filter(s => s.dayOfWeek === dayOfWeek);
+
+        return {
+            stats: {
+                totalRombel: rombelSet.size,
+                totalStudents: allStudentsSet.size,
+                totalPackages: teacher.packages.length,
+                schedulesTodayCount: schedulesToday.length
+            },
+            teacherName: teacher.name
+        }
+    } catch (error) {
+        console.error("Teacher Dashboard Data Fetch Error:", error);
+        return null;
+    }
+}

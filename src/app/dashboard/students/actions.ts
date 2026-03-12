@@ -508,3 +508,194 @@ export async function resetStudentDevice(studentId: string) {
         return { success: false, error: error.message }
     }
 }
+
+export async function getOnlineStudents() {
+    const session = await auth()
+    if (!session) return []
+
+    // 5 minutes ago
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000)
+
+    // Find users who were active globally (at login) OR have an active exam session
+    const onlineUsers = await prisma.user.findMany({
+        where: {
+            role: { name: 'SISWA' },
+            OR: [
+                { lastActive: { gte: fiveMinutesAgo } },
+                { 
+                    student: {
+                        exam_participation: {
+                            some: {
+                                lastActive: { gte: fiveMinutesAgo },
+                                status: 'STARTED'
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        include: {
+            student: {
+                include: {
+                    rombel: true,
+                    exam_participation: {
+                        where: {
+                            lastActive: { gte: fiveMinutesAgo },
+                            status: 'STARTED'
+                        },
+                        orderBy: { lastActive: 'desc' },
+                        take: 1
+                    }
+                }
+            }
+        },
+        orderBy: { lastActive: 'desc' }
+    })
+
+    return onlineUsers.map((u: any) => {
+        // Use the latest activity between global lastActive and exam lastActive
+        const examActive = u.student?.exam_participation?.[0]?.lastActive
+        const globalActive = u.lastActive
+        
+        let finalActive = globalActive
+        if (examActive && (!globalActive || examActive > globalActive)) {
+            finalActive = examActive
+        }
+
+        return {
+            id: u.student?.id,
+            name: u.student?.name,
+            nis: u.student?.nis,
+            photo: u.student?.photo,
+            lastActive: finalActive,
+            rombelName: u.student?.rombel?.name
+        }
+    })
+}
+
+export async function getRecentActivities(unreadOnly: boolean = false) {
+    const session = await auth()
+    if (!session) return []
+
+    try {
+        return await (prisma.student_activity as any).findMany({
+            where: {
+                isArchived: false,
+                ...(unreadOnly ? { isRead: false } : {})
+            },
+            include: {
+                student: {
+                    include: {
+                        rombel: true
+                    }
+                },
+                teacher: {
+                    include: {
+                        jabatan: true
+                    }
+                },
+                taggedStudents: true
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 50
+        })
+    } catch (error) {
+        // Stale client fallback: Fetch all and filter in JS if new columns aren't recognized by client metadata
+        const all = await (prisma.student_activity as any).findMany({
+            include: {
+                student: {
+                    include: {
+                        rombel: true
+                    }
+                },
+                teacher: {
+                    include: {
+                        jabatan: true
+                    }
+                },
+                taggedStudents: true
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 100
+        })
+
+        return all.filter((act: any) => {
+            // Check if fields exist on the object (they will exist in DB, but might be missing if client skipped them)
+            // But usually db push makes them exist in result sets even if client doesn't know 'where'
+            const archived = act.isArchived === true
+            const read = act.isRead === true
+            if (archived) return false
+            if (unreadOnly && read) return false
+            return true
+        }).slice(0, 50)
+    }
+}
+
+export async function markActivityAsRead(id: string) {
+    const session = await auth()
+    if (!session) return { error: "Unauthorized" }
+
+    try {
+        await (prisma.student_activity as any).update({
+            where: { id },
+            data: { isRead: true }
+        })
+        revalidatePath("/dashboard/students")
+        return { success: true }
+    } catch (e: any) {
+        // Fallback for stale client using raw query
+        try {
+            await prisma.$executeRaw`UPDATE student_activity SET isRead = 1 WHERE id = ${id}`
+            revalidatePath("/dashboard/students")
+            return { success: true }
+        } catch (rawError: any) {
+            return { error: e.message }
+        }
+    }
+}
+
+export async function markAllActivitiesAsRead() {
+    const session = await auth()
+    if (!session) return { error: "Unauthorized" }
+
+    try {
+        await (prisma.student_activity as any).updateMany({
+            where: { isRead: false },
+            data: { isRead: true }
+        })
+        revalidatePath("/dashboard/students")
+        return { success: true }
+    } catch (e: any) {
+        // Fallback for stale client
+        try {
+            await prisma.$executeRaw`UPDATE student_activity SET isRead = 1 WHERE isRead = 0`
+            revalidatePath("/dashboard/students")
+            return { success: true }
+        } catch (rawError: any) {
+            return { error: e.message }
+        }
+    }
+}
+
+export async function deleteActivityEntry(id: string) {
+    const session = await auth()
+    if (!session) return { error: "Unauthorized" }
+
+    try {
+        await (prisma.student_activity as any).update({
+            where: { id },
+            data: { isArchived: true }
+        })
+        revalidatePath("/dashboard/students")
+        return { success: true }
+    } catch (e: any) {
+        // Fallback for stale client
+        try {
+            await prisma.$executeRaw`UPDATE student_activity SET isArchived = 1 WHERE id = ${id}`
+            revalidatePath("/dashboard/students")
+            return { success: true }
+        } catch (rawError: any) {
+            return { error: e.message }
+        }
+    }
+}

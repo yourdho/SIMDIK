@@ -265,11 +265,17 @@ export async function saveAnswer(sessionId: string, questionId: string, answerTe
         create: { participationId: participation.id, questionId, answerText, isCorrect, score }
     })
 
-    // Update lastActive
-    await prisma.exam_participation.update({
-        where: { id: participation.id },
-        data: { lastActive: new Date() }
-    })
+    // Update lastActive in both participation and user table
+    await Promise.all([
+        prisma.exam_participation.update({
+            where: { id: participation.id },
+            data: { lastActive: new Date() }
+        }),
+        prisma.user.update({
+            where: { id: student.userId },
+            data: { lastActive: new Date() }
+        })
+    ])
 
     return { success: true }
 }
@@ -385,14 +391,20 @@ export async function updateTabFocus(sessionId: string) {
 
     const newCount = (participation.tabFocusCount || 0) + 1
 
-    await prisma.exam_participation.update({
-        where: { id: participation.id },
-        data: {
-            tabFocusCount: newCount,
-            isBlocked: newCount > 3,
-            lastActive: new Date()
-        }
-    })
+    await Promise.all([
+        prisma.exam_participation.update({
+            where: { id: participation.id },
+            data: {
+                tabFocusCount: newCount,
+                isBlocked: newCount > 3,
+                lastActive: new Date()
+            }
+        }),
+        prisma.user.update({
+            where: { id: student.userId },
+            data: { lastActive: new Date() }
+        })
+    ])
 
     return { success: true, blocked: newCount > 3 }
 }

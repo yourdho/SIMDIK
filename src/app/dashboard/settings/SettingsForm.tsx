@@ -104,6 +104,8 @@ export function SettingsForm({ initialData }: { initialData: any }) {
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-8">
+                <input type="hidden" name="offDays" value={initialData?.offDays || "0"} />
+
                 <div className="flex flex-col md:flex-row gap-8">
                     {/* Logo Section */}
                     <div className="flex flex-col gap-3">

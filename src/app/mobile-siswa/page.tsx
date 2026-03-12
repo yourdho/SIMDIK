@@ -1,7 +1,7 @@
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { MobileDashboard } from "./MobileDashboard"
-import { getStudentData, getTodayAttendance } from "./actions"
+import { getStudentData, getTodayAttendance, getSchoolProfile } from "./actions"
 import { getAvailableSessions } from "./ujian/actions"
 
 export default async function MobilePage() {
@@ -22,7 +22,10 @@ export default async function MobilePage() {
         redirect(`/mobile-siswa/ujian/dashboard`)
     }
 
-    const attendance = await getTodayAttendance(student.id)
+    const [attendance, schoolProfile] = await Promise.all([
+        getTodayAttendance(student.id),
+        getSchoolProfile()
+    ])
 
     return (
         <main className="min-h-screen pb-20">
@@ -30,6 +33,7 @@ export default async function MobilePage() {
                 student={student}
                 initialAttendance={attendance}
                 user={session.user}
+                initialSchoolProfile={schoolProfile}
             />
         </main>
     )

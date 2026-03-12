@@ -62,5 +62,7 @@ export default async function MobileGuruPage() {
         }
     }
 
-    return <MobileGuruDashboard teacher={teacher} user={session.user} />
+    const schoolProfile = await (prisma as any).schoolprofile.findFirst()
+
+    return <MobileGuruDashboard teacher={teacher} user={session.user} initialSchoolProfile={schoolProfile} />
 }

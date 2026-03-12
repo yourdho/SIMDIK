@@ -17,21 +17,24 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const profile = await getSchoolProfile()
+  const logoUrl = profile?.logo || "/logo.jpg"
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/logo.jpg" />
+        <link rel="icon" href={logoUrl} />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#6366f1" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="App Al-Hawari" />
-        <link rel="apple-touch-icon" href="/logo.jpg" />
+        <meta name="apple-mobile-web-app-title" content={profile?.name || "SIMDIK"} />
+        <link rel="apple-touch-icon" href={logoUrl} />
       </head>
       <body suppressHydrationWarning>
         <Providers>

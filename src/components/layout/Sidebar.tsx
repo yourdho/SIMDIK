@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
     LayoutDashboard,
@@ -31,7 +31,12 @@ import {
     Receipt,
     Database,
     School,
-    ArrowUpRight
+    ArrowUpRight,
+    MessageSquare,
+    LibraryBig,
+    Timer,
+    MonitorDot,
+    TrendingUp
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut, useSession } from "next-auth/react"
@@ -41,11 +46,14 @@ interface SidebarProps {
     className?: string
     onClose?: () => void
     schoolName?: string
+    schoolLogo?: string
 }
 
-export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
+export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarProps) {
     const { data: session } = useSession()
     const pathname = usePathname()
+    const searchParams = useSearchParams()
+    const currentTab = searchParams.get("tab")
     const userRole = session?.user?.role
 
     // Keep track of expanded sections - default all open for visibility or select ones
@@ -70,6 +78,12 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     icon: LayoutDashboard,
                     href: "/dashboard",
                     active: pathname === "/dashboard",
+                },
+                {
+                    label: "Sosial Feed",
+                    icon: MessageSquare,
+                    href: "/dashboard/social",
+                    active: pathname?.startsWith("/dashboard/social"),
                 }
             ]
         },
@@ -89,10 +103,28 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     active: pathname.startsWith("/dashboard/academic/attendance"),
                 },
                 {
-                    label: "Ujian & Nilai",
+                    label: "Bank Soal",
+                    icon: LibraryBig,
+                    href: "/dashboard/academic/assessment?tab=packages",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && (!currentTab || currentTab === "packages"),
+                },
+                {
+                    label: "Sesi Ujian",
+                    icon: Timer,
+                    href: "/dashboard/academic/assessment?tab=sessions",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "sessions",
+                },
+                {
+                    label: "Monitoring Live",
+                    icon: MonitorDot,
+                    href: "/dashboard/academic/assessment?tab=monitoring",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "monitoring",
+                },
+                {
+                    label: "Hasil Ujian",
                     icon: BookCheck,
-                    href: "/dashboard/academic/assessment",
-                    active: pathname.startsWith("/dashboard/academic/assessment"),
+                    href: "/dashboard/academic/assessment?tab=results",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "results",
                 },
                 {
                     label: "E-Raport",
@@ -229,19 +261,40 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
     const menuGroups = userRole === 'SISWA'
         ? allGroups.filter(g => ["Main", "Akademik"].includes(g.groupLabel))
         : userRole === 'GURU'
-            ? allGroups.filter(g => ["Main", "Akademik", "Kesiswaan", "Kepegawaian"].includes(g.groupLabel))
+            ? allGroups
+                .filter(g => ["Main", "Akademik"].includes(g.groupLabel))
+                .map(group => {
+                    if (group.groupLabel === "Akademik") {
+                        return {
+                            ...group,
+                            items: group.items
+                                .filter(item => ["Jadwal Pelajaran", "Absensi KBM", "Kegiatan Belajar Mengajar (KBM)", "Bank Soal", "Hasil Ujian", "Ujian & Nilai"].includes(item.label))
+                                .map(item => {
+                                    if (item.label === "Absensi KBM") {
+                                        return { ...item, label: "Kegiatan Belajar Mengajar (KBM)" }
+                                    }
+                                    return item
+                                })
+                        }
+                    }
+                    return group
+                })
             : allGroups
 
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>
             <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
                 <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shrink-0">
-                        <School size={20} />
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-sidebar-border/10 shadow-sm shrink-0 overflow-hidden">
+                        {schoolLogo ? (
+                            <img src={schoolLogo} alt="Logo" className="w-6 h-6 object-contain" />
+                        ) : (
+                            <School size={20} className="text-primary" />
+                        )}
                     </div>
                     <div className="flex flex-col">
                         <span className="text-sm font-black tracking-tighter text-white uppercase leading-none">
-                            SIMDIK
+                            {pathname?.includes('/social') ? "SapaTeman" : (schoolName || "SIMDIK")}
                         </span>
                         <span className="text-[10px] font-bold tracking-[0.2em] text-primary-foreground/60 uppercase leading-none mt-1">
                             SEKOLAH

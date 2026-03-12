@@ -751,6 +751,75 @@ export async function resetStudentExam(participationId: string) {
     }
 }
 
+export async function permitLateStudent(sessionId: string, studentId: string) {
+    try {
+        await prisma.exam_participation.create({
+            data: {
+                sessionId,
+                studentId,
+                status: 'STARTED',
+                startedAt: new Date(),
+                lastActive: new Date()
+            }
+        })
+        revalidatePath("/dashboard/academic/assessment/monitoring")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function permitAllLateStudents(sessionId: string) {
+    try {
+        const session = await prisma.exam_session.findUnique({
+            where: { id: sessionId },
+            include: {
+                rombels: {
+                    include: {
+                        rombel: {
+                            include: {
+                                student: {
+                                    select: { id: true }
+                                }
+                            }
+                        }
+                    }
+                },
+                participations: {
+                    select: { studentId: true }
+                }
+            }
+        });
+
+        if (!session) return { success: false, error: "Sesi tidak ditemukan" };
+
+        const participatingStudentIds = new Set(session.participations.map(p => p.studentId));
+        const allStudentsInRombels = session.rombels.flatMap(r => r.rombel.student);
+        const studentsToCreate = allStudentsInRombels.filter(s => !participatingStudentIds.has(s.id));
+
+        if (studentsToCreate.length === 0) {
+            return { success: true, message: "Semua siswa sudah mulai atau sudah memiliki akses." };
+        }
+
+        await prisma.exam_participation.createMany({
+            data: studentsToCreate.map(s => ({
+                sessionId,
+                studentId: s.id,
+                status: 'STARTED',
+                startedAt: new Date(),
+                lastActive: new Date()
+            }))
+        });
+
+        revalidatePath("/dashboard/academic/assessment/monitoring")
+        return { success: true, count: studentsToCreate.length }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+
+
 export async function toggleBlockStudent(participationId: string, block: boolean) {
     try {
         await prisma.exam_participation.update({

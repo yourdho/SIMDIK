@@ -11,7 +11,11 @@ import {
     Rocket
 } from "lucide-react";
 
-export default function Home() {
+import { prisma } from "@/lib/prisma";
+
+export default async function Home() {
+    const profile = await (prisma as any).schoolprofile.findFirst();
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#0f172a] flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans text-white">
             {/* Ambient Background Elements */}
@@ -26,19 +30,19 @@ export default function Home() {
                         <div className="p-1 bg-gradient-to-tr from-white/20 to-transparent rounded-[2.5rem] shadow-2xl">
                             <div className="bg-slate-900/80 backdrop-blur-2xl p-5 rounded-[2.3rem] border border-white/10">
                                 <Image
-                                    src="/logo.jpg"
+                                    src={profile?.logo || "/logo.jpg"}
                                     alt="School Logo"
                                     width={70}
                                     height={70}
-                                    className="rounded-[1.5rem]"
+                                    className="rounded-[1.5rem] object-contain"
                                 />
                             </div>
                         </div>
                     </div>
                     <div className="space-y-4">
                         <BadgeGeneric text="Premium Digital Gateway" />
-                        <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/40">
-                            PORTAL DIGITAL <br /><span className="text-indigo-400">AL-HAWARI</span>
+                        <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/40 uppercase">
+                            PORTAL DIGITAL <br /><span className="text-indigo-400">{profile?.name || "AL-HAWARI"}</span>
                         </h1>
                         <p className="text-lg text-slate-400 max-w-lg mx-auto font-medium leading-relaxed">
                             Akses layanan pendidikan modern dalam satu genggaman. Pilih portal Anda di bawah ini.

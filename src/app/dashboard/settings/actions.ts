@@ -27,6 +27,7 @@ const ProfileSchema = z.object({
     bankName: z.string().optional().or(z.literal("")),
     bankAccountName: z.string().optional().or(z.literal("")),
     bankAccountNumber: z.string().optional().or(z.literal("")),
+    offDays: z.string().optional().default("0"),
 })
 
 export async function getSchoolProfile() {
@@ -60,6 +61,7 @@ export async function updateSchoolProfile(formData: FormData) {
         bankName: formData.get("bankName") as string,
         bankAccountName: formData.get("bankAccountName") as string,
         bankAccountNumber: formData.get("bankAccountNumber") as string,
+        offDays: formData.get("offDays") as string,
     }
 
     const validated = ProfileSchema.safeParse(rawData)
@@ -86,7 +88,8 @@ export async function updateSchoolProfile(formData: FormData) {
             phone, email, website, latitude, longitude, radius,
             enableMidtrans, enableCash, enableBankTransfer,
             midtransClientKey, midtransServerKey,
-            bankName, bankAccountName, bankAccountNumber
+            bankName, bankAccountName, bankAccountNumber,
+            offDays
         } = validated.data
 
         // Check if profile exists
@@ -116,6 +119,7 @@ export async function updateSchoolProfile(formData: FormData) {
                     bankName,
                     bankAccountName,
                     bankAccountNumber,
+                    offDays,
                     ...(logoUrl ? { logo: logoUrl } : {})
                 }
             })
@@ -142,6 +146,7 @@ export async function updateSchoolProfile(formData: FormData) {
                     bankName,
                     bankAccountName,
                     bankAccountNumber,
+                    offDays,
                     logo: logoUrl
                 }
             })
@@ -237,3 +242,78 @@ export async function updateMajor(id: string, formData: FormData) {
         return { error: "Gagal menyimpan perubahan jurusan" }
     }
 }
+
+// --- Holiday Actions ---
+
+export async function getHolidays() {
+    try {
+        return await (prisma as any).holiday.findMany({
+            orderBy: { startDate: 'desc' }
+        })
+    } catch (e) {
+        console.error("Failed to fetch holidays", e)
+        return []
+    }
+}
+
+export async function createHoliday(formData: FormData) {
+    const name = formData.get("name") as string
+    const startDate = formData.get("startDate") as string
+    const endDate = formData.get("endDate") as string
+    const description = formData.get("description") as string
+
+    if (!name || !startDate || !endDate) return { error: "Nama, Tanggal Mulai dan Selesai wajib diisi" }
+
+    try {
+        await (prisma as any).holiday.create({
+            data: {
+                name,
+                startDate: new Date(startDate),
+                endDate: new Date(endDate),
+                description
+            }
+        })
+        revalidatePath("/dashboard")
+        return { success: true }
+    } catch (e) {
+        console.error("Create Holiday Error:", e)
+        return { error: "Gagal menyimpan data libur" }
+    }
+}
+
+export async function deleteHoliday(id: string) {
+    try {
+        await (prisma as any).holiday.delete({
+            where: { id }
+        })
+        revalidatePath("/dashboard")
+        return { success: true }
+    } catch (e) {
+        return { error: "Gagal menghapus data libur" }
+    }
+}
+
+export async function updateOffDays(offDays: string) {
+    try {
+        const existingProfile = await prisma.schoolprofile.findFirst();
+        if (existingProfile) {
+            await (prisma.schoolprofile as any).update({
+                where: { id: existingProfile.id },
+                data: { offDays }
+            })
+        } else {
+            await (prisma.schoolprofile as any).create({
+                data: {
+                    name: "Default School",
+                    offDays
+                }
+            })
+        }
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (error) {
+        console.error("Error updating off days:", error)
+        return { error: "Gagal memperbarui hari libur rutin" }
+    }
+}
+

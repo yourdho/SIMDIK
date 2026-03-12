@@ -12,7 +12,7 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
@@ -31,6 +31,20 @@ export default function LoginPage() {
     const router = useRouter()
     const [error, setError] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
+    const [schoolProfile, setSchoolProfile] = useState<any>(null)
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const response = await fetch('/api/school-profile')
+                const data = await response.json()
+                setSchoolProfile(data)
+            } catch (e) {
+                console.error("Failed to fetch profile")
+            }
+        }
+        fetchProfile()
+    }, [])
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -80,9 +94,11 @@ export default function LoginPage() {
                 {/* Logo & Header */}
                 <div className="flex flex-col items-center mb-12">
                     <div className="w-28 h-28 rounded-[2.5rem] bg-white border border-slate-100 flex items-center justify-center shadow-2xl shadow-slate-200/50 overflow-hidden p-3 mb-8 transition-all hover:scale-110 hover:rotate-3 duration-500">
-                        <Image src="/logo.jpg" alt="Logo" width={112} height={112} className="object-contain" />
+                        <Image src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" width={112} height={112} className="object-contain" />
                     </div>
-                    <h1 className="text-4xl font-black text-slate-900 tracking-tighter text-center">Portal SIMDIK</h1>
+                    <h1 className="text-4xl font-black text-slate-900 tracking-tighter text-center">
+                        {schoolProfile?.name ? `Portal ${schoolProfile.name}` : "Portal SIMDIK"}
+                    </h1>
                     <div className="h-1 w-12 bg-indigo-600 rounded-full mt-4 mb-2" />
                     <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em] text-center">Manajemen Terpadu</p>
                 </div>

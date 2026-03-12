@@ -15,8 +15,10 @@ import { Menu, Bell, Search, Calendar } from "lucide-react"
 import { Sidebar } from "./Sidebar"
 import { signOut, useSession } from "next-auth/react"
 import { useSidebar } from "./SidebarContext"
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { Input } from "@/components/ui/input"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 export function Navbar({
     logo,
@@ -31,6 +33,8 @@ export function Navbar({
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const { toggle } = useSidebar()
     const [isMounted, setIsMounted] = useState(false)
+    const pathname = usePathname()
+    const isSocialPage = pathname?.includes('/social')
 
     useEffect(() => {
         setIsMounted(true)
@@ -49,7 +53,9 @@ export function Navbar({
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 border-none w-72">
                         <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
-                        <Sidebar onClose={() => setIsMobileMenuOpen(false)} schoolName={schoolName} />
+                        <Suspense fallback={<div className="w-72 h-full bg-sidebar animate-pulse" />}>
+                            <Sidebar onClose={() => setIsMobileMenuOpen(false)} schoolName={schoolName} schoolLogo={logo} />
+                        </Suspense>
                     </SheetContent>
                 </Sheet>
             )}
@@ -70,10 +76,12 @@ export function Navbar({
             {/* Logo for mobile only */}
             <div className="md:hidden flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
-                    <img src="/logo.jpg" alt="Logo" className="h-full w-full object-contain" />
+                    <img src={logo || "/logo.jpg"} alt="Logo" className="h-full w-full object-contain" />
                 </div>
                 <div className="flex flex-col">
-                    <span className="font-black text-xs tracking-tighter uppercase leading-none">SIMDIK</span>
+                    <span className="font-black text-xs tracking-tighter uppercase leading-none">
+                        {isSocialPage ? "SapaTeman" : (schoolName || "SIMDIK")}
+                    </span>
                     <span className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase leading-none mt-0.5">SEKOLAH</span>
                 </div>
             </div>
@@ -89,7 +97,7 @@ export function Navbar({
                 )}
                 <div className="flex flex-col">
                     <span className="font-bold text-sm text-foreground leading-tight max-w-[250px] truncate">
-                        {schoolName || "SIMDIK SEKOLAH"}
+                        {isSocialPage ? "SapaTeman" : (schoolName || "SIMDIK SEKOLAH")}
                     </span>
                     <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none mt-1">
                         {session?.user?.role === 'ADMIN' ? 'Administrator' : `Portal ${session?.user?.role || 'User'}`}
@@ -142,7 +150,9 @@ export function Navbar({
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem className="cursor-pointer">Profil Saya</DropdownMenuItem>
+                        <DropdownMenuItem asChild className="cursor-pointer">
+                            <Link href="/dashboard/profile">Profil Saya</Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem className="cursor-pointer">Bantuan</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => signOut()} className="cursor-pointer text-red-500 focus:text-red-500">

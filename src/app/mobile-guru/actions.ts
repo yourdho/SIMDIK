@@ -9,6 +9,42 @@ function getJakartaDate() {
     return new Date(`${todayStr}T00:00:00.000Z`)
 }
 
+export async function checkHoliday() {
+    const today = getJakartaDate()
+    
+    // 1. Check for manual holiday entries
+    const manualHoliday = await (prisma as any).holiday.findFirst({
+        where: {
+            startDate: { lte: today },
+            endDate: { gte: today }
+        }
+    })
+    if (manualHoliday) return manualHoliday
+
+    // 2. Check for recurring weekly holidays
+    const dayIndex = today.getUTCDay().toString() // 0=Sunday, 6=Saturday
+    const profile = await (prisma.schoolprofile as any).findFirst({
+        select: { offDays: true }
+    })
+    
+    if ((profile as any)?.offDays) {
+        const offDaysArray = (profile as any).offDays.split(',')
+        if (offDaysArray.includes(dayIndex)) {
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]
+            return {
+                id: "recurring",
+                name: `Libur Rutin ${days[parseInt(dayIndex)]}`,
+                startDate: today,
+                endDate: today,
+                description: "Hari libur rutin sekolah"
+            }
+        }
+    }
+
+    return null
+}
+
+
 // Resilient model getter for Windows environment
 function getModel(modelName: string) {
     const db = prisma as any;
@@ -77,6 +113,12 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
 
     const locVal = await validateLocation(latitude, longitude)
     if (locVal.error) return locVal
+
+    const holiday = await checkHoliday()
+    if (holiday) {
+        return { error: `Hari ini libur: ${holiday.name}. Absensi dinonaktifkan.` }
+    }
+
 
     const today = getJakartaDate()
 
@@ -204,6 +246,12 @@ export async function checkOutTeacher(latitude: number, longitude: number) {
 
     const locVal = await validateLocation(latitude, longitude)
     if (locVal.error) return locVal
+
+    const holiday = await checkHoliday()
+    if (holiday) {
+        return { error: `Hari ini libur: ${holiday.name}. Absensi dinonaktifkan.` }
+    }
+
 
     const today = getJakartaDate()
 
@@ -348,6 +396,12 @@ export async function checkInKBM(scheduleId: string, latitude: number, longitude
 
     const locVal = await validateLocation(latitude, longitude)
     if (locVal.error) return locVal
+
+    const holiday = await checkHoliday()
+    if (holiday) {
+        return { error: `Hari ini libur: ${holiday.name}. Absensi dinonaktifkan.` }
+    }
+
 
     const today = getJakartaDate()
 
@@ -909,3 +963,59 @@ export async function deleteQuestionMobile(id: string) {
     }
 }
 
+
+export async function updateTeacherProfile(data: any) {
+    const session = await auth()
+    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+        return { error: "Unauthorized" }
+    }
+
+    try {
+        const teacher = await prisma.teacher.findUnique({
+            where: { userId: session.user.id }
+        })
+
+        if (!teacher) return { error: "Teacher profile not found" }
+
+        const { name, photo, pob, dob, gender, religion, phone, address, maritalStatus } = data
+
+        // Update User Name
+        if (name) {
+            await (prisma as any).user.update({
+                where: { id: session.user.id },
+                data: { name }
+            })
+        }
+
+        // Update Teacher Profile
+        await (prisma as any).teacher.update({
+            where: { id: teacher.id },
+            data: {
+                name: name || teacher.name,
+                photo,
+                pob,
+                dob: dob ? new Date(dob) : null,
+                gender,
+                religion,
+                phone,
+                address,
+                maritalStatus
+            }
+        })
+
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (e: any) {
+        console.error("Update Profile Error:", e)
+        return { error: e.message }
+    }
+}
+
+export async function getSchoolProfile() {
+    try {
+        return await (prisma as any).schoolprofile.findFirst()
+    } catch (e) {
+        console.error("Error fetching school profile:", e)
+        return null
+    }
+}

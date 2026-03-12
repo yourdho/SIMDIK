@@ -304,6 +304,7 @@ model schoolprofile {
   enableMidtrans     Boolean  @default(false)
   midtransClientKey  String?
   midtransServerKey  String?
+  offDays            String?  @default("0") // Comma separated day index (0=Sunday, 6=Saturday)
 }
 
 model semester {
@@ -376,20 +377,27 @@ model student {
 }
 
 model student_activity {
-  id             String                  @id @default(cuid())
-  studentId      String
-  photoUrl       String?                 @db.VarChar(255)
-  caption        String?                 @db.LongText
-  date           DateTime                @default(now())
-  createdAt      DateTime                @default(now())
-  updatedAt      DateTime                @updatedAt
-  location       String?                 @db.VarChar(255)
-  type           String                  @default("POST")
-  student        student                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  id             String                     @id @default(cuid())
+  studentId      String?
+  photoUrl       String?                    @db.VarChar(255)
+  caption        String?                    @db.LongText
+  date           DateTime                   @default(now())
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+  location       String?                    @db.VarChar(255)
+  type           String                     @default("POST")
+  teacherId      String?
+  isArchived     Boolean                    @default(false)
+  isRead         Boolean                    @default(false)
+  student        student?                   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacher        teacher?                   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  comments       student_activity_comment[]
+  likes          student_activity_like[]
   views          student_activity_view[]
-  taggedStudents student[]               @relation("TaggedStudents")
+  taggedStudents student[]                  @relation("TaggedStudents")
 
   @@index([studentId])
+  @@index([teacherId])
 }
 
 model student_activity_view {
@@ -403,6 +411,32 @@ model student_activity_view {
   @@unique([activityId, studentId])
   @@index([activityId])
   @@index([studentId])
+}
+
+model student_activity_like {
+  id         String           @id @default(cuid())
+  activityId String
+  userId     String
+  createdAt  DateTime         @default(now())
+  activity   student_activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user       user             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, userId])
+  @@index([activityId])
+  @@index([userId])
+}
+
+model student_activity_comment {
+  id         String           @id @default(cuid())
+  activityId String
+  userId     String
+  content    String           @db.Text
+  createdAt  DateTime         @default(now())
+  activity   student_activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user       user             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([activityId])
+  @@index([userId])
 }
 
 model studenthistory {
@@ -628,11 +662,13 @@ model teacher {
   jabatanId                 String?
   createdAt                 DateTime                    @default(now())
   updatedAt                 DateTime                    @updatedAt
+  photo                     String?                     @db.LongText
   packages                  exam_package[]
   proctored1                exam_session[]              @relation("proctor1")
   proctored2                exam_session[]              @relation("proctor2")
   rombel                    rombel[]
   schedule                  schedule[]
+  activities                student_activity[]
   user                      user?                       @relation(fields: [userId], references: [id], map: "Teacher_userId_fkey")
   jabatan                   jabatan?                    @relation(fields: [jabatanId], references: [id])
   attendance                teacher_attendance[]
@@ -682,22 +718,40 @@ model teacher_lesson_attendance {
 }
 
 model user {
-  id           String    @id @default(cuid())
-  username     String    @unique(map: "User_username_key")
-  password     String
-  roleId       String
-  name         String
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  lastActive   DateTime?
-  sessionToken String?   @unique
-  isActive     Boolean   @default(true)
-  deviceId     String?
-  student      student?
-  teacher      teacher?
-  role         role      @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
+  id               String                     @id @default(cuid())
+  username         String                     @unique(map: "User_username_key")
+  password         String
+  roleId           String
+  name             String
+  photo            String?                    @db.LongText
+  bio              String?                    @db.LongText
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
+  lastActive       DateTime?
+  sessionToken     String?                    @unique
+  isActive         Boolean                    @default(true)
+  deviceId         String?
+  student          student?
+  activityComments student_activity_comment[]
+  activityLikes    student_activity_like[]
+  teacher          teacher?
+  role             role                       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
+  following        user_follow[]              @relation("userFollowers")
+  followers        user_follow[]              @relation("userFollowing")
 
   @@index([roleId], map: "User_roleId_fkey")
+}
+
+model user_follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    user     @relation("userFollowers", fields: [followerId], references: [id], onDelete: Cascade)
+  following   user     @relation("userFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
 }
 
 model student_follow {
@@ -710,4 +764,16 @@ model student_follow {
   @@id([followerId, followingId])
   @@index([followerId])
   @@index([followingId])
+}
+
+model holiday {
+  id          String   @id @default(cuid())
+  name        String
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([startDate, endDate])
 }

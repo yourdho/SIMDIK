@@ -1,4 +1,5 @@
 "use client"
+import { Suspense } from "react"
 
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Navbar } from "@/components/layout/Navbar"
@@ -27,7 +28,9 @@ export function DashboardShell({
                 )}
             >
                 <div className="w-72 h-full">
-                    <Sidebar schoolName={schoolName} />
+                    <Suspense fallback={<div className="w-72 h-full bg-sidebar animate-pulse" />}>
+                        <Sidebar schoolName={schoolName} schoolLogo={schoolLogo} />
+                    </Suspense>
                 </div>
             </aside>
 
