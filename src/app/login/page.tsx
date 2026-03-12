@@ -77,12 +77,13 @@ export default function LoginPage() {
                 setError("Perangkat ini sudah digunakan oleh akun lain. Satu perangkat hanya untuk satu siswa.")
             } else if (res.error === "DEVICE_ID_NOT_FOUND") {
                 setError("Perangkat tidak dikenali. Pastikan JavaScript di browser aktif.")
+            } else if (res.error === "CredentialsSignin") {
+                setError("Login Gagal: Username atau password tidak ditemukan atau salah.")
             } else {
-                setError(`Gagal masuk: ${res.error || "Username atau password salah"}`)
+                setError(`Gagal masuk: ${res.error === "OAuthSignin" ? "Gagal masuk via OAuth" : (res.error || "Terjadi kesalahan sistem")}`)
             }
             setIsLoading(false)
         } else {
-            // Let the middleware handle redirection by going to root
             router.push("/")
             router.refresh()
         }
