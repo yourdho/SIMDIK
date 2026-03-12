@@ -19,6 +19,14 @@ const ProfileSchema = z.object({
     latitude: z.coerce.number().optional().default(-6.2),
     longitude: z.coerce.number().optional().default(106.816666),
     radius: z.coerce.number().optional().default(100),
+    enableMidtrans: z.string().optional().transform(v => v === "on"),
+    enableCash: z.string().optional().transform(v => v === "on"),
+    enableBankTransfer: z.string().optional().transform(v => v === "on"),
+    midtransClientKey: z.string().optional().or(z.literal("")),
+    midtransServerKey: z.string().optional().or(z.literal("")),
+    bankName: z.string().optional().or(z.literal("")),
+    bankAccountName: z.string().optional().or(z.literal("")),
+    bankAccountNumber: z.string().optional().or(z.literal("")),
 })
 
 export async function getSchoolProfile() {
@@ -44,6 +52,14 @@ export async function updateSchoolProfile(formData: FormData) {
         latitude: formData.get("latitude") || undefined,
         longitude: formData.get("longitude") || undefined,
         radius: formData.get("radius") || undefined,
+        enableMidtrans: formData.get("enableMidtrans") || "off",
+        enableCash: formData.get("enableCash") || "off",
+        enableBankTransfer: formData.get("enableBankTransfer") || "off",
+        midtransClientKey: formData.get("midtransClientKey") as string,
+        midtransServerKey: formData.get("midtransServerKey") as string,
+        bankName: formData.get("bankName") as string,
+        bankAccountName: formData.get("bankAccountName") as string,
+        bankAccountNumber: formData.get("bankAccountNumber") as string,
     }
 
     const validated = ProfileSchema.safeParse(rawData)
@@ -65,13 +81,19 @@ export async function updateSchoolProfile(formData: FormData) {
             logoUrl = `/uploads/${fileName}`
         }
 
-        const { name, address, village, district, city, province, phone, email, website, latitude, longitude, radius } = validated.data
+        const { 
+            name, address, village, district, city, province, 
+            phone, email, website, latitude, longitude, radius,
+            enableMidtrans, enableCash, enableBankTransfer,
+            midtransClientKey, midtransServerKey,
+            bankName, bankAccountName, bankAccountNumber
+        } = validated.data
 
         // Check if profile exists
         const existingProfile = await prisma.schoolprofile.findFirst();
 
         if (existingProfile) {
-            await prisma.schoolprofile.update({
+            await (prisma.schoolprofile as any).update({
                 where: { id: existingProfile.id },
                 data: {
                     name,
@@ -86,11 +108,19 @@ export async function updateSchoolProfile(formData: FormData) {
                     latitude,
                     longitude,
                     radius,
+                    enableMidtrans,
+                    enableCash,
+                    enableBankTransfer,
+                    midtransClientKey,
+                    midtransServerKey,
+                    bankName,
+                    bankAccountName,
+                    bankAccountNumber,
                     ...(logoUrl ? { logo: logoUrl } : {})
                 }
             })
         } else {
-            await prisma.schoolprofile.create({
+            await (prisma.schoolprofile as any).create({
                 data: {
                     name,
                     address,
@@ -104,6 +134,14 @@ export async function updateSchoolProfile(formData: FormData) {
                     latitude,
                     longitude,
                     radius,
+                    enableMidtrans,
+                    enableCash,
+                    enableBankTransfer,
+                    midtransClientKey,
+                    midtransServerKey,
+                    bankName,
+                    bankAccountName,
+                    bankAccountNumber,
                     logo: logoUrl
                 }
             })

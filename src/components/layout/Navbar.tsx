@@ -92,7 +92,7 @@ export function Navbar({
                         {schoolName || "SIMDIK SEKOLAH"}
                     </span>
                     <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none mt-1">
-                        Administrator
+                        {session?.user?.role === 'ADMIN' ? 'Administrator' : `Portal ${session?.user?.role || 'User'}`}
                     </span>
                 </div>
             </div>

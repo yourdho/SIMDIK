@@ -92,6 +92,32 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
     const [options, setOptions] = useState<string[]>(['', '', '', ''])
     const [correctAnswer, setCorrectAnswer] = useState<string>("0")
     const [mediaUrl, setMediaUrl] = useState("")
+    const cleanText = (str: string) => {
+        if (!str || typeof str !== 'string') return str || ""
+        if (str.includes('â')) {
+            try {
+                return str
+                    .replace(/â†’/g, "→")
+                    .replace(/â€¦/g, "…")
+                    .replace(/â€“/g, "–")
+                    .replace(/â€”/g, "—")
+                    .replace(/â€™/g, "’")
+                    .replace(/â€˜/g, "‘")
+                    .replace(/â€œ/g, "“")
+                    .replace(/â€ /g, "”")
+                    .replace(/â€¢/g, "•")
+                    .replace(/âœ“/g, "✓")
+                    .replace(/âœ/g, "✗")
+                    .replace(/â–/g, "□")
+                    .replace(/â–¶/g, "▶")
+                    .replace(/â—/g, "○")
+                    .replace(/â—‹/g, "○")
+                    .replace(/â— /g, "●")
+                    .replace(/â€/g, "")
+            } catch (e) { return str }
+        }
+        return str
+    }
 
     // Load question into editor
     const loadQuestion = useCallback((index: number) => {
@@ -110,14 +136,15 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
         const q = questions[index]
         setId(q.id)
         setType(q.type as any)
-        setText(q.text || "")
+        setText(cleanText(q.text || ""))
         setWeight(q.weight || 1)
         setMediaUrl(q.mediaUrl || "")
         setCorrectAnswer(q.correctAnswer || "0")
 
         if (q.type === 'PG' && q.options) {
             try {
-                setOptions(JSON.parse(q.options))
+                const parsed = JSON.parse(q.options)
+                setOptions(Array.isArray(parsed) ? parsed.map((o: any) => cleanText(String(o))) : ['', '', '', ''])
             } catch {
                 setOptions(['', '', '', ''])
             }
@@ -137,15 +164,18 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
 
     const handleSave = async () => {
         setLoading(true)
+        const cleanedText = cleanText(text)
+        const cleanedOptions = options.map(o => cleanText(o))
+
         const data: any = {
             id,
             packageId: pkg.id,
-            text,
+            text: cleanedText,
             type,
             weight,
             mediaUrl,
             correctAnswer,
-            options: type === 'PG' ? JSON.stringify(options) : undefined,
+            options: type === 'PG' ? JSON.stringify(cleanedOptions) : undefined,
             order: id ? undefined : questions.length + 1
         }
 
@@ -337,11 +367,11 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
 
                                 const getTextPreview = (html: string) => {
                                     if (!html) return ""
-                                    return html
+                                    return cleanText(html
                                         .replace(/<[^>]*>/g, ' ')
                                         .replace(/&nbsp;/g, ' ')
                                         .replace(/\s+/g, ' ')
-                                        .trim()
+                                        .trim())
                                 }
 
                                 return (
@@ -520,19 +550,18 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                                         </div>
                                                     </label>
                                                     <div className="flex-1 relative">
-                                                        <Input
-                                                            placeholder={`Masukkan pilihan ${String.fromCharCode(65 + idx)}...`}
+                                                        <RichTextEditor
+                                                            placeholder={`Opsi ${String.fromCharCode(65 + idx)}...`}
                                                             value={opt}
-                                                            onChange={(e) => {
+                                                            onChange={(val) => {
                                                                 const n = [...options]
-                                                                n[idx] = e.target.value
+                                                                n[idx] = val
                                                                 setOptions(n)
                                                             }}
                                                             className={cn(
-                                                                "h-14 rounded-2xl px-8 border-none bg-slate-50/50 focus:bg-white focus:ring-4 focus:ring-indigo-50 font-medium transition-all shadow-sm",
-                                                                correctAnswer === String(idx) ? "bg-emerald-50/50 ring-2 ring-emerald-200 text-emerald-900 border-none" : ""
+                                                                "rich-editor-option min-h-[100px]",
+                                                                correctAnswer === String(idx) ? "ring-2 ring-emerald-200 rounded-[1.5rem]" : ""
                                                             )}
-                                                            dir="auto"
                                                         />
                                                         {options.length > 2 && (
                                                             <button
@@ -561,11 +590,11 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                     <div className="space-y-6 p-8 bg-indigo-50/50 rounded-[2.5rem] border border-indigo-100/50 mt-4 shadow-inner">
                                         <div className="space-y-4">
                                             <Label className="text-[10px] font-black uppercase tracking-widest text-indigo-500">Kata Kunci Jawaban (AI Grading)</Label>
-                                            <Input
+                                            <RichTextEditor
                                                 value={correctAnswer}
-                                                onChange={(e) => setCorrectAnswer(e.target.value)}
-                                                placeholder="Contoh: fotosintesis, matahari, tumbuhan (Pisahkan dengan koma)"
-                                                className="h-14 rounded-2xl border-none shadow-lg bg-white placeholder:text-slate-300 font-medium px-8"
+                                                onChange={(val) => setCorrectAnswer(val)}
+                                                placeholder="Contoh: Jawaban ideal atau kata kunci..."
+                                                className="rich-editor-option min-h-[120px]"
                                             />
                                             <p className="text-[10px] text-slate-400 font-bold leading-relaxed opacity-60 px-2">*AI akan memberikan skor otomatis berdasarkan kata kunci yang Anda masukkan di atas.</p>
                                         </div>
@@ -640,7 +669,7 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                     <div className="space-y-4">
                                         <div
                                             className="text-[15px] font-bold text-slate-800 leading-relaxed ql-preview"
-                                            dangerouslySetInnerHTML={{ __html: text || '<p class="text-slate-300 italic">Isi pertanyaan belum diatur...</p>' }}
+                                            dangerouslySetInnerHTML={{ __html: cleanText(text) || '<p class="text-slate-300 italic">Isi pertanyaan belum diatur...</p>' }}
                                             dir="auto"
                                         />
 
@@ -665,7 +694,7 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                                                         "h-8 w-8 rounded-xl flex items-center justify-center text-[11px] font-black shadow-inner shrink-0 transition-colors",
                                                         correctAnswer === String(i) ? "bg-indigo-600 text-white" : "bg-slate-50 text-slate-300"
                                                     )}>{String.fromCharCode(65 + i)}</span>
-                                                    <span className="flex-1 leading-snug" dir="auto">{opt || `Opsi ${String.fromCharCode(65 + i)}...`}</span>
+                                                    <span className="flex-1 leading-snug" dir="auto">{cleanText(opt) || `Opsi ${String.fromCharCode(65 + i)}...`}</span>
                                                 </div>
                                             ))
                                         ) : (
@@ -726,6 +755,16 @@ export function QuestionEditor({ package: pkg }: { package: any }) {
                 .ql-preview sup {
                     vertical-align: super;
                     font-size: smaller;
+                }
+                .rich-editor-option .ql-container {
+                    min-height: 80px !important;
+                }
+                .rich-editor-option .ql-editor {
+                    min-height: 80px !important;
+                    padding: 0.75rem 1.25rem !important;
+                }
+                .rich-editor-option .ql-toolbar {
+                    padding: 4px 8px !important;
                 }
             `}</style>
 

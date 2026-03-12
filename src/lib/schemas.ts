@@ -124,18 +124,39 @@ export const BosFundSchema = z.object({
 })
 
 export const UserSchema = z.object({
-    username: z.string().min(3, "Username minimal 3 karakter"),
-    password: z.string().min(6, "Password minimal 6 karakter").optional().or(z.literal("")),
+    username: z.string().optional().nullable(),
+    password: z.string().optional().nullable(),
     name: z.string().min(2, "Nama minimal 2 karakter"),
-    roleId: z.string().min(1, "Pilih Role"),
+    roleId: z.string().optional().nullable(),
+    jabatanId: z.string().optional().nullable(),
     nip: z.string().optional().nullable(),
-    phone: z.string().optional().nullable(),
+    nik: z.string().optional().nullable(),
+    gender: z.string().optional().nullable(),
+    pob: z.string().optional().nullable(),
+    dob: z.preprocess((val) => {
+        if (!val || val === "") return undefined;
+        return typeof val === "string" ? new Date(val) : val;
+    }, z.date().optional().nullable()),
+    religion: z.string().optional().nullable(),
+    nationality: z.string().optional().nullable(),
     address: z.string().optional().nullable(),
+    phone: z.string().optional().nullable(),
+    maritalStatus: z.string().optional().nullable(),
+    existingUserId: z.string().optional().nullable(),
 })
 
 export const SubjectSchema = z.object({
     name: z.string().min(1, "Nama mata pelajaran harus diisi"),
     code: z.string().min(1, "Kode mata pelajaran harus diisi"),
     description: z.string().optional().nullable(),
+})
+
+export const ScheduleSchema = z.object({
+    rombelId: z.string().min(1, "Rombel harus dipilih"),
+    subjectId: z.string().min(1, "Mata pelajaran harus dipilih"),
+    dayOfWeek: z.coerce.number().min(1).max(7),
+    startTime: z.string().min(1, "Jam mulai harus diisi"),
+    endTime: z.string().min(1, "Jam selesai harus diisi"),
+    teacherId: z.string().optional().nullable(),
 })
 

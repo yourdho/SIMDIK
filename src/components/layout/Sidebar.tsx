@@ -150,7 +150,13 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     label: "Kas & Dana BOS",
                     icon: Wallet,
                     href: "/dashboard/cash",
-                    active: pathname.startsWith("/dashboard/cash"),
+                    active: pathname.startsWith("/dashboard/cash") && !pathname.includes("/deposit"),
+                },
+                {
+                    label: "Tabungan & Deposit",
+                    icon: Receipt,
+                    href: "/dashboard/cash/deposit",
+                    active: pathname.startsWith("/dashboard/cash/deposit"),
                 },
                 {
                     label: "Laporan Keuangan",
@@ -178,7 +184,7 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
                     label: "Data Guru & Staff",
                     icon: UserCog,
                     href: "/dashboard/staff",
-                    active: pathname.startsWith("/dashboard/staff"),
+                    active: pathname === "/dashboard/staff",
                 },
                 {
                     label: "Absensi Pegawai",
@@ -222,7 +228,9 @@ export function Sidebar({ className, onClose, schoolName }: SidebarProps) {
     // Filter based on role
     const menuGroups = userRole === 'SISWA'
         ? allGroups.filter(g => ["Main", "Akademik"].includes(g.groupLabel))
-        : allGroups
+        : userRole === 'GURU'
+            ? allGroups.filter(g => ["Main", "Akademik", "Kesiswaan", "Kepegawaian"].includes(g.groupLabel))
+            : allGroups
 
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>

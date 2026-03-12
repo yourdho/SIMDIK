@@ -42,7 +42,10 @@ import {
     Copy,
     MessageSquare,
     Wand2,
-    Check
+    Check,
+    Square,
+    CircleStop,
+    RotateCcw
 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -66,9 +69,10 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs"
-import { createPackage, createSession, deletePackage, bulkDeletePackages, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore, duplicateSession, getPackageWithQuestions, bulkDeleteSessions, deleteParticipation, bulkDeleteParticipations, bulkGradeParticipations } from "./actions"
+import { createPackage, createSession, deletePackage, bulkDeletePackages, deleteSession, editSession, simulateExamSession, upsertStudentAnswerScore, duplicateSession, getPackageWithQuestions, bulkDeleteSessions, deleteParticipation, bulkDeleteParticipations, bulkGradeParticipations, startSession, stopSession, reopenSession } from "./actions"
 import { toast } from "sonner"
 import Link from "next/link"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { PrintPreview } from "./PrintPreview"
@@ -107,6 +111,16 @@ export function AssessmentDash({
     initialTab?: string
 }) {
     const [activeTab, setActiveTab] = useState("packages")
+    const router = useRouter()
+    const pathname = usePathname()
+    const searchParams = useSearchParams()
+
+    const handleTabChange = (val: string) => {
+        setActiveTab(val)
+        const params = new URLSearchParams(searchParams.toString())
+        params.set("tab", val)
+        router.push(`${pathname}?${params.toString()}`, { scroll: false })
+    }
 
     useEffect(() => {
         if (initialTab && ["packages", "sessions", "monitoring", "students", "results"].includes(initialTab)) {
@@ -148,14 +162,31 @@ export function AssessmentDash({
 
     // Sorting state for results
     const [sortCol, setSortCol] = useState<string>("name")
-    const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
+    const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc")
+
+    const cleanText = (str: string) => {
+        if (!str || typeof str !== 'string') return str || ""
+        // Skip cleaning for very large strings that likely contain base64 images
+        if (str.length > 100000 && str.includes('data:image')) return str
+        
+        let cleaned = str;
+        const replacements: Record<string, string> = {
+            'â†’': '→', 'â€¦': '…', 'â€“': '–', 'â€”': '—',
+            'â€˜': '‘', 'â€™': '’', 'â€œ': '“', 'â€': '”',
+            'Â': '', 'â€¢': '•'
+        };
+        Object.keys(replacements).forEach(key => {
+            cleaned = cleaned.split(key).join(replacements[key]);
+        });
+        return cleaned;
+    }
 
     const handleSort = (col: string) => {
         if (sortCol === col) {
-            setSortDir(sortDir === "asc" ? "desc" : "asc")
+            setSortOrder(sortOrder === "asc" ? "desc" : "asc")
         } else {
             setSortCol(col)
-            setSortDir("asc")
+            setSortOrder("asc")
         }
     }
 
@@ -189,7 +220,7 @@ export function AssessmentDash({
             const res = await bulkGradeParticipations(selectedResultIds);
             if (res.success) {
                 toast.success(`Berhasil memeriksa ${res.count} data siswa.`);
-                window.location.reload();
+                router.refresh();
             } else {
                 toast.error(res.error);
             }
@@ -258,17 +289,17 @@ export function AssessmentDash({
                     break
             }
 
-            if (valA < valB) return sortDir === "asc" ? -1 : 1
-            if (valA > valB) return sortDir === "asc" ? 1 : -1
+            if (valA < valB) return sortOrder === "asc" ? -1 : 1
+            if (valA > valB) return sortOrder === "asc" ? 1 : -1
             return 0
         })
 
         return res
-    }, [results, resultSearch, resultClass, resultMajor, resultLevel, resultSession, resultSubject, sortCol, sortDir])
+    }, [results, resultSearch, resultClass, resultMajor, resultLevel, resultSession, resultSubject, sortCol, sortOrder])
 
     const [selectedSessIds, setSelectedSessIds] = useState<string[]>([])
 
-    const [printMode, setPrintMode] = useState<'STUDENT_LIST' | 'RESULTS' | 'CARDS' | 'TABLE' | 'QUESTIONS'>('STUDENT_LIST')
+    const [printMode, setPrintMode] = useState<'STUDENT_LIST' | 'RESULTS' | 'CARDS' | 'TABLE' | 'QUESTIONS' | null>(null)
     const [printPkg, setPrintPkg] = useState<any>(null)
     const [printSess, setPrintSess] = useState<any>(null)
 
@@ -418,7 +449,7 @@ export function AssessmentDash({
             toast.success(res.message || 'Simulasi berhasil!')
             // Navigate to monitoring page
             if (res.sessionId) {
-                window.location.href = `/dashboard/academic/assessment/monitoring/${res.sessionId}`
+                router.push(`/dashboard/academic/assessment/monitoring/${res.sessionId}`)
             }
         } else {
             toast.error(res.error || 'Gagal membuat simulasi')
@@ -435,7 +466,7 @@ export function AssessmentDash({
             if (res.success) {
                 toast.success(`${selectedResultIds.length} hasil berhasil dihapus`)
                 setSelectedResultIds([])
-                window.location.reload()
+                router.refresh()
             } else {
                 toast.error(res.error)
             }
@@ -456,7 +487,7 @@ export function AssessmentDash({
             if (res.success) {
                 toast.success(`${selectedPkgIds.length} paket berhasil dihapus`)
                 setSelectedPkgIds([])
-                window.location.reload()
+                router.refresh()
             } else {
                 toast.error(res.error)
             }
@@ -477,7 +508,7 @@ export function AssessmentDash({
             if (res.success) {
                 toast.success(`${selectedSessIds.length} sesi berhasil dihapus`)
                 setSelectedSessIds([])
-                window.location.reload()
+                router.refresh()
             } else {
                 toast.error(res.error)
             }
@@ -528,19 +559,19 @@ export function AssessmentDash({
         const semester = semesters.find(s => s.id === semesterId)
 
         const data = {
-            title: formData.get("title") as string,
-            description: formData.get("description") as string,
+            title: cleanText(formData.get("title") as string),
+            description: cleanText(formData.get("description") as string),
             subjectId: formData.get("subjectId") as string,
             teacherId: currentTeacherId || (formData.get("teacherId") as string),
             schoolLevelId: formData.get("schoolLevelId") as string,
             academicYearId: semester?.academicYearId,
             semesterId: semesterId,
             grade: formData.get("grade") as string,
-            passingGrade: parseFloat(formData.get("passingGrade") as string || "75"),
-            pgCount: parseInt(formData.get("pgCount") as string || "0"),
-            essayCount: parseInt(formData.get("essayCount") as string || "0"),
-            pgWeight: parseFloat(formData.get("pgWeight") as string || "70"),
-            essayWeight: parseFloat(formData.get("essayWeight") as string || "30"),
+            passingGrade: parseFloat(formData.get("passingGrade") as string) || 0,
+            pgCount: parseInt(formData.get("pgCount") as string) || 0,
+            essayCount: parseInt(formData.get("essayCount") as string) || 0,
+            pgWeight: parseFloat(formData.get("pgWeight") as string) || 0,
+            essayWeight: parseFloat(formData.get("essayWeight") as string) || 0,
         }
 
         const res = await (createPackage as any)(data)
@@ -563,19 +594,19 @@ export function AssessmentDash({
 
         const data = {
             id: editPkg.id,
-            title: formData.get("title") as string,
-            description: formData.get("description") as string,
+            title: cleanText(formData.get("title") as string),
+            description: cleanText(formData.get("description") as string),
             subjectId: formData.get("subjectId") as string,
             teacherId: currentTeacherId || (formData.get("teacherId") as string),
             schoolLevelId: formData.get("schoolLevelId") as string,
             academicYearId: semester?.academicYearId,
             semesterId: semesterId,
             grade: formData.get("grade") as string,
-            passingGrade: parseFloat(formData.get("passingGrade") as string || "75"),
-            pgCount: parseInt(formData.get("pgCount") as string || "0"),
-            essayCount: parseInt(formData.get("essayCount") as string || "0"),
-            pgWeight: parseFloat(formData.get("pgWeight") as string || "70"),
-            essayWeight: parseFloat(formData.get("essayWeight") as string || "30"),
+            passingGrade: parseFloat(formData.get("passingGrade") as string) || 0,
+            pgCount: parseInt(formData.get("pgCount") as string) || 0,
+            essayCount: parseInt(formData.get("essayCount") as string) || 0,
+            pgWeight: parseFloat(formData.get("pgWeight") as string) || 0,
+            essayWeight: parseFloat(formData.get("essayWeight") as string) || 0,
         }
 
         // We assume createPackage handles update if id is present, or we need an updatePackage action.
@@ -684,6 +715,39 @@ export function AssessmentDash({
         )
     }, [sessions, sessionSearch])
 
+    const handleManualStartSession = async (sess: any) => {
+        if (!confirm(`Mulai sesi "${sess.name}" sekarang? Siswa akan bisa langsung mengerjakan.`)) return;
+        setLoading(true)
+        const res = await startSession(sess.id)
+        setLoading(false)
+        if (res.success) {
+            toast.success("Sesi telah dimulai")
+            router.refresh()
+        } else toast.error(res.error)
+    }
+
+    const handleManualStopSession = async (sess: any) => {
+        if (!confirm(`Hentikan sesi "${sess.name}" sekarang? Siswa tidak akan bisa lagi mengirim jawaban.`)) return;
+        setLoading(true)
+        const res = await stopSession(sess.id)
+        setLoading(false)
+        if (res.success) {
+            toast.success("Sesi telah dihentikan")
+            router.refresh()
+        } else toast.error(res.error)
+    }
+
+    const handleReopenSession = async (sess: any) => {
+        if (!confirm(`Buka kembali sesi "${sess.name}"? Status akan kembali menjadi "Siap".`)) return;
+        setLoading(true)
+        const res = await reopenSession(sess.id)
+        setLoading(false)
+        if (res.success) {
+            toast.success("Sesi telah dibuka kembali")
+            router.refresh()
+        } else toast.error(res.error)
+    }
+
     return (
         <div className="min-h-screen p-0 m-0">
             <div className="p-6 space-y-8 no-print">
@@ -699,20 +763,24 @@ export function AssessmentDash({
                     </div>
                 </div>
 
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
                     <TabsList className="bg-muted/30 p-1.5 h-16 rounded-[24px] mb-8 gap-2">
                         <TabsTrigger value="packages" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
                             <LibraryBig size={18} /> Bank Soal
                         </TabsTrigger>
-                        <TabsTrigger value="sessions" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
-                            <Timer size={18} /> Sesi Ujian
-                        </TabsTrigger>
-                        <TabsTrigger value="monitoring" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
-                            <MonitorDot size={18} /> Monitoring Live
-                        </TabsTrigger>
-                        <TabsTrigger value="students" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
-                            <Users size={18} /> Akun Siswa
-                        </TabsTrigger>
+                        {isAdmin && (
+                            <>
+                                <TabsTrigger value="sessions" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
+                                    <Timer size={18} /> Sesi Ujian
+                                </TabsTrigger>
+                                <TabsTrigger value="monitoring" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
+                                    <MonitorDot size={18} /> Monitoring Live
+                                </TabsTrigger>
+                                <TabsTrigger value="students" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
+                                    <Users size={18} /> Akun Siswa
+                                </TabsTrigger>
+                            </>
+                        )}
                         <TabsTrigger value="results" className="rounded-2xl h-full px-8 gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm font-bold transition-all">
                             <TrendingUp size={18} /> Hasil Ujian
                         </TabsTrigger>
@@ -1015,7 +1083,7 @@ export function AssessmentDash({
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 <Badge variant="outline" className="rounded-full bg-slate-50 text-slate-700 border-slate-200">{pkg.schoolLevel?.name || "N/A"}</Badge>
-                                                <div className="text-[10px] text-muted-foreground mt-1 font-bold uppercase">{pkg.grade === "ALL" ? "UMUM" : `KELAS ${pkg.grade}`}</div>
+                                                <div className="text-[10px] text-muted-foreground mt-1 font-bold uppercase">{pkg.grade === "ALL" ? "SEMUA KELAS" : `KELAS ${pkg.grade}`}</div>
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 <div className="flex justify-center gap-1 mb-1">
@@ -1072,6 +1140,7 @@ export function AssessmentDash({
                     </TabsContent>
 
                     {/* --- SESI UJIAN CONTENT --- */}
+                    {isAdmin && (
                     <TabsContent value="sessions" className="space-y-6 focus-visible:ring-0">
                         <div className="flex justify-between items-center bg-white/50 p-6 rounded-[32px] border border-primary/5">
                             <h2 className="font-bold text-lg px-4 border-l-4 border-primary">Daftar Jadwal Ujian</h2>
@@ -1378,23 +1447,60 @@ export function AssessmentDash({
                                                         <FileDown size={16} />
                                                     </Button>
 
+                                                    {sess.status?.toUpperCase() !== 'RUNNING' && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="rounded-xl text-emerald-600 hover:bg-emerald-600/10"
+                                                            title={['CLOSED', 'COMPLETED'].includes(sess.status?.toUpperCase()) ? "Mulai Kembali Sesi" : "Mulai Sesi Sekarang"}
+                                                            disabled={loading}
+                                                            onClick={() => handleManualStartSession(sess)}
+                                                        >
+                                                            {loading ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} fill="currentColor" />}
+                                                        </Button>
+                                                    )}
+
+                                                    {['CLOSED', 'COMPLETED'].includes(sess.status?.toUpperCase()) && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="rounded-xl text-indigo-600 hover:bg-indigo-600/10"
+                                                            title="Buka Kembali (Set Siap)"
+                                                            disabled={loading}
+                                                            onClick={() => handleReopenSession(sess)}
+                                                        >
+                                                            {loading ? <Loader2 size={16} className="animate-spin" /> : <RotateCcw size={16} />}
+                                                        </Button>
+                                                    )}
+
+                                                    {sess.status?.toUpperCase() === 'RUNNING' && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="rounded-xl text-red-600 hover:bg-red-600/10"
+                                                            title="Hentikan Sesi Sekarang"
+                                                            disabled={loading}
+                                                            onClick={() => handleManualStopSession(sess)}
+                                                        >
+                                                            {loading ? <Loader2 size={16} className="animate-spin" /> : <Square size={16} fill="currentColor" />}
+                                                        </Button>
+                                                    )}
+
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
+                                                        className="rounded-xl text-amber-600 hover:bg-amber-600/10"
                                                         title="Copy / Duplikat Sesi"
                                                         disabled={loading}
-                                                        className="rounded-xl text-amber-600 hover:bg-amber-600/10"
                                                         onClick={async () => {
                                                             if (confirm(`Duplikat sesi: ${sess.name}?`)) {
                                                                 setLoading(true)
                                                                 const res = await duplicateSession(sess.id)
                                                                 setLoading(false)
                                                                 if (res.success) {
-                                                                    toast.success("Sesi berhasil diduplikat")
-                                                                    window.location.reload()
-                                                                } else {
-                                                                    toast.error(res.error)
-                                                                }
+                                                                    toast.success("Sesi diduplikat")
+                                                                    router.refresh()
+                                                                } else toast.error(res.error)
                                                             }
                                                         }}
                                                     >
@@ -1409,7 +1515,7 @@ export function AssessmentDash({
                                                                 const res = await (deleteSession as any)(sess.id)
                                                                 if (res.success) {
                                                                     toast.success("Sesi dihapus")
-                                                                    window.location.reload()
+                                                                    router.refresh()
                                                                 } else toast.error(res.error)
                                                             }
                                                         }}
@@ -1553,8 +1659,10 @@ export function AssessmentDash({
                             </DialogContent>
                         </Dialog>
                     </TabsContent>
+                    )}
 
                     {/* --- MONITORING CONTENT (Quick Entry) --- */}
+                    {isAdmin && (
                     <TabsContent value="monitoring" className="space-y-6 focus-visible:ring-0">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {sessions.filter(s => s.status === 'RUNNING').map(sess => (
@@ -1590,8 +1698,10 @@ export function AssessmentDash({
                             )}
                         </div>
                     </TabsContent>
+                    )}
 
                     {/* --- STUDENT DATA TAB --- */}
+                    {isAdmin && (
                     <TabsContent value="students" className="space-y-6 focus-visible:ring-0">
                         <div className="bg-white/50 p-8 rounded-[40px] border border-primary/5 space-y-6">
                             <div className="flex flex-col md:flex-row gap-4 items-end">
@@ -1712,6 +1822,7 @@ export function AssessmentDash({
                             </div>
                         </div>
                     </TabsContent>
+                    )}
 
                     {/* --- EXAM RESULTS TAB --- */}
                     <TabsContent value="results" className="space-y-6 focus-visible:ring-0">
@@ -1859,28 +1970,28 @@ export function AssessmentDash({
                                             </TableHead>
                                             <TableHead className="w-12 text-center font-black uppercase text-[10px] tracking-widest text-slate-400">No</TableHead>
                                             <TableHead className="w-28 font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('nis')}>
-                                                NIS {sortCol === 'nis' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                NIS {sortCol === 'nis' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('name')}>
-                                                Nama Siswa {sortCol === 'name' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                Nama Siswa {sortCol === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('subject')}>
-                                                Mata Pelajaran {sortCol === 'subject' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                Mata Pelajaran {sortCol === 'subject' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('session')}>
-                                                Sesi Ujian {sortCol === 'session' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                Sesi Ujian {sortCol === 'session' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('pg')}>
-                                                PG {sortCol === 'pg' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                PG {sortCol === 'pg' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('essay')}>
-                                                Essay {sortCol === 'essay' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                Essay {sortCol === 'essay' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">
                                                 KKM
                                             </TableHead>
                                             <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400 cursor-pointer hover:text-primary transition-colors" onClick={() => handleSort('score')}>
-                                                Akhir {sortCol === 'score' && (sortDir === 'asc' ? '↑' : '↓')}
+                                                Akhir {sortCol === 'score' && (sortOrder === 'asc' ? '↑' : '↓')}
                                             </TableHead>
                                             <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">Status</TableHead>
                                             <TableHead className="text-center font-black uppercase text-[10px] tracking-widest text-slate-400">Aksi</TableHead>
@@ -2118,7 +2229,9 @@ export function AssessmentDash({
             `}</style>
 
             <div className="print-area">
-                {printMode === 'STUDENT_LIST' && (
+                {printMode && (
+                    <>
+                        {printMode === 'STUDENT_LIST' && (
                     <div className="p-4" style={{ color: 'black' }}>
                         <div className="kop-surat">
                             <h1 className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '15pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
@@ -2168,7 +2281,9 @@ export function AssessmentDash({
                         session={printSess}
                     />
                 )}
+                    </>
+                )}
             </div>
-        </div >
+        </div>
     )
 }

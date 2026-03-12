@@ -17,6 +17,8 @@ export default function CameraCapture({ isOpen, onClose, onCapture, title }: Cam
     const [uploading, setUploading] = useState(false)
     const [error, setError] = useState('')
     const [cameraReady, setCameraReady] = useState(false)
+    const [isManualNis, setIsManualNis] = useState(false)
+    const [nisInput, setNisInput] = useState('')
 
     const startCamera = useCallback(async () => {
         try {
@@ -43,6 +45,8 @@ export default function CameraCapture({ isOpen, onClose, onCapture, title }: Cam
             setCapturedImage(null)
             setCameraReady(false)
             setError('')
+            setIsManualNis(false)
+            setNisInput('')
         }
         return () => { stream?.getTracks().forEach(t => t.stop()) }
     }, [isOpen]) // eslint-disable-line
@@ -140,6 +144,26 @@ export default function CameraCapture({ isOpen, onClose, onCapture, title }: Cam
                 </div>
                 <canvas ref={canvasRef} className="hidden" />
 
+                {isManualNis && (
+                    <div className="mb-6 bg-white/10 backdrop-blur-xl border border-white/20 p-6 rounded-3xl shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+                        <h3 className="text-white text-center font-black text-sm mb-4 tracking-tight uppercase">Masukkan Kode NIS Anda</h3>
+                        <input 
+                            type="text" 
+                            placeholder="NIS..." 
+                            value={nisInput}
+                            onChange={(e) => setNisInput(e.target.value)}
+                            className="w-full h-14 bg-white/5 border border-white/20 rounded-2xl px-6 text-white text-center font-black text-xl placeholder:text-white/20 outline-none focus:border-indigo-400 focus:bg-white/10 transition-all mb-4"
+                        />
+                        <button 
+                            onClick={() => onCapture(nisInput)}
+                            disabled={!nisInput || uploading}
+                            className="w-full h-12 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black text-xs tracking-widest uppercase shadow-lg disabled:opacity-40"
+                        >
+                            Verifikasi & Absen
+                        </button>
+                    </div>
+                )}
+
                 {error && (
                     <div className="mb-4 bg-red-500/20 border border-red-400/30 rounded-xl px-4 py-3 text-red-200 text-sm text-center">
                         {error}
@@ -148,14 +172,25 @@ export default function CameraCapture({ isOpen, onClose, onCapture, title }: Cam
 
                 {/* Actions */}
                 {!capturedImage ? (
-                    <button
-                        onClick={capture}
-                        disabled={!cameraReady}
-                        className="w-full h-16 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black text-lg shadow-[0_0_20px_rgba(52,211,153,0.3)] hover:opacity-90 active:scale-95 transition-all disabled:opacity-40 flex items-center justify-center gap-3"
-                    >
-                        <div className="w-6 h-6 rounded-full border-4 border-white flex-shrink-0" />
-                        Ambil Foto
-                    </button>
+                    <div className="flex flex-col gap-4">
+                        <button
+                            onClick={capture}
+                            disabled={!cameraReady || isManualNis}
+                            className="w-full h-16 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black text-lg shadow-[0_0_20px_rgba(52,211,153,0.3)] hover:opacity-90 active:scale-95 transition-all disabled:opacity-40 flex items-center justify-center gap-3"
+                        >
+                            <div className="w-6 h-6 rounded-full border-4 border-white flex-shrink-0" />
+                            Ambil Foto
+                        </button>
+                        
+                        {!isManualNis && (
+                            <button 
+                                onClick={() => setIsManualNis(true)}
+                                className="w-full py-2 text-white/40 text-[10px] font-black uppercase tracking-widest hover:text-white transition-colors"
+                            >
+                                Kamera Bermasalah? Gunakan NIS
+                            </button>
+                        )}
+                    </div>
                 ) : (
                     <div className="flex gap-3">
                         <button

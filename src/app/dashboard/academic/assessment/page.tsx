@@ -1,7 +1,7 @@
 import { auth } from "@/auth"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { getExamPackages, getSessions, getStudentsForMonitoring, getExamResults } from "./actions"
+import { getExamPackages, getSessions, getStudentsForMonitoring, getExamResults, syncSessionStatuses } from "./actions"
 import { getSubjects, getSemesters, getTeachers, getSchoolLevels, getRombels, getClasses } from "../../master/actions"
 import { getMajors, getSchoolProfile } from "../../settings/actions"
 import { AssessmentDash } from "./AssessmentDash"
@@ -29,6 +29,7 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
             </div>
         )
 
+        await syncSessionStatuses()
         const activeSessions = await prisma.exam_session.findMany({
             where: {
                 status: 'RUNNING',
@@ -143,7 +144,7 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
 
     let currentTeacherId = ""
     if (userRole === 'GURU' || userRole === 'WALIKELAS') {
-        const teacher = await prisma.teacher.findUnique({ where: { userId: session.user.id } })
+        let teacher = await prisma.teacher.findUnique({ where: { userId: session.user.id } })
         if (teacher) currentTeacherId = teacher.id
     }
 

@@ -1,103 +1,134 @@
 import Link from "next/link";
 import Image from "next/image";
-import { 
-    LayoutDashboard, 
-    GraduationCap, 
-    ArrowRight, 
-    ShieldCheck, 
-    UserCircle,
-    MonitorPlay
+import {
+    LayoutDashboard,
+    GraduationCap,
+    ArrowRight,
+    ShieldCheck,
+    MonitorPlay,
+    Smartphone,
+    FileText,
+    Rocket
 } from "lucide-react";
 
 export default function Home() {
     return (
-        <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans">
-            {/* Decorative Background Elements */}
-            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-500/5 rounded-full blur-[120px]" />
+        <div className="min-h-screen bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#0f172a] flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans text-white">
+            {/* Ambient Background Elements */}
+            <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute top-[20%] left-[30%] w-64 h-64 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
-            <div className="w-full max-w-2xl z-10 space-y-12 animate-in fade-in zoom-in duration-700">
+            <div className="w-full max-w-4xl z-10 space-y-16 animate-in fade-in zoom-in duration-1000">
                 {/* Header Section */}
-                <div className="text-center space-y-4">
-                    <div className="flex justify-center mb-6">
-                        <div className="p-4 bg-white rounded-[32px] shadow-2xl shadow-primary/10 border border-primary/5">
-                            <Image
-                                src="/logo.jpg"
-                                alt="School Logo"
-                                width={80}
-                                height={80}
-                                className="rounded-2xl"
-                            />
+                <div className="text-center space-y-6">
+                    <div className="flex justify-center mb-8">
+                        <div className="p-1 bg-gradient-to-tr from-white/20 to-transparent rounded-[2.5rem] shadow-2xl">
+                            <div className="bg-slate-900/80 backdrop-blur-2xl p-5 rounded-[2.3rem] border border-white/10">
+                                <Image
+                                    src="/logo.jpg"
+                                    alt="School Logo"
+                                    width={70}
+                                    height={70}
+                                    className="rounded-[1.5rem]"
+                                />
+                            </div>
                         </div>
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-                        PORTAL DIGITAL <span className="text-primary">SEKOLAH</span>
-                    </h1>
-                    <p className="text-lg text-slate-500 max-w-md mx-auto font-medium">
-                        Selamat datang! Pilih layanan yang ingin Anda akses hari ini.
-                    </p>
+                    <div className="space-y-4">
+                        <BadgeGeneric text="Premium Digital Gateway" />
+                        <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/40">
+                            PORTAL DIGITAL <br /><span className="text-indigo-400">AL-HAWARI</span>
+                        </h1>
+                        <p className="text-lg text-slate-400 max-w-lg mx-auto font-medium leading-relaxed">
+                            Akses layanan pendidikan modern dalam satu genggaman. Pilih portal Anda di bawah ini.
+                        </p>
+                    </div>
                 </div>
 
-                {/* Primary Card - Student Portal */}
-                <div className="max-w-md mx-auto w-full">
-                    <Link href="/mobile-siswa" className="group block">
-                        <div className="relative h-64 bg-slate-900 p-8 rounded-[48px] shadow-2xl shadow-slate-900/20 hover:shadow-primary/30 hover:-translate-y-2 transition-all duration-500 overflow-hidden">
-                            {/* Decorative Icon Background */}
-                            <div className="absolute -top-4 -right-4 p-8 opacity-10 group-hover:opacity-20 transition-opacity text-white rotate-12">
-                                <GraduationCap size={180} />
+                {/* Main Options Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                    {/* Student Portal Card */}
+                    <Link href="/mobile-siswa" className="group">
+                        <div className="relative h-72 bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[3rem] shadow-2xl transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-indigo-500/50 overflow-hidden">
+                            <div className="absolute -top-10 -right-10 p-10 opacity-5 group-hover:opacity-10 transition-opacity text-white rotate-12">
+                                <FileText size={200} />
                             </div>
-                            
+
                             <div className="relative z-10 h-full flex flex-col justify-between">
-                                <div className="w-16 h-16 rounded-[24px] bg-white/10 text-white flex items-center justify-center group-hover:bg-primary transition-colors duration-500 backdrop-blur-md border border-white/10">
-                                    <MonitorPlay size={32} />
+                                <div className="w-16 h-16 rounded-[1.5rem] bg-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-all duration-500 border border-indigo-500/30">
+                                    <Smartphone size={32} />
                                 </div>
-                                
+
                                 <div className="space-y-2">
-                                    <h3 className="text-3xl font-black text-white">Portal Siswa</h3>
-                                    <p className="text-slate-400 font-medium leading-tight">
-                                        Masuk untuk mulai ujian, latihan soal, dan lihat hasil belajar.
+                                    <h3 className="text-3xl font-black text-white group-hover:text-indigo-300 transition-colors">Portal Siswa</h3>
+                                    <p className="text-slate-400 font-medium leading-snug">
+                                        Absensi mandiri, Ujian online, dan monitoring hasil belajar.
                                     </p>
                                 </div>
 
-                                <div className="flex items-center gap-2 text-primary font-black text-sm uppercase tracking-widest pt-2">
-                                    Mulai Sekarang
-                                    <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                                <div className="flex items-center gap-2 text-indigo-400 font-black text-xs uppercase tracking-widest pt-2">
+                                    Masuk Portal →
+                                </div>
+                            </div>
+                        </div>
+                    </Link>
+
+                    {/* Management Portal Card */}
+                    <Link href="/login" className="group">
+                        <div className="relative h-72 bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[3rem] shadow-2xl transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-purple-500/50 overflow-hidden">
+                            <div className="absolute -top-10 -right-10 p-10 opacity-5 group-hover:opacity-10 transition-opacity text-white rotate-12">
+                                <ShieldCheck size={200} />
+                            </div>
+
+                            <div className="relative z-10 h-full flex flex-col justify-between">
+                                <div className="w-16 h-16 rounded-[1.5rem] bg-purple-500/20 text-purple-400 flex items-center justify-center group-hover:bg-purple-500 group-hover:text-white transition-all duration-500 border border-purple-500/30">
+                                    <LayoutDashboard size={32} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <h3 className="text-3xl font-black text-white group-hover:text-purple-300 transition-colors">Management</h3>
+                                    <p className="text-slate-400 font-medium leading-snug">
+                                        Admin, Guru, dan Staff operasional sekolah.
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-2 text-purple-400 font-black text-xs uppercase tracking-widest pt-2">
+                                    Dashboard Staff →
                                 </div>
                             </div>
                         </div>
                     </Link>
                 </div>
 
-                {/* Secondary Section - Admin/Staff Link */}
-                <div className="pt-4 flex flex-col items-center gap-6">
-                    <Link href="/login" className="group flex items-center gap-4 py-3 px-6 rounded-2xl hover:bg-white border border-transparent hover:border-slate-100 hover:shadow-xl transition-all duration-300">
-                        <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 group-hover:bg-primary/10 group-hover:text-primary flex items-center justify-center transition-colors">
-                            <ShieldCheck size={20} />
-                        </div>
-                        <div className="text-left">
-                            <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-primary transition-colors">Management Portal</p>
-                            <p className="text-sm font-bold text-slate-600">Admin & Staff Dashboard</p>
-                        </div>
-                        <ArrowRight size={16} className="text-slate-300 group-hover:text-primary group-hover:translate-x-1 transition-all opacity-0 group-hover:opacity-100" />
-                    </Link>
+                {/* Bottom Stats/Links */}
+                <div className="pt-8 flex flex-col items-center gap-8">
+                    <div className="flex items-center gap-10 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">
+                        <span className="hover:text-white/60 transition-colors cursor-pointer">Panduan Pengguna</span>
+                        <div className="w-1 h-1 rounded-full bg-white/20" />
+                        <span className="hover:text-white/60 transition-colors cursor-pointer">Bantuan Teknis</span>
+                    </div>
 
-                    {/* Quick Info Dots */}
-                    <div className="flex items-center gap-6 text-[10px] font-bold text-slate-300 uppercase tracking-[0.3em]">
-                        <span className="hover:text-slate-500 cursor-pointer transition-colors">Bantuan</span>
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                        <span className="hover:text-slate-500 cursor-pointer transition-colors">Tentang Aplikasi</span>
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                        <span className="hover:text-slate-500 cursor-pointer transition-colors">Lisensi</span>
+                    <div className="px-6 py-2.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md flex items-center gap-3">
+                        <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sistem Berjalan Normal • v1.0.4</span>
                     </div>
                 </div>
             </div>
 
             {/* Footer Branding */}
-            <footer className="mt-12 text-slate-400 font-bold text-[9px] uppercase tracking-[0.4em] opacity-60">
-                &copy; 2026 SCHOOL MANAGEMENT SYSTEM • PREMIUM DIGITAL GATEWAY
+            <footer className="absolute bottom-8 left-0 right-0 text-center text-white/10 font-black text-[9px] uppercase tracking-[0.5em]">
+                &copy; 2026 SCHOOL MANAGEMENT SYSTEM • ADVANCED ARCHITECTURE
             </footer>
         </div>
     );
 }
 
-
+function BadgeGeneric({ text }: { text: string }) {
+    return (
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-indigo-500/10">
+            <Rocket size={12} fill="currentColor" />
+            {text}
+        </div>
+    )
+}

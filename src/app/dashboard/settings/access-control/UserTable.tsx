@@ -31,9 +31,10 @@ import {
     ChevronUp,
     ChevronDown,
     ArrowUpDown,
-    Filter
+    Filter,
+    UserX
 } from "lucide-react"
-import { bulkDeleteUsers, deleteUser, generateTeacherUsers } from "./actions"
+import { bulkDeleteUsers, deleteUser, generateTeacherUsers, forceResetUser } from "./actions"
 import { toast } from "sonner"
 import {
     AlertDialog,
@@ -72,7 +73,8 @@ export function UserTable({ users, roles }: { users: any[], roles: any[] }) {
             const matchesStatus = statusFilter === 'all' || 
                                  (statusFilter === 'active' && u.isActive) || 
                                  (statusFilter === 'inactive' && !u.isActive)
-            const matchesSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+            const displayName = u.teacher?.name || u.student?.name || u.name
+            const matchesSearch = displayName.toLowerCase().includes(searchQuery.toLowerCase()) || 
                                  u.username.toLowerCase().includes(searchQuery.toLowerCase())
             return matchesRole && matchesStatus && matchesSearch
         })
@@ -85,6 +87,9 @@ export function UserTable({ users, roles }: { users: any[], roles: any[] }) {
             if (sortConfig.key === 'role') {
                 valA = a.role.name
                 valB = b.role.name
+            } else if (sortConfig.key === 'name') {
+                valA = a.teacher?.name || a.student?.name || a.name
+                valB = b.teacher?.name || b.student?.name || b.name
             }
 
             if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1
@@ -146,6 +151,21 @@ export function UserTable({ users, roles }: { users: any[], roles: any[] }) {
             toast.error("Gagal generate akun")
         } finally {
             setIsGenerating(false)
+        }
+    }
+
+    const handleForceLogout = async (userId: string, userName: string) => {
+        if (!confirm(`Logout paksa & reset HWID untuk user ${userName}?`)) return
+        
+        try {
+            const result = await forceResetUser(userId)
+            if (result.success) {
+                toast.success("User berhasil dilogout paksa")
+            } else {
+                toast.error(result.error)
+            }
+        } catch (e) {
+            toast.error("Gagal melakukan reset")
         }
     }
 
@@ -274,10 +294,10 @@ export function UserTable({ users, roles }: { users: any[], roles: any[] }) {
                                 <TableCell className="py-5 px-4">
                                     <div className="flex items-center gap-4">
                                         <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold shadow-sm ring-2 ring-white">
-                                            {user.name[0].toUpperCase()}
+                                            {(user.teacher?.name || user.student?.name || user.name)[0].toUpperCase()}
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="font-bold text-slate-900">{user.name}</span>
+                                            <span className="font-bold text-slate-900">{user.teacher?.name || user.student?.name || user.name}</span>
                                             <span className="text-xs text-slate-400">@{user.username}</span>
                                         </div>
                                     </div>
@@ -312,6 +332,13 @@ export function UserTable({ users, roles }: { users: any[], roles: any[] }) {
                                                     </DropdownMenuItem>
                                                 }
                                             />
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem 
+                                                className="cursor-pointer text-orange-600 focus:text-orange-600 focus:bg-orange-50 font-bold"
+                                                onClick={() => handleForceLogout(user.id, user.teacher?.name || user.student?.name || user.name)}
+                                            >
+                                                <UserX className="mr-2 h-4 w-4" /> Logout Paksa (HWID)
+                                            </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem 
                                                 className="cursor-pointer text-red-500 focus:text-red-500 focus:bg-red-50 font-bold"

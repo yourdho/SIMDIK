@@ -16,10 +16,12 @@ export async function getExamPackages() {
 
     const where: any = {}
     if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
-        const teacher = await prisma.teacher.findUnique({
+        let teacher = await prisma.teacher.findUnique({
             where: { userId: session.user.id }
         })
+        // Fallback constraint removed for strict teacher-userId mapping
         if (teacher) where.teacherId = teacher.id
+        else where.teacherId = 'none' // fail securely
     }
 
     return await (prisma as any).exam_package.findMany({
@@ -239,12 +241,63 @@ export async function bulkUpdateQuestionPoints(packageId: string, type: string, 
 
 // --- Exam Session Actions ---
 
+export async function syncSessionStatuses() {
+    const now = new Date()
+
+    // 1. Update status to RUNNING if start time passed (and not passed end time)
+    await prisma.exam_session.updateMany({
+        where: {
+            status: { in: ['CREATED', 'UPCOMING', 'READY', 'SIAP'] },
+            startTime: { lte: now },
+            endTime: { gt: now }
+        },
+        data: { status: 'RUNNING' }
+    })
+
+    // 2. Update status to RUNNING if there's any participation (student logged in)
+    const participatedSessions = await prisma.exam_session.findMany({
+        where: {
+            status: { in: ['CREATED', 'UPCOMING', 'READY', 'SIAP'] },
+            participations: { some: {} }
+        },
+        select: { id: true }
+    })
+    
+    if (participatedSessions.length > 0) {
+        await prisma.exam_session.updateMany({
+            where: { id: { in: participatedSessions.map(s => s.id) } },
+            data: { status: 'RUNNING' }
+        })
+    }
+
+    // 3. Update status to CLOSED if end time passed
+    // We only auto-close if it was actually RUNNING to prevent premature closure of CREATED sessions due to clock sync issues
+    await prisma.exam_session.updateMany({
+        where: {
+            status: { in: ['RUNNING'] },
+            endTime: { lte: now }
+        },
+        data: { status: 'CLOSED' }
+    })
+}
+
 export async function getSessions() {
+    await syncSessionStatuses();
     const session = await auth()
     if (!session) return []
 
     const where: any = {}
-    // Filter logic for teachers if needed
+    if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
+        let teacher = await prisma.teacher.findUnique({
+            where: { userId: session.user.id }
+        })
+        // Fallback constraint removed for strict teacher-userId mapping
+        if (teacher) {
+            where.package = { teacherId: teacher.id }
+        } else {
+            where.package = { teacherId: 'none' }
+        }
+    }
 
     return await prisma.exam_session.findMany({
         where,
@@ -506,7 +559,33 @@ export async function bulkDeleteSessions(ids: string[]) {
     }
 }
 
-// --- Monitoring Actions ---
+// --- Monitoring & Manual Session Control ---
+
+export async function startSession(id: string) {
+    try {
+        await prisma.exam_session.update({
+            where: { id },
+            data: { status: 'RUNNING' }
+        })
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
+
+export async function reopenSession(id: string) {
+    try {
+        await prisma.exam_session.update({
+            where: { id },
+            data: { status: 'CREATED' }
+        })
+        revalidatePath("/dashboard/academic/assessment")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: e.message }
+    }
+}
 
 export async function stopSession(id: string) {
     try {
@@ -516,18 +595,12 @@ export async function stopSession(id: string) {
         })
 
         if (!session) return { success: false, error: 'Sesi tidak ditemukan' }
-        if (session.status === 'COMPLETED') return { success: false, error: 'Sesi sudah selesai' }
-
-        // Optionally force submit all that are 'STARTED'
-        for (const p of session.participations) {
-            if (p.status === 'STARTED') {
-                await forceFinishExam(p.id)
-            }
-        }
-
+        
+        // Update to CLOSED instead of COMPLETED for consistency with the UI filter logic if needed, 
+        // but but CLOSED/COMPLETED are usually treated same.
         await prisma.exam_session.update({
             where: { id },
-            data: { status: 'COMPLETED' }
+            data: { status: 'CLOSED' }
         })
 
         revalidatePath("/dashboard/academic/assessment")
@@ -1097,11 +1170,14 @@ export async function getExamResults() {
 
     const where: any = {}
     if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
-        const teacher = await prisma.teacher.findUnique({
+        let teacher = await prisma.teacher.findUnique({
             where: { userId: session.user.id }
         })
+        // Fallback constraint removed for strict teacher-userId mapping
         if (teacher) {
             where.session = { package: { teacherId: teacher.id } }
+        } else {
+            where.session = { package: { teacherId: 'none' } }
         }
     }
 

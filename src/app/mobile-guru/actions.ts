@@ -1,0 +1,911 @@
+'use server'
+
+import { auth } from "@/auth"
+import { prisma } from "@/lib/prisma"
+import { revalidatePath } from "next/cache"
+
+function getJakartaDate() {
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    return new Date(`${todayStr}T00:00:00.000Z`)
+}
+
+// Resilient model getter for Windows environment
+function getModel(modelName: string) {
+    const db = prisma as any;
+    const capitalized = modelName.charAt(0).toUpperCase() + modelName.slice(1);
+    return db[modelName] || db[capitalized];
+}
+
+// Haversine formula to calculate distance in meters
+function getDistanceFromLatLonInM(lat1: number, lon1: number, lat2: number, lon2: number) {
+    const R = 6371; // Radius of the earth in km
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2)
+        ;
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const d = R * c; // Distance in km
+    return d * 1000; // Distance in meters
+}
+
+async function validateLocation(latitude: number, longitude: number) {
+    const schoolProfile = await getModel('schoolprofile')?.findFirst()
+    if (!schoolProfile?.latitude || !schoolProfile?.longitude) {
+        return { error: "School location not configured" }
+    }
+
+    const distance = getDistanceFromLatLonInM(
+        latitude, longitude,
+        schoolProfile.latitude,
+        schoolProfile.longitude
+    )
+
+    if (distance > (schoolProfile.radius || 100)) {
+        return { error: `Terlalu jauh dari sekolah (${Math.round(distance)}m). Maksimal radius: ${schoolProfile.radius}m` }
+    }
+    return { success: true }
+}
+
+export async function checkInTeacher(latitude: number, longitude: number, photoUrl?: string, nipCode?: string) {
+    const session = await auth()
+    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+        return { error: "Unauthorized" }
+    }
+
+    const db = prisma as any;
+    const Teacher = db.teacher || db.Teacher;
+    let teacher = await Teacher?.findUnique({
+        where: { userId: session.user.id }
+    })
+
+    if (!teacher) {
+        // Verify user still exists before creating
+        const User = db.user || db.User;
+        const dbUser = await User?.findUnique({ where: { id: session.user.id } });
+        if (!dbUser) return { error: "Sesi tidak valid (User telah dihapus)" };
+
+        teacher = await Teacher.create({
+            data: {
+                name: (session.user as any).name || (session.user as any).username || "Staff",
+                userId: session.user.id,
+            }
+        })
+    }
+
+    const locVal = await validateLocation(latitude, longitude)
+    if (locVal.error) return locVal
+
+    const today = getJakartaDate()
+
+    // @ts-ignore
+    const existing = await getModel('teacher_attendance')?.findUnique({
+        where: { teacherId_date: { teacherId: teacher.id, date: today } }
+    })
+
+    if (existing?.checkIn) {
+        return { error: "Sudah absen masuk hari ini" }
+    }
+
+    if (!photoUrl && !nipCode) {
+        return { error: "Foto selfie atau Kode NIP diperlukan untuk absen." }
+    }
+
+    if (nipCode) {
+        if (!teacher.nip) {
+            return { error: "Data NIP Anda belum terdaftar di sistem. Silakan hubungi admin." }
+        }
+        if (teacher.nip.trim() !== nipCode.trim()) {
+            return { error: "NIP yang dimasukkan tidak sesuai dengan data profil Anda." }
+        }
+    }
+
+    const now = new Date()
+    let status = "PRESENT"
+    if (now.getHours() > 7 || (now.getHours() === 7 && now.getMinutes() > 30)) {
+        status = "LATE"
+    }
+
+    let result: any;
+    try {
+        // Try to finding first to get ID
+        const existingRecord = await getModel('teacher_attendance')?.findFirst({
+            where: {
+                teacherId: teacher.id,
+                date: today
+            }
+        })
+
+        if (existingRecord) {
+            result = await getModel('teacher_attendance')?.update({
+                where: { id: existingRecord.id },
+                data: {
+                    checkIn: now,
+                    status: status,
+                    locationLat: latitude,
+                    locationLng: longitude,
+                    photoUrl: photoUrl
+                }
+            })
+        } else {
+            // Try create
+            try {
+                result = await getModel('teacher_attendance')?.create({
+                    data: {
+                        teacherId: teacher.id,
+                        date: today,
+                        checkIn: now,
+                        status: status,
+                        locationLat: latitude,
+                        locationLng: longitude,
+                        photoUrl: photoUrl
+                    }
+                })
+            } catch (createError: any) {
+                if (createError.code === 'P2002') {
+                    // One more try if someone created it in between
+                    const lastTry = await getModel('teacher_attendance')?.findFirst({
+                        where: { teacherId: teacher.id, date: today }
+                    })
+                    if (lastTry) {
+                        result = await getModel('teacher_attendance')?.update({
+                            where: { id: lastTry.id },
+                            data: {
+                                checkIn: now,
+                                status: status,
+                                locationLat: latitude,
+                                locationLng: longitude,
+                                photoUrl: photoUrl
+                            }
+                        })
+                    }
+                } else {
+                    throw createError
+                }
+            }
+        }
+    } catch (error: any) {
+        console.error("Attendance Error:", error)
+        return { error: "Gagal memproses absen: " + error.message }
+    }
+
+    revalidatePath('/mobile-guru')
+    revalidatePath('/dashboard/staff/attendance')
+    return { success: true, message: `Berhasil absen masuk (${status})`, data: result }
+}
+
+export async function checkOutTeacher(latitude: number, longitude: number) {
+    const session = await auth()
+    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+        return { error: "Unauthorized" }
+    }
+
+    const db = prisma as any;
+    const Teacher = db.teacher || db.Teacher;
+    let teacher = await Teacher?.findUnique({
+        where: { userId: session.user.id }
+    })
+
+    if (!teacher) {
+        // Verify user still exists before creating
+        const User = db.user || db.User;
+        const dbUser = await User?.findUnique({ where: { id: session.user.id } });
+        if (!dbUser) return { error: "Sesi tidak valid (User telah dihapus)" };
+
+        teacher = await Teacher.create({
+            data: {
+                name: (session.user as any).name || (session.user as any).username || "Staff",
+                userId: session.user.id,
+            }
+        })
+    }
+
+    const locVal = await validateLocation(latitude, longitude)
+    if (locVal.error) return locVal
+
+    const today = getJakartaDate()
+
+    let result: any;
+    try {
+        const existingRecord = await (prisma as any).teacher_attendance.findFirst({
+            where: { teacherId: teacher.id, date: today }
+        })
+
+        if (existingRecord) {
+            result = await getModel('teacher_attendance')?.update({
+                where: { id: existingRecord.id },
+                data: { checkOut: new Date() }
+            })
+        } else {
+            try {
+                result = await getModel('teacher_attendance')?.create({
+                    data: {
+                        teacherId: teacher.id,
+                        date: today,
+                        checkOut: new Date(),
+                        status: 'PRESENT'
+                    }
+                })
+            } catch (createError: any) {
+                if (createError.code === 'P2002') {
+                    const lastTry = await getModel('teacher_attendance')?.findFirst({
+                        where: { teacherId: teacher.id, date: today }
+                    })
+                    if (lastTry) {
+                        result = await getModel('teacher_attendance')?.update({
+                            where: { id: lastTry.id },
+                            data: { checkOut: new Date() }
+                        })
+                    }
+                } else {
+                    throw createError
+                }
+            }
+        }
+    } catch (error: any) {
+        console.error("CheckOut Error:", error)
+        return { error: "Gagal memproses absen keluar: " + error.message }
+    }
+
+    revalidatePath('/mobile-guru')
+    revalidatePath('/dashboard/staff/attendance')
+    return { success: true, message: "Berhasil absen keluar", data: result }
+}
+
+export async function getTeacherAttendanceToday() {
+    const session = await auth()
+    if (!session?.user) return null
+
+    const db = prisma as any;
+    const Teacher = db.teacher || db.Teacher;
+    const teacher = await Teacher?.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return null
+
+    const today = getJakartaDate()
+    const Attendance = db.teacher_attendance || db.TeacherAttendance || db.teacher_attendance;
+    if (!Attendance) return null;
+
+    return await Attendance.findUnique({
+        where: { teacherId_date: { teacherId: teacher.id, date: today } }
+    })
+}
+
+// --- KBM Attendance Actions ---
+
+export async function getTodaySchedules(targetDate?: string) {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return []
+
+    // Use custom date or current date
+    const dateObj = targetDate ? new Date(targetDate) : new Date();
+    
+    // Convert to Jakarta timezone string "Monday", "Tuesday", etc.
+    const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(dateObj)
+    const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
+    const dayOfWeek = dayMap[jakartaDayStr] ?? dateObj.getDay()
+
+    const activeDate = targetDate 
+        ? new Date(targetDate) 
+        : getJakartaDate();
+    activeDate.setUTCHours(0, 0, 0, 0);
+
+    return await getModel('schedule')?.findMany({
+        where: {
+            teacherId: teacher.id,
+            dayOfWeek: dayOfWeek
+        },
+        include: {
+            rombel: {
+                include: { Renamedclass: true }
+            },
+            subject: true,
+            // @ts-ignore
+            teacher_lesson_attendance: {
+                where: { date: activeDate }
+            }
+        },
+        orderBy: { startTime: 'asc' }
+    })
+}
+
+export async function checkInKBM(scheduleId: string, latitude: number, longitude: number, photoUrl?: string, nipCode?: string) {
+    const session = await auth()
+    if (!session?.user) return { error: "Unauthorized" }
+
+    if (!photoUrl && !nipCode) {
+        return { error: "Foto selfie atau Kode NIP diperlukan untuk absen mapel." }
+    }
+
+    const db = prisma as any;
+    const Teacher = db.teacher || db.Teacher;
+    if (!Teacher) return { error: "Database model 'teacher' not found" };
+
+    let teacher = await Teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) {
+        // Verify user still exists before creating
+        const User = db.user || db.User;
+        const dbUser = await User?.findUnique({ where: { id: session.user.id } });
+        if (!dbUser) return { error: "Sesi tidak valid (User telah dihapus)" };
+
+        teacher = await Teacher.create({
+            data: {
+                name: (session.user as any).name || (session.user as any).username || "Staff",
+                userId: session.user.id,
+            }
+        })
+    }
+
+    const locVal = await validateLocation(latitude, longitude)
+    if (locVal.error) return locVal
+
+    const today = getJakartaDate()
+
+    const schoolProfile = await prisma.schoolprofile.findFirst()
+    const radius = schoolProfile?.radius || 100
+
+    if (nipCode) {
+        if (!teacher.nip) {
+            return { error: "Data NIP Anda belum terdaftar di sistem." }
+        }
+        if (teacher.nip !== nipCode) {
+            return { error: "NIP yang dimasukkan tidak sesuai." }
+        }
+    }
+
+    try {
+        const existingKBM = await getModel('teacher_lesson_attendance')?.findFirst({
+            where: {
+                teacherId: teacher.id,
+                scheduleId: scheduleId,
+                date: today
+            }
+        })
+
+        if (existingKBM) {
+            await getModel('teacher_lesson_attendance')?.update({
+                where: { id: existingKBM.id },
+                data: {
+                    checkIn: new Date(),
+                    locationLat: latitude,
+                    locationLng: longitude,
+                    photoUrl: photoUrl
+                }
+            })
+            // Update radius with raw query to bypass stale client validation
+            await prisma.$executeRawUnsafe(
+                `UPDATE teacher_lesson_attendance SET radius = ? WHERE id = ?`,
+                radius, existingKBM.id
+            )
+        } else {
+            const created = await getModel('teacher_lesson_attendance')?.create({
+                data: {
+                    teacherId: teacher.id,
+                    scheduleId: scheduleId,
+                    date: today,
+                    checkIn: new Date(),
+                    locationLat: latitude,
+                    locationLng: longitude,
+                    photoUrl: photoUrl
+                }
+            })
+            // Update radius with raw query to bypass stale client validation
+            await prisma.$executeRawUnsafe(
+                `UPDATE teacher_lesson_attendance SET radius = ? WHERE id = ?`,
+                radius, created.id
+            )
+        }
+    } catch (error: any) {
+        if (error.code === 'P2002') {
+            const updated = await getModel('teacher_lesson_attendance')?.update({
+                where: {
+                    teacherId_scheduleId_date: {
+                        teacherId: teacher.id,
+                        scheduleId: scheduleId,
+                        date: today
+                    }
+                },
+                data: {
+                    checkIn: new Date(),
+                    locationLat: latitude,
+                    locationLng: longitude,
+                    photoUrl: photoUrl
+                }
+            })
+            // Update radius with raw query to bypass stale client validation
+            await prisma.$executeRawUnsafe(
+                `UPDATE teacher_lesson_attendance SET radius = ? WHERE id = ?`,
+                radius, updated.id
+            )
+        } else {
+            throw error;
+        }
+    }
+
+    revalidatePath('/mobile-guru')
+    revalidatePath('/dashboard/staff/attendance')
+    return { success: true, message: "Berhasil absen KBM" }
+}
+
+export async function getTeacherClasses() {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return []
+
+    // Get classes where teacher has schedules for active semester only
+    return await getModel('rombel')?.findMany({
+        where: {
+            schedule: { some: { teacherId: teacher.id } },
+            semester: { isActive: true }
+        },
+        include: {
+            Renamedclass: true,
+            _count: { select: { student: true } }
+        }
+    })
+}
+
+export async function getStudentsByRombel(rombelId: string) {
+    const db = prisma as any;
+    
+    // Get active academic year/semester start date
+    const activeSemester = await db.semester.findFirst({
+        where: { isActive: true },
+        select: { createdAt: true }
+    });
+    const startDate = activeSemester?.createdAt || new Date(`${new Date().getFullYear()}-01-01`);
+
+    return await db.student.findMany({
+        where: { rombelId },
+        select: {
+            id: true,
+            name: true,
+            nis: true,
+            photo: true,
+            gender: true,
+            attendance: {
+                where: {
+                    date: { gte: startDate }
+                },
+                select: {
+                    status: true
+                }
+            }
+        },
+        orderBy: { name: 'asc' }
+    });
+}
+
+export async function getLessonAttendanceDetail(scheduleId: string, rombelId: string, targetDate?: string) {
+    const session = await auth()
+    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) return null
+    const db = prisma as any
+
+    const today = targetDate ? new Date(targetDate) : getJakartaDate()
+    if (targetDate) today.setUTCHours(0,0,0,0)
+    
+    // Fetch all students in the class
+    const studentsInClass = await db.student.findMany({
+        where: { rombelId },
+        select: { id: true, user: { select: { name: true } }, nis: true },
+        orderBy: { user: { name: 'asc' } }
+    })
+
+    // Fetch lesson attendances for this schedule today
+    const attendances = await db.lessonattendance.findMany({
+        where: {
+            scheduleId,
+            date: today
+        }
+    })
+
+    return studentsInClass.map((student: any) => {
+        const att = attendances.find((a: any) => a.studentId === student.id)
+        return {
+            studentId: student.id,
+            name: student.user?.name || "Unknown",
+            nis: student.nis || "-",
+            status: att ? att.status : null, // null means not yet checked in
+            isMandiri: att ? att.notes === "MANDIRI" : false
+        }
+    })
+}
+
+export async function markStudentStatus(scheduleId: string, studentId: string, status: string, targetDate?: string) {
+    const session = await auth()
+    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+        return { error: "Unauthorized" }
+    }
+    const db = prisma as any
+    const today = targetDate ? new Date(targetDate) : getJakartaDate()
+    if (targetDate) today.setUTCHours(0,0,0,0)
+
+    try {
+        await db.lessonattendance.upsert({
+            where: {
+                scheduleId_studentId_date: {
+                    scheduleId,
+                    studentId,
+                    date: today
+                }
+            },
+            update: { status },
+            create: {
+                scheduleId,
+                studentId,
+                date: today,
+                status
+            }
+        })
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (error: any) {
+        return { error: error.message }
+    }
+}
+
+export async function seedSampleSchedule() {
+    const session = await auth()
+    if (!session?.user) return { error: "Unauthorized" }
+
+    const db = prisma as any;
+    const Teacher = db.teacher || db.Teacher;
+    const teacher = await Teacher?.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return { error: "Teacher not found" }
+
+    const rombel = await getModel('rombel')?.findFirst()
+    const subject = await getModel('subject')?.findFirst()
+
+    if (!rombel || !subject) return { error: "Need at least one rombel and subject in DB" }
+
+    const dayOfWeek = new Date().getDay()
+    
+    await getModel('schedule')?.create({
+        data: {
+            teacherId: teacher.id,
+            rombelId: rombel.id,
+            subjectId: subject.id,
+            dayOfWeek: dayOfWeek,
+            startTime: "07:30",
+            endTime: "09:00"
+        }
+    })
+
+    revalidatePath('/mobile-guru')
+    return { success: true }
+}
+
+export async function getDailyAttendanceReport(rombelId: string, date: string) {
+    const targetDate = new Date(date)
+    targetDate.setUTCHours(0, 0, 0, 0)
+    const nextDay = new Date(targetDate)
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+
+    console.log(`[Report] Daily Report Rombel: ${rombelId}, Date: ${targetDate.toISOString()}`)
+
+    const students = await getModel('student').findMany({
+        where: { rombelId },
+        select: {
+            id: true,
+            name: true,
+            nis: true,
+            attendance: {
+                where: { 
+                    date: {
+                        gte: targetDate,
+                        lt: nextDay
+                    }
+                },
+                select: { status: true, checkIn: true, checkOut: true }
+            }
+        },
+        orderBy: { name: 'asc' }
+    })
+
+    return students.map((s: any) => ({
+        id: s.id,
+        name: s.name,
+        nis: s.nis,
+        status: s.attendance[0]?.status || 'ABSENT',
+        checkIn: s.attendance[0]?.checkIn,
+        checkOut: s.attendance[0]?.checkOut
+    }))
+}
+
+export async function getDailyRekapReport(rombelId: string) {
+    const activeSemester = await getModel('semester').findFirst({ where: { isActive: true } })
+    const startDate = activeSemester?.createdAt ? new Date(activeSemester.createdAt) : new Date(`${new Date().getFullYear()}-01-01`);
+    startDate.setUTCHours(0, 0, 0, 0)
+
+    console.log(`[Report] Fetching Daily Rekap for Rombel: ${rombelId}, StartDate: ${startDate.toISOString()}`)
+
+    const students = await getModel('student').findMany({
+        where: { rombelId },
+        select: {
+            id: true,
+            name: true,
+            nis: true,
+            attendance: {
+                where: { date: { gte: startDate } },
+                select: { status: true }
+            }
+        },
+        orderBy: { name: 'asc' }
+    })
+
+    return students.map((s: any) => {
+        const counts = { PRESENT: 0, SICK: 0, EXCUSED: 0, ABSENT: 0 }
+        s.attendance.forEach((a: any) => {
+            const status = (a.status || '').toUpperCase() as keyof typeof counts;
+            if (counts[status] !== undefined) {
+                counts[status]++;
+            }
+        })
+        return {
+            ...s,
+            rekap: counts
+        }
+    })
+}
+
+export async function getLessonRekapReport(rombelId: string, scheduleId?: string) {
+    const session = await auth()
+    if (!session?.user) return []
+    
+    const teacher = await getModel('teacher').findUnique({ where: { userId: session.user.id } })
+    if (!teacher) return []
+
+    const activeSemester = await getModel('semester').findFirst({ where: { isActive: true } })
+    const startDate = activeSemester?.createdAt ? new Date(activeSemester.createdAt) : new Date(`${new Date().getFullYear()}-01-01`);
+    startDate.setUTCHours(0, 0, 0, 0)
+
+    console.log(`[Report] Fetching Lesson Rekap for Rombel: ${rombelId}, Teacher: ${teacher.id}, StartDate: ${startDate.toISOString()}, Schedule: ${scheduleId || 'ALL'}`)
+
+    const attendanceWhere: any = {
+        date: { gte: startDate },
+        schedule: { teacherId: teacher.id }
+    }
+    if (scheduleId) {
+        attendanceWhere.scheduleId = scheduleId
+    }
+
+    const students = await getModel('student').findMany({
+        where: { rombelId },
+        select: {
+            id: true,
+            name: true,
+            nis: true,
+            lessonattendance: {
+                where: attendanceWhere,
+                select: { status: true }
+            }
+        },
+        orderBy: { name: 'asc' }
+    })
+
+    return students.map((s: any) => {
+        const counts = { PRESENT: 0, SICK: 0, EXCUSED: 0, ABSENT: 0 }
+        s.lessonattendance.forEach((a: any) => {
+            const status = (a.status || 'PRESENT').toUpperCase() as keyof typeof counts;
+            if (counts[status] !== undefined) {
+                counts[status]++;
+            }
+        })
+        return {
+            ...s,
+            rekap: counts
+        }
+    })
+}
+
+export async function getTeacherSchedulesByRombel(rombelId: string) {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return []
+
+    return await prisma.schedule.findMany({
+        where: {
+            teacherId: teacher.id,
+            rombelId: rombelId
+        },
+        include: { subject: true },
+        orderBy: { dayOfWeek: 'asc' }
+    })
+}
+
+// --- Bank Soal & Hasil Ujian Actions ---
+
+export async function getExamPackagesMobile() {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return []
+
+    return await (prisma as any).exam_package.findMany({
+        where: { teacherId: teacher.id },
+        include: {
+            subject: true,
+            _count: { select: { questions: true, sessions: true } }
+        },
+        orderBy: { createdAt: 'desc' }
+    })
+}
+
+export async function getExamSessionsMobile() {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return []
+
+    // Get sessions where teacher is proctor OR owns the package
+    return await (prisma as any).exam_session.findMany({
+        where: {
+            OR: [
+                { package: { teacherId: teacher.id } },
+                { proctor1Id: teacher.id },
+                { proctor2Id: teacher.id }
+            ]
+        },
+        include: {
+            package: { include: { subject: true } },
+            rombels: { include: { rombel: true } },
+            _count: { select: { participations: true } }
+        },
+        orderBy: { startTime: 'desc' }
+    })
+}
+
+export async function getExamResultsMobile(sessionId: string) {
+    const session = await auth()
+    if (!session?.user) return []
+
+    return await (prisma as any).exam_participation.findMany({
+        where: { sessionId },
+        include: {
+            student: {
+                select: { id: true, name: true, nis: true }
+            }
+        },
+        orderBy: { student: { name: 'asc' } }
+    })
+}
+
+// --- CURD Bank Soal Mobile ---
+
+export async function getSubjects() {
+    return await prisma.subject.findMany({
+        orderBy: { name: 'asc' }
+    })
+}
+
+export async function getAcademicStructure() {
+    const year = await prisma.academicyear.findFirst({ where: { isActive: true } })
+    const sem = await prisma.semester.findFirst({ where: { isActive: true } })
+    const levels = await prisma.schoollevel.findMany()
+    return { year, sem, levels }
+}
+
+export async function upsertExamPackage(data: {
+    id?: string;
+    title: string;
+    subjectId: string;
+    grade?: string;
+    schoolLevelId?: string;
+    academicYearId?: string;
+    semesterId?: string;
+    passingGrade?: number;
+    pgWeight?: number;
+    essayWeight?: number;
+}) {
+    const session = await auth()
+    if (!session?.user) return { error: "Unauthorized" }
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return { error: "Teacher not found" }
+
+    try {
+        if (data.id) {
+            await (prisma as any).exam_package.update({
+                where: { id: data.id },
+                data: { ...data, id: undefined, teacherId: teacher.id }
+            })
+        } else {
+            await (prisma as any).exam_package.create({
+                data: { ...data, teacherId: teacher.id }
+            })
+        }
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
+
+export async function deleteExamPackage(id: string) {
+    try {
+        // Simple delete for now, actual desktop delete handles more complex cleanup
+        // But question deletion is cascaded in schema
+        await (prisma as any).exam_package.delete({ where: { id } })
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
+
+export async function getExamPackageWithQuestions(id: string) {
+    return await (prisma as any).exam_package.findUnique({
+        where: { id },
+        include: {
+            questions: { orderBy: { order: 'asc' } },
+            subject: true
+        }
+    })
+}
+
+export async function upsertQuestion(data: {
+    id?: string;
+    packageId: string;
+    text: string;
+    type: string;
+    options?: string;
+    correctAnswer?: string;
+    weight?: number;
+    order?: number;
+}) {
+    try {
+        if (data.id) {
+            await (prisma as any).question.update({
+                where: { id: data.id },
+                data: { ...data, id: undefined }
+            })
+        } else {
+            await (prisma as any).question.create({
+                data: data
+            })
+        }
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
+
+export async function deleteQuestionMobile(id: string) {
+    try {
+        await (prisma as any).question.delete({ where: { id } })
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
+

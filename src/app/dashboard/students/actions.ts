@@ -358,7 +358,7 @@ export async function updateStudent(id: string, data: z.infer<typeof StudentSche
             // 1. Update User
             console.log("Updating user record for ID:", student.userId)
             const studentUsername = data.username && data.username.trim() !== "" ? data.username : data.nis
-            
+
             const userDataToUpdate: any = {
                 name: data.name,
                 username: studentUsername,
@@ -481,5 +481,30 @@ export async function getStudentById(id: string) {
         } catch (e) {
             return null
         }
+    }
+}
+export async function resetStudentDevice(studentId: string) {
+    try {
+        const student = await prisma.student.findUnique({
+            where: { id: studentId },
+            select: { userId: true }
+        })
+
+        if (!student?.userId) return { success: false, error: "User tidak ditemukan" }
+
+        await (prisma as any).user.update({
+            where: { id: student.userId },
+            data: { 
+                deviceId: null,
+                sessionToken: null,
+                lastActive: null
+            } as any
+        })
+
+        revalidatePath("/dashboard/students")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Error resetting device:", error)
+        return { success: false, error: error.message }
     }
 }

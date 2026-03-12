@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useTransition } from "react"
-import { deleteStudent, resetStudentPassword } from "@/app/dashboard/students/actions"
+import { deleteStudent, resetStudentPassword, resetStudentDevice } from "@/app/dashboard/students/actions"
 import { toast } from "sonner"
 import { StudentForm } from "./StudentForm"
 
@@ -58,6 +58,19 @@ export function StudentActions({ student, rombels, academicYears }: StudentActio
                 toast.success("Password berhasil direset")
             } else {
                 toast.error(result.error || "Gagal mereset password")
+            }
+        })
+    }
+
+    const handleResetDevice = () => {
+        if (!confirm(`Logout paksa dan hapus pengikatan perangkat untuk ${student.name}? Siswa bisa login di perangkat baru setelah ini.`)) return
+
+        startTransition(async () => {
+            const result = await resetStudentDevice(student.id)
+            if (result.success) {
+                toast.success("Berhasil melakukan logout paksa & reset HWID")
+            } else {
+                toast.error(result.error || "Gagal mereset perangkat")
             }
         })
     }
@@ -103,6 +116,14 @@ export function StudentActions({ student, rombels, academicYears }: StudentActio
                 >
                     <KeyRound className="h-4 w-4 text-emerald-500 group-hover:scale-110 transition-transform" />
                     <span className="text-sm font-bold">Reset Password</span>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                    onClick={handleResetDevice}
+                    className="rounded-xl cursor-pointer gap-3 py-2.5 px-3 focus:bg-primary/5 transition-colors group"
+                >
+                    <UserX className="h-4 w-4 text-orange-500 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-bold">Logout Paksa (HWID)</span>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem className="rounded-xl cursor-pointer gap-3 py-2.5 px-3 focus:bg-primary/5 transition-colors group">

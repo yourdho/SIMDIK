@@ -10,9 +10,32 @@ const ReactQuill = dynamic(
   async () => {
     const { default: RQ, Quill } = await import("react-quill-new")
 
-    // Register Image Resize module on client side
-    const { default: ImageResize } = await import("quill-image-resize-module-react")
-    Quill.register("modules/imageResize", ImageResize)
+    if (typeof window !== 'undefined') {
+        (window as any).Quill = Quill
+        try {
+            const Parchment = Quill.import('parchment')
+            if (Parchment) {
+                // Bridge Attributor for legacy modules
+                const getAttr = (path: string) => (Quill as any).imports?.[path];
+                const Style = getAttr('attributors/style') || getAttr('attributor/style');
+                const Class = getAttr('attributors/class') || getAttr('attributor/class');
+                const Store = getAttr('attributors/store') || getAttr('attributor/store');
+                
+                const Attributor = { Style, Class, Store };
+                (Parchment as any).Attributor = Attributor;
+                (Quill as any).Attributor = Attributor;
+                (window as any).Parchment = Parchment;
+                (Quill as any).Parchment = Parchment;
+            }
+        } catch (e) {}
+    }
+
+    try {
+        if (!Quill.imports['modules/imageResize']) {
+            const { default: ImageResize } = await import("quill-image-resize-module-react")
+            Quill.register("modules/imageResize", ImageResize)
+        }
+    } catch (e) {}
 
     return ({ forwardedRef, ...props }: any) => <RQ ref={forwardedRef} {...props} />
   },
@@ -30,56 +53,65 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
   ({ value, onChange, placeholder, className }, ref) => {
     const quillRef = useRef<any>(null)
 
-    // Merge external ref with internal ref
     useEffect(() => {
-      if (typeof window !== 'undefined') {
-        (window as any).katex = katex
-      }
+      if (typeof window !== 'undefined') (window as any).katex = katex
       if (typeof ref === 'function') ref(quillRef.current)
       else if (ref) (ref as any).current = quillRef.current
-    }, [ref, quillRef])
+    }, [ref])
 
-    // Effect to attach paste listener directly to Quill
     useEffect(() => {
-      const quill = quillRef.current?.getEditor();
-      if (!quill) return;
-
       const handlePaste = (e: ClipboardEvent) => {
         const clipboardData = e.clipboardData;
         if (!clipboardData) return;
-
         const items = clipboardData.items;
-        const html = clipboardData.getData('text/html');
+        
+        let q: any;
+        try { q = quillRef.current?.editor || quillRef.current?.getEditor?.(); } catch(err) { return; }
+        if (!q) return;
 
-        // Handle images from clipboard items (direct copy-paste of image files)
         for (let i = 0; i < items.length; i++) {
           if (items[i].type.indexOf("image") !== -1) {
             const file = items[i].getAsFile();
             if (file) {
-              e.preventDefault(); // Stop default paste if we found an image file
+              e.preventDefault();
               const reader = new FileReader();
               reader.onload = (event: any) => {
                 const base64 = event.target.result;
-                const range = quill.getSelection(true);
-                quill.insertEmbed(range.index, "image", base64, "user");
-                quill.setSelection(range.index + 1);
+                const range = q.getSelection(true);
+                q.insertEmbed(range.index, "image", base64, "user");
+                q.setSelection(range.index + 1);
               };
               reader.readAsDataURL(file);
             }
           }
         }
-
-        // Word specific: If we have HTML but images are missing/broken
-        // We can't easily fetch local file:/// images, so we rely on the 
-        // browser's ability to provide the image as a separate item in the clipboard.
-        // If it's just a screenshot/single image, the block above handles it.
       };
 
-      quill.root.addEventListener('paste', handlePaste);
+      let timer: any;
+      const attach = () => {
+        if (!quillRef.current) return false;
+        try {
+          const q = quillRef.current.editor || (typeof quillRef.current.getEditor === 'function' && quillRef.current.getEditor());
+          if (q && q.root) {
+            q.root.addEventListener('paste', handlePaste);
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      };
+
+      if (!attach()) {
+        timer = setInterval(() => { if (attach()) clearInterval(timer); }, 100);
+      }
+
       return () => {
-        quill.root.removeEventListener('paste', handlePaste);
+        if (timer) clearInterval(timer);
+        try {
+          const q = quillRef.current?.editor || quillRef.current?.getEditor?.();
+          if (q && q.root) q.root.removeEventListener('paste', handlePaste);
+        } catch (e) {}
       };
-    }, [quillRef.current]);
+    }, []);
 
     const modules = {
       toolbar: [
@@ -94,9 +126,6 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
         ["clean"],
       ],
       imageResize: {
-        parchment: {
-          image: true,
-        },
         modules: ["Resize", "DisplaySize", "Toolbar"],
       },
       clipboard: {
@@ -132,8 +161,14 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
             border-top-right-radius: 1.5rem;
             border-color: #f1f5f9 !important;
             background: #f8fafc;
-            padding: 12px 18px;
+            padding: 8px 12px;
             border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+          }
+          .ql-toolbar.ql-snow .ql-formats {
+            margin-right: 8px !important;
           }
           .ql-container.ql-snow {
             border-bottom-left-radius: 1.5rem;
@@ -145,7 +180,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
           .ql-editor {
             min-height: 180px;
             font-size: 0.95rem;
-            padding: 1.5rem;
+            padding: 1rem;
             line-height: 1.6;
             color: #1e293b;
             text-align: initial;
@@ -165,7 +200,7 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
           .ql-editor.ql-blank::before {
             color: #94a3b8;
             font-style: normal;
-            left: 1.5rem;
+            left: 1rem;
             font-size: 0.9rem;
           }
           .ql-editor sub {
@@ -200,7 +235,8 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
           .ql-snow .ql-tooltip a.ql-action {
             font-size: 0; /* Hide default 'Save' */
           }
-          .ql-snow .ql-picker.ql-header { width: 100px; }
+          .ql-snow .ql-picker.ql-header { width: 80px; }
+          .ql-snow .ql-picker.ql-font { width: 80px; }
           
           /* Image Resize Handles Styling */
           .quill-image-resize-module-react__resizer {
@@ -213,6 +249,31 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(
             border-radius: 4px !important;
             width: 10px !important;
             height: 10px !important;
+          }
+
+          /* General Preview Styles */
+          .ql-preview {
+            word-break: break-word;
+            overflow-wrap: break-word;
+          }
+          .ql-preview img {
+            max-width: 100% !important;
+            height: auto !important;
+          }
+          .ql-preview iframe {
+            max-width: 100% !important;
+          }
+          .ql-preview p {
+            margin-bottom: 0.5rem;
+          }
+          .ql-preview[dir="rtl"] {
+            text-align: right;
+          }
+          .katex-display {
+            margin: 0.5em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.5em 0;
           }
         `}</style>
       </div>

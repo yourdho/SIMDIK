@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getUjianStudent } from '../../actions'
+import { getUjianStudent, getAvailableSessions } from '../../actions'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 import { AutoRefresh } from '@/components/AutoRefresh'
@@ -8,6 +8,13 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
     const { id } = await params
     const student = await getUjianStudent()
     if (!student) redirect('/mobile-siswa/login')
+
+    // LOCK: Prevent viewing history if there's an active running session
+    const sessions = await getAvailableSessions()
+    const activeRunning = sessions.find(s => s.status === 'RUNNING' && !s.isSubmitted)
+    if (activeRunning && activeRunning.id !== id) {
+        redirect(`/mobile-siswa/ujian/dashboard`)
+    }
 
     const participation = await prisma.exam_participation.findUnique({
         where: { sessionId_studentId: { sessionId: id, studentId: student.id } },
@@ -45,7 +52,8 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
     const passed = score >= passingGrade
 
     // If suddenly the participation is reset by an admin to "STARTED", boot them back to the exam portal instead of keeping them on the results page
-    if (participation.status === 'STARTED' && !participation.finishedAt) {
+    // BUT only if the session is still actually running. Otherwise we get a redirect loop.
+    if (participation.status === 'STARTED' && !participation.finishedAt && participation.session.status === 'RUNNING') {
         redirect(`/mobile-siswa/ujian/sesi/${id}`)
     }
 

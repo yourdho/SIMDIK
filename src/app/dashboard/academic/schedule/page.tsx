@@ -1,8 +1,53 @@
-export default function Page() {
+import { ScheduleManager } from "./ScheduleManager"
+import { getSchedules } from "./actions"
+import { getRombels, getSubjects, getTeachers } from "../../master/actions"
+import { prisma } from "@/lib/prisma"
+import { CalendarDays } from "lucide-react"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Jadwal Pelajaran",
+}
+
+import { auth } from "@/auth"
+
+export default async function SchedulePage() {
+    const session = await auth()
+    
+    const [schedules, rombels, subjects, teachers] = await Promise.all([
+        getSchedules(),
+        getRombels(),
+        getSubjects(),
+        getTeachers()
+    ])
+
+    // Ambil data guru langsung dari DB berdasarkan userId yang login
+    const teacherProfile = session?.user?.id ? await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    }) : null
+
     return (
-        <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-4">
-            <h1 className="text-2xl font-bold">Modul Jadwal Pelajaran</h1>
-            <p className="text-muted-foreground">Fitur manajemen jadwal pelajaran akan segera tersedia.</p>
+        <div className="space-y-6 animate-in fade-in duration-500">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
+                        <CalendarDays className="text-primary h-8 w-8" />
+                        Jadwal Pelajaran
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-1 font-medium">
+                        Kelola data jadwal KBM (Kegiatan Belajar Mengajar) per Rombongan Belajar.
+                    </p>
+                </div>
+            </div>
+
+            <ScheduleManager
+                initialSchedules={schedules}
+                rombels={rombels}
+                subjects={subjects}
+                teachers={teachers}
+                defaultTeacherId={teacherProfile?.id}
+            />
         </div>
     )
 }

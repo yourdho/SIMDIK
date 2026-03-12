@@ -7,12 +7,14 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { updateSchoolProfile } from "./actions"
 import { toast } from "sonner"
-import { Loader2, Save, Upload, Building2 } from "lucide-react"
+import { Loader2, Save, Upload, Building2, MapPin, Wallet, CreditCard, Banknote } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
 
 /* eslint-disable @next/next/no-img-element */
 
 export function SettingsForm({ initialData }: { initialData: any }) {
     const [loading, setLoading] = useState(false)
+    const [isLocating, setIsLocating] = useState(false)
     // Keep local state for input values to support controlled components if needed, or simply defaultValue
     // Using defaultValue is simpler if we rely on FormData, but controlled allows "Clear" etc.
     // I'll use controlled to match previous style.
@@ -28,7 +30,15 @@ export function SettingsForm({ initialData }: { initialData: any }) {
         website: initialData?.website || "",
         latitude: initialData?.latitude || -6.2,
         longitude: initialData?.longitude || 106.816666,
-        radius: initialData?.radius || 100
+        radius: initialData?.radius || 100,
+        enableMidtrans: initialData?.enableMidtrans || false,
+        enableCash: initialData?.enableCash || true,
+        enableBankTransfer: initialData?.enableBankTransfer || false,
+        midtransClientKey: initialData?.midtransClientKey || "",
+        midtransServerKey: initialData?.midtransServerKey || "",
+        bankName: initialData?.bankName || "",
+        bankAccountName: initialData?.bankAccountName || "",
+        bankAccountNumber: initialData?.bankAccountNumber || ""
     })
 
     // Preview for new logo selection
@@ -60,6 +70,30 @@ export function SettingsForm({ initialData }: { initialData: any }) {
         } finally {
             setLoading(false)
         }
+    }
+
+    const getCurrentLocation = () => {
+        if (!navigator.geolocation) {
+            return toast.error("Browser Anda tidak mendukung geolokasi")
+        }
+
+        setIsLocating(true)
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setFormData(prev => ({
+                    ...prev,
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                }))
+                toast.success("Lokasi berhasil didapatkan!")
+                setIsLocating(false)
+            },
+            (error) => {
+                toast.error("Gagal mendapatkan lokasi. Pastikan izin lokasi diberikan.")
+                setIsLocating(false)
+            },
+            { enableHighAccuracy: true }
+        )
     }
 
     return (
@@ -147,9 +181,22 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-muted/30">
-                            <div className="col-span-full">
-                                <Label className="text-primary font-bold">Pengaturan Lokasi Absensi</Label>
-                                <p className="text-xs text-muted-foreground mt-1 mb-2">Koordinat pusat sekolah dan jarak toleransi (radius) absen via GPS.</p>
+                            <div className="col-span-full flex items-center justify-between">
+                                <div>
+                                    <Label className="text-primary font-bold">Pengaturan Lokasi Absensi</Label>
+                                    <p className="text-xs text-muted-foreground mt-1 mb-2">Koordinat pusat sekolah dan jarak toleransi (radius) absen via GPS.</p>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={getCurrentLocation}
+                                    disabled={isLocating}
+                                    className="rounded-xl h-9 border-primary/20 hover:bg-primary/5 text-primary text-xs font-bold"
+                                >
+                                    {isLocating ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <MapPin className="w-3 h-3 mr-2" />}
+                                    {isLocating ? "Mencari GPS..." : "Dapatkan Lokasi"}
+                                </Button>
                             </div>
                             <div className="space-y-2">
                                 <Label>Latitude (Garis Lintang)</Label>
@@ -236,6 +283,146 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                                 className="h-11 rounded-xl"
                                 placeholder="Cth: JAWA BARAT"
                             />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Payment Settings Section */}
+                <div className="pt-8 border-t border-muted/30">
+                    <h2 className="text-xl font-bold mb-8 flex items-center gap-2">
+                        <Wallet className="w-6 h-6 text-primary" />
+                        Metode Pembayaran (Deposit)
+                    </h2>
+
+                    <div className="space-y-8">
+                        {/* Midtrans */}
+                        <div className="p-6 rounded-2xl border border-primary/10 bg-primary/5 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                        <CreditCard className="w-5 h-5 text-primary" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-sm">Online Payment (Midtrans)</h3>
+                                        <p className="text-[10px] text-muted-foreground">Otomatis verifikasi deposit siswa via Gateway.</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Label className="text-xs">Aktifkan</Label>
+                                    <Switch 
+                                        name="enableMidtrans" 
+                                        defaultChecked={formData.enableMidtrans}
+                                        onCheckedChange={(checked) => setFormData({...formData, enableMidtrans: checked})}
+                                    />
+                                </div>
+                            </div>
+                            
+                            {formData.enableMidtrans && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                                    <div className="space-y-1.5">
+                                        <Label className="text-[11px]">Midtrans Client Key</Label>
+                                        <Input 
+                                            name="midtransClientKey"
+                                            value={formData.midtransClientKey}
+                                            onChange={e => setFormData({...formData, midtransClientKey: e.target.value})}
+                                            className="h-10 rounded-xl text-xs font-mono"
+                                            placeholder="SB-Mid-client-..."
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label className="text-[11px]">Midtrans Server Key</Label>
+                                        <Input 
+                                            name="midtransServerKey"
+                                            type="password"
+                                            value={formData.midtransServerKey}
+                                            onChange={e => setFormData({...formData, midtransServerKey: e.target.value})}
+                                            className="h-10 rounded-xl text-xs font-mono"
+                                            placeholder="SB-Mid-server-..."
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Bank Transfer */}
+                        <div className="p-6 rounded-2xl border border-indigo-100 bg-indigo-50/30 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
+                                        <Building2 className="w-5 h-5 text-indigo-600" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-sm">Transfer Bank Manual</h3>
+                                        <p className="text-[10px] text-muted-foreground">Siswa upload bukti transfer untuk diverifikasi admin.</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Label className="text-xs">Aktifkan</Label>
+                                    <Switch 
+                                        name="enableBankTransfer" 
+                                        defaultChecked={formData.enableBankTransfer}
+                                        onCheckedChange={(checked) => setFormData({...formData, enableBankTransfer: checked})}
+                                    />
+                                </div>
+                            </div>
+
+                            {formData.enableBankTransfer && (
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                                    <div className="space-y-1.5">
+                                        <Label className="text-[11px]">Nama Bank</Label>
+                                        <Input 
+                                            name="bankName"
+                                            value={formData.bankName}
+                                            onChange={e => setFormData({...formData, bankName: e.target.value})}
+                                            className="h-10 rounded-xl text-xs"
+                                            placeholder="BCA / Mandiri / dll"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label className="text-[11px]">Atas Nama</Label>
+                                        <Input 
+                                            name="bankAccountName"
+                                            value={formData.bankAccountName}
+                                            onChange={e => setFormData({...formData, bankAccountName: e.target.value})}
+                                            className="h-10 rounded-xl text-xs"
+                                            placeholder="Nama Pemilik Rekening"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label className="text-[11px]">Nomor Rekening</Label>
+                                        <Input 
+                                            name="bankAccountNumber"
+                                            value={formData.bankAccountNumber}
+                                            onChange={e => setFormData({...formData, bankAccountNumber: e.target.value})}
+                                            className="h-10 rounded-xl text-xs font-mono"
+                                            placeholder="000-000-0000"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Tunai */}
+                        <div className="p-6 rounded-2xl border border-emerald-100 bg-emerald-50/30">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+                                        <Banknote className="w-5 h-5 text-emerald-600" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-sm">Setor Tunai (Offline)</h3>
+                                        <p className="text-[10px] text-muted-foreground">Siswa langsung datang ke bendahara sekolah.</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Label className="text-xs">Aktifkan</Label>
+                                    <Switch 
+                                        name="enableCash" 
+                                        defaultChecked={formData.enableCash}
+                                        onCheckedChange={(checked) => setFormData({...formData, enableCash: checked})}
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

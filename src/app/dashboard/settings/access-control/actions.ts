@@ -7,8 +7,9 @@ import { z } from "zod"
 
 // --- User Actions ---
 export async function getUsers() {
+    // Note: We orderBy user name here as a fallback, but the UI prioritizes teacher/student names.
     return await prisma.user.findMany({
-        include: { role: true },
+        include: { role: true, teacher: true, student: true },
         orderBy: { name: 'asc' }
     })
 }
@@ -252,5 +253,22 @@ export async function syncRolePermissions(roleId: string, permissionIds: string[
         return { success: true }
     } catch (e) {
         return { error: "Gagal sinkronisasi permission" }
+    }
+}
+export async function forceResetUser(userId: string) {
+    try {
+        await (prisma as any).user.update({
+            where: { id: userId },
+            data: { 
+                deviceId: null,
+                sessionToken: null,
+                lastActive: null
+            } as any
+        })
+        revalidatePath("/dashboard/settings/access-control")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Error resetting user:", error)
+        return { error: "Gagal melakukan reset user" }
     }
 }
