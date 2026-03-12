@@ -912,13 +912,13 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                         </div>
                         
                         <div className="space-y-4">
-                            {(schedules.length === 0 || holiday) && (
+                            {(schedules.length === 0 && !holiday) && (
                                 <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
                                     <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4 border border-slate-50 shadow-inner">
                                         <Palmtree className="w-8 h-8 text-slate-400" />
                                     </div>
-                                    <p className="text-slate-500 font-black text-sm">{holiday ? "Libur Sekolah" : "Tidak ada jadwal mengajar."}</p>
-                                    <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-widest">{holiday ? holiday.name : "Selamat beristirahat"}</p>
+                                    <p className="text-slate-500 font-black text-sm">Tidak ada jadwal mengajar.</p>
+                                    <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-widest">Selamat beristirahat</p>
                                 </div>
                             )}
                             {schedules.map((sch) => {

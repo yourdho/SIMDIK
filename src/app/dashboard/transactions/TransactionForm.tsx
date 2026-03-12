@@ -36,11 +36,13 @@ import { useEffect } from "react"
 
 export function TransactionForm({ 
     students, 
+    categories = [],
     children,
     mode = "create",
     initialData
 }: { 
     students: any[], 
+    categories?: any[],
     children?: React.ReactNode,
     mode?: "create" | "edit",
     initialData?: any
@@ -55,7 +57,8 @@ export function TransactionForm({
         defaultValues: {
             type: initialData?.type || "IN",
             amount: initialData?.amount || 0,
-            category: initialData?.category || "SPP",
+            category: initialData?.category || "",
+            categoryId: initialData?.categoryId || "",
             description: initialData?.description || "",
             paymentMethod: initialData?.paymentMethod || "CASH",
             studentId: initialData?.studentId || "null",
@@ -71,6 +74,7 @@ export function TransactionForm({
                 type: initialData.type,
                 amount: initialData.amount,
                 category: initialData.category,
+                categoryId: initialData.categoryId || "",
                 description: initialData.description || "",
                 paymentMethod: initialData.paymentMethod,
                 studentId: initialData.studentId || "null",
@@ -178,23 +182,36 @@ export function TransactionForm({
                         />
                         <FormField
                             control={form.control}
-                            name="category"
+                            name="categoryId"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Kategori</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select 
+                                        onValueChange={(val) => {
+                                            field.onChange(val)
+                                            const cat = categories.find(c => c.id === val)
+                                            if (cat) {
+                                                form.setValue("category", cat.name)
+                                            }
+                                        }} 
+                                        defaultValue={field.value || ""}
+                                    >
                                         <FormControl>
                                             <SelectTrigger className="rounded-xl h-11">
-                                                <SelectValue />
+                                                <SelectValue placeholder="Pilih Kategori" />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent className="rounded-xl">
-                                            <SelectItem value="SPP">SPP</SelectItem>
-                                            <SelectItem value="SERAGAM">Seragam</SelectItem>
-                                            <SelectItem value="BOS">Dana BOS</SelectItem>
-                                            <SelectItem value="LAINNYA">Lainnya</SelectItem>
-                                            <SelectItem value="GAJI">Gaji Guru</SelectItem>
-                                            <SelectItem value="OPERASIONAL">Operasional</SelectItem>
+                                            {categories.map((cat) => (
+                                                <SelectItem key={cat.id} value={cat.id}>
+                                                    {cat.name}
+                                                </SelectItem>
+                                            ))}
+                                            {categories.length === 0 && (
+                                                <div className="p-2 text-xs text-muted-foreground text-center">
+                                                    Belum ada kategori. Silahkan buat di tab Kategori.
+                                                </div>
+                                            )}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />

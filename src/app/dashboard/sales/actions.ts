@@ -107,18 +107,32 @@ export async function createSale(data: z.infer<typeof SaleSchema>) {
                 })
             }
 
-            // 3. Create Transaction (User request: specific category "SERAGAM" for all sales)
+            // 3. Create Transaction (Default category: "Kantin")
             const student = data.studentId && data.studentId !== "null"
                 ? await tx.student.findUnique({ where: { id: data.studentId } })
                 : null
 
             const customerDisplay = student ? student.name : (data.customerName || "Umum")
 
-            await tx.transaction.create({
+            // Find or create "Kantin" category
+            const txAny = tx as any
+            let category = await txAny.transactioncategory.findUnique({ 
+                where: { name: "Kantin" },
+                select: { id: true, name: true }
+            })
+            if (!category) {
+                category = await txAny.transactioncategory.create({
+                    data: { name: "Kantin" },
+                    select: { id: true, name: true }
+                })
+            }
+
+            await (tx as any).transaction.create({
                 data: {
                     amount: totalAmount,
                     type: "IN",
-                    category: "SERAGAM",
+                    category: "Kantin",
+                    categoryId: category.id,
                     description: `Penjualan Item: ${customerDisplay}`,
                     paymentMethod: data.paymentMethod,
                     studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
@@ -178,7 +192,7 @@ export async function deleteSale(saleId: string) {
         revalidatePath("/dashboard/sales")
         revalidatePath("/dashboard/transactions")
         revalidatePath("/dashboard/cash")
-        
+
         return { success: true }
     } catch (error: any) {
         console.error("Delete sale error:", error)
@@ -245,10 +259,25 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
                 : null
             const customerDisplay = student ? student.name : (data.customerName || "Umum")
 
-            await tx.transaction.updateMany({
+            // Find or create "Kantin" category
+            const txAny = tx as any
+            let category = await txAny.transactioncategory.findUnique({ 
+                where: { name: "Kantin" },
+                select: { id: true, name: true }
+            })
+            if (!category) {
+                category = await txAny.transactioncategory.create({
+                    data: { name: "Kantin" },
+                    select: { id: true, name: true }
+                })
+            }
+
+            await txAny.transaction.updateMany({
                 where: { saleId: saleId },
                 data: {
                     amount: totalAmount,
+                    category: "Kantin",
+                    categoryId: category.id,
                     description: `Penjualan Item: ${customerDisplay}`,
                     paymentMethod: data.paymentMethod,
                     studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,

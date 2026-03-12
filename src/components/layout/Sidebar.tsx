@@ -36,7 +36,9 @@ import {
     LibraryBig,
     Timer,
     MonitorDot,
-    TrendingUp
+    TrendingUp,
+    LayoutGrid,
+    History as LucideHistory
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut, useSession } from "next-auth/react"
@@ -103,6 +105,23 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     active: pathname.startsWith("/dashboard/academic/attendance"),
                 },
                 {
+                    label: "E-Raport",
+                    icon: GraduationCap,
+                    href: "/dashboard/academic/raport",
+                    active: pathname.startsWith("/dashboard/academic/raport"),
+                },
+                {
+                    label: "Kenaikan Kelas",
+                    icon: ArrowUpRight,
+                    href: "/dashboard/academic/promotion",
+                    active: pathname.startsWith("/dashboard/academic/promotion"),
+                }
+            ]
+        },
+        {
+            groupLabel: "Ujian & CBT",
+            items: [
+                {
                     label: "Bank Soal",
                     icon: LibraryBig,
                     href: "/dashboard/academic/assessment?tab=packages",
@@ -125,18 +144,6 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: BookCheck,
                     href: "/dashboard/academic/assessment?tab=results",
                     active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "results",
-                },
-                {
-                    label: "E-Raport",
-                    icon: GraduationCap,
-                    href: "/dashboard/academic/raport",
-                    active: pathname.startsWith("/dashboard/academic/raport"),
-                },
-                {
-                    label: "Kenaikan Kelas",
-                    icon: ArrowUpRight,
-                    href: "/dashboard/academic/promotion",
-                    active: pathname.startsWith("/dashboard/academic/promotion"),
                 }
             ]
         },
@@ -164,6 +171,23 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
             ]
         },
         {
+            groupLabel: "Kepegawaian",
+            items: [
+                {
+                    label: "Data Guru & Staff",
+                    icon: UserCog,
+                    href: "/dashboard/staff",
+                    active: pathname === "/dashboard/staff",
+                },
+                {
+                    label: "Absensi Pegawai",
+                    icon: Briefcase,
+                    href: "/dashboard/staff/attendance",
+                    active: pathname.startsWith("/dashboard/staff/attendance"),
+                }
+            ]
+        },
+        {
             groupLabel: "Keuangan",
             items: [
                 {
@@ -176,7 +200,13 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     label: "Transaksi",
                     icon: CreditCard,
                     href: "/dashboard/transactions",
-                    active: pathname.startsWith("/dashboard/transactions"),
+                    active: pathname === "/dashboard/transactions",
+                },
+                {
+                    label: "Pembayaran Hutang",
+                    icon: LucideHistory,
+                    href: "/dashboard/transactions/debts",
+                    active: pathname.startsWith("/dashboard/transactions/debts"),
                 },
                 {
                     label: "Kas & Dana BOS",
@@ -202,27 +232,22 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
             groupLabel: "Unit Usaha",
             items: [
                 {
-                    label: "Koperasi / Toko",
+                    label: "Kantin / Toko",
                     icon: ShoppingBag,
                     href: "/dashboard/sales",
                     active: pathname.startsWith("/dashboard/sales"),
-                }
-            ]
-        },
-        {
-            groupLabel: "Kepegawaian",
-            items: [
-                {
-                    label: "Data Guru & Staff",
-                    icon: UserCog,
-                    href: "/dashboard/staff",
-                    active: pathname === "/dashboard/staff",
                 },
                 {
-                    label: "Absensi Pegawai",
-                    icon: Briefcase,
-                    href: "/dashboard/staff/attendance",
-                    active: pathname.startsWith("/dashboard/staff/attendance"),
+                    label: "Data Barang",
+                    icon: Database,
+                    href: "/dashboard/inventory?tab=products",
+                    active: pathname.startsWith("/dashboard/inventory") && currentTab === "products",
+                },
+                {
+                    label: "Persediaan Barang",
+                    icon: LayoutGrid,
+                    href: "/dashboard/inventory",
+                    active: pathname.startsWith("/dashboard/inventory") && !currentTab,
                 }
             ]
         },

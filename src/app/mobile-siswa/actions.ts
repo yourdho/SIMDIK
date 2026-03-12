@@ -3,6 +3,7 @@
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { payBill } from "../dashboard/bills/actions"
 import fs from 'fs'
 import path from 'path'
 const Midtrans = require('midtrans-client')
@@ -431,28 +432,47 @@ export async function buyProduct(items: { productId: string, quantity: number }[
     }
 
     // Handle Payment
-    if (paymentMethod === 'INSTALLMENT') {
+    if (paymentMethod === 'DEPOSIT') {
+        if ((student as any).savingsBalance < totalAmount) {
+            return { error: `Saldo deposit tidak mencukupi (Saldo: Rp ${((student as any).savingsBalance || 0).toLocaleString("id-ID")})` }
+        }
+
+        await prisma.$transaction([
+            prisma.student.update({
+                where: { id: student.id },
+                data: { savingsBalance: { decrement: totalAmount } }
+            }),
+            prisma.transaction.create({
+                data: {
+                    saleId: sale.id,
+                    studentId: student.id,
+                    amount: totalAmount,
+                    type: 'IN',
+                    category: 'PENJUALAN_TOKO',
+                    description: `Pembelian Mobile via Deposit #${sale.id.substring(0, 8)}`,
+                    paymentMethod: 'DEPOSIT',
+                    status: 'SUCCESS'
+                }
+            })
+        ])
+        revalidatePath('/mobile-siswa')
+        return { success: true, message: "Pembelian berhasil menggunakan saldo deposit!" }
+    } else if (paymentMethod === 'INSTALLMENT') {
         // Create Bill
         await prisma.bill.create({
             data: {
                 studentId: student.id,
                 saleId: sale.id,
-                title: `Cicilan Pembelian #${sale.id.substring(0, 8)}`,
+                title: `Hutang Pembelian #${sale.id.substring(0, 8)}`,
                 amount: totalAmount,
                 type: 'INSTALLMENT',
                 dueDate: new Date(new Date().setDate(new Date().getDate() + 30)), // Due in 30 days
                 status: 'UNPAID'
             }
         })
-        revalidatePath('/mobile')
-        return { success: true, message: "Purchase successful! Bill created." }
+        revalidatePath('/mobile-siswa')
+        return { success: true, message: "Pembelian berhasil! Tagihan hutang telah dibuat." }
     } else {
-        // Create Transaction (Assuming paid directly if not installment, though typically requires verification)
-        // For mobile flow, CASH might mean "Booked, pay at cashier".
-        // Let's assume CASH/TRANSFER creates a PENDING transaction or SUCCESS if we trust the flow (unlikely for student app).
-        // Let's make it SUCCESS for simplicity as per request "pembelian produk sekolah", assuming balance check or such?
-        // Actually, just create Transaction.
-
         await prisma.transaction.create({
             data: {
                 saleId: sale.id,
@@ -465,8 +485,8 @@ export async function buyProduct(items: { productId: string, quantity: number }[
                 status: 'SUCCESS'
             }
         })
-        revalidatePath('/mobile')
-        return { success: true, message: "Purchase successful!" }
+        revalidatePath('/mobile-siswa')
+        return { success: true, message: "Pembelian berhasil!" }
     }
 }
 
@@ -1118,7 +1138,7 @@ export async function recordStoryView(activityId: string) {
     }
 }
 
-export async function getPublicProfile(id: string, type: 'STUDENT' | 'TEACHER') {
+export async function fetchPublicProfile(id: string, type: 'STUDENT' | 'TEACHER') {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
 
@@ -1217,7 +1237,7 @@ export async function getPublicProfile(id: string, type: 'STUDENT' | 'TEACHER') 
         })
 
         const isFollowing = type === 'STUDENT' 
-            ? me?.following.some(f => f.followingId === id) 
+            ? me?.following?.some(f => f.followingId === id) 
             : false // Add teacher follow logic if schema updated
 
         return { success: true, profile, isFollowing, type }
@@ -1262,7 +1282,7 @@ export async function requestDeposit(amount: number, paymentMethod: string) {
                 type: "IN",
                 category: "DEPOSIT",
                 paymentMethod: paymentMethod,
-                description: `Deposit via ${paymentMethod} (Mobile)`,
+                description: `Setoran Tabungan via ${paymentMethod} (Mobile)`,
                 status: "PENDING",
                 date: new Date()
             }
@@ -1306,7 +1326,7 @@ export async function createMidtransSnapToken(amount: number) {
                 type: "IN",
                 category: "DEPOSIT",
                 paymentMethod: "MIDTRANS",
-                description: `Deposit Online #${orderId}`,
+                description: `Setoran Tabungan Online #${orderId}`,
                 status: "PENDING",
                 date: new Date()
             }
@@ -1418,4 +1438,8 @@ export async function getSchoolProfile() {
         console.error("Error fetching school profile:", e)
         return null
     }
+}
+
+export async function payBillAction(billId: string, amount: number, method: string) {
+    return await payBill(billId, amount, method)
 }

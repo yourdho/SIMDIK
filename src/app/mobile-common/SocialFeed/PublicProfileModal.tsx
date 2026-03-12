@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import { ChevronLeft, Search, MoreVertical, CheckCircle, Briefcase, MapPin, Home, GraduationCap, Info, MessageCircle, Plus, Users, Clock, Camera } from "lucide-react"
 import { format } from "date-fns"
 import { toast } from "sonner"
-import { getPublicProfile, toggleFollow } from "@/app/dashboard/social/actions"
+import { fetchPublicProfile as getPublicProfile } from "../../mobile-siswa/actions"
+import { toggleFollow } from "../../dashboard/social/actions"
 
 interface PublicProfileModalProps {
     isOpen: boolean

@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 
 async function cleanDatabase() {
     console.log('Cleaning database...');
-    const models = ["student_answer","exam_participation","exam_session_rombel","exam_session","question","exam_package","feedefinition","bosfund","studenthistory","lessonattendance","attendance","schedule","purchasedetail","purchasetransaction","saledetail","sale","transaction","bill","student","rombel","semester","Class","teacher","user","supplier","product","subject","major","academicyear","schoollevel","schoolprofile","permission","role", "jabatan"];
+    const models = ["student_answer","exam_participation","exam_session_rombel","exam_session","question","exam_package","feedefinition","bosfund","studenthistory","lessonattendance","attendance","schedule","purchasedetail","purchasetransaction","saledetail","sale","transaction","bill","student","rombel","semester","Class","teacher","user","supplier","product","subject","major","academicyear","schoollevel","schoolprofile","permission","role"];
     for (const model of models) {
         try {
             // @ts-ignore
@@ -97,25 +97,6 @@ async function main() {
   }
 ], skipDuplicates: true });
 
-    console.log('Seeding jabatan...');
-    // @ts-ignore
-    await (prisma["jabatan"] || prisma["jabatan"]).createMany({
-        data: [
-            { name: "Kepala Sekolah" },
-            { name: "Wakasek Kurikulum" },
-            { name: "Wakasek Kesiswaan" },
-            { name: "Wakasek Sarana Prasarana" },
-            { name: "Wakasek Hubin" },
-            { name: "Pembina OSIS" },
-            { name: "Wali Kelas" },
-            { name: "Guru Mata Pelajaran" },
-            { name: "Tata Usaha" },
-            { name: "Operator" },
-            { name: "Bendahara" }
-        ],
-        skipDuplicates: true
-    });
-
     console.log('Seeding schoolprofile...');
     // @ts-ignore
     await (prisma["schoolprofile"] || prisma["schoolprofile"]).createMany({ data: [
@@ -134,7 +115,16 @@ async function main() {
     "updatedAt": new Date("2026-03-10T21:08:22.580Z"),
     "latitude": -6.928994655609131,
     "longitude": 107.6774978637695,
-    "radius": 100
+    "radius": 100,
+    "bankAccountName": null,
+    "bankAccountNumber": null,
+    "bankName": null,
+    "enableBankTransfer": false,
+    "enableCash": true,
+    "enableMidtrans": false,
+    "midtransClientKey": null,
+    "midtransServerKey": null,
+    "offDays": "0"
   }
 ], skipDuplicates: true });
 
@@ -529,6 +519,43 @@ async function main() {
   }
 ], skipDuplicates: true });
 
+    console.log('Seeding product...');
+    // @ts-ignore
+    await (prisma["product"] || prisma["product"]).createMany({ data: [
+  {
+    "id": "cmmnxycor002zgdg85pu9xihh",
+    "name": "Makanan",
+    "category": "LAINNYA",
+    "price": 2000,
+    "stock": 100,
+    "createdAt": new Date("2026-03-12T20:49:33.627Z"),
+    "updatedAt": new Date("2026-03-12T20:50:22.450Z")
+  },
+  {
+    "id": "cmmnxyjo30030gdg8880tejx6",
+    "name": "Minuman",
+    "category": "LAINNYA",
+    "price": 1500,
+    "stock": 100,
+    "createdAt": new Date("2026-03-12T20:49:42.675Z"),
+    "updatedAt": new Date("2026-03-12T20:50:22.492Z")
+  }
+], skipDuplicates: true });
+
+    console.log('Seeding supplier...');
+    // @ts-ignore
+    await (prisma["supplier"] || prisma["supplier"]).createMany({ data: [
+  {
+    "id": "cmmnxzcbz0031gdg8n9cn3gqv",
+    "name": "Pasar",
+    "contact": "",
+    "address": "",
+    "email": "",
+    "createdAt": new Date("2026-03-12T20:50:19.823Z"),
+    "updatedAt": new Date("2026-03-12T20:50:19.823Z")
+  }
+], skipDuplicates: true });
+
     console.log('Seeding user...');
     const userData = [
   {
@@ -537,11 +564,14 @@ async function main() {
     "password": "$2b$10$m4oRaqCS9VDiGyRcR7oYee/jG44LxJnt.hiwVBVgisTb3lUGZbvQ6",
     "roleId": "cmmdthfcx000212gkzx936qui",
     "name": "Administrator",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T18:46:43.819Z"),
     "updatedAt": new Date("2026-03-10T19:32:44.489Z"),
     "lastActive": new Date("2026-03-10T19:32:44.488Z"),
+    "sessionToken": "ouxd5",
     "isActive": true,
-    "sessionToken": "ouxd5"
+    "deviceId": null
   },
   {
     "id": "cmmdv3nna000i12mlztzxw2c8",
@@ -549,11 +579,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Yang Yang Budiman, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.502Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.502Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nne000k12ml114xbrj2",
@@ -561,11 +594,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Hendra Firmansyah, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.506Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.506Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nnh000m12mlp8zqhf48",
@@ -573,11 +609,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "H. Nunuk Komara, M.M.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.509Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.509Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nnk000o12ml30yaipsz",
@@ -585,11 +624,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Cecep Herlan, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.512Z"),
     "updatedAt": new Date("2026-03-10T00:27:48.555Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nnm000q12mld5fgal07",
@@ -597,11 +639,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Taufik Dwi SR, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.515Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.515Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nnp000s12ml7oqufut6",
@@ -609,11 +654,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Tanti Nurkomalasari, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.517Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.517Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nns000u12mlez09lv4c",
@@ -621,11 +669,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Yoga Yudistira, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.520Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.520Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nnx000y12mljuw7opnn",
@@ -633,11 +684,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Trisna Anisya Amelia, SE",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.525Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.525Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nnz001012ml70eqt2gh",
@@ -645,11 +699,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Deri Sundana, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.528Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.528Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3no1001212ml0oiv0jlc",
@@ -657,11 +714,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Dini Puspita, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.530Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.530Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3no3001412mljynx2rii",
@@ -669,11 +729,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Dede Jenudin, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.532Z"),
     "updatedAt": new Date("2026-03-10T00:33:48.356Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3no5001612ml5tojnwrg",
@@ -681,11 +744,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Neng Deny Lestary, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.534Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.534Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3no8001812mlh88xzsb3",
@@ -693,11 +759,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Rd. Mustika, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.536Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.536Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3noa001a12mlbsa1lw20",
@@ -705,11 +774,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Neng Ajeng Tiardini, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.538Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.538Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3noc001c12ml2d1rb9rj",
@@ -717,11 +789,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Yayu Sriwahyuni, S.P",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.541Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.541Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3noh001g12ml67ldyfc9",
@@ -729,11 +804,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "M. Hudori, SP",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.546Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.546Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nok001i12mlb7ip1cb9",
@@ -741,11 +819,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Fahmi Alkalam",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.548Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.548Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3noo001m12mlrddqm3r5",
@@ -753,11 +834,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Rannan R/ M. Arkan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.552Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.552Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3noq001o12mljh7a16vr",
@@ -765,11 +849,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Yola Yuliyanti, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.554Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.554Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nos001q12ml7rkxeehu",
@@ -777,11 +864,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Laras Siti Maemunah, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.557Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.557Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nou001s12ml8ixt6sbs",
@@ -789,11 +879,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "M. Arkan Assyidik ST",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.559Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.559Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nox001u12ml7k6lxdjr",
@@ -801,11 +894,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Salsabila Kania Putri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.561Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.561Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3noz001w12mll48k9il4",
@@ -813,11 +909,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Dian Nurhamdani, S.Pd",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.563Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.563Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3np1001y12mlkiguz759",
@@ -825,11 +924,14 @@ async function main() {
     "password": "$2b$10$bQKn6fyiTFiWqmIn9liLye2TyLBXYxo1Q0jrsK6NOeigDGk4gmLBO",
     "roleId": "cmmdthfd7000612gkrlv9iguz",
     "name": "Ibnu Kholdun",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.565Z"),
     "updatedAt": new Date("2026-03-05T19:32:00.565Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3np8002412mlk82r2ysb",
@@ -837,11 +939,14 @@ async function main() {
     "password": "$2b$10$acBFchNv1tD76TVOXH5UTexJy1qVjiaYOkBIcBa4w97fHC6nU1T4i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Adrian Pratama",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.573Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.077Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3npo002g12ml8sskhajp",
@@ -849,11 +954,14 @@ async function main() {
     "password": "$2b$10$2UIItzpdOPwChK9GQBrUIuezyfHHgfdv0N4elrfDt7GjXMmNcCgcu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Aisah Pradita",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.589Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.166Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nq5002u12mllg7nrtec",
@@ -861,11 +969,14 @@ async function main() {
     "password": "$2b$10$1ii51vyxNgDicDdb4TQdAOKLk4MniOC3xVPFhrW77Uv2PtAsAumJ.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Alvin Oktavian Putra",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.605Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.248Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nqk003812mlkq0uw4hm",
@@ -873,11 +984,14 @@ async function main() {
     "password": "$2b$10$eQEtwme8mrfqzzXjOA/fo.daDRN0RaAb04Zss.8dKpVqQSCRILaXK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Alwi Nurpadil",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.620Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.337Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nqz003m12mltj71euh5",
@@ -885,11 +999,14 @@ async function main() {
     "password": "$2b$10$IaKGwT/hBBYqs.M5PV4gVugaw2esxwUJp6wdZrKQuk/p0pPC9Na7i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Anisa Ramadani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.635Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.421Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nrb003y12mlqzz2p6ho",
@@ -897,11 +1014,14 @@ async function main() {
     "password": "$2b$10$3UTX.wKY7L9zepzIxRlEZeh0jYU2fnFJNafGb/tYWtq69DoJftDLe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Aprilia Anggraini",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.648Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.509Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nrt004e12mlhvyg9m7z",
@@ -909,11 +1029,14 @@ async function main() {
     "password": "$2b$10$fCjAE0ONO.EP71rfs0Hvguf2u6Of3FjvrCAkACcnSzYIerVbCvMXa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ashila Fitriani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.665Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.605Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ns7004s12mlk67iutxo",
@@ -921,11 +1044,14 @@ async function main() {
     "password": "$2b$10$HSXHKA8GXCxi7gRncFcuPOxPuVRNmoo.txWok2/1bb41eZV7wj/Qa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Catresia Raisa Nuari",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.680Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.693Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nsp005812mllfemfbr0",
@@ -933,11 +1059,14 @@ async function main() {
     "password": "$2b$10$AbQzl3LqK.KzUBgi/FL1w.lnFYmDyLcYPPPzS1DJLJ.Yckel7Muhu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dika Andika",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.697Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.779Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nt6005o12mlwjfr83om",
@@ -945,11 +1074,14 @@ async function main() {
     "password": "$2b$10$B9LkxPrJRSeJYy9qOeYQOeXz80smHCe3TL2N45LUfXvMcghlDCzwe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Gentar Rahma",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.714Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.859Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ntl006212mlt3jcq9gd",
@@ -957,11 +1089,14 @@ async function main() {
     "password": "$2b$10$oEONA/nMTGB5c97cU5Dgw.NY2uErmvPjEh09.ZYGPOR10YQs7y4Ki",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Hana Nurul Siti Padillah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.730Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.943Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nu2006i12mlf0hl0oyu",
@@ -969,11 +1104,14 @@ async function main() {
     "password": "$2b$10$N60F01CYPZa5sL3H4GJzmOj0ZUnFXM/HqoatYKDDscC.nOJzDLYci",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Husna Nur Aliya",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.746Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.032Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nuh006w12mlwdph1rzb",
@@ -981,11 +1119,14 @@ async function main() {
     "password": "$2b$10$YjCIfn5hWv3Kokrh/7U5ue9qoxyY6.0dsmiaC6gHsoc7NEsLFRMsK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ibnu Rizki Ramadan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.761Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.125Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nuw007a12mljjupbqdx",
@@ -993,11 +1134,14 @@ async function main() {
     "password": "$2b$10$mNd.O6sTUsphQfrpbdA9VeVlQXch.gUy8VQs4Vwcwz8338WYwVwfS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Josva m Assidik",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.776Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.208Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nvc007q12mlgfip8ufk",
@@ -1005,11 +1149,14 @@ async function main() {
     "password": "$2b$10$HhO5gCgAHmngYH1DZLyEt.lodeRuNRDheJxgrBTpqm50HON4BsARm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Kania Putri Sabila",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.792Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.295Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nvs008612ml9amfyrm0",
@@ -1017,11 +1164,14 @@ async function main() {
     "password": "$2b$10$U7MqzDPlyPB9HwkYjaNoZezei6ofS.wRhpjyW4ItcbI.zgH7.0n2y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Lio Hamdani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.808Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.377Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nw4008i12mlxluvmkm2",
@@ -1029,11 +1179,14 @@ async function main() {
     "password": "$2b$10$OHX4lQEjU9M8axV63I8N3uP91ZHLFkjv9LAPZc4KznXLziwPLKHka",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Alwi Firdaus",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.820Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.456Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nwg008u12ml0g5wbtvt",
@@ -1041,11 +1194,14 @@ async function main() {
     "password": "$2b$10$kfljz511FqH4.eOasNzp1OjnA.E5SDqouTY9F0Ml24k1v.hlhN9uq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Fauzi Maulana",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.832Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.549Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nww009a12mlqwlfouv6",
@@ -1053,11 +1209,14 @@ async function main() {
     "password": "$2b$10$W8qMTuv6Ufh24Jn/zEzekO.1NV4QLRdxBFntS63V8oTpXjmOow4nG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Futra Alpajar",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.848Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.628Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nx8009m12mlb2lvm3y9",
@@ -1065,11 +1224,14 @@ async function main() {
     "password": "$2b$10$X7XIz1kqzx23IW82VYqVmOC5y0V8k7I1MJZsCq1W.9YKcYREDStmS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Nizar Al-Kahfi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.860Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.711Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nxm00a012ml27slywuv",
@@ -1077,11 +1239,14 @@ async function main() {
     "password": "$2b$10$r8b6D4t8b5flTieY1em1teaaP2xiA2NFnbc77koeYBR8apvGPBRPm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Rizal",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.875Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.809Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ny300ae12mlmenfocfw",
@@ -1089,11 +1254,14 @@ async function main() {
     "password": "$2b$10$DHqE9PS5AIr9evMorAyTuOTyTLd/9ERxqa82BFe6qNeF4XMW3j8bS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Rizki Hidayat",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.892Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.904Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nyl00au12mls6tp44cp",
@@ -1101,11 +1269,14 @@ async function main() {
     "password": "$2b$10$SydJmSF9YHE5TxGBQseKautNeZ5FVWlZtAVYNFJiRF7UjFimLjCC6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Mustika Rahayu",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.909Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.005Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nyz00b612mlpqenry4c",
@@ -1113,11 +1284,14 @@ async function main() {
     "password": "$2b$10$Ho7Mzf/OQM8DaG36MrJaoO/3/M0ZK1lshS0QeFjo6n9IQ5c093eB6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nazwa Azzahra Firdisya",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.923Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.090Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nzf00bm12mls0vid21s",
@@ -1125,11 +1299,14 @@ async function main() {
     "password": "$2b$10$qRULEHbD8U4xU.brgjF51eLtQGm/7h5t4J1G6NvWh6anaSs.j.oi.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nuri Febrianti",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.939Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.172Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3nzw00c212mlhrg31i5u",
@@ -1137,11 +1314,14 @@ async function main() {
     "password": "$2b$10$N34OFtu86N.KSJZzxc6b/uSQrxppbUJAvWd6TAWEXOHRuw3ubyTBm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Pasha Putra Triana",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.957Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.266Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o0e00ci12mlt6dep55q",
@@ -1149,11 +1329,14 @@ async function main() {
     "password": "$2b$10$GhZTHiHagM1/6Jw.HxbtGuJapjyuJ8PuW/9d7Eg2prQ/OND8LKup2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Raihan Padillah Syaputra",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.974Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.358Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o0s00cw12mlcaug88s1",
@@ -1161,11 +1344,14 @@ async function main() {
     "password": "$2b$10$2fab8sIoq3Aeru61wW.KWeP0PYgZa7pfsMoRasVdkE5qmkDRQcBmS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Raisya Salasabila",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:00.988Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.454Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o1400d812mlh3lnps4b",
@@ -1173,11 +1359,14 @@ async function main() {
     "password": "$2b$10$X5BTiU4xAxe1g7heACmLPebofC7mShh8QU4lYxqXMQuBo7ECNkGri",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Revan Saparudin",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.001Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.539Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o1m00do12mlmho6a6zy",
@@ -1185,11 +1374,14 @@ async function main() {
     "password": "$2b$10$cFBPVR3mTsRDC5DjAsalHOE8kzVOWl4vHJDf8dbZC6Xpd60IvkK36",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rido",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.019Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.631Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o1z00e012mlrrw6r1dm",
@@ -1197,11 +1389,14 @@ async function main() {
     "password": "$2b$10$uKnO7NPYaA.MKNnZev4/HOwv5Ls0heXfEO8F/Cs8C2AUbilhKBXVy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rifki Hanafiah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.032Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.804Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o2e00ee12mlend45eh0",
@@ -1209,11 +1404,14 @@ async function main() {
     "password": "$2b$10$mJWeDnR/S2hPQYPde3YEpeEKTisI4qkUcnJVhJvbzp36Nj9GGz8U.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rifki Almuharom",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.047Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.721Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o2r00eq12ml9sdxy8ed",
@@ -1221,11 +1419,14 @@ async function main() {
     "password": "$2b$10$6W2.70N6cXai2YsBtBnS1O0fayPSGAfKzqXhQW3JLIoroYC7HEB46",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Salman Alfarij",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.060Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.888Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o3600f412ml462mbank",
@@ -1233,11 +1434,14 @@ async function main() {
     "password": "$2b$10$BZwiZ9Z/xaLfINyksjD6ZOoOd7.lhk1bl9Ybs3s1gEymKO/jEwt1i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Sandi Sopandi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.075Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.972Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o3m00fi12mlj2107xf4",
@@ -1245,11 +1449,14 @@ async function main() {
     "password": "$2b$10$oqbqx2WJ2UE2R9fZZwr2Q.FZPlbZ9IAlkrPqc1m5kHZqvvSUiEKEK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Siti Aisyah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.090Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.069Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o4000fu12mlh89mia66",
@@ -1257,11 +1464,14 @@ async function main() {
     "password": "$2b$10$pFhw2WFwDARZwjjD86Vqo.wk0an0DCi9YEcvizIaIPL7OOUPkJUVS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ulva Nurul Afiyah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.105Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.164Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o4g00g812mlnidetno8",
@@ -1269,11 +1479,14 @@ async function main() {
     "password": "$2b$10$C/LcuCh.ya4VRYwnBb5xZOHi5c0h2fBTR3.O3H5GnyRE9Br5nk2Im",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Yuliah Pardah Saidah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.120Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.255Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o4u00gm12mlroxnndek",
@@ -1281,11 +1494,14 @@ async function main() {
     "password": "$2b$10$2RQaFubcWw/nsLotDKo2zOpAs59cIQFi0.qb08/3wQ3yIrjRrgQmG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Zainal Iksan Abana",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.135Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.348Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o5k00ha12mlqy9q0gkm",
@@ -1293,11 +1509,14 @@ async function main() {
     "password": "$2b$10$AsGm/vW2ir46urtelM6X..10M8vnWBy2VkjPmE/psQvJt9zpr5om.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ahmad Ramdan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.160Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.435Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o5y00ho12mlptvplvud",
@@ -1305,11 +1524,14 @@ async function main() {
     "password": "$2b$10$Z6reQDR2M5kXoRgFEpTLTOzMamkINCIBG4CpeF7ER/Pz5L9rY0QAy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ahmad Sobari",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.175Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.517Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o6e00i212mlfic0397r",
@@ -1317,11 +1539,14 @@ async function main() {
     "password": "$2b$10$MGfOIeAhi4CCq0RsyTnYpO7Icf38IkWbkCiS/Qn881WKjHW75sNam",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Camelia Kania Putri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.191Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.604Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o6w00ii12mlt37q9hx4",
@@ -1329,11 +1554,14 @@ async function main() {
     "password": "$2b$10$vhcb/dY9STC3IuW45wmAreO5/Rht/yDhu9jhRZSqf9bRBowZsfP9y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dian Rusdiana",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.208Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.685Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o7900iu12ml0sv06yji",
@@ -1341,11 +1569,14 @@ async function main() {
     "password": "$2b$10$Kv9HXd9EnPwM19yxeXBYYuIvo8GidSR5EGt5a7d7oUUCWR5lttCvm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dinda Putri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.221Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.770Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o7o00j812mldz9kfm8a",
@@ -1353,11 +1584,14 @@ async function main() {
     "password": "$2b$10$ras7cJbXF9U63B3PGB/.MuZ3d4tCfZpapxEuVbwbCWSoxklDwm3AW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Eka Zahra Wibawanti",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.236Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.857Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o8200jm12mldehz4mwo",
@@ -1365,11 +1599,14 @@ async function main() {
     "password": "$2b$10$XcGIHSr9gMiz6RLUOgvepe4YFb.sKcPVQNjVa0MtXSrfd5XGNtvXi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Fakih Muhammad Ramdan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.250Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.951Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o8h00k012mlgkcsrckb",
@@ -1377,11 +1614,14 @@ async function main() {
     "password": "$2b$10$9efQWUknFjw8.iQjzO4SQeL8lr/rpjoIs0QG0CB0XLpfRm0nDkUXi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Firdo Firdaus",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.266Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.037Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o8w00ke12mlrwgqbvko",
@@ -1389,11 +1629,14 @@ async function main() {
     "password": "$2b$10$3g1yfp9oBnVa9ItgoLpuh.Xy9sFvJYQNiI8G/v.YtHg1z99HZpBcW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Fitri Humairoh",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.280Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.119Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o9c00ku12mllgqrtte3",
@@ -1401,11 +1644,14 @@ async function main() {
     "password": "$2b$10$wZQH6PvrtqZotJPmJ47I.OaWyHReJV1IoBGUnIbf8q4/SC5llQyyW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Linda Anggraeni",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.296Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.199Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3o9q00l812mltygumf9q",
@@ -1413,11 +1659,14 @@ async function main() {
     "password": "$2b$10$gzoy/7cOQ5spfoJonGZn2u/gDOYOnwZyZwty5lK3m9TALpmXWdfeS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Maulana Yusuf",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.310Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.358Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oa400lm12mlr1hymjno",
@@ -1425,11 +1674,14 @@ async function main() {
     "password": "$2b$10$a0dLA8oW6MOcjmOvNEmLeOtDBEsWJIauamSGKgE/7yvu0QV3Upjf6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Moh. Ramdani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.324Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.445Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oag00ly12ml0wnr7dfx",
@@ -1437,11 +1689,14 @@ async function main() {
     "password": "$2b$10$ZuA3M8B0l.e8KF.IErAf.ONGxkmimKFfbfcqi7VddVbY8P2Ir/32q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhamad Alfiansyah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.337Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.541Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oat00ma12mlaxldhywe",
@@ -1449,11 +1704,14 @@ async function main() {
     "password": "$2b$10$XEvSJn42JSVJnDHBXonRYeSCvzZgDiz/N.ve/sN7wPNP5j7Te3b.2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhamad Raihan S",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.349Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.629Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ob700mo12mlk09qha9v",
@@ -1461,11 +1719,14 @@ async function main() {
     "password": "$2b$10$a1euGkmVrqzOPYC5xREpue/muyYzvEo//zUydI4cVOkLlQHwWyLSq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhammad Andika",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.363Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.712Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3obn00n412mlgrakpolo",
@@ -1473,11 +1734,14 @@ async function main() {
     "password": "$2b$10$SKR.5fsYXY6.X1RRfzIj2.f/doVhWX9cY2FMkTJ1eh5YkECG0jQ0C",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhammad Naufal Zaeni",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.379Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.797Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3obz00ng12mlp98mzno4",
@@ -1485,11 +1749,14 @@ async function main() {
     "password": "$2b$10$PUXS1S.c.Sad1RDFusBuB.7L8pMNbIQdIT6HZuXOnmK16xJoL5yNS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhammad Salim A.S",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.391Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.884Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3och00nw12ml702dnzwo",
@@ -1497,11 +1764,14 @@ async function main() {
     "password": "$2b$10$FC3yQGSfc7VrR4137MNZ1OZTuq/OgekQJ8GGEjdZgVDwnEwUGXZra",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nafsiah Nur' Syafira",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.409Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.968Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ocy00oc12mlytgssnn4",
@@ -1509,11 +1779,14 @@ async function main() {
     "password": "$2b$10$gHaSIzRDu0GBSX/77nBMfuvLd891oI11MI6Xxu/w0Z32e1UoXtLya",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Naila Sapa Afrilianti",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.426Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.051Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3odb00oo12mlay9wanbm",
@@ -1521,11 +1794,14 @@ async function main() {
     "password": "$2b$10$XoIAY9JAQXug2LfOcB24j.P7sR.Jj0bZX0L/O7Wc0fXTYUrcobzOO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nazwa Syifa",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.439Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.132Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3odr00p412mlg5zl92dh",
@@ -1533,11 +1809,14 @@ async function main() {
     "password": "$2b$10$ar0P644LJaQBoeFEW6TchOYgcl.H63hfzDi/DTpyGNLJvedoibrHK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Neng Zahra Aulia",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.456Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.215Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oe600pi12mlng5wdio2",
@@ -1545,11 +1824,14 @@ async function main() {
     "password": "$2b$10$DHEdhc/rLBlNXiHoPlLhWeE70Xg/.16.k0xRJuM9/WbCLQshdMfEG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Noverliana Sinta",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.471Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.295Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oel00pw12mljpb2kkov",
@@ -1557,11 +1839,14 @@ async function main() {
     "password": "$2b$10$2LlrsvaqtFIBmBYD7lhSu.HuTNcyaqMeXBxz1WeuwYDPBsjPgu31q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Sabila Ainun Nazla",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.486Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.381Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3of200qc12ml06nel44m",
@@ -1569,11 +1854,14 @@ async function main() {
     "password": "$2b$10$krvS.mI6VLqJEmheO.4rkeLtPmMflhZKXYyfRVne.4lTnn5Mcutnq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Handika",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.503Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.278Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ofh00qq12mldgavqfrk",
@@ -1581,11 +1869,14 @@ async function main() {
     "password": "$2b$10$NJxwbw.KvGNXQidO7brS9.wxkK58ZnLG2SrDUWuwXOCcEjO.3LbkC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Siti Zakiysh Fauziah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.518Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.466Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ofu00r212ml9p4sdqfa",
@@ -1593,11 +1884,14 @@ async function main() {
     "password": "$2b$10$NAgDu228Jv.DOK4FWZqqg.Iq9Iee7gI4BJMtHsBAqsB.TrWzuPTTi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Thalita Cahyani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.530Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.547Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ogf00rm12mlxa66vmw8",
@@ -1605,11 +1899,14 @@ async function main() {
     "password": "$2b$10$V0dg2JKnwRl5Z3XANGpal.OiJ54/ITKqnCPBMnrRLurk04UckdJe2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Abdul Ghani Nurwahid",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.551Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.636Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ogu00s012mlft766wv8",
@@ -1617,11 +1914,14 @@ async function main() {
     "password": "$2b$10$2b8caDXT.jGO6avg3xrwp.cr2rpnw/0Ra0LvbR0RgQTVMKjnN2yY2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dinda Arsha Putra",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.566Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.720Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oh600sc12ml4gdl8xgg",
@@ -1629,11 +1929,14 @@ async function main() {
     "password": "$2b$10$lyXFoe9KXqwkODwyTg/lFOHRXK1AugL9ggKE7WZ6NB8gJdAX2mreS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Febriani Maulida",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.579Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.812Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ohn00sq12ml79owwzaa",
@@ -1641,11 +1944,14 @@ async function main() {
     "password": "$2b$10$jUs0XoPGs3gObmnA6AaaGOjiMVFP3PUCKo5GVOH6iPMod5/u.eify",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Firman",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.595Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.897Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oi100t012mli2mf3lfy",
@@ -1653,11 +1959,14 @@ async function main() {
     "password": "$2b$10$LnmIhlE1MaWQHY.OEmNuEuZUNPaBkLp9e50veo1M5g762v.Cy8y0u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Hani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.609Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.986Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oih00te12mlzr8ut0rd",
@@ -1665,11 +1974,14 @@ async function main() {
     "password": "$2b$10$h0ZiC/uyh7U/Z/fssdLRue6g6oN4FSnEiouonVe5CX.f.uqCAaKmq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Iis Komala",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.625Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.079Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oiy00tu12ml287ggg6s",
@@ -1677,11 +1989,14 @@ async function main() {
     "password": "$2b$10$xsK8HbPMix/E8PdfKxi4kux8ZZCnFxIG6tZv4v6GcSxQbnyj77IAO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. Nurulloh Adzhar",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.642Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.266Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oj800u412mlpjhas6e7",
@@ -1689,11 +2004,14 @@ async function main() {
     "password": "$2b$10$s8MjxqaLaaUXSwbtgN2l0.jGmOCv/11oqdYIT2lc.ajhAQ9bxN49m",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Malik Abi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.653Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.352Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ojn00ui12mlcej3j1yh",
@@ -1701,11 +2019,14 @@ async function main() {
     "password": "$2b$10$MTM.BoR8i2XhA7hNI6A69uq9s6l9n8j7WVLib92E2jLGtrnOcbbRm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Maulana Rasyid R",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.667Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.437Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ok500uy12mlw9didyor",
@@ -1713,11 +2034,14 @@ async function main() {
     "password": "$2b$10$Gs4qIoVe9CMVCaUouptz.e1jqPLwy.bMSFpwDdQYi/0oKj4ICueii",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Mega Nurfadilan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.685Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.518Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oki00va12ml1q9vuuii",
@@ -1725,11 +2049,14 @@ async function main() {
     "password": "$2b$10$PLjMCKOVG5GbrvQerRID7.3F4Xn1TaMXpxF2S3MVDGGgXgVhD001u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Moch Teguh Aprians",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.698Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.609Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3okx00vo12mlj3oy8jr4",
@@ -1737,11 +2064,14 @@ async function main() {
     "password": "$2b$10$90Gfcqm2En2VrFPu6KRgHupcra0m4yPK7jganAWfrZ8scxkAJ90v2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhamad Aditiyana R",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.713Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.699Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3olb00w212mlcycw76n3",
@@ -1749,11 +2079,14 @@ async function main() {
     "password": "$2b$10$jhHVwV5SpBptItcTGUo34.Di6bJx97s1Okv1v38X0p18JyTWgKXn6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhamad Arsi Alkahfi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.728Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.780Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ols00wi12ml6vv5s01t",
@@ -1761,11 +2094,14 @@ async function main() {
     "password": "$2b$10$/fJfSRCxWH9FGwKO932TFuPYIBWPe8L04vsqtCduh9NQSNjnDRrTa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhamad Rafa H",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.745Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.858Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3om700ww12mlv24s0okx",
@@ -1773,11 +2109,14 @@ async function main() {
     "password": "$2b$10$MwpydzsAkny1.LyRmC4tgu9hgTCj.P026XoYHWS8jXRoGNhKPJVVi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Neng Asifa Nurfadilah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.759Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.942Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oml00xa12mlpc2jrl1e",
@@ -1785,11 +2124,14 @@ async function main() {
     "password": "$2b$10$5gH/wlWIED6ip9XRz5iys.OBQeJuFN2YXmW75lNIEibkTPa6Mqj/.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Priscilla Firda Putri As",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.773Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.027Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3omz00xo12mlg390rkvy",
@@ -1797,11 +2139,14 @@ async function main() {
     "password": "$2b$10$06ffB6w8zJ30QJrYbEEL1OfKcs05bA4dAyrefgWCf7UL3vgdt10ki",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Puji Khoerunissa",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.788Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.112Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3onh00y412mln43kkl8t",
@@ -1809,11 +2154,14 @@ async function main() {
     "password": "$2b$10$ZF5zTD3.sIFoR/vXUpg2/uLx8nqZbWtD2Z8mUz7V2n/idVaNjCL1.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Putri Ayu S",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.805Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.211Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3onv00yi12ml2bxlo4gx",
@@ -1821,11 +2169,14 @@ async function main() {
     "password": "$2b$10$LbkCiXv2TIooW77CPiUONOo/Bx/uJCIP.LH59HcgTrqohT/aehD96",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Randi Alvin",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.820Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.299Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oob00yw12ml0ywj1507",
@@ -1833,11 +2184,14 @@ async function main() {
     "password": "$2b$10$OA0zTBxGy5k4x9gUlV0FeOOO.YogImSh2k7yw5J/AAor8/T8E/sDe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rangga Ridho P",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.836Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.386Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ooq00za12mlolne793d",
@@ -1845,11 +2199,14 @@ async function main() {
     "password": "$2b$10$5HPpZjw/h6NdW86cO0PV5.1VOeQtuyGHO9XznQ16uKnIOmhYDXO.q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Refan Syah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.851Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.472Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3op500zo12ml46bno6mi",
@@ -1857,11 +2214,14 @@ async function main() {
     "password": "$2b$10$GnCnqkXYWJYhFN4nyfZ0xOe/4k7SqS7Uw8nlAJ9pR6wKvyu6xPQ8.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rendi Abdul Rahman",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.866Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.565Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3opk010012mle78ooh40",
@@ -1869,11 +2229,14 @@ async function main() {
     "password": "$2b$10$f/tfjs1YQB.f9UIudCKsfOSfJWo.ZsK0F3gH1QV4hwKvzwrhD8ocu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Salma Aulia Fitri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.881Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.652Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oq0010e12ml7qv0hg7b",
@@ -1881,11 +2244,14 @@ async function main() {
     "password": "$2b$10$dsxNXXgpA5v25vc7JwQAr.pZ4oUeQH4pZoA06.a4o7YbzqWn.Ynri",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Salsa Bila Putri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.896Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.741Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oqf010s12mldkt230ix",
@@ -1893,11 +2259,14 @@ async function main() {
     "password": "$2b$10$kjHHMPFYV/g9lUOf/2xJxuvJrEvMgU3AQFB7uDOJs3YDVyyMea84u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Shela Nuraeni",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.911Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.836Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3oqr011412mlxdbkf2ih",
@@ -1905,11 +2274,14 @@ async function main() {
     "password": "$2b$10$4WpJ.xMMSmuoQ8bZuyCM6OQimxQGyDa8dfEGF7BacTOJmNFmqKJHS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Silvia Adawiyah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.923Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.918Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3or6011i12mlnqa92q9y",
@@ -1917,11 +2289,14 @@ async function main() {
     "password": "$2b$10$GWJqKv2Z4pUGVfLASWXqpucRY4sjgLjlC.JPGvA01cqLOrGWKt/9S",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Sindi Zaskiya Anindita",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.939Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.997Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3orl011w12mlsqgphy18",
@@ -1929,11 +2304,14 @@ async function main() {
     "password": "$2b$10$alS6f8DgUE8QYFoAJckOLO3.S5/ieU47KMIgov/GMAcRV2sV/RY8O",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Siti Taqiyah Rofifah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.954Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.075Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3os4012c12mlobtfl84p",
@@ -1941,11 +2319,14 @@ async function main() {
     "password": "$2b$10$JlCMWA2eK86xvY1i/oXrbu0VZucKvZKBJ2aJ9oYXb1GzO9smZzIWi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Yayan Sulaeman",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.972Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.245Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3osm012s12mltjxb3hw1",
@@ -1953,11 +2334,14 @@ async function main() {
     "password": "$2b$10$ZdiQkw43M4dI/IcvvJkqIOnsssfjW6trLxsvFfEkvjj09vn3Q/DRe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Yuni Apriliani Putri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:01.991Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.334Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ot6013812ml68aslwam",
@@ -1965,11 +2349,14 @@ async function main() {
     "password": "$2b$10$hgGo2EosVh1oRdTho/SRNOQuj.2l268oInwWZUofbW0t0CRrYup8.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Yuni Yuliani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:02.011Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.421Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3otn013m12mlkzqjsora",
@@ -1977,11 +2364,14 @@ async function main() {
     "password": "$2b$10$wXn4EXahHWz8HWKfQ0h/7eAVuAlGWNtx3BBGA5XoWRUXz1Nb4LXuK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Tharisa",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:02.028Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.155Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmdv3ou6014212mliilz8ay5",
@@ -1989,11 +2379,14 @@ async function main() {
     "password": "$2b$10$9nq12ZJDZBZKNMq6mlxV0.GFoPHdYATnlF3Os9w1Xc9ZSA2yeUCri",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Jaskia",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-05T19:32:02.046Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.182Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaptb0006i8ily2dy9w8j",
@@ -2001,11 +2394,14 @@ async function main() {
     "password": "$2b$10$o1HEost6KfQg.vzFzCZl9udUbifLh0oileBWsMNPNFO9yVUzx/SOe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ADILLA FITRAH RAMADHAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.536Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.504Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapto000ai8ilimzc0bw2",
@@ -2013,11 +2409,14 @@ async function main() {
     "password": "$2b$10$cBkJnUdPbrRG.K9lIoRF1OxAvdt5AfGzXjemyy2LWaLsuJlfRwHmW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ARDAN RIFQI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.548Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.584Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaptz000ei8ilwd65f15g",
@@ -2025,11 +2424,14 @@ async function main() {
     "password": "$2b$10$11Qik2Run0xOPzMuUQkzNuRJw1gpYezRoefDhwD5H58vlNmaGbRHO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Arini Pitriani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.559Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.671Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapu9000ii8ilw3oqz6sj",
@@ -2037,11 +2439,14 @@ async function main() {
     "password": "$2b$10$opQc6gdOVmiKcpl4apBSzu8lJjVfKrDyTV0ZMDDoPjzfDvw5UTQSO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Filda Permatasari",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.570Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.758Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapuh000mi8ilvh5n03o0",
@@ -2049,11 +2454,14 @@ async function main() {
     "password": "$2b$10$9rfhdU4n1nrc1lrFRwH1k./rn5ZpNgTe1SFiMsVUpdrETmqz3xDBi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HUDAN ABDILAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.577Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.840Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapus000qi8il5yp8u719",
@@ -2061,11 +2469,14 @@ async function main() {
     "password": "$2b$10$2mOZHbIVXGQWqqs7YhfC8eY95pJHITXXOoqDtpEbTcXTf9bt/YSYK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ISMI YANTI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.588Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.928Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapv3000ui8ilml5c79a3",
@@ -2073,11 +2484,14 @@ async function main() {
     "password": "$2b$10$w0H.MwI/dPYyySppUaidN.bNaoX38bzDUyc92fEXbU3Za7JenlH7a",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Laila Maharani Kusmayanti",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.599Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.008Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapvd000yi8il4zi0w9av",
@@ -2085,11 +2499,14 @@ async function main() {
     "password": "$2b$10$7IbG8RXIwamFIf2YNVHL8OFpRMcwsthZA3fZ.Wk.KEaJM8rmNSt1W",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MELANI SILVIYANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.609Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.095Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapvk0012i8ilu3orpu79",
@@ -2097,11 +2514,14 @@ async function main() {
     "password": "$2b$10$UKPJ9HD7Hxzs1jyq54saqejQtG/8PZ0oV55Pz7KHOdgk.mYy/X6s6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MELATI SAHALIMAR",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.616Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.178Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapvs0016i8il6ykrz5g0",
@@ -2109,11 +2529,14 @@ async function main() {
     "password": "$2b$10$2zB3B/tz.aNIrACe.v9wL.lGNqjImgbTPwRSn.bFgSQyFhiffj8AK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhammad Ahyar",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.625Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.262Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapvz001ai8il6zdjappa",
@@ -2121,11 +2544,14 @@ async function main() {
     "password": "$2b$10$0Cvw56ir0fWNqs44oFqbUu/sUSvKRiW.L0tAD6JrA08HdrU9.lfme",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NABILA AGUSTIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.631Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.349Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapw7001ei8il26z2zi2k",
@@ -2133,11 +2559,14 @@ async function main() {
     "password": "$2b$10$cC7taWqz/k2G8pGM382lLePTKO5pqmTX47iMH5eC3KCPe/BP/mtta",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nabila Maulida Putri Sugara",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.640Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.431Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapwg001ii8ilmbz7vifu",
@@ -2145,11 +2574,14 @@ async function main() {
     "password": "$2b$10$apS1gLcPp3pO7h5H620cQunjbs/4H2CNWpa0Cx4yxR2IOXR1tSuC.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NANDA SARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.649Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.511Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapwp001mi8ilo5983sv6",
@@ -2157,11 +2589,14 @@ async function main() {
     "password": "$2b$10$M4wkZ8Ao74EkPSL.1GoBh.WIUaGyk3PTT17I2ComrGYL2LtK40gwm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NAZWA AMDHIRA YANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.657Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.674Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapwz001qi8ilb1w4169g",
@@ -2169,11 +2604,14 @@ async function main() {
     "password": "$2b$10$5xrJf5MlG1.FZVJOHOnfB./Awz1HvyG/iLa4iJClBQsMti5/1Oz2u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nazwa Alysia Dhaniati",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.667Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.591Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapx7001ui8il49au57az",
@@ -2181,11 +2619,14 @@ async function main() {
     "password": "$2b$10$0mA0fY1opZz4ZlUF34ZAP.IC2Nu2ST8UdW2OHPDZ7WNJYQY6mZkla",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nuri Nur Padilah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.675Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.769Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapxf001yi8ilj9z6avwt",
@@ -2193,11 +2634,14 @@ async function main() {
     "password": "$2b$10$gOnyUjLf4GFFBneiSf5FfOJAPxvBc6nmlJuxaCqGXW6Ft5NL2.D9O",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Panesa Putri Dilia",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.683Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.861Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapxq0022i8ilrlqkreco",
@@ -2205,11 +2649,14 @@ async function main() {
     "password": "$2b$10$ipudwXLqPqqGCMF1qhUt9uxgaMcnBh6Xw5qj.QQ/I1sCaQHkVL2hy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RAKA ADIANSYAH PRATAMA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.694Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.942Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapxz0026i8il79j26n2t",
@@ -2217,11 +2664,14 @@ async function main() {
     "password": "$2b$10$9XF1Ei85.29ZtE5TWT/PBeKStol/Jyk78C6eQeLShSE7AP/Cs2Vai",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RANDI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.703Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.032Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapy6002ai8il2dkyjybx",
@@ -2229,11 +2679,14 @@ async function main() {
     "password": "$2b$10$Kg9d0R2nf6CAj7ec7/5qc.oyw3thUjaWqb59VFtBJp3UM.8wC793u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIZKY ADITYA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.711Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.289Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapyi002ei8il6jbawbiz",
@@ -2241,11 +2694,14 @@ async function main() {
     "password": "$2b$10$4JXR/MUjmXduIhXrCJdT4ulBiP4g3j0oPKCqvVxpI8UXPSAwzHMda",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ratna Askia",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.723Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.113Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapys002ii8ilxadl4ie8",
@@ -2253,11 +2709,14 @@ async function main() {
     "password": "$2b$10$i6IyptddqXiN1iDf7SdJ7uIUEBrRyN48CLrMlFV2UJw0NGDP4nto.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIYANTI VIONA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.732Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.206Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapz2002mi8iluqz6mg8l",
@@ -2265,11 +2724,14 @@ async function main() {
     "password": "$2b$10$6jOIPeGZGwFHAQHXQLXqeOQWq8fPkzdZuZ63oJxyzTMjbhaFQuK9K",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SALSA ALAWIYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.742Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.370Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapz9002qi8il6nidr46i",
@@ -2277,11 +2739,14 @@ async function main() {
     "password": "$2b$10$3BZtxLLN1/YZu3Kx8MaluuzE2HRS/cm1cBnaZzcJaPOn5dJ4snGM.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI NAZWAL HAFIDZ",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.750Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.560Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapzk002ui8ilyn243kl1",
@@ -2289,11 +2754,14 @@ async function main() {
     "password": "$2b$10$C4uqdsuNAxyarY1jQJEz8eYXYEr1UB.Y5IEkXZnt1svoXM87uL7WO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI NURAJIJAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.761Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.653Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemapzt002yi8il66acf8t8",
@@ -2301,11 +2769,14 @@ async function main() {
     "password": "$2b$10$I8/LuELdvyw2t7EkwUbTveYmfHcTF1WMvXpdS5BZofsCNnkdaFcR2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI ROHMAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.769Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.745Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaq000032i8il6zxf1lfk",
@@ -2313,11 +2784,14 @@ async function main() {
     "password": "$2b$10$P6KdR9ckN87LCdqio0STKuBOXzsYPcp6tgrVCYZvNlvTMVP4TRn1i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Siti Dwi Yanti",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.776Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.471Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaq0c0036i8il8bkzgbk3",
@@ -2325,11 +2799,14 @@ async function main() {
     "password": "$2b$10$H9wRbSs955RCo7WTY2G8BeMqqcOeFIkVGSAA8qd0poBQs1Z4KNcsS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "YANEU AL PITRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.789Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.828Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaq0p003ai8ild9ehet5t",
@@ -2337,11 +2814,14 @@ async function main() {
     "password": "$2b$10$oz.6GszrA/Hwa4eCjr9JkuNezqswccd2vHo2XwtcDb3/NNgDBvOK.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "YULIYANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.802Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.915Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaq0y003ei8il0jpvfa9n",
@@ -2349,11 +2829,14 @@ async function main() {
     "password": "$2b$10$BMbMzcckOW1aCoYeOKLlmuP9iiFQQ7ql.9JyoC6ms9Awdwp25JDjS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ZAHRA AMANDA PUTRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:19.810Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.998Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarcd0008a5xlsrzjf12f",
@@ -2361,11 +2844,14 @@ async function main() {
     "password": "$2b$10$09h8yjRVPufH00XZLOoTV.wUvRw48H0yzq1mvSd4I2Eb.InHxkjV2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AFGAN MAULANA RIZKI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.518Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.791Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarcw000ca5xlapow2qzs",
@@ -2373,11 +2859,14 @@ async function main() {
     "password": "$2b$10$kCsbaugHlGENrlKGEVfteeVLL23O/5AzeZJHxQWam6kcqR2jLRu6q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AINUN OKTAVIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.537Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.873Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemardb000ga5xllbmbzdk4",
@@ -2385,11 +2874,14 @@ async function main() {
     "password": "$2b$10$o9eYjliCBWP7KQ9fFcg3QOkEPT4cDyCBLdiwGMxw0o3/GE5ooYY5u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ANDIANSYAH SUHENDI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.552Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.961Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemardq000ka5xljddirp32",
@@ -2397,11 +2889,14 @@ async function main() {
     "password": "$2b$10$BRuKhr4/XyjZIH2Vn.9GzOlAMNK8KSrL7rnu.4.vAHZw0RSRpO8p6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ardan Zaenur Mubarok",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.566Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.056Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemare5000oa5xlok2dv7yl",
@@ -2409,11 +2904,14 @@ async function main() {
     "password": "$2b$10$C5ALL64d07o3uev3OoxjPO.J2ncFldar6UC4SM4dcICq4VFG1y.BO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AURA SARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.582Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.136Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaren000sa5xlq9chqiij",
@@ -2421,11 +2919,14 @@ async function main() {
     "password": "$2b$10$7QTRRyTufas8P.6trd4yIe62p4eTqo8uoo7qARTvurBmmMlqkbZpq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dea Rahmawati",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.599Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.218Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarf2000wa5xlhqlp8crs",
@@ -2433,11 +2934,14 @@ async function main() {
     "password": "$2b$10$d0IGvIdoDjWQ6tNEU90WbOvkASoVCYN0dXXJR2i3pYoewJADo2heW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIKI ANWAR YOBARA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.614Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.298Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarfi0010a5xla2z7u08u",
@@ -2445,11 +2949,14 @@ async function main() {
     "password": "$2b$10$lj3fEsqd29tbOwzUhDTrP.3bM0yv9kGLG.PfgSQfWPoJp4bqyXs2K",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HILMAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.631Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.390Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarfw0014a5xlba2inllo",
@@ -2457,11 +2964,14 @@ async function main() {
     "password": "$2b$10$zwtJU.8PG0Zb1r0zJtcDA.LPTlpL84gkMMSvi5kHIxJ4/zJ0SOBHm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Kahfi Esya Ramadhan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.644Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.473Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarga0018a5xluf42b625",
@@ -2469,11 +2979,14 @@ async function main() {
     "password": "$2b$10$/uLdFgpXrgk/AtmX75mBV.MNclIIUnOCSB9QTuM43AccyU4VOkacu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "LUKMANNUL HAKIM",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.659Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.558Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemargp001ca5xlkf3fydnh",
@@ -2481,11 +2994,14 @@ async function main() {
     "password": "$2b$10$orOI7gk.6SkHE3OXbQc0iuugt.E7Jzsh/48kQa2LPGQAd8PExX5Xe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Maulida Nurasiah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.673Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.640Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarh6001ga5xl75tplc60",
@@ -2493,11 +3009,14 @@ async function main() {
     "password": "$2b$10$0SuTuJSsFQFxxtMcqnM0Ou9mih56lMyOoJX2B1GXM1.fyB0RVybOO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhamad Hasbi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.691Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.724Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarhl001ka5xlkxb1brwl",
@@ -2505,11 +3024,14 @@ async function main() {
     "password": "$2b$10$MtzHqghUfn5kJGp8n1cbju4o2DJmBk1Q.fOLrIkh14xW9e8IW01qG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMMAD THABRANI SALAM",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.706Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.806Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemari0001oa5xlt48lqni9",
@@ -2517,11 +3039,14 @@ async function main() {
     "password": "$2b$10$5kCdc.WogK1ZnaslaOlXv.lI2Qugg6I.GwS7gaxLfpOnQDqJEOaeC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RAIHAN RAMADAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.720Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.894Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarif001sa5xlr9ccjh71",
@@ -2529,11 +3054,14 @@ async function main() {
     "password": "$2b$10$4Q0SHJ4ARjpVkXL0dW3A2e6ZSIj.ldB4otYCuXUO0q3PsMP45P.8e",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rama Hidayat",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.736Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.975Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarit001wa5xl7hlpqzvp",
@@ -2541,11 +3069,14 @@ async function main() {
     "password": "$2b$10$tVlMEI04T8oGwSBjY3JLmOckB/qCEcn/Y7na9LR3KjgK1DTTrj9KK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RANGGA ARI NUGRAHA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.750Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.056Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarj80020a5xlhc1yna7r",
@@ -2553,11 +3084,14 @@ async function main() {
     "password": "$2b$10$IZHx.FevhLPc5/AZ2/MS2eEeCrFEZaZAxDmE30XFjploef36OITJG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RAY AIRLANGGA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.764Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.137Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarjn0024a5xlqs81h2ok",
@@ -2565,11 +3099,14 @@ async function main() {
     "password": "$2b$10$LWgzVuV9r6jMV2jZblck4eynb29d6FWS8LTYlyX84yKQcv5TPW5H.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Riki",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.780Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.217Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemark60028a5xlx9vlk3ec",
@@ -2577,11 +3114,14 @@ async function main() {
     "password": "$2b$10$/mkcn0kF6rYTZWADfN/SR.Wb1Jui.q7htdwLYwMUKf3oUSXM2Huqy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Riyan Muhamad Ramli",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.798Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.296Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarkk002ca5xltjpn8hp2",
@@ -2589,11 +3129,14 @@ async function main() {
     "password": "$2b$10$xmSqAj1HBciyZSdwJypadONrlDjLa2Pt2o3D16PH64Ys52Gwj8CjG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ROFIF FARDIANTO",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.813Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.375Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarkz002ga5xl7hh9xm8c",
@@ -2601,11 +3144,14 @@ async function main() {
     "password": "$2b$10$Qpefz4yQrZM8M9ejkdUj0OFmJZYaPRNofbE/sKe6ccWTHfU0CQdI2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SHINDRI ANDRIANI MUSTIKA SARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.827Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.458Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarle002ka5xlbj216s0x",
@@ -2613,11 +3159,14 @@ async function main() {
     "password": "$2b$10$LidxJmJ9O8.uznWpkweM1O6uiT0oIcBJFFJaBKs0Iue1CU6psSDRi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SINTIA BELA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.842Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.549Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarlu002oa5xl4ak7uli9",
@@ -2625,11 +3174,14 @@ async function main() {
     "password": "$2b$10$fFjkm7RQ7ocuokO2ucyf0unsmTMhrXDCxfa/xqGEhUx0V5GRTq7iS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Yanwar Nur Zabar",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.859Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.630Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemarm9002sa5xlk365zjk4",
@@ -2637,11 +3189,14 @@ async function main() {
     "password": "$2b$10$qG6AGi70J3aolYyYrrqsFuyu6QCefAWqkzLBrEiCP5EHy.Ukwgtdq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Zahran Maulana Yusuf",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:21.873Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.710Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemasz00006qy823jyjkhy9",
@@ -2649,11 +3204,14 @@ async function main() {
     "password": "$2b$10$vXh2E7RLTVbBWzZ8Nlbz5uxwnC.jScVV53IUJH6qVjQfJdZx64Bs6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ABDUL FATIR RAMADAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.628Z"),
     "updatedAt": new Date("2026-03-10T19:33:48.207Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaszh000aqy82j1jevvzz",
@@ -2661,11 +3219,14 @@ async function main() {
     "password": "$2b$10$yitNLJeKaHXJGGGQX3mYOO0D54H5XGrKTlKoyO5EqLG3f.GAwcQH6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "CITRA LESTARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.646Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.170Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaszv000eqy82ypqz4u45",
@@ -2673,11 +3234,14 @@ async function main() {
     "password": "$2b$10$rVFI8Hb1gKUf.KhHHyRJsuAvlMLJvl8gmCZXkIJmT72CPVg4GDMbW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Hilmansah Muhamad",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.660Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.253Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat09000iqy828qut2ih3",
@@ -2685,11 +3249,14 @@ async function main() {
     "password": "$2b$10$xUqtMyrjeaD9R7MICl6JmuqdAhRfVuKdmAyhylZWtbJg/A8dNcNgm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "IBRAHIM MALIK AL-AYUBI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.674Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.333Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat0s000mqy82xsxo5kes",
@@ -2697,11 +3264,14 @@ async function main() {
     "password": "$2b$10$Hvv5FLJeo0PX2mbzzq9Aae.gKkT1ZS2R2SjjBKR5zvkhMk4kYlWJS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "KEVIN ERLAND PUTRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.693Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.422Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat18000qqy823bg7i6w4",
@@ -2709,11 +3279,14 @@ async function main() {
     "password": "$2b$10$YxmeDaM1udUw9vW6k/G.kuWrE0T3z5wmiAXYNdG.0nYkf0L1xQdrO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "KEYSA NADIRA RAHMAWATI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.708Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.504Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat1p000uqy828bknnd2c",
@@ -2721,11 +3294,14 @@ async function main() {
     "password": "$2b$10$magH7paGC3IQmhc6jv0gRuZVXAlId6ByY8LIaufrJ4inSECM5HVUC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M NOVAL IBRAHIM",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.725Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.586Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat23000yqy82r5t17i9c",
@@ -2733,11 +3309,14 @@ async function main() {
     "password": "$2b$10$t3KJ9edrQEcFut7gJVWVyexsp9Ivz56vN.C.jDrdXYm3yhGfkm0De",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MAHADI NAILUR RAJA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.739Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.665Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat2g0012qy823o438rcu",
@@ -2745,11 +3324,14 @@ async function main() {
     "password": "$2b$10$BKnY7rVm8X6wnLqyefPHJ.S9GTAiY1IsbZyPMjKfumPnMg1HP/ARO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MARWAH NURJANNAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.752Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.744Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat2u0016qy82dv9toit1",
@@ -2757,11 +3339,14 @@ async function main() {
     "password": "$2b$10$1W94CU2lQRJq.kMTz0F19uBrG3uy8KFC5iqDVZMvHQs8iWgfMHXIO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MOHAMAD YUSUP",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.766Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.825Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat37001aqy82ew4gb22u",
@@ -2769,11 +3354,14 @@ async function main() {
     "password": "$2b$10$zeErH/ypTy/B7NWxyQ/9H.Y0SXLKD5WECaTz2lrHDTk6TsZD/Eb02",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUGIANSAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.780Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.903Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat3q001eqy82u6eic3x1",
@@ -2781,11 +3369,14 @@ async function main() {
     "password": "$2b$10$Pso7PP8Yc2GE0aHI2q6dfeuisDww3pzG7nH5TizSsD9BGrRDAUwXW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD ROBANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.799Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.981Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat44001iqy820jkb9osb",
@@ -2793,11 +3384,14 @@ async function main() {
     "password": "$2b$10$XVg/eq6/0GkLQuD3dE3hjeYYPjKXyqQM6WUl/5p8cwf0cZtkAePPq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMMAD AZKA AMRULLAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.813Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.062Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat4j001mqy82iew0svmn",
@@ -2805,11 +3399,14 @@ async function main() {
     "password": "$2b$10$0XIChvWaqKF/FDBw8bn44OX2ETSwqR/h.oNZD6ZufgyuLbtoi1LzS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMMAD RIFKI ZULFIKAR",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.827Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.151Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat4y001qqy8264t65vr1",
@@ -2817,11 +3414,14 @@ async function main() {
     "password": "$2b$10$CEPL0.uZN7zJVqdJ57crruhT6iBA6aB30XWlNGbh6dmmVJF5UXCwS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Mumtaz Zahiro Haq",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.843Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.230Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat5f001uqy82t2u2n2x2",
@@ -2829,11 +3429,14 @@ async function main() {
     "password": "$2b$10$kxYEM8/afErzIihC7U/wvO45GissmL9lx42Jl3nnxfZXx.iDQxmwy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nanda Febrian",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.860Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.312Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat61001yqy825kjf55c2",
@@ -2841,11 +3444,14 @@ async function main() {
     "password": "$2b$10$Rtimqeiy5.wuJtfHbXEsIuAcqX3p023iAlG27Day6byMlv.xlBhUm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RHAN MAULANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.881Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.394Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat6m0022qy821vv9687r",
@@ -2853,11 +3459,14 @@ async function main() {
     "password": "$2b$10$EOnBUXsXPdX6vXU5Jtqqje3WkFPjWWNuXs4Gt0O4SrFnO7AirDtwi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIFANI NUR MAULIDA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.903Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.473Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat750026qy821og1p4u1",
@@ -2865,11 +3474,14 @@ async function main() {
     "password": "$2b$10$fKX.FyLRXoEiteWKoZj/4.K0fBzcUijGuS7l64DvhlkAlCkBvlFym",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RISHAN FARIS MARFADI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.921Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.553Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat7l002aqy82qm7mqv80",
@@ -2877,11 +3489,14 @@ async function main() {
     "password": "$2b$10$rH.c4GEAn2EkeT9GNJLUuedVaLWKx41IvgvBFetyOBrszOjBqkhiC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Sendi Ismail",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.938Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.631Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemat80002eqy82u5zc0kjc",
@@ -2889,11 +3504,14 @@ async function main() {
     "password": "$2b$10$iipgXCqF3Puqn8KweuXA9evUclUfss2KmVNGduGoR30r0mPh7CrYm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Silvia Rahayu",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:23.953Z"),
-    "updatedAt": new Date("2026-03-06T18:45:43.710Z"),
-    "lastActive": null,
+    "updatedAt": new Date("2026-03-12T21:25:08.462Z"),
+    "lastActive": new Date("2026-03-12T21:16:02.841Z"),
+    "sessionToken": "raphorurxa",
     "isActive": true,
-    "sessionToken": null
+    "deviceId": "M2U4MGQ5YWItNDNiMi00MTVhLWFlM2ItNjdiZGJiZmM0NmQzJTNBTW96aWxsYSUyRjUuMCUyMChXaW5kb3dzJTIwTlQlMjAxMC4wJTNCJTIwV2luNjQlM0IlMjB4NjQpJTIwQXBwbGVXZWJLaXQlMkY1MzcuMzYlMjAoS0hUTUwlMkMlMjBsaWtlJTIwR2"
   },
   {
     "id": "cmmemaufy00062t5cblbapwx7",
@@ -2901,11 +3519,14 @@ async function main() {
     "password": "$2b$10$cOvAanSeV2MV35bPpVLlGujZiKmd24UNy.NY7MNp.19uOVREtC/.S",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AGUS RIANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.535Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.794Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaugg000a2t5c0zihkyw7",
@@ -2913,11 +3534,14 @@ async function main() {
     "password": "$2b$10$ZmdQ6WqY93UID3IxJD04y.ezSgnsUMgPLpx3riRZG7cNZQ0h3d36y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AHMAD FACHRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.553Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.879Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaugw000e2t5c046w258r",
@@ -2925,11 +3549,14 @@ async function main() {
     "password": "$2b$10$SvAvkjCEsGO3Um2cZpKGxOaP/YrvUxmKkipJC24hIWRkr0vA7p/RK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AKMAL MARDIANSAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.568Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.966Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauhg000i2t5cw6cn8myj",
@@ -2937,11 +3564,14 @@ async function main() {
     "password": "$2b$10$AzGXKD09JtcQRUJ5Bcnwc.hw87PDlcMV4YCbM/1joGFd9Ozy5ulnK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Antoni",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.588Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.050Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauhw000m2t5ccx064u2a",
@@ -2949,11 +3579,14 @@ async function main() {
     "password": "$2b$10$K0szSdAQM6Ti2vqEIlUNBOUtzUIkBL4lxtuQJ5UG6PL183dtmLQMC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "APIPAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.604Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.131Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauic000q2t5couw2nfpl",
@@ -2961,11 +3594,14 @@ async function main() {
     "password": "$2b$10$kGppWwSDfQyJ6Ipj3w2rMupzXeDDreChabm7aBUJqly86Ih3n03Pm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ARYA SANJAYA PUTRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.620Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.228Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauis000u2t5cw8bpe8pv",
@@ -2973,11 +3609,14 @@ async function main() {
     "password": "$2b$10$BlZ68LqyW2GkECNAhI1RKO8EkW7bcCGfE5/.Sq0uxRE0sPpck8ab2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dede Muh Ridwan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.637Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.310Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauj9000y2t5ctb5q8dt4",
@@ -2985,11 +3624,14 @@ async function main() {
     "password": "$2b$10$HMaPTpRy12T1NIbdlQwlq.xM07wVNnHJeDVW7cpSGV0oRo5V74uiG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIANA NURUL PATIMAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.653Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.404Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaujr00122t5ct9s7n6s0",
@@ -2997,11 +3639,14 @@ async function main() {
     "password": "$2b$10$PPFGrlOyEUBwZJMtmQHN/.1YA6/HXPrZHMG.HDw3RsXPgEyMOOY7q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIRA ANGGRAINI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.671Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.500Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauk700162t5cpd5k5fmx",
@@ -3009,11 +3654,14 @@ async function main() {
     "password": "$2b$10$Qwg0ivcr7FIFRHTKHkhgBuSe4Xv9G3z9XyKjB5Y94XX1b9dsqccpy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIWAN AMANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.687Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.591Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaukl001a2t5cs4j40dox",
@@ -3021,11 +3669,14 @@ async function main() {
     "password": "$2b$10$tsvNjEdhlhV1VKEx1yrz8urCkiwALAFSp/n8XlBOeNZBIJTXAhVlC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Erik Ahmad Nasrudin",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.701Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.676Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaul3001e2t5c50o5b9xx",
@@ -3033,11 +3684,14 @@ async function main() {
     "password": "$2b$10$iVVFHIJYrdWlA1R3VeL/6OXvmzR9716EOAD0bQONOJMRdl5gmr6mW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "GALANG PRAMANA PUTRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.719Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.759Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaulm001i2t5c8aogbt3i",
@@ -3045,11 +3699,14 @@ async function main() {
     "password": "$2b$10$uCES0hfhQh1KY3Mjtr5t7ONXERjcI4OnF7rUEuAhgGSbQyMSJT/Hm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "GIRI MUHYI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.738Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.843Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaum1001m2t5cxh30iwhe",
@@ -3057,11 +3714,14 @@ async function main() {
     "password": "$2b$10$rAm3hUdDiyX.rTXlr/bFV.0JEcI0nr9CCHiYaw69q2c2Wwsetl6te",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HENDI SUKMA SAPUTRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.754Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.931Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaumh001q2t5c2eyizk4l",
@@ -3069,11 +3729,14 @@ async function main() {
     "password": "$2b$10$JPMTneAqeS0jzSnNEuh1feVxO2EDLppHzFPhVzc.xeQtuWo8bG2vm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Intan Setiani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.770Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.011Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaumy001u2t5cfdep6vhl",
@@ -3081,11 +3744,14 @@ async function main() {
     "password": "$2b$10$IAWewKpX8wTDzt1QYPQKUe/NTaFbqKA7bh9DIlC7Sx48fjyiTh31C",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "KEIZHA AZ ZAHRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.786Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.095Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaunc001y2t5cjfwt3f39",
@@ -3093,11 +3759,14 @@ async function main() {
     "password": "$2b$10$Qzu2YnkNbnlQKFPIWk0MQ.krnsK66skEHb.78k1LJy4vnoFA0LOqa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD DZAKY NURWAHID",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.801Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.180Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaunr00222t5cgzip6k1l",
@@ -3105,11 +3774,14 @@ async function main() {
     "password": "$2b$10$nc7ia.adXRsecya6dJ8yQOJMIkEeq34Diqhf8jDZyQBytdwcSwFhu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD FADIL SANJAYA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.815Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.264Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauo700262t5coa0rvqls",
@@ -3117,11 +3789,14 @@ async function main() {
     "password": "$2b$10$G2cpS/.5oQ4rllbYCjuMS.0YxgWEunQYoZiXNJ3X9YXptbWywc0QO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD FAUZAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.831Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.343Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauol002a2t5c8f7re6sm",
@@ -3129,11 +3804,14 @@ async function main() {
     "password": "$2b$10$DiZDmQuiZB93wOxxRx0DsuRghBofLRyBMUwpqqK0Y/gm6idipWJIe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD RIDWAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.846Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.424Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauoy002e2t5c10e0swk7",
@@ -3141,11 +3819,14 @@ async function main() {
     "password": "$2b$10$QH8x7PLxaNOmZUNCjj4JIOZlu5l0JPIIab.jVc8gdA0PPerkx1yBO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD TAUPIK",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.859Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.507Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaupd002i2t5cfzxhaewi",
@@ -3153,11 +3834,14 @@ async function main() {
     "password": "$2b$10$1ShYNN6K7okSiOrGGKTYLOKEddo7hm6xI143gT9Qtwmz1FBvF4t3y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NURSIPA RAHMAWATI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.874Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.598Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaups002m2t5cyabcxypl",
@@ -3165,11 +3849,14 @@ async function main() {
     "password": "$2b$10$zMNlpIsP3nJqx/qJ2NMTAeNKXOZJJV/XCY5gbQU6UUjmEwob69wEe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "REVI PRAMUDITA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.888Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.682Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauq6002q2t5crskfy73u",
@@ -3177,11 +3864,14 @@ async function main() {
     "password": "$2b$10$otvJgwfLhQMj3eDY5k8I0.UBq3RWRVbbM1aAo6uD5eiUiwpnEtJD6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIPAL DIANSAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.903Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.768Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemauqn002u2t5corygwxhd",
@@ -3189,11 +3879,14 @@ async function main() {
     "password": "$2b$10$vkAJbAaOu4reledPNxxbeONBz3mTTHeBEcDWowL4Jtxmt8Rcda6hK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Riyan Ramadan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.920Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.849Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaur2002y2t5ciwtho6wc",
@@ -3201,11 +3894,14 @@ async function main() {
     "password": "$2b$10$Yn.TnK8.27jQ6BAqa1DaZu1dSNwZs0fQcrTTuo5Td0kFn63MbSpQG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SALWA RAHMAWATI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.934Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.927Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaurg00322t5cmgofgy9m",
@@ -3213,11 +3909,14 @@ async function main() {
     "password": "$2b$10$D0IH0B0oht3OUxL4D0lp3.FgtSEvWZyTEv.FNxGolmPAPB4EP7U6u",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "YOGI ISKANDAR",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:25.949Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.018Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemavyq0006h5a5u72gac4r",
@@ -3225,11 +3924,14 @@ async function main() {
     "password": "$2b$10$3fj8awtNo2.SFiMDMtUxY.COrozoxkRcjvUbb9ncgBJW4bJ/M4syW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AMEL JULIA SARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.506Z"),
     "updatedAt": new Date("2026-03-06T18:57:24.551Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemavyz000ah5a5w7ecqmo3",
@@ -3237,11 +3939,14 @@ async function main() {
     "password": "$2b$10$6SsI6/2DfiYPYBuXPwc8wOPyW1/dsIZHXcudSDi6FtMgUPwZz2gr.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AMEL YULIANTI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.515Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.644Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemavza000eh5a5pbj04qxo",
@@ -3249,11 +3954,14 @@ async function main() {
     "password": "$2b$10$/m/oC/GCPhwBcnFbQVh47eamytIObsFOgV7e4wvaQlIkbAH/n/Jum",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ANDIKA MULIYANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.527Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.724Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemavzp000ih5a5ysdu38cv",
@@ -3261,11 +3969,14 @@ async function main() {
     "password": "$2b$10$VOnW6xeB6v3jolP7rXHt/Oqif2Ndduj2CwgnRTVueDLOagYTS/W.q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Andri Sudrajat Wirya Dinata",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.541Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.804Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw03000mh5a5bhnv9bmp",
@@ -3273,11 +3984,14 @@ async function main() {
     "password": "$2b$10$XoAQ5...rHhWh8MtqdcjkejqHDYL7qyiErijmFIvaxQ/pwWhc1.aq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ANISA PUTRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.555Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.884Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw0j000qh5a5b1ayn409",
@@ -3285,11 +3999,14 @@ async function main() {
     "password": "$2b$10$htZcMdE0OAM9quBs1XWmG.8gUotfq0dpbHJIk/0RtwUCqw.mk0W9m",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AYU WISMA RAMADANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.571Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.964Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw12000uh5a5h0qhdz6r",
@@ -3297,11 +4014,14 @@ async function main() {
     "password": "$2b$10$itjgxgPRb2kz98uIgEfjF.PfD5aoTMzpMfD2Wc3iJPRBsCsiiXX4m",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DANDI SLAMET",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.590Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.047Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw1j000yh5a5rbfbvi3b",
@@ -3309,11 +4029,14 @@ async function main() {
     "password": "$2b$10$DvnzNUxbitWOO7SdtBRO1uo06lwWerQMA1AdGy/nDWz7ANoRo1lPq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DEWI SRI YUNI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.608Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.129Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw1z0012h5a5phjj43h4",
@@ -3321,11 +4044,14 @@ async function main() {
     "password": "$2b$10$VEyTrF4.L/9xlolJr72e4uRFsbKwlsOGyaKeNr1z9SoxZw1nyE9NG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIMAS ADRIANSYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.623Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.209Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw2g0016h5a5vay133e2",
@@ -3333,11 +4059,14 @@ async function main() {
     "password": "$2b$10$S.Pj7k2zuUn0rhaOkwu8YumFGfBsQ4MJVmfVpv/a1TguaPUzrXhya",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DINA SAYIDAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.640Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.292Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw2w001ah5a5hq3w9bq1",
@@ -3345,11 +4074,14 @@ async function main() {
     "password": "$2b$10$u0L96BPRj77Ze1UM3e7o3O83c0.GiGbBou2ozfGmNCPg0yFlIVJwK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DINI ANDRIYANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.656Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.376Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw3a001eh5a5fhvimhol",
@@ -3357,11 +4089,14 @@ async function main() {
     "password": "$2b$10$6H529y0W2/rH//e/058vYuPDwLY2WXm65uNbzeUVGhza2ozD5aVD.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DINI SOLIHAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.671Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.455Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw3p001ih5a5niafswdr",
@@ -3369,11 +4104,14 @@ async function main() {
     "password": "$2b$10$4d.RcjJwYorvg/ATSIT7.OoY.q69sUUSIxz8haoATm/gtxyaS3wqK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "FIRA NAILA AGNIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.686Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.533Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw43001mh5a54nmv7pmu",
@@ -3381,11 +4119,14 @@ async function main() {
     "password": "$2b$10$Bssu/xX/Tjj6E/op3EhQsu3qpWnw3O55.0zKdq0aa8IHzjZTSuSvy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Giasa Jian Ismaya",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.700Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.614Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw4i001qh5a5o1i15uss",
@@ -3393,11 +4134,14 @@ async function main() {
     "password": "$2b$10$og7PuL5beKSNM/GrrY0wZ.qUeIPCDBCqJOjLs5AjbcdbiKuPrbi/i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HILMAN M FAHREJI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.714Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.695Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw4x001uh5a5s4jdwl9e",
@@ -3405,11 +4149,14 @@ async function main() {
     "password": "$2b$10$mgr9IZWYtzzvuD9.9tPBXOpZwBBen7JqPEKoWDAL6lJUIHqrsWNXO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "IHSAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.729Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.777Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw5e001yh5a5vsvlfi7b",
@@ -3417,11 +4164,14 @@ async function main() {
     "password": "$2b$10$rsvUXAuqKEIpgeeFERzw/eUyWinesQyiV3r6r5/MlXs.tED0zEi5e",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "JELITA SARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.746Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.861Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw5x0022h5a5m10uzyvr",
@@ -3429,11 +4179,14 @@ async function main() {
     "password": "$2b$10$R7kmhMZKu/QvQtEiPnvEA.dJ1/VhyqfjLqNaR7iW5FMjU5nAjn1cG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "KHOFIFAH SITI MUSYAROFAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.765Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.949Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw690026h5a5cj46ck0m",
@@ -3441,11 +4194,14 @@ async function main() {
     "password": "$2b$10$mD2NMsnOZs1DgSFyw5ETpe6Q74xJQzfXTdAFoUogxjpWIWoVb774W",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "KYAN SEFTI RAMADANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.777Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.045Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw6h002ah5a5fkxj6a13",
@@ -3453,11 +4209,14 @@ async function main() {
     "password": "$2b$10$sXTTNs1JeYeDyqov6pineeV7KXsLZCu0vzQgSZGKWZmejCbyogN72",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "LALAN SUHERLAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.785Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.128Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw6t002eh5a52nl7cvtu",
@@ -3465,11 +4224,14 @@ async function main() {
     "password": "$2b$10$q2TzlwqA7p7JFCzfIGGKXeCiI8Z7Eb7.8C.z80sQ1YSjg2X1JxOV2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M AFGAN NUGRAHA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.797Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.212Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw7g002ih5a5ia0lvmsw",
@@ -3477,11 +4239,14 @@ async function main() {
     "password": "$2b$10$sj3bnYCwrNtBgosio/.Vn.0AQKml5N2HWUs.M9zopYYRmIeHpDoYy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MANZALIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.820Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.313Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw7x002mh5a5h0f5fef2",
@@ -3489,11 +4254,14 @@ async function main() {
     "password": "$2b$10$iZDubO1hP.tI12KD2teBJu4U0lcgHd4zv1kkjy7NtBuPu9lHU5yFW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD AZMI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.838Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.399Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw89002qh5a5n3yqwjmi",
@@ -3501,11 +4269,14 @@ async function main() {
     "password": "$2b$10$/H/IZiZpMztdUR6PEtXNZO7Picdg7qg.IAnRQI8DxSzJGUtIw0xP.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhammad Alby Firdaus S",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.849Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.491Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw8r002uh5a5i55z4q3t",
@@ -3513,11 +4284,14 @@ async function main() {
     "password": "$2b$10$03aQ99W6kCa8fiZi49Mj9.9kUIAtstM5TtK7nWFEOE4HlD0jF2WcO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Muhammad Pahri Alparisi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.867Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.574Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw94002yh5a5do11vit5",
@@ -3525,11 +4299,14 @@ async function main() {
     "password": "$2b$10$bArNyDKfUy9CM1URG8iyhe.zdL8AUXFJ3yrr2HjcWoW.ZH4ifq8Me",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NAILA SAIDAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.881Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.656Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaw9o0032h5a5agfyr2b1",
@@ -3537,11 +4314,14 @@ async function main() {
     "password": "$2b$10$rNUiTAe.q8ERNPVzVcWFa.JN8ix7gl1camlUYj4GasDNuBohDDe0G",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NASWA AULIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.900Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.746Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemawa00036h5a5vltzoz3z",
@@ -3549,11 +4329,14 @@ async function main() {
     "password": "$2b$10$QNmS5mZ4Q6zh89BEQAawl.T5/3V8D0cPP4Xv1Sp67sPH3Xb.R2T76",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NELA AGNELIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.913Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.826Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemawaa003ah5a5asz490s1",
@@ -3561,11 +4344,14 @@ async function main() {
     "password": "$2b$10$0z1Ab39SD0hrDndA6Rr8XeJAjg65jTNqnNy.BRb7vZY1GKo1Q4QNe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NURUL APIPAH ANGGRAENI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.923Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.914Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemawaj003eh5a5iz4itwzl",
@@ -3573,11 +4359,14 @@ async function main() {
     "password": "$2b$10$XS40PPCil6mT4cxYe0NloeomR3rz1RG7rva4yVmVtNNita5.ysZey",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RESA KARTIWA KLANA PUTRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.931Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.996Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaway003ih5a59vwharm9",
@@ -3585,11 +4374,14 @@ async function main() {
     "password": "$2b$10$i.qQ5fAHMwM8yO9W9TNhfeBMVHlvG15iYN4KZ7tYJ.iHH2vqgPWlG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIANI PUTRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.946Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.078Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemawbg003mh5a5wae4lbaq",
@@ -3597,11 +4389,14 @@ async function main() {
     "password": "$2b$10$MCMztcSVRWbyMDdNutz5duxxyeoS2TLGRMo9k1bMWvMVKyYaE/i9.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SEINA KAILANI YULFA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.964Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.160Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemawbs003qh5a5eakq3trh",
@@ -3609,11 +4404,14 @@ async function main() {
     "password": "$2b$10$WQv5ZoH/r7XFsNx57yR5KO0dL3VwzttDLXjkEFRNJZx9Moww7gaDe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SILVI SAFITRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.977Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.241Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemawc3003uh5a50vjsm383",
@@ -3621,11 +4419,14 @@ async function main() {
     "password": "$2b$10$n4jRDHgeQFwI0QehikZj7eYdAreN.9QRwLzjnEe2.RhM2cH1SvOyO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI NURUL FATIMATUL ZAHRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:27.987Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.321Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxir0006zwiy5y7hcitm",
@@ -3633,11 +4434,14 @@ async function main() {
     "password": "$2b$10$fvn0tYKgnSMqYklFSYEpieQfCyeRztnb8tnYHroLeBHYvbl920MhW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AAS SETIADI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.524Z"),
     "updatedAt": new Date("2026-03-10T19:38:25.153Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxj1000azwiyj3gd1qs3",
@@ -3645,11 +4449,14 @@ async function main() {
     "password": "$2b$10$1nUKu5eNg1By/lDX.1WH1.tXu1ZLBVsbaLuFUijd3o6WxLJ5qTrcK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "AGUNG GUMELAR",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.534Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.186Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxji000ezwiy3adetdvq",
@@ -3657,11 +4464,14 @@ async function main() {
     "password": "$2b$10$cqJf4PuhS2R71NUNN0jlNeCWwSKVslvXqBaw2z3h2f3UTuUE6Z0dK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Aldira Pratiwi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.551Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.269Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxjz000izwiyiipymm6m",
@@ -3669,11 +4479,14 @@ async function main() {
     "password": "$2b$10$.jm8tpefZSg6J/PgTYq6EOCDfZLJoE0ejnzjgo3VEY9a7pFBf6hNG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ALEK SUBAGJA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.567Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.349Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxkc000mzwiy1r6hlmqx",
@@ -3681,11 +4494,14 @@ async function main() {
     "password": "$2b$10$/errb3WuX1d/wnswDHY7BOCDYc/MuNgBP6g10LPzcbgJLfdG8GD9C",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIMAS AGUSTIAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.580Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.435Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxkq000qzwiy99dnjhu0",
@@ -3693,11 +4509,14 @@ async function main() {
     "password": "$2b$10$3yvrU1DOo7uWw/owj7AeteuQ4p7jsKxr.A2TfVcqbSa1SRo7IeUJ2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ERVINA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.595Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.523Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxl4000uzwiyw47cg46j",
@@ -3705,11 +4524,14 @@ async function main() {
     "password": "$2b$10$m44dJZFWVwwXBGzYyazfhOx.g21b0KSRuqOELfgX.Fsr62umAu0iG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "FIKRI ALI ZAPAR SIDIK",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.609Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.604Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxlk000yzwiygo11cff3",
@@ -3717,11 +4539,14 @@ async function main() {
     "password": "$2b$10$WQkPSrUZS.FTqkf/sMjAmuvMfjDJP57CqbBoEbDkSMRhW0P9pw2SS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "FITRI HANI AMELIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.624Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.688Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxlz0012zwiy0to1xg2s",
@@ -3729,11 +4554,14 @@ async function main() {
     "password": "$2b$10$BJyfdUzZAeI5FG1XJSQfyeVfSt0ziiewq44dU7Ij3CZ4Rc4tpYj7y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Isni Khusniati",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.639Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.776Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxmd0016zwiyr88ryu3g",
@@ -3741,11 +4569,14 @@ async function main() {
     "password": "$2b$10$kgTZcwrV.ye0ZzbRkPoiYOHpo7o99RW8jtSAa/z8bS/ogTnbrise.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "JESICA NOVIA HAMDANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.654Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.859Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxmr001azwiy3vhzf364",
@@ -3753,11 +4584,14 @@ async function main() {
     "password": "$2b$10$UzM1zaNHfqTqvD0f2YXqQuwjz8VDbRU1ZXZUqFp2mLpYGct02emee",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "LAUZIA FAJRIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.668Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.947Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxn4001ezwiy1r68fyz3",
@@ -3765,11 +4599,14 @@ async function main() {
     "password": "$2b$10$GIk6a8K7bwbr7uA853hUPe3TZS.KkzP8qm825S02wDTl9xLcV9v12",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Lita Karisa Sofian",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.681Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.035Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxnj001izwiyiufsjs4l",
@@ -3777,11 +4614,14 @@ async function main() {
     "password": "$2b$10$qyskSZMHZJw0XVJsAgXAweoQ2fepP0VqVF2ZVDRvR9Oqn/9xJ3ZRe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MOCH FAUZAN ASSAGAF",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.695Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.116Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxnx001mzwiy2339n1c7",
@@ -3789,11 +4629,14 @@ async function main() {
     "password": "$2b$10$GNALdK6ibgnoSgIZ3aYHQ.q6ihdi6lVX0xxvTbjpGm6E2GNWpJuNm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MOCH. ROMADON",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.709Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.205Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxoe001qzwiyspi1llil",
@@ -3801,11 +4644,14 @@ async function main() {
     "password": "$2b$10$PxMsu9A19gI5yDNOE2FDzu50IDSkLv2ekgDRi8Sb8IqobHhkjzUzC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMMAD SATRIA SYAHAL MUHAMMAD",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.727Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.290Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxos001uzwiy7mfyw8jl",
@@ -3813,11 +4659,14 @@ async function main() {
     "password": "$2b$10$QA.WrOv3qPb3SbqJv8gKyukNXgLSSUwOLIy7SlLHwdlFnjDhohg8C",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMMAD YUSUP MAULANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.741Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.370Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxp6001yzwiyvh9oxz5q",
@@ -3825,11 +4674,14 @@ async function main() {
     "password": "$2b$10$/hyoXBBQAqRs6crdro/84.W8jmoFX60BX9nSiaF84g7mp8Tw6Hx..",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "OCTAFIAH ASTRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.755Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.456Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxpl0022zwiy0q8yqy5i",
@@ -3837,11 +4689,14 @@ async function main() {
     "password": "$2b$10$4joxHeHYp0YumFUu6CtXReSKhGPEvjHn9fvA/.KUuNWFQE1s5keQ2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RAHMA AYU LUGINA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.769Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.550Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxq20026zwiy0wcihbfn",
@@ -3849,11 +4704,14 @@ async function main() {
     "password": "$2b$10$umL3vNx3Dh0w/02wZHmY2uxBP45HcGawPGyd3mkaUCiHSS4YhbJIe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Resti Mariska",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.786Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.630Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxqg002azwiy7godocxd",
@@ -3861,11 +4719,14 @@ async function main() {
     "password": "$2b$10$mC9bDk8smMneyM0BFUIi3ed9/4sqQslc7ezdRsEV.GwHMoxQ4bFyS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "REZA APRIANSYAH M",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.801Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.716Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxqv002ezwiyzuq0vgna",
@@ -3873,11 +4734,14 @@ async function main() {
     "password": "$2b$10$ImjSdGbVJhvnINRZhQVKAuZwOvU48cm.a.YOJcna6gLBcECTsQjIO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Ripki Renaldi",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.816Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.807Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxrb002izwiy8v1se7fq",
@@ -3885,11 +4749,14 @@ async function main() {
     "password": "$2b$10$fIr.VaQYMUa7dkdXYpqIAeoGpUeHd1XSNvbhBcZKeaBZqrYrBEkNe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RITA AULIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.832Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.895Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxrq002mzwiysg8ks5d5",
@@ -3897,11 +4764,14 @@ async function main() {
     "password": "$2b$10$ZoY.Y2m7pmFc28aSXHXahO1dHJRR3jDOQu6bIN0AT0kYrxN/EfTIC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SALSA AZMY AOLIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.846Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.977Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxs5002qzwiy8nn04vkh",
@@ -3909,11 +4779,14 @@ async function main() {
     "password": "$2b$10$PjK5kDjrX/6mg7M/ZiKFZOjF4yA1YYvD1ku5.EkrdEpCzEUYKGYyy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SELVHI OKTHAVIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.861Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.062Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxsj002uzwiyoc9c3uxn",
@@ -3921,11 +4794,14 @@ async function main() {
     "password": "$2b$10$4g26yDZRWxjOvYt.3YiA1OxN5XFT/ZZ5g2ReaklLm9pA2bzplJ.JG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SEVTI NUR APRILIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.876Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.144Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxt2002yzwiy5hqs98cc",
@@ -3933,11 +4809,14 @@ async function main() {
     "password": "$2b$10$bPmlGj797wrktJECH327LeSiyVEhPkcrVIKlaHtmB6DBkxVi5gL2q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI ASTUTI SABANIAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.895Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.224Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxth0032zwiyin2xz8so",
@@ -3945,11 +4824,14 @@ async function main() {
     "password": "$2b$10$BQp8KLrqOMY2ddi7fWhfFOamniaheT7u83PFWHTzn5TLlWOHpWS1y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Siti Nur Aliya",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.909Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.321Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxtw0036zwiyuyfb0z6w",
@@ -3957,11 +4839,14 @@ async function main() {
     "password": "$2b$10$kKMwjEAUWF2iiEW/lB2btuyFacUQw1P9P.uHhUvHbBateuBMCXNHK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Talita Mustika",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.924Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.401Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaxua003azwiy5jh39q8a",
@@ -3969,11 +4854,14 @@ async function main() {
     "password": "$2b$10$5uOBW0uYZ/c0h1Oz.L2YferH5.TYj7siWCRgrLS21YyjlAPYAjnii",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ZULPA BUNGA LESTARI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:29.938Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.485Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz5d000611oeoffknrkd",
@@ -3981,11 +4869,14 @@ async function main() {
     "password": "$2b$10$q4JRZoeuHGkTwzwCX2/Nv.MocUp3rxBrpv325ow.azkte5c0SuRVW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ALDA KARISMA NUGRAHA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.633Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.402Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz5r000a11oe9wm1qksv",
@@ -3993,11 +4884,14 @@ async function main() {
     "password": "$2b$10$AVSmJCQAH5zfAPsSXT1S3OdEOnMKEFnzg1Qzsgb1TEr.zs5tgdIj6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ARINI NURPAOJAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.647Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.482Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz66000e11oel7qapx2u",
@@ -4005,11 +4899,14 @@ async function main() {
     "password": "$2b$10$rm7EGF4ktOvMSdbAzykwHerSy7e38Sz8XtZn5C4BikO3NyopoJGzi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ARYA MAULANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.663Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.567Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz6o000i11oejllogbh7",
@@ -4017,11 +4914,14 @@ async function main() {
     "password": "$2b$10$tVC28I2r2jugmtFhvAnHr.B5J9NFv0u0lhGy9o/8js8kuB/BRce3G",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Asep Wahyu Ramadan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.680Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.650Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz76000m11oeav340dfs",
@@ -4029,11 +4929,14 @@ async function main() {
     "password": "$2b$10$2s5Cr/F.ol2zvYXAH3c.AOIOFNYE87qQVKJ8EQFvMjsegB9UNJ63q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DIAN SITI AOLIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.698Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.731Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz7p000q11oebdgozl6y",
@@ -4041,11 +4944,14 @@ async function main() {
     "password": "$2b$10$F.pPQUaddiApeIWGtNk.quDr6UJlcsRmNS5pdtoQeduqp4B5vogMG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DINAR APRILITA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.717Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.814Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz86000u11oe93jytk1f",
@@ -4053,11 +4959,14 @@ async function main() {
     "password": "$2b$10$9sQRyb99XAoVlT6gaC5qNuGA1oeesYV3DukQ/mIkN1WYZ7BKWaCaC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "EVA SEPTIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.735Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.894Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz8o000y11oef3x620zh",
@@ -4065,11 +4974,14 @@ async function main() {
     "password": "$2b$10$shfrHdzWnoslB9SxHBAV1.r8/yCjQctQ3Vbos90DBl2M49Tb6RkmW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Evi Nuraeni",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.752Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.975Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz98001211oeyrnn563m",
@@ -4077,11 +4989,14 @@ async function main() {
     "password": "$2b$10$bpG4ML1B51BwMMDC43mmzeReBHjObjduY9DNY.4cal/lVtRB0NCQa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "GIAR RANGGAS HIDAYAT",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.772Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.055Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaz9r001611oe72y5r6n5",
@@ -4089,11 +5004,14 @@ async function main() {
     "password": "$2b$10$kM/WUzSg.M2IoSTjymzaf.juYoSo0JD.JC..6A5IciT.iqDmIxa8K",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "GUNAWAN MUNAWAR SIDIK",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.792Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.135Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaza7001a11oed533xz5z",
@@ -4101,11 +5019,14 @@ async function main() {
     "password": "$2b$10$3CsSqke5bmMKTcYt6zCMJOUTKJLHkWEfwNAmSoUoVJR0aGLwhnML.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Hamjah Abdulrohim",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.807Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.226Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazal001e11oecgpny7gm",
@@ -4113,11 +5034,14 @@ async function main() {
     "password": "$2b$10$mRWbEjSdIdjQLfqcfsbbD.UTpHk/cxpMNX8O988NqwsfltnItEheK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HERIN RIZKIANI SOLIHAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.822Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.318Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazb3001i11oelx3nowx5",
@@ -4125,11 +5049,14 @@ async function main() {
     "password": "$2b$10$achgbhG.7PddaSJPkkyN..8b5jEELb6fc0.DcgSMzUQ0TgG1Dir2q",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "IKBAL ROJALI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.840Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.409Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazbk001m11oeeq6m7fhe",
@@ -4137,11 +5064,14 @@ async function main() {
     "password": "$2b$10$RT3mjI/.8LlFIOrwS8NQkeNvJGI.XLGKe/VCWlAJyjmJ6Bv7Ihgj6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUH IKSAL JULIANSYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.856Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.504Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazbx001q11oe5fptl9h5",
@@ -4149,11 +5079,14 @@ async function main() {
     "password": "$2b$10$pCa9//pWkFWN7.rf06tm2e0rC/yTteBpjzFKz8Ct/rcYYTEVG7osi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD RIJKI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.870Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.586Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazce001u11oe9yuz1rcr",
@@ -4161,11 +5094,14 @@ async function main() {
     "password": "$2b$10$N5gXmclU0zdVRhdPPAvvUObfSs5VrDx6Uh5Ay9FT5x2duNFZQCpt6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMMAD IRFAN MAULANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.886Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.666Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazct001y11oe1t4ynimf",
@@ -4173,11 +5109,14 @@ async function main() {
     "password": "$2b$10$fzHJdQGDehfBF0IsjxkufO4q.6RjELHAsk7Hu11boNhc4x/Q4EeqK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUSTIKA LARASATI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.902Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.753Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazda002211oeborz1vea",
@@ -4185,11 +5124,14 @@ async function main() {
     "password": "$2b$10$.wi7p0BvZSY66xQeXtin8Oq8CAJ3EgcdPGH8IQx1wGq7g1VMsjXQ.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NAYA APRIOLA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.918Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.841Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazdq002611oe9k264mah",
@@ -4197,11 +5139,14 @@ async function main() {
     "password": "$2b$10$ArwRSJPD4g5RPubOmnMNHOeYR96c44Q9G7EWuwQLEgeHzYa9ShK9m",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NAZRA RENATA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.934Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.937Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaze3002a11oe4avcz5lw",
@@ -4209,11 +5154,14 @@ async function main() {
     "password": "$2b$10$R32OifDcrJGxdk1tcMKtrOaR5Ersr5bHtkRBaxoExBTKQAvFZIDsC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NINDA AGUSTIN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.948Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.023Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazej002e11oegi7vijuy",
@@ -4221,11 +5169,14 @@ async function main() {
     "password": "$2b$10$G4T0fYARa6iQELI5CbuumejskqhbAjVQPCokMI7LUBXjEH50pvXtK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nur Aini",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.963Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.107Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazf0002i11oe2tclqk56",
@@ -4233,11 +5184,14 @@ async function main() {
     "password": "$2b$10$RUBM91h10Bc1RIqLJB2T3OBMdJpMNtkatpyERnLMszPbsqN6OPW/a",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RAISYA NURUL AWALIYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:31.981Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.189Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazfl002m11oe6c9dbogl",
@@ -4245,11 +5199,14 @@ async function main() {
     "password": "$2b$10$X0tDmMtXXzus/L19Fjqve.79c1Vl5Azb54RQwZJGyWe/o/Jij1NHi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.002Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.271Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazg5002q11oeyp26ps76",
@@ -4257,11 +5214,14 @@ async function main() {
     "password": "$2b$10$4JXjWET1wdM2ySnYBYizHuveo0jat6cVzC9clDQ7T6K3rBRO.X9Ci",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.022Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.354Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazgn002u11oeg6myf4by",
@@ -4269,11 +5229,14 @@ async function main() {
     "password": "$2b$10$v5LAP0IOSbZtyEyf0s8QIO2LJYP6sSfdFp7fVFZMCZuWB9dMIl8uy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RISTA FADILAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.040Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.441Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazh8002y11oepo7xzdn4",
@@ -4281,11 +5244,14 @@ async function main() {
     "password": "$2b$10$k9Ruh8T3q7EPgb12Xn3jP.HQlB8N0sEzXLiVWPRkN3UxA/7vW35EO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rudi Hendrawan",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.061Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.524Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazhq003211oewi2w0tvo",
@@ -4293,11 +5259,14 @@ async function main() {
     "password": "$2b$10$aOdPGwD1ayaex65S7irM5eJDkHeqh/rcCC41L1r9FyzVyRcF9G1t.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SADIAH PILAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.079Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.606Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemazia003611oe04u5yonv",
@@ -4305,11 +5274,14 @@ async function main() {
     "password": "$2b$10$PGFqKs6kGO5n1L0fkzVKdeD8nBSlwFO4Zgd/p3RnLcfLibq/HT6du",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SHERINA PITRIANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.098Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.691Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemaziu003a11oevdywmnil",
@@ -4317,11 +5289,14 @@ async function main() {
     "password": "$2b$10$.ivsVacqNFTcm6aJ1bytGeQhhvBq9yDQ2uu1ffQJiYmIVrmCBtAm2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI AIZA RAHMA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:32.119Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.778Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb10t00069uqfq7o0h5qx",
@@ -4329,11 +5304,14 @@ async function main() {
     "password": "$2b$10$cbeS0Ux2mxyVYbd6y1g2buRJkDV0ReIEg/F3QmodjSH1LLc1gipjG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ALAN PURWANTO",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.061Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.859Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb119000a9uqfs0x8urr1",
@@ -4341,11 +5319,14 @@ async function main() {
     "password": "$2b$10$sDU7336tb0y6AkcBgkVDAOsunI1vuVfNm.0QOfock4Yk5M7ymvspW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DAPIN ALFATIH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.077Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.939Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb11q000e9uqfsue22vyr",
@@ -4353,11 +5334,14 @@ async function main() {
     "password": "$2b$10$uQ8MBt1eFUOBsNwv3Cz6Y.ykRVRu9aPio.d8cYo62mzDcBclAiRd.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "FARHAN MAULANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.094Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.019Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb125000i9uqfo4e3wzvw",
@@ -4365,11 +5349,14 @@ async function main() {
     "password": "$2b$10$UN9.RxQtPBr1TDzKWXY2R.xtGqf0t/OH8YTQt5gU5XjD7XrZTd8Pi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "INDI RIZKIA PRATIWI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.109Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.101Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb12l000m9uqflyl3a6tz",
@@ -4377,11 +5364,14 @@ async function main() {
     "password": "$2b$10$TMmh7iE0ulR1Q.pYMLFTz.ZLlRtZpOKFovd1GD.0O7/6mtS/R6utO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "M. RULI ARYAWIGUNA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.126Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.185Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb130000q9uqf3c5oe1up",
@@ -4389,11 +5379,14 @@ async function main() {
     "password": "$2b$10$VRbkdA.s0bmm2BI85fcwoOvmNGfOy/GllB6XTDDNEt2Zl97P93gkm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MOH RIZAL ALAMSYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.140Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.265Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb13i000u9uqfmd10l41w",
@@ -4401,11 +5394,14 @@ async function main() {
     "password": "$2b$10$mqELYYAM/CxuvcR54OAjneD6/CZmns2wbk06zTiwRKE6V3l6CijK6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Mohamad Akbar",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.158Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.345Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb13y000y9uqf72zte9ly",
@@ -4413,11 +5409,14 @@ async function main() {
     "password": "$2b$10$R4/7QMaRrMPmK7OuIM8BL.a12EMaqbe9k7c.6j6mb3fAd6UFjhCPa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD ALPARIZI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.175Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.434Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb14j00129uqf5wgjjfbh",
@@ -4425,11 +5424,14 @@ async function main() {
     "password": "$2b$10$NqhVumTYVqOkczVPyixRWe1rip8Z0QRtXvlltBxfHv/X08GWaR/9y",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD IKSAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.196Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.515Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb14w00169uqfq44iwp6c",
@@ -4437,11 +5439,14 @@ async function main() {
     "password": "$2b$10$OL9sMDqnI1Mqric4j83/L.6bWKIub/jPJIDdwDD09t6c2SdA46y5a",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MUHAMAD MUSLIM ADIYANTO",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.209Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.598Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb15g001a9uqfecedx2j9",
@@ -4449,11 +5454,14 @@ async function main() {
     "password": "$2b$10$.3QVCcK1EO.AjYYLcWjK1eNvR/26.ArjtVmE1zY05peDv95nXKOjS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NENG SALSA ALPI HASANAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.229Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.686Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb15z001e9uqfqxetju4w",
@@ -4461,11 +5469,14 @@ async function main() {
     "password": "$2b$10$iSYfViajMUeFf90kRTfr5eAzKGETKSNvMahsp.K3y3/1ffV.Db.pu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NICO ADITIYA PRATAMA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.248Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.768Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb16k001i9uqfyu7hg7f9",
@@ -4473,11 +5484,14 @@ async function main() {
     "password": "$2b$10$vim9j2d7sgkLMORnUsyB2ubE2ZfGv3Kb/oukeUxB62UFxtAk6qHDK",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NUR ASIFA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.268Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.848Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb174001m9uqfnoropcdd",
@@ -4485,11 +5499,14 @@ async function main() {
     "password": "$2b$10$xEhMfdCzQg32/zljJ24WR.2j1QU0WrHCGpLZOJ7oDatZ8oawvDdlS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NUR FITRI ANJANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.289Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.932Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb17p001q9uqf6rctc4ty",
@@ -4497,11 +5514,14 @@ async function main() {
     "password": "$2b$10$hfX5MSwRTkS7IqDMS0jrLOtu0mSjUs03e8Mmltv0LbLuvCIigPOru",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "PARIZ M MUIS",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.310Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.016Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb189001u9uqf4b1n0umn",
@@ -4509,11 +5529,14 @@ async function main() {
     "password": "$2b$10$nqZ89s7XmIw.6FVTWtH/VujUe.oDIgq8c/0kgkXgjNMVaT0eYYD9O",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "REHAN HARDIANSYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.330Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.100Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb18s001y9uqf57mvkewf",
@@ -4521,11 +5544,14 @@ async function main() {
     "password": "$2b$10$jwDYAgaBbyWenB8EZYeC..GVZEp/HPUwXJZDSbScUuKqNxyote4y.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RESTI DIYAKURI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.348Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.182Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb19700229uqf0y3esvqt",
@@ -4533,11 +5559,14 @@ async function main() {
     "password": "$2b$10$3vt0w7fTvu6jjKXhNl2y3OFkb5kYXAJhvQccRd1rE7l6cud3lVwYi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RESTI MAHARANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.364Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.265Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb19l00269uqfyqruhujc",
@@ -4545,11 +5574,14 @@ async function main() {
     "password": "$2b$10$Ex1owTqz7rgudPw4ZYFW9ehxzSz5xHYcYacALwfni44Oi5GdgLOTW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIFAL MUHAMAD IKHSAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.378Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.349Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb19x002a9uqfxetgonzk",
@@ -4557,11 +5589,14 @@ async function main() {
     "password": "$2b$10$7nU1IDR0xnEhgd0C51jpSeKCePfS/ifl1H0hFvwQTwrp9XwEVq/By",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RINA RAHMADANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.389Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.435Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb1a5002e9uqfroykcb9h",
@@ -4569,11 +5604,14 @@ async function main() {
     "password": "$2b$10$FAZuMNa3KItzaGyXqP4sqOTRdfgVvsEyu4MizyDze07iuf7YnN6wq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIZKI SAPUTRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.398Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.521Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb1ae002i9uqf0ev49sxh",
@@ -4581,11 +5619,14 @@ async function main() {
     "password": "$2b$10$wP1CM4UYKDsUXWeIImjKXuSK2bvCWAGrNUfzujxTeAuXEIZqx0lCO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SABILA RAHMA BILQIS",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.406Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.603Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb1al002m9uqf4xw9m0qa",
@@ -4593,11 +5634,14 @@ async function main() {
     "password": "$2b$10$cLHB2xC8laucJGMN6OwWJubnHmiT5PFzumOfOuskt7P.rUapHa.fq",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SRI MULYANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.414Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.691Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb1au002q9uqfyu7ra9bx",
@@ -4605,11 +5649,14 @@ async function main() {
     "password": "$2b$10$oswnqzGvRGjoaKjZfD86le.rr0VqZ7jrtEmiH4RVBDMcj58sT9WzW",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "YOGA ARDIANSAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:34.423Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.778Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2v20006zvljfsoeqk2h",
@@ -4617,11 +5664,14 @@ async function main() {
     "password": "$2b$10$YFMEO1G3G7jHUFTLYaXH4esRrgMdfFEfGCzNrEwvcc.LKBVVm5fZ.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Aditia Pratama Nugraha",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.446Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.873Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2vi000azvljpzp4154o",
@@ -4629,11 +5679,14 @@ async function main() {
     "password": "$2b$10$tSyeNcw6p9mRy1Nail4L5.uCP/zcVHEz72pGFDrUQDXWXRMRR3ek.",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Alisa Putri",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.462Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.957Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2vu000ezvljpvdwsovs",
@@ -4641,11 +5694,14 @@ async function main() {
     "password": "$2b$10$IT0PFfaSSpxaQtpV3pPFJ./GtSOx6n5U6OFYZKQ4XejsNl6CSXWme",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "CHA CHA ANDINI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.474Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.044Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2wa000izvljkd0vq998",
@@ -4653,11 +5709,14 @@ async function main() {
     "password": "$2b$10$SwbRH2jsNaTiCx5o38fRNOrKGO5pIgAAi7hykFskhoyznDiVDDgDy",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "DAVYNA SEPTIA RAMDHAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.491Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.129Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2ww000mzvljl6nr4ah8",
@@ -4665,11 +5724,14 @@ async function main() {
     "password": "$2b$10$nqmrOOm0cgwhXObx/uATl.evlw5kXRu46qhqi0X6WDPg5po5IgQaS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Dio Arga Gumilang",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.512Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.230Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2xc000qzvljji02w84y",
@@ -4677,11 +5739,14 @@ async function main() {
     "password": "$2b$10$PRz3tH/Emls/cU2UKVeIruhtg.7tDbwbzQDFeeipBDSwlHI7Lfgcm",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ENJANG KURNIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.529Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.310Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2xr000uzvljsbdljf3m",
@@ -4689,11 +5754,14 @@ async function main() {
     "password": "$2b$10$bG9Jco4SIpsjIK33zkCL.e8bjLm70wIBV6GA9.FISORJYOCcxChN6",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Fardan Fadira Hiqram",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.544Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.401Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2yb000yzvljlztolx4n",
@@ -4701,11 +5769,14 @@ async function main() {
     "password": "$2b$10$8XL1j6hif3ZTdTeAG8kmrOsr0Gj7ju6cX3gvNLWpui5HHX9ef7SGC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "FARHAN FAHREZI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.564Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.483Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2yr0012zvljffci20vl",
@@ -4713,11 +5784,14 @@ async function main() {
     "password": "$2b$10$iSERDqpws/j1vE3CaVY5BepvbmwTVLdDtRCdqzmkPhntdDk00Vo/e",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Frita Julia Rahmawati",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.579Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.573Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2zd0016zvljqqw6ow9n",
@@ -4725,11 +5799,14 @@ async function main() {
     "password": "$2b$10$4vlX/QvbJnrGzvLgF96T8ORHo4PGqAmlPCLwEkgfAeeJ64/Z0rZNC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "GISA NURFADILAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.601Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.657Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb2zr001azvljctjp0ekt",
@@ -4737,11 +5814,14 @@ async function main() {
     "password": "$2b$10$HO8E9vGtohm8SiYkjUBtE.KHZqQXpZETknNTgVqo3f0TP5sBwU9.i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HELPA PRATIWI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.615Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.753Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb306001ezvljldhfek9m",
@@ -4749,11 +5829,14 @@ async function main() {
     "password": "$2b$10$0ocPSjzcHLhj5z4fLCXgzupGuLMC/vMEaXjYcuKMApHNPxXZgzq0i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "HILWAH BILQIS MUBAROK",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.630Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.842Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb30i001izvljjs021ktt",
@@ -4761,11 +5844,14 @@ async function main() {
     "password": "$2b$10$Nu0lgMP11QETTmBzq3/yAubzOTCuIdk5VqWhGoZy5TBeeu66QmlRS",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "IRSAN ALFIANSYAH RHAMDAN",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.642Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.927Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb30z001mzvljwt082clh",
@@ -4773,11 +5859,14 @@ async function main() {
     "password": "$2b$10$WlCWB6ufEEmxysVIxDhQj..PGzY/S17n6un2w9isxfezsjitXfmBu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "ISMI SAEPUL ULLUM",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.659Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.010Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb31d001qzvlj5leonyxo",
@@ -4785,11 +5874,14 @@ async function main() {
     "password": "$2b$10$FD.3cMfwQsDMzavAvJsqV.S7BiJ3Es/8VCFlc0M09GPnG9iVG022i",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "LARAS JULIANA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.673Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.091Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb31s001uzvljfof7t25y",
@@ -4797,11 +5889,14 @@ async function main() {
     "password": "$2b$10$LtMlc2tLDl7rkHFhTVU/uOUMLADnoipiPJwkN5dop9bRg1uzcugV2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Mentari Maulani",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.689Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.172Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb326001yzvlj2na8moah",
@@ -4809,11 +5904,14 @@ async function main() {
     "password": "$2b$10$vfXyH9U03wOO5F0.LFU45OFZbXZH8NmJ5J5O0J2KiELO4B.jjf2CC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "MOHAMAD RIZKI RAMADHANI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.703Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.262Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb32m0022zvlj2x6sy5w2",
@@ -4821,11 +5919,14 @@ async function main() {
     "password": "$2b$10$JZehYzQ2Wl05y5LO0yx8DOZ5clgxUHhPpbV.1/kCQKFXNhnBKJKza",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Nesti Rahayu",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.718Z"),
     "updatedAt": new Date("2026-03-10T05:13:35.417Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb3320026zvlj1hk9tl0e",
@@ -4833,11 +5934,14 @@ async function main() {
     "password": "$2b$10$wnTkdCeV6jZatRHc.6.8ZuFnV1/JJDoyFTpp5Db2ID9xTcDhxDXcu",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "NINDI APURI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.735Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.427Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb33h002azvljcxlm84oo",
@@ -4845,11 +5949,14 @@ async function main() {
     "password": "$2b$10$faqMOAb44t5DHjzMacH6aeTuwGA.zeWFs3e3Cc8w.ZSNttHJwqVz2",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "PIKRI",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.749Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.508Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb33x002ezvljefg91lqe",
@@ -4857,11 +5964,14 @@ async function main() {
     "password": "$2b$10$IU965i4NRtYesMciR9P4OuzBnkXCDucY3tYvUgYh5FlESNvd/rR4G",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RAKHEL JUNIA RAHMA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.765Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.592Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb34a002izvljk6yst91v",
@@ -4869,11 +5979,14 @@ async function main() {
     "password": "$2b$10$cIm1EZhIkKLJICdmOa5su.MUxs.RSLo8lq//gRvEB.FPnFf5Mxyce",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIFAL DIANSYAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.778Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.674Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb34m002mzvlj05bukx2p",
@@ -4881,11 +5994,14 @@ async function main() {
     "password": "$2b$10$HDIZ/WE9ic.iRJH5pSB7gOCRhvyx21uAsfh3nq6uDmKXm6Ujm0566",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIFANI AULIA FAHIRA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.790Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.757Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb353002qzvljh0gkwvu9",
@@ -4893,11 +6009,14 @@ async function main() {
     "password": "$2b$10$k04W1X3UQcy6g.IJ8bmkr.0FsN2irquqY6qlNPvDcIRNP6BUdIyxa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "RIRIN SYAIRAHAYU",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.807Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.838Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb35d002uzvljm6edgzs3",
@@ -4905,11 +6024,14 @@ async function main() {
     "password": "$2b$10$z3srJcPKi4DKN.4Vj2L74OXN1rPFMxdnNCedqiy7sH1QrjegFnPgO",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Risna Pauziah",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.818Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.926Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb35r002yzvlj45hp5ycl",
@@ -4917,11 +6039,14 @@ async function main() {
     "password": "$2b$10$bYBiLvFWxp3og57WrVlI5.vOfo3tiZh0//nU9BsS/SywhWB8OKEUe",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "Rosa Berliana",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.831Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.017Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb3630032zvljofe653m8",
@@ -4929,11 +6054,14 @@ async function main() {
     "password": "$2b$10$4.PCQSEBwsB38N2Bz/tQU.f3eBlS9zKRQ8Vypq4TMQ1m3r5SZIP9C",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SHABRINA SALWA NUR SAIDAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.843Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.105Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb36h0036zvljekohbp2q",
@@ -4941,11 +6069,14 @@ async function main() {
     "password": "$2b$10$FbIdDbDz8SPrvgZ7EzZ2teqq04FRLC7QtXn1zMG0Vt5JQVmNeEtji",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SITI ROMLAH",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.857Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.204Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb36v003azvljq6usc3ta",
@@ -4953,11 +6084,14 @@ async function main() {
     "password": "$2b$10$Vz8bA5x/fvvYvKE54hy37.x4QQFTOgz0fgzHoRE1.ALgQcnS2/5QC",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "SYAIFUL HIDAYAT",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.871Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.299Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb37b003ezvlj5nfoapj0",
@@ -4965,11 +6099,14 @@ async function main() {
     "password": "$2b$10$brJgNnm0KoyJSrsnazbpHuj11gbYIyui5XXYcBMFuoSHGY0n3knTa",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "TASYA SABILA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.887Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.389Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmemb37q003izvljitczyu6m",
@@ -4977,11 +6114,14 @@ async function main() {
     "password": "$2b$10$7rPEtxpV29h55dytWCHwcuSVVd6oDpQddxM8.oTfAJjrb/ShOjtyi",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "VIA ANGELIA REVA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-06T08:13:36.903Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.480Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmiml3d0031udofh52g2qxhk",
@@ -4989,11 +6129,14 @@ async function main() {
     "password": "$2b$10$2HHrwifxUis3wTepp2pQYu46KDpZS3cNaeiJxaaGIZD258dt6UaRG",
     "roleId": "cmmdthfd9000712gkfi7czhiu",
     "name": "PRISKA AMELIA",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-09T03:32:28.356Z"),
     "updatedAt": new Date("2026-03-09T03:32:28.356Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
   },
   {
     "id": "cmmjuz6ux0003oflukd1d1m09",
@@ -5001,11 +6144,314 @@ async function main() {
     "password": "$2b$10$zznNYX5xoTq8FKtQy1nNb.sbTdGGl/c3BwUV7QhIpi8fKUmaWo/lC",
     "roleId": "cmmdthfd0000312gkoz2qem1o",
     "name": "staff",
+    "photo": null,
+    "bio": null,
     "createdAt": new Date("2026-03-10T00:15:09.177Z"),
     "updatedAt": new Date("2026-03-10T00:17:13.817Z"),
     "lastActive": null,
+    "sessionToken": null,
     "isActive": true,
-    "sessionToken": null
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzt9ou0001cz8e9n7id3uw",
+    "username": "2526007B200",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "M. Nizar Al-Kahfi",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:35.692Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.692Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzt9s30005cz8eqbwmxxes",
+    "username": "2526007B201",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "M. Rizal",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:35.812Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.812Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzt9tw0009cz8etgewgu6d",
+    "username": "2526007B202",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "M. Rizki Hidayat",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:35.877Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.877Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzt9vm000dcz8ecacyaks3",
+    "username": "2526007B203",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Mustika Rahayu",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:35.938Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.938Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzt9xh000hcz8eq2uvwjeg",
+    "username": "2526007B204",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Nazwa Azzahra Firdisya",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.006Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.006Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzt9zj000lcz8ejjvjqzpz",
+    "username": "2526007B205",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Nuri Febrianti",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.079Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.079Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzta1d000pcz8evcq18pm8",
+    "username": "2526007B206",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Pasha Putra Triana",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.145Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.145Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzta3d000tcz8edctfi4zs",
+    "username": "2526007B207",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Raihan Padillah Syaputra",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.218Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.218Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzta5b000xcz8efeed1gkh",
+    "username": "2526007B208",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Raisya Salasabila",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.287Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.287Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzta740011cz8ecgk5ehqa",
+    "username": "2526007B209",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Revan Saparudin",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.352Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.352Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnzta900015cz8ewaedvpxp",
+    "username": "2526007B210",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "M. Rido",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.421Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.421Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztaap0019cz8epruykuew",
+    "username": "2526007B211",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Rifki Hanafiah",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.482Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.482Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztaci001dcz8eusvkabxx",
+    "username": "2526007B212",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Rifki Almuharom",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.546Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.546Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztaef001hcz8ea1pxhlor",
+    "username": "2526007B213",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Salman Alfarij",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.616Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.616Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztag9001lcz8etma1hxdj",
+    "username": "2526007B214",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Sandi Sopandi",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.681Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.681Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztai7001pcz8e9yei21rf",
+    "username": "2526007B215",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Siti Aisyah",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.751Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.751Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztajz001tcz8e7o8mnt06",
+    "username": "2526007B216",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Ulva Nurul Afiyah",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.815Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.815Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztalv001xcz8ely87j2ev",
+    "username": "2526007B217",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Yuliah Pardah Saidah",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.883Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.883Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztank0021cz8ee11etxjd",
+    "username": "2526007B218",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Zainal Iksan Abana",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:36.944Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.944Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
+  },
+  {
+    "id": "cmmnztapa0025cz8exyb16j5w",
+    "username": "2526007B219",
+    "password": "$2b$10$QGUf.QEq5oGZQJPGWzGPk.C55WavnkAWOM05HfFeYHUcvz3.2hRmW",
+    "roleId": "cmmdthfd9000712gkfi7czhiu",
+    "name": "Bunga",
+    "photo": null,
+    "bio": null,
+    "createdAt": new Date("2026-03-12T21:41:37.006Z"),
+    "updatedAt": new Date("2026-03-12T21:41:37.006Z"),
+    "lastActive": null,
+    "sessionToken": null,
+    "isActive": true,
+    "deviceId": null
   }
 ];
     for (let i = 0; i < userData.length; i += 50) {
@@ -5022,220 +6468,418 @@ async function main() {
     "userId": null,
     "name": "Dian Nurhamdani, S.Pd",
     "nip": "198701243823",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.832Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.832Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.832Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfgc000p12gkmyd0p23d",
     "userId": null,
     "name": "Cecep Herlan, S.Pd",
     "nip": "198706175288",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.837Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.837Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.837Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfgh000t12gkyr12j8r7",
     "userId": null,
     "name": "Tresna Anisya Amelia, SE",
     "nip": "198403182055",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.841Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.841Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.841Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfgl000x12gkreu1e9fe",
     "userId": null,
     "name": "M. Arkan Assidik, MT",
     "nip": "198909268771",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.845Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.845Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.845Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfgp001112gkoq8a0kn4",
     "userId": null,
     "name": "Neng Desy Lestary, S.Pd",
     "nip": "198004283116",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.849Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.849Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.849Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfgt001512gkn0fm45kx",
     "userId": null,
     "name": "Tanti Nurkomalasari, S.Pd.",
     "nip": "198601179117",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.853Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.853Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.853Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfgx001912gknuhrfseq",
     "userId": null,
     "name": "Dini Puspita, S.Pd",
     "nip": "198706221648",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.858Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.858Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.858Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfh1001d12gk0lqpfwdb",
     "userId": null,
     "name": "Yoga Yudistira, S.Pd",
     "nip": "198503281684",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.862Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.862Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.862Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfh5001h12gk2lot7s7v",
     "userId": null,
     "name": "Deri Sundara, S.Pd",
     "nip": "198608202988",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.866Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.866Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.866Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfha001l12gkareun5sn",
     "userId": null,
     "name": "Yayu Sriwahyuni, S.P.",
     "nip": "198508147460",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.870Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.870Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.870Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfhf001p12gkt1eglgwm",
     "userId": null,
     "name": "Neng Ajeng Tiardini, S.Pd.",
     "nip": "198109266684",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.876Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.876Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.876Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfhk001t12gk2ph27rz3",
     "userId": null,
     "name": "Siti Laras Maemunah, S.Pd.",
     "nip": "198105228021",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.880Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.880Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.880Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfhp001x12gk1s2nc1cy",
     "userId": null,
     "name": "Dede Jaenudin, S.Pd.I",
     "nip": "198102199964",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.885Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.885Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.885Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfhs002112gk04tzu064",
     "userId": null,
     "name": "Fahmi Al-Kalam",
     "nip": "198509233773",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.889Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.889Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.889Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfhw002512gkr7pmaeqh",
-    "userId": null,
+    "userId": "cmmdv3noo001m12mlrddqm3r5",
     "name": "Ranran Rahayu, A.md.",
     "nip": "198407142112",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.893Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.893Z")
+    "updatedAt": new Date("2026-03-12T21:15:29.272Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfi1002912gklthpi7ki",
     "userId": null,
     "name": "Risna Dwi Anggraeni, S.Pd.",
     "nip": "198801272651",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.897Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.897Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.897Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfi4002d12gk0aikzl5i",
     "userId": null,
     "name": "Mega Aprilianti, ST.",
     "nip": "198801268390",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.901Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.901Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.901Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfi8002h12gked2sejfh",
     "userId": null,
     "name": "Ine Purwanti",
     "nip": "198603278629",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.905Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.905Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.905Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfid002l12gkgyfisq0t",
     "userId": null,
     "name": "Taufik Dwi SR, S.Pd.",
     "nip": "198105118545",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.909Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.909Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.909Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfih002p12gkkr8c4brw",
     "userId": null,
     "name": "Yola Yuliyanti, S.Pd.",
     "nip": "198108258455",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.913Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.913Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.913Z"),
+    "photo": null
   },
   {
     "id": "cmmdthfik002t12gk2ygcvrgy",
     "userId": null,
     "name": "Ibnu Kholdun",
     "nip": "198309219925",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": null,
     "address": null,
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-05T18:46:43.917Z"),
-    "updatedAt": new Date("2026-03-05T18:46:43.917Z")
+    "updatedAt": new Date("2026-03-05T18:46:43.917Z"),
+    "photo": null
   },
   {
     "id": "cmmjv1hzf0006oflurk6rxlhw",
     "userId": null,
     "name": "Asep Saepudin, S.Pd",
     "nip": "",
+    "nik": null,
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
     "phone": "",
     "address": "",
+    "maritalStatus": null,
+    "jabatanId": null,
     "createdAt": new Date("2026-03-10T00:16:56.907Z"),
-    "updatedAt": new Date("2026-03-10T00:16:56.907Z")
+    "updatedAt": new Date("2026-03-10T00:16:56.907Z"),
+    "photo": null
   }
 ], skipDuplicates: true });
 
@@ -5551,7 +7195,12 @@ async function main() {
     "userId": "cmmdv3np8002412mlk82r2ysb",
     "createdAt": new Date("2026-03-05T19:32:00.575Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.077Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3npr002i12mlizr8yxji",
@@ -5580,7 +7229,12 @@ async function main() {
     "userId": "cmmdv3npo002g12ml8sskhajp",
     "createdAt": new Date("2026-03-05T19:32:00.591Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.166Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nq7002w12ml0l8m8q8d",
@@ -5609,7 +7263,12 @@ async function main() {
     "userId": "cmmdv3nq5002u12mllg7nrtec",
     "createdAt": new Date("2026-03-05T19:32:00.607Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.248Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nqm003a12ml0ci63wke",
@@ -5638,7 +7297,12 @@ async function main() {
     "userId": "cmmdv3nqk003812mlkq0uw4hm",
     "createdAt": new Date("2026-03-05T19:32:00.622Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.337Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nr1003o12mlr9ouynjh",
@@ -5667,7 +7331,12 @@ async function main() {
     "userId": "cmmdv3nqz003m12mltj71euh5",
     "createdAt": new Date("2026-03-05T19:32:00.637Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.421Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nrd004012mlja40beeq",
@@ -5696,7 +7365,12 @@ async function main() {
     "userId": "cmmdv3nrb003y12mlqzz2p6ho",
     "createdAt": new Date("2026-03-05T19:32:00.650Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.509Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nrv004g12mlqb6wk7vp",
@@ -5725,7 +7399,12 @@ async function main() {
     "userId": "cmmdv3nrt004e12mlhvyg9m7z",
     "createdAt": new Date("2026-03-05T19:32:00.667Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.605Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ns9004u12mlm8e28lhc",
@@ -5754,7 +7433,12 @@ async function main() {
     "userId": "cmmdv3ns7004s12mlk67iutxo",
     "createdAt": new Date("2026-03-05T19:32:00.682Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.693Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nsr005a12mla6karwft",
@@ -5783,7 +7467,12 @@ async function main() {
     "userId": "cmmdv3nsp005812mllfemfbr0",
     "createdAt": new Date("2026-03-05T19:32:00.699Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.779Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nt8005q12mldqth3ce0",
@@ -5812,7 +7501,12 @@ async function main() {
     "userId": "cmmdv3nt6005o12mlwjfr83om",
     "createdAt": new Date("2026-03-05T19:32:00.716Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.859Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ntn006412mlm01f5g6s",
@@ -5841,7 +7535,12 @@ async function main() {
     "userId": "cmmdv3ntl006212mlt3jcq9gd",
     "createdAt": new Date("2026-03-05T19:32:00.731Z"),
     "updatedAt": new Date("2026-03-06T18:45:31.943Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nu4006k12ml83vg1oyv",
@@ -5870,7 +7569,12 @@ async function main() {
     "userId": "cmmdv3nu2006i12mlf0hl0oyu",
     "createdAt": new Date("2026-03-05T19:32:00.748Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.032Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nuj006y12ml0hqpyum2",
@@ -5899,7 +7603,12 @@ async function main() {
     "userId": "cmmdv3nuh006w12mlwdph1rzb",
     "createdAt": new Date("2026-03-05T19:32:00.763Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.125Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nuy007c12mlrn3c0vbh",
@@ -5928,7 +7637,12 @@ async function main() {
     "userId": "cmmdv3nuw007a12mljjupbqdx",
     "createdAt": new Date("2026-03-05T19:32:00.778Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.208Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nve007s12mlar9pglpq",
@@ -5957,7 +7671,12 @@ async function main() {
     "userId": "cmmdv3nvc007q12mlgfip8ufk",
     "createdAt": new Date("2026-03-05T19:32:00.794Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.295Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nvu008812mlktbdgckn",
@@ -5986,7 +7705,12 @@ async function main() {
     "userId": "cmmdv3nvs008612ml9amfyrm0",
     "createdAt": new Date("2026-03-05T19:32:00.810Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.377Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nw6008k12mlmh0uvefn",
@@ -6015,7 +7739,12 @@ async function main() {
     "userId": "cmmdv3nw4008i12mlxluvmkm2",
     "createdAt": new Date("2026-03-05T19:32:00.822Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.456Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nwi008w12ml25wl22tx",
@@ -6044,7 +7773,12 @@ async function main() {
     "userId": "cmmdv3nwg008u12ml0g5wbtvt",
     "createdAt": new Date("2026-03-05T19:32:00.834Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.549Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nwy009c12ml6wnfebgs",
@@ -6073,7 +7807,12 @@ async function main() {
     "userId": "cmmdv3nww009a12mlqwlfouv6",
     "createdAt": new Date("2026-03-05T19:32:00.850Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.628Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nxa009o12ml7iqvzw7f",
@@ -6102,7 +7841,12 @@ async function main() {
     "userId": "cmmdv3nx8009m12mlb2lvm3y9",
     "createdAt": new Date("2026-03-05T19:32:00.862Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.711Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nxp00a212ml6z2hd5nc",
@@ -6131,7 +7875,12 @@ async function main() {
     "userId": "cmmdv3nxm00a012ml27slywuv",
     "createdAt": new Date("2026-03-05T19:32:00.877Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.809Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ny500ag12mle3yrdspj",
@@ -6160,7 +7909,12 @@ async function main() {
     "userId": "cmmdv3ny300ae12mlmenfocfw",
     "createdAt": new Date("2026-03-05T19:32:00.893Z"),
     "updatedAt": new Date("2026-03-06T18:45:32.904Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nyn00aw12mlyrvyd95o",
@@ -6189,7 +7943,12 @@ async function main() {
     "userId": "cmmdv3nyl00au12mls6tp44cp",
     "createdAt": new Date("2026-03-05T19:32:00.912Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.005Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nz000b812mlj7vyopn2",
@@ -6218,7 +7977,12 @@ async function main() {
     "userId": "cmmdv3nyz00b612mlpqenry4c",
     "createdAt": new Date("2026-03-05T19:32:00.925Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.090Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nzh00bo12mlcevc5k93",
@@ -6247,7 +8011,12 @@ async function main() {
     "userId": "cmmdv3nzf00bm12mls0vid21s",
     "createdAt": new Date("2026-03-05T19:32:00.941Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.172Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3nzy00c412mlervenlku",
@@ -6276,7 +8045,12 @@ async function main() {
     "userId": "cmmdv3nzw00c212mlhrg31i5u",
     "createdAt": new Date("2026-03-05T19:32:00.959Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.266Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o0f00ck12mls5w1in75",
@@ -6305,7 +8079,12 @@ async function main() {
     "userId": "cmmdv3o0e00ci12mlt6dep55q",
     "createdAt": new Date("2026-03-05T19:32:00.976Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.358Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o0u00cy12mlkwl4npfs",
@@ -6334,7 +8113,12 @@ async function main() {
     "userId": "cmmdv3o0s00cw12mlcaug88s1",
     "createdAt": new Date("2026-03-05T19:32:00.990Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.454Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o1700da12mlw1drxx08",
@@ -6363,7 +8147,12 @@ async function main() {
     "userId": "cmmdv3o1400d812mlh3lnps4b",
     "createdAt": new Date("2026-03-05T19:32:01.003Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.539Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o1o00dq12mlyldquvdi",
@@ -6392,7 +8181,12 @@ async function main() {
     "userId": "cmmdv3o1m00do12mlmho6a6zy",
     "createdAt": new Date("2026-03-05T19:32:01.021Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.631Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o2100e212mla24qa947",
@@ -6421,7 +8215,12 @@ async function main() {
     "userId": "cmmdv3o1z00e012mlrrw6r1dm",
     "createdAt": new Date("2026-03-05T19:32:01.034Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.804Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o2h00eg12ml9bqbw32b",
@@ -6450,7 +8249,12 @@ async function main() {
     "userId": "cmmdv3o2e00ee12mlend45eh0",
     "createdAt": new Date("2026-03-05T19:32:01.049Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.721Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o2t00es12mlx0y0nh8m",
@@ -6479,7 +8283,12 @@ async function main() {
     "userId": "cmmdv3o2r00eq12ml9sdxy8ed",
     "createdAt": new Date("2026-03-05T19:32:01.061Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.888Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o3800f612mlfido8icn",
@@ -6508,7 +8317,12 @@ async function main() {
     "userId": "cmmdv3o3600f412ml462mbank",
     "createdAt": new Date("2026-03-05T19:32:01.077Z"),
     "updatedAt": new Date("2026-03-06T18:45:33.972Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o3o00fk12ml41zuoamv",
@@ -6537,7 +8351,12 @@ async function main() {
     "userId": "cmmdv3o3m00fi12mlj2107xf4",
     "createdAt": new Date("2026-03-05T19:32:01.093Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.069Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o4300fw12mllfuvhb9o",
@@ -6566,7 +8385,12 @@ async function main() {
     "userId": "cmmdv3o4000fu12mlh89mia66",
     "createdAt": new Date("2026-03-05T19:32:01.107Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.164Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o4i00ga12mlfv08ho69",
@@ -6595,7 +8419,12 @@ async function main() {
     "userId": "cmmdv3o4g00g812mlnidetno8",
     "createdAt": new Date("2026-03-05T19:32:01.122Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.255Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o4w00go12mlukwqt9ge",
@@ -6624,7 +8453,12 @@ async function main() {
     "userId": "cmmdv3o4u00gm12mlroxnndek",
     "createdAt": new Date("2026-03-05T19:32:01.136Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.348Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o5m00hc12mlnybbkk5q",
@@ -6653,7 +8487,12 @@ async function main() {
     "userId": "cmmdv3o5k00ha12mlqy9q0gkm",
     "createdAt": new Date("2026-03-05T19:32:01.162Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.435Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o6000hq12ml98kusmac",
@@ -6682,7 +8521,12 @@ async function main() {
     "userId": "cmmdv3o5y00ho12mlptvplvud",
     "createdAt": new Date("2026-03-05T19:32:01.177Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.517Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o6g00i412mlq6navw3z",
@@ -6711,7 +8555,12 @@ async function main() {
     "userId": "cmmdv3o6e00i212mlfic0397r",
     "createdAt": new Date("2026-03-05T19:32:01.193Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.604Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o6y00ik12mls8450vif",
@@ -6740,7 +8589,12 @@ async function main() {
     "userId": "cmmdv3o6w00ii12mlt37q9hx4",
     "createdAt": new Date("2026-03-05T19:32:01.210Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.685Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o7b00iw12ml6qn6xto7",
@@ -6769,7 +8623,12 @@ async function main() {
     "userId": "cmmdv3o7900iu12ml0sv06yji",
     "createdAt": new Date("2026-03-05T19:32:01.223Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.770Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o7q00ja12mlz8htevdt",
@@ -6798,7 +8657,12 @@ async function main() {
     "userId": "cmmdv3o7o00j812mldz9kfm8a",
     "createdAt": new Date("2026-03-05T19:32:01.238Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.857Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o8400jo12mlw1rryqv3",
@@ -6827,7 +8691,12 @@ async function main() {
     "userId": "cmmdv3o8200jm12mldehz4mwo",
     "createdAt": new Date("2026-03-05T19:32:01.253Z"),
     "updatedAt": new Date("2026-03-06T18:45:34.951Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o8j00k212mlhmmc10n0",
@@ -6856,7 +8725,12 @@ async function main() {
     "userId": "cmmdv3o8h00k012mlgkcsrckb",
     "createdAt": new Date("2026-03-05T19:32:01.268Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.037Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o8y00kg12mlbs4z3iwp",
@@ -6885,7 +8759,12 @@ async function main() {
     "userId": "cmmdv3o8w00ke12mlrwgqbvko",
     "createdAt": new Date("2026-03-05T19:32:01.282Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.119Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o9e00kw12mli5sajtdd",
@@ -6914,7 +8793,12 @@ async function main() {
     "userId": "cmmdv3o9c00ku12mllgqrtte3",
     "createdAt": new Date("2026-03-05T19:32:01.298Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.199Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3o9s00la12ml6odp7t2n",
@@ -6943,7 +8827,12 @@ async function main() {
     "userId": "cmmdv3o9q00l812mltygumf9q",
     "createdAt": new Date("2026-03-05T19:32:01.312Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.358Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oa600lo12mlkzuxa8ht",
@@ -6972,7 +8861,12 @@ async function main() {
     "userId": "cmmdv3oa400lm12mlr1hymjno",
     "createdAt": new Date("2026-03-05T19:32:01.326Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.445Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oai00m012mlhm8lw5r5",
@@ -7001,7 +8895,12 @@ async function main() {
     "userId": "cmmdv3oag00ly12ml0wnr7dfx",
     "createdAt": new Date("2026-03-05T19:32:01.338Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.541Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oav00mc12mlslj2hm6u",
@@ -7030,7 +8929,12 @@ async function main() {
     "userId": "cmmdv3oat00ma12mlaxldhywe",
     "createdAt": new Date("2026-03-05T19:32:01.351Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.629Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ob900mq12mlztt03hop",
@@ -7059,7 +8963,12 @@ async function main() {
     "userId": "cmmdv3ob700mo12mlk09qha9v",
     "createdAt": new Date("2026-03-05T19:32:01.365Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.712Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3obp00n612mlgxsek5cs",
@@ -7088,7 +8997,12 @@ async function main() {
     "userId": "cmmdv3obn00n412mlgrakpolo",
     "createdAt": new Date("2026-03-05T19:32:01.381Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.797Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oc100ni12ml6j6g3qka",
@@ -7117,7 +9031,12 @@ async function main() {
     "userId": "cmmdv3obz00ng12mlp98mzno4",
     "createdAt": new Date("2026-03-05T19:32:01.393Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.884Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ocj00ny12ml0f5m99n4",
@@ -7146,7 +9065,12 @@ async function main() {
     "userId": "cmmdv3och00nw12ml702dnzwo",
     "createdAt": new Date("2026-03-05T19:32:01.411Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.968Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3od000oe12mljd41us90",
@@ -7175,7 +9099,12 @@ async function main() {
     "userId": "cmmdv3ocy00oc12mlytgssnn4",
     "createdAt": new Date("2026-03-05T19:32:01.428Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.051Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3odd00oq12mlpzqha4ws",
@@ -7204,7 +9133,12 @@ async function main() {
     "userId": "cmmdv3odb00oo12mlay9wanbm",
     "createdAt": new Date("2026-03-05T19:32:01.441Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.132Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3odt00p612mlxsmcd7f9",
@@ -7233,7 +9167,12 @@ async function main() {
     "userId": "cmmdv3odr00p412mlg5zl92dh",
     "createdAt": new Date("2026-03-05T19:32:01.458Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.215Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oe800pk12mlv1nozw7p",
@@ -7262,7 +9201,12 @@ async function main() {
     "userId": "cmmdv3oe600pi12mlng5wdio2",
     "createdAt": new Date("2026-03-05T19:32:01.473Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.295Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oen00py12mlsir8c4ot",
@@ -7291,7 +9235,12 @@ async function main() {
     "userId": "cmmdv3oel00pw12mljpb2kkov",
     "createdAt": new Date("2026-03-05T19:32:01.488Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.381Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3of400qe12mlp5ih00jr",
@@ -7320,7 +9269,12 @@ async function main() {
     "userId": "cmmdv3of200qc12ml06nel44m",
     "createdAt": new Date("2026-03-05T19:32:01.505Z"),
     "updatedAt": new Date("2026-03-06T18:45:35.278Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ofj00qs12mlc43pcj14",
@@ -7349,7 +9303,12 @@ async function main() {
     "userId": "cmmdv3ofh00qq12mldgavqfrk",
     "createdAt": new Date("2026-03-05T19:32:01.520Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.466Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ofw00r412mlfq5ienqp",
@@ -7378,7 +9337,12 @@ async function main() {
     "userId": "cmmdv3ofu00r212ml9p4sdqfa",
     "createdAt": new Date("2026-03-05T19:32:01.532Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.547Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ogh00ro12mliaijy966",
@@ -7407,7 +9371,12 @@ async function main() {
     "userId": "cmmdv3ogf00rm12mlxa66vmw8",
     "createdAt": new Date("2026-03-05T19:32:01.553Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.636Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ogv00s212mlbe226492",
@@ -7436,7 +9405,12 @@ async function main() {
     "userId": "cmmdv3ogu00s012mlft766wv8",
     "createdAt": new Date("2026-03-05T19:32:01.568Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.720Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oh800se12mlxsbnky3s",
@@ -7465,7 +9439,12 @@ async function main() {
     "userId": "cmmdv3oh600sc12ml4gdl8xgg",
     "createdAt": new Date("2026-03-05T19:32:01.581Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.812Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ohp00ss12mlyfh62jx2",
@@ -7494,7 +9473,12 @@ async function main() {
     "userId": "cmmdv3ohn00sq12ml79owwzaa",
     "createdAt": new Date("2026-03-05T19:32:01.598Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.897Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oi300t212mlk50grdj0",
@@ -7523,7 +9507,12 @@ async function main() {
     "userId": "cmmdv3oi100t012mli2mf3lfy",
     "createdAt": new Date("2026-03-05T19:32:01.612Z"),
     "updatedAt": new Date("2026-03-06T18:45:36.986Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oii00tg12mlphtl7q7z",
@@ -7552,7 +9541,12 @@ async function main() {
     "userId": "cmmdv3oih00te12mlzr8ut0rd",
     "createdAt": new Date("2026-03-05T19:32:01.627Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.079Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oj000tw12mli04gulr4",
@@ -7581,7 +9575,12 @@ async function main() {
     "userId": "cmmdv3oiy00tu12ml287ggg6s",
     "createdAt": new Date("2026-03-05T19:32:01.644Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.266Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oja00u612ml8m6yazde",
@@ -7610,7 +9609,12 @@ async function main() {
     "userId": "cmmdv3oj800u412mlpjhas6e7",
     "createdAt": new Date("2026-03-05T19:32:01.655Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.352Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ojp00uk12ml63i59tkd",
@@ -7639,7 +9643,12 @@ async function main() {
     "userId": "cmmdv3ojn00ui12mlcej3j1yh",
     "createdAt": new Date("2026-03-05T19:32:01.669Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.437Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ok700v012ml0f37rfdu",
@@ -7668,7 +9677,12 @@ async function main() {
     "userId": "cmmdv3ok500uy12mlw9didyor",
     "createdAt": new Date("2026-03-05T19:32:01.687Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.518Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3okk00vc12mltc323n5c",
@@ -7697,7 +9711,12 @@ async function main() {
     "userId": "cmmdv3oki00va12ml1q9vuuii",
     "createdAt": new Date("2026-03-05T19:32:01.700Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.609Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3okz00vq12mlx8i49dq5",
@@ -7726,7 +9745,12 @@ async function main() {
     "userId": "cmmdv3okx00vo12mlj3oy8jr4",
     "createdAt": new Date("2026-03-05T19:32:01.715Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.699Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3old00w412mle2jsbce6",
@@ -7755,7 +9779,12 @@ async function main() {
     "userId": "cmmdv3olb00w212mlcycw76n3",
     "createdAt": new Date("2026-03-05T19:32:01.730Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.780Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3olu00wk12mlwmtqedal",
@@ -7784,7 +9813,12 @@ async function main() {
     "userId": "cmmdv3ols00wi12ml6vv5s01t",
     "createdAt": new Date("2026-03-05T19:32:01.747Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.858Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3om900wy12mlk1e7ibkp",
@@ -7813,7 +9847,12 @@ async function main() {
     "userId": "cmmdv3om700ww12mlv24s0okx",
     "createdAt": new Date("2026-03-05T19:32:01.761Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.942Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3omn00xc12ml5mfnakzf",
@@ -7842,7 +9881,12 @@ async function main() {
     "userId": "cmmdv3oml00xa12mlpc2jrl1e",
     "createdAt": new Date("2026-03-05T19:32:01.776Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.027Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3on200xq12mls7jy0cct",
@@ -7871,7 +9915,12 @@ async function main() {
     "userId": "cmmdv3omz00xo12mlg390rkvy",
     "createdAt": new Date("2026-03-05T19:32:01.790Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.112Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oni00y612ml6aguqtwf",
@@ -7900,7 +9949,12 @@ async function main() {
     "userId": "cmmdv3onh00y412mln43kkl8t",
     "createdAt": new Date("2026-03-05T19:32:01.807Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.211Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3onx00yk12mlnxyghx8i",
@@ -7929,7 +9983,12 @@ async function main() {
     "userId": "cmmdv3onv00yi12ml2bxlo4gx",
     "createdAt": new Date("2026-03-05T19:32:01.822Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.299Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ood00yy12mlyprbxkcl",
@@ -7958,7 +10017,12 @@ async function main() {
     "userId": "cmmdv3oob00yw12ml0ywj1507",
     "createdAt": new Date("2026-03-05T19:32:01.838Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.386Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oos00zc12mllaqgywo6",
@@ -7987,7 +10051,12 @@ async function main() {
     "userId": "cmmdv3ooq00za12mlolne793d",
     "createdAt": new Date("2026-03-05T19:32:01.853Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.472Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3op800zq12mlg1irtr2h",
@@ -8016,7 +10085,12 @@ async function main() {
     "userId": "cmmdv3op500zo12ml46bno6mi",
     "createdAt": new Date("2026-03-05T19:32:01.868Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.565Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3opn010212ml93tfsz2e",
@@ -8045,7 +10119,12 @@ async function main() {
     "userId": "cmmdv3opk010012mle78ooh40",
     "createdAt": new Date("2026-03-05T19:32:01.883Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.652Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oq2010g12mljb8whojh",
@@ -8074,7 +10153,12 @@ async function main() {
     "userId": "cmmdv3oq0010e12ml7qv0hg7b",
     "createdAt": new Date("2026-03-05T19:32:01.898Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.741Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oqh010u12mli36prvh8",
@@ -8103,7 +10187,12 @@ async function main() {
     "userId": "cmmdv3oqf010s12mldkt230ix",
     "createdAt": new Date("2026-03-05T19:32:01.913Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.836Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3oqt011612ml4btpnawi",
@@ -8132,7 +10221,12 @@ async function main() {
     "userId": "cmmdv3oqr011412mlxdbkf2ih",
     "createdAt": new Date("2026-03-05T19:32:01.925Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.918Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3or8011k12mlc4b0wje4",
@@ -8161,7 +10255,12 @@ async function main() {
     "userId": "cmmdv3or6011i12mlnqa92q9y",
     "createdAt": new Date("2026-03-05T19:32:01.941Z"),
     "updatedAt": new Date("2026-03-06T18:45:38.997Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3orn011y12mlhff9dpxn",
@@ -8190,7 +10289,12 @@ async function main() {
     "userId": "cmmdv3orl011w12mlsqgphy18",
     "createdAt": new Date("2026-03-05T19:32:01.956Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.075Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3os6012e12mlpkikw5ij",
@@ -8219,7 +10323,12 @@ async function main() {
     "userId": "cmmdv3os4012c12mlobtfl84p",
     "createdAt": new Date("2026-03-05T19:32:01.974Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.245Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3osp012u12ml50je5pcx",
@@ -8248,7 +10357,12 @@ async function main() {
     "userId": "cmmdv3osm012s12mltjxb3hw1",
     "createdAt": new Date("2026-03-05T19:32:01.993Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.334Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ot8013a12mlmj81fg33",
@@ -8277,7 +10391,12 @@ async function main() {
     "userId": "cmmdv3ot6013812ml68aslwam",
     "createdAt": new Date("2026-03-05T19:32:02.013Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.421Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3otq013o12mlccbut7od",
@@ -8306,7 +10425,12 @@ async function main() {
     "userId": "cmmdv3otn013m12mlkzqjsora",
     "createdAt": new Date("2026-03-05T19:32:02.030Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.155Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmdv3ou8014412ml8w9d3oiz",
@@ -8335,7 +10459,12 @@ async function main() {
     "userId": "cmmdv3ou6014212mliilz8ay5",
     "createdAt": new Date("2026-03-05T19:32:02.048Z"),
     "updatedAt": new Date("2026-03-06T18:45:37.182Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaptf0008i8ilsbfffauf",
@@ -8364,7 +10493,12 @@ async function main() {
     "userId": "cmmemaptb0006i8ily2dy9w8j",
     "createdAt": new Date("2026-03-06T08:13:19.540Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.504Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaptq000ci8ilbrx1k3d5",
@@ -8393,7 +10527,12 @@ async function main() {
     "userId": "cmmemapto000ai8ilimzc0bw2",
     "createdAt": new Date("2026-03-06T08:13:19.551Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.584Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapu1000gi8ildyzmhcsl",
@@ -8422,7 +10561,12 @@ async function main() {
     "userId": "cmmemaptz000ei8ilwd65f15g",
     "createdAt": new Date("2026-03-06T08:13:19.562Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.671Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapuc000ki8il5hs3o3h9",
@@ -8451,7 +10595,12 @@ async function main() {
     "userId": "cmmemapu9000ii8ilw3oqz6sj",
     "createdAt": new Date("2026-03-06T08:13:19.573Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.758Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapuk000oi8iltzh6gtvt",
@@ -8480,7 +10629,12 @@ async function main() {
     "userId": "cmmemapuh000mi8ilvh5n03o0",
     "createdAt": new Date("2026-03-06T08:13:19.580Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.840Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapuu000si8il47oui196",
@@ -8509,7 +10663,12 @@ async function main() {
     "userId": "cmmemapus000qi8il5yp8u719",
     "createdAt": new Date("2026-03-06T08:13:19.591Z"),
     "updatedAt": new Date("2026-03-06T18:45:39.928Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapv7000wi8il5aopi2w3",
@@ -8538,7 +10697,12 @@ async function main() {
     "userId": "cmmemapv3000ui8ilml5c79a3",
     "createdAt": new Date("2026-03-06T08:13:19.603Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.008Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapvg0010i8ilyzh0t85p",
@@ -8567,7 +10731,12 @@ async function main() {
     "userId": "cmmemapvd000yi8il4zi0w9av",
     "createdAt": new Date("2026-03-06T08:13:19.612Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.095Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapvm0014i8ils5my7rl9",
@@ -8596,7 +10765,12 @@ async function main() {
     "userId": "cmmemapvk0012i8ilu3orpu79",
     "createdAt": new Date("2026-03-06T08:13:19.619Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.178Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapvv0018i8ilon6u81fg",
@@ -8625,7 +10799,12 @@ async function main() {
     "userId": "cmmemapvs0016i8il6ykrz5g0",
     "createdAt": new Date("2026-03-06T08:13:19.627Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.262Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapw2001ci8ilc3g1ntni",
@@ -8654,7 +10833,12 @@ async function main() {
     "userId": "cmmemapvz001ai8il6zdjappa",
     "createdAt": new Date("2026-03-06T08:13:19.635Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.349Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapwa001gi8ile4ng395v",
@@ -8683,7 +10867,12 @@ async function main() {
     "userId": "cmmemapw7001ei8il26z2zi2k",
     "createdAt": new Date("2026-03-06T08:13:19.642Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.431Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapwk001ki8ilx66m5f42",
@@ -8712,7 +10901,12 @@ async function main() {
     "userId": "cmmemapwg001ii8ilmbz7vifu",
     "createdAt": new Date("2026-03-06T08:13:19.652Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.511Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapwt001oi8ileub7osoq",
@@ -8741,7 +10935,12 @@ async function main() {
     "userId": "cmmemapwp001mi8ilo5983sv6",
     "createdAt": new Date("2026-03-06T08:13:19.661Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.674Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapx1001si8ilaprfxubm",
@@ -8770,7 +10969,12 @@ async function main() {
     "userId": "cmmemapwz001qi8ilb1w4169g",
     "createdAt": new Date("2026-03-06T08:13:19.670Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.591Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapxa001wi8ilouoi307k",
@@ -8799,7 +11003,12 @@ async function main() {
     "userId": "cmmemapx7001ui8il49au57az",
     "createdAt": new Date("2026-03-06T08:13:19.679Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.769Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapxi0020i8ilfss94mbb",
@@ -8828,7 +11037,12 @@ async function main() {
     "userId": "cmmemapxf001yi8ilj9z6avwt",
     "createdAt": new Date("2026-03-06T08:13:19.686Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.861Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapxt0024i8il33dm8rsy",
@@ -8857,7 +11071,12 @@ async function main() {
     "userId": "cmmemapxq0022i8ilrlqkreco",
     "createdAt": new Date("2026-03-06T08:13:19.697Z"),
     "updatedAt": new Date("2026-03-06T18:45:40.942Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapy20028i8ill28lfu31",
@@ -8886,7 +11105,12 @@ async function main() {
     "userId": "cmmemapxz0026i8il79j26n2t",
     "createdAt": new Date("2026-03-06T08:13:19.706Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.032Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapy9002ci8ilecy4f7ce",
@@ -8915,7 +11139,12 @@ async function main() {
     "userId": "cmmemapy6002ai8il2dkyjybx",
     "createdAt": new Date("2026-03-06T08:13:19.714Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.289Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapym002gi8il40s4vp64",
@@ -8944,7 +11173,12 @@ async function main() {
     "userId": "cmmemapyi002ei8il6jbawbiz",
     "createdAt": new Date("2026-03-06T08:13:19.726Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.113Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapyw002ki8ilfdljaxnf",
@@ -8973,7 +11207,12 @@ async function main() {
     "userId": "cmmemapys002ii8ilxadl4ie8",
     "createdAt": new Date("2026-03-06T08:13:19.736Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.206Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapz5002oi8ili7lwcrav",
@@ -9002,7 +11241,12 @@ async function main() {
     "userId": "cmmemapz2002mi8iluqz6mg8l",
     "createdAt": new Date("2026-03-06T08:13:19.745Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.370Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapzd002si8ilg1hwnjh7",
@@ -9031,7 +11275,12 @@ async function main() {
     "userId": "cmmemapz9002qi8il6nidr46i",
     "createdAt": new Date("2026-03-06T08:13:19.753Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.560Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapzn002wi8ilhyld7ywu",
@@ -9060,7 +11309,12 @@ async function main() {
     "userId": "cmmemapzk002ui8ilyn243kl1",
     "createdAt": new Date("2026-03-06T08:13:19.763Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.653Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemapzw0030i8ilapctmsbg",
@@ -9089,7 +11343,12 @@ async function main() {
     "userId": "cmmemapzt002yi8il66acf8t8",
     "createdAt": new Date("2026-03-06T08:13:19.772Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.745Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaq020034i8il7xjmv4j9",
@@ -9118,7 +11377,12 @@ async function main() {
     "userId": "cmmemaq000032i8il6zxf1lfk",
     "createdAt": new Date("2026-03-06T08:13:19.779Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.471Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaq0i0038i8ilj9lim085",
@@ -9147,7 +11411,12 @@ async function main() {
     "userId": "cmmemaq0c0036i8il8bkzgbk3",
     "createdAt": new Date("2026-03-06T08:13:19.794Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.828Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaq0s003ci8iljgm4oiwk",
@@ -9176,7 +11445,12 @@ async function main() {
     "userId": "cmmemaq0p003ai8ild9ehet5t",
     "createdAt": new Date("2026-03-06T08:13:19.805Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.915Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaq10003gi8ilxtu16q7h",
@@ -9205,7 +11479,12 @@ async function main() {
     "userId": "cmmemaq0y003ei8il0jpvfa9n",
     "createdAt": new Date("2026-03-06T08:13:19.813Z"),
     "updatedAt": new Date("2026-03-06T18:45:41.998Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarcl000aa5xl781vpop3",
@@ -9234,7 +11513,12 @@ async function main() {
     "userId": "cmmemarcd0008a5xlsrzjf12f",
     "createdAt": new Date("2026-03-06T08:13:21.525Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.791Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemard3000ea5xlzjbaopiz",
@@ -9263,7 +11547,12 @@ async function main() {
     "userId": "cmmemarcw000ca5xlapow2qzs",
     "createdAt": new Date("2026-03-06T08:13:21.543Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.873Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemardi000ia5xlwk8kfq6y",
@@ -9292,7 +11581,12 @@ async function main() {
     "userId": "cmmemardb000ga5xllbmbzdk4",
     "createdAt": new Date("2026-03-06T08:13:21.558Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.961Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemardw000ma5xlwrp4qkkr",
@@ -9321,7 +11615,12 @@ async function main() {
     "userId": "cmmemardq000ka5xljddirp32",
     "createdAt": new Date("2026-03-06T08:13:21.573Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.056Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarec000qa5xl7j1umtyy",
@@ -9350,7 +11649,12 @@ async function main() {
     "userId": "cmmemare5000oa5xlok2dv7yl",
     "createdAt": new Date("2026-03-06T08:13:21.589Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.136Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaret000ua5xlqraagb11",
@@ -9379,7 +11683,12 @@ async function main() {
     "userId": "cmmemaren000sa5xlq9chqiij",
     "createdAt": new Date("2026-03-06T08:13:21.605Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.218Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarfa000ya5xlwy1fw7a3",
@@ -9408,7 +11717,12 @@ async function main() {
     "userId": "cmmemarf2000wa5xlhqlp8crs",
     "createdAt": new Date("2026-03-06T08:13:21.622Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.298Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarfo0012a5xlpedxkui5",
@@ -9437,7 +11751,12 @@ async function main() {
     "userId": "cmmemarfi0010a5xla2z7u08u",
     "createdAt": new Date("2026-03-06T08:13:21.636Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.390Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarg20016a5xl4b19g9mn",
@@ -9466,7 +11785,12 @@ async function main() {
     "userId": "cmmemarfw0014a5xlba2inllo",
     "createdAt": new Date("2026-03-06T08:13:21.651Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.473Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemargh001aa5xllp8hp2t8",
@@ -9495,7 +11819,12 @@ async function main() {
     "userId": "cmmemarga0018a5xluf42b625",
     "createdAt": new Date("2026-03-06T08:13:21.666Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.558Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemargw001ea5xljui6c2lc",
@@ -9524,7 +11853,12 @@ async function main() {
     "userId": "cmmemargp001ca5xlkf3fydnh",
     "createdAt": new Date("2026-03-06T08:13:21.681Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.640Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarhd001ia5xlqajg22ii",
@@ -9553,7 +11887,12 @@ async function main() {
     "userId": "cmmemarh6001ga5xl75tplc60",
     "createdAt": new Date("2026-03-06T08:13:21.697Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.724Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarhs001ma5xlwakukidt",
@@ -9582,7 +11921,12 @@ async function main() {
     "userId": "cmmemarhl001ka5xlkxb1brwl",
     "createdAt": new Date("2026-03-06T08:13:21.712Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.806Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemari6001qa5xlkpoqlrsq",
@@ -9611,7 +11955,12 @@ async function main() {
     "userId": "cmmemari0001oa5xlt48lqni9",
     "createdAt": new Date("2026-03-06T08:13:21.726Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.894Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaril001ua5xlmpx7yat6",
@@ -9640,7 +11989,12 @@ async function main() {
     "userId": "cmmemarif001sa5xlr9ccjh71",
     "createdAt": new Date("2026-03-06T08:13:21.742Z"),
     "updatedAt": new Date("2026-03-06T18:45:44.975Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarj0001ya5xl9xq58134",
@@ -9669,7 +12023,12 @@ async function main() {
     "userId": "cmmemarit001wa5xl7hlpqzvp",
     "createdAt": new Date("2026-03-06T08:13:21.756Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.056Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarje0022a5xlw39ksvif",
@@ -9698,7 +12057,12 @@ async function main() {
     "userId": "cmmemarj80020a5xlhc1yna7r",
     "createdAt": new Date("2026-03-06T08:13:21.771Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.137Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarjv0026a5xld9jrfvfg",
@@ -9727,7 +12091,12 @@ async function main() {
     "userId": "cmmemarjn0024a5xlqs81h2ok",
     "createdAt": new Date("2026-03-06T08:13:21.787Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.217Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarkb002aa5xl0qxcmy1v",
@@ -9756,7 +12125,12 @@ async function main() {
     "userId": "cmmemark60028a5xlx9vlk3ec",
     "createdAt": new Date("2026-03-06T08:13:21.804Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.296Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarkq002ea5xllducey91",
@@ -9785,7 +12159,12 @@ async function main() {
     "userId": "cmmemarkk002ca5xltjpn8hp2",
     "createdAt": new Date("2026-03-06T08:13:21.818Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.375Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarl4002ia5xlr6cnwthx",
@@ -9814,7 +12193,12 @@ async function main() {
     "userId": "cmmemarkz002ga5xl7hh9xm8c",
     "createdAt": new Date("2026-03-06T08:13:21.833Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.458Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarlk002ma5xlv8slh8my",
@@ -9843,7 +12227,12 @@ async function main() {
     "userId": "cmmemarle002ka5xlbj216s0x",
     "createdAt": new Date("2026-03-06T08:13:21.849Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.549Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarm0002qa5xl0b1uicre",
@@ -9872,7 +12261,12 @@ async function main() {
     "userId": "cmmemarlu002oa5xl4ak7uli9",
     "createdAt": new Date("2026-03-06T08:13:21.865Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.630Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemarmh002ua5xlu05vxtsh",
@@ -9901,7 +12295,12 @@ async function main() {
     "userId": "cmmemarm9002sa5xlk365zjk4",
     "createdAt": new Date("2026-03-06T08:13:21.881Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.710Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemasz80008qy82cexheohl",
@@ -9930,7 +12329,12 @@ async function main() {
     "userId": "cmmemasz00006qy823jyjkhy9",
     "createdAt": new Date("2026-03-06T08:13:23.636Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.082Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaszn000cqy82onp3e0ue",
@@ -9959,7 +12363,12 @@ async function main() {
     "userId": "cmmemaszh000aqy82j1jevvzz",
     "createdAt": new Date("2026-03-06T08:13:23.652Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.170Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat02000gqy82jqj3sm55",
@@ -9988,7 +12397,12 @@ async function main() {
     "userId": "cmmemaszv000eqy82ypqz4u45",
     "createdAt": new Date("2026-03-06T08:13:23.666Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.253Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat0h000kqy825iva7erc",
@@ -10017,7 +12431,12 @@ async function main() {
     "userId": "cmmemat09000iqy828qut2ih3",
     "createdAt": new Date("2026-03-06T08:13:23.681Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.333Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat0z000oqy82aur6qy7g",
@@ -10046,7 +12465,12 @@ async function main() {
     "userId": "cmmemat0s000mqy82xsxo5kes",
     "createdAt": new Date("2026-03-06T08:13:23.699Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.422Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat1e000sqy827m1rj1xe",
@@ -10075,7 +12499,12 @@ async function main() {
     "userId": "cmmemat18000qqy823bg7i6w4",
     "createdAt": new Date("2026-03-06T08:13:23.714Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.504Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat1v000wqy82icw4e5yx",
@@ -10104,7 +12533,12 @@ async function main() {
     "userId": "cmmemat1p000uqy828bknnd2c",
     "createdAt": new Date("2026-03-06T08:13:23.731Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.586Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat290010qy82fbgmder3",
@@ -10133,7 +12567,12 @@ async function main() {
     "userId": "cmmemat23000yqy82r5t17i9c",
     "createdAt": new Date("2026-03-06T08:13:23.746Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.665Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat2m0014qy82dqa2z1an",
@@ -10162,7 +12601,12 @@ async function main() {
     "userId": "cmmemat2g0012qy823o438rcu",
     "createdAt": new Date("2026-03-06T08:13:23.758Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.744Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat300018qy828wf7h4jn",
@@ -10191,7 +12635,12 @@ async function main() {
     "userId": "cmmemat2u0016qy82dv9toit1",
     "createdAt": new Date("2026-03-06T08:13:23.773Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.825Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat3f001cqy82ndvzinzk",
@@ -10220,7 +12669,12 @@ async function main() {
     "userId": "cmmemat37001aqy82ew4gb22u",
     "createdAt": new Date("2026-03-06T08:13:23.787Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.903Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat3x001gqy82did5mh80",
@@ -10249,7 +12703,12 @@ async function main() {
     "userId": "cmmemat3q001eqy82u6eic3x1",
     "createdAt": new Date("2026-03-06T08:13:23.805Z"),
     "updatedAt": new Date("2026-03-06T18:45:42.981Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat4a001kqy820w37q8vk",
@@ -10278,7 +12737,12 @@ async function main() {
     "userId": "cmmemat44001iqy820jkb9osb",
     "createdAt": new Date("2026-03-06T08:13:23.819Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.062Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat4p001oqy82jzr7tknv",
@@ -10307,7 +12771,12 @@ async function main() {
     "userId": "cmmemat4j001mqy82iew0svmn",
     "createdAt": new Date("2026-03-06T08:13:23.833Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.151Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat55001sqy8296k5pda6",
@@ -10336,7 +12805,12 @@ async function main() {
     "userId": "cmmemat4y001qqy8264t65vr1",
     "createdAt": new Date("2026-03-06T08:13:23.849Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.230Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat5m001wqy82ni4k04wt",
@@ -10365,7 +12839,12 @@ async function main() {
     "userId": "cmmemat5f001uqy82t2u2n2x2",
     "createdAt": new Date("2026-03-06T08:13:23.866Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.312Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat6a0020qy824hp8azlc",
@@ -10394,7 +12873,12 @@ async function main() {
     "userId": "cmmemat61001yqy825kjf55c2",
     "createdAt": new Date("2026-03-06T08:13:23.890Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.394Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat6s0024qy82huij00wt",
@@ -10423,7 +12907,12 @@ async function main() {
     "userId": "cmmemat6m0022qy821vv9687r",
     "createdAt": new Date("2026-03-06T08:13:23.909Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.473Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat7c0028qy82g7i36dnf",
@@ -10452,7 +12941,12 @@ async function main() {
     "userId": "cmmemat750026qy821og1p4u1",
     "createdAt": new Date("2026-03-06T08:13:23.929Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.553Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat7r002cqy82cg4wv2zu",
@@ -10481,7 +12975,12 @@ async function main() {
     "userId": "cmmemat7l002aqy82qm7mqv80",
     "createdAt": new Date("2026-03-06T08:13:23.944Z"),
     "updatedAt": new Date("2026-03-06T18:45:43.631Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemat87002gqy82g0lsghmh",
@@ -10489,28 +12988,33 @@ async function main() {
     "nisn": null,
     "name": "Silvia Rahayu",
     "gender": null,
-    "pob": null,
+    "pob": "",
     "dob": null,
-    "religion": null,
+    "religion": "",
     "nationality": "WNI",
-    "address": null,
+    "address": "",
     "phone": null,
     "email": null,
-    "fatherName": null,
-    "motherName": null,
+    "fatherName": "",
+    "motherName": "",
     "guardianName": null,
-    "parentJob": null,
-    "parentPhone": null,
-    "parentAddress": null,
+    "parentJob": "",
+    "parentPhone": "",
+    "parentAddress": "",
     "bloodType": null,
     "healthHistory": null,
-    "photo": null,
+    "photo": "/uploads/profiles/profiles_cmmemat87002gqy82g0lsghmh_1773350708528.jpg",
     "rombelId": "cmmdv3ouu014o12mlk9hw5fax",
     "academicYearId": "cmmdv3nkd000712mle083u9nc",
     "userId": "cmmemat80002eqy82u5zc0kjc",
     "createdAt": new Date("2026-03-06T08:13:23.959Z"),
-    "updatedAt": new Date("2026-03-06T18:45:43.710Z"),
-    "savingsBalance": 0
+    "updatedAt": new Date("2026-03-12T21:25:08.545Z"),
+    "savingsBalance": 75000,
+    "bio": "Belum ada kutipan atau bio.",
+    "coverPhoto": "/uploads/covers/covers_cmmemat87002gqy82g0lsghmh_1773350708541.jpg",
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaug600082t5cep4rjjy5",
@@ -10539,7 +13043,12 @@ async function main() {
     "userId": "cmmemaufy00062t5cblbapwx7",
     "createdAt": new Date("2026-03-06T08:13:25.542Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.794Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaugn000c2t5cucqjjyua",
@@ -10568,7 +13077,12 @@ async function main() {
     "userId": "cmmemaugg000a2t5c0zihkyw7",
     "createdAt": new Date("2026-03-06T08:13:25.560Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.879Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauh3000g2t5cwrof4y3c",
@@ -10597,7 +13111,12 @@ async function main() {
     "userId": "cmmemaugw000e2t5c046w258r",
     "createdAt": new Date("2026-03-06T08:13:25.575Z"),
     "updatedAt": new Date("2026-03-06T18:45:45.966Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauhm000k2t5c2yeii526",
@@ -10626,7 +13145,12 @@ async function main() {
     "userId": "cmmemauhg000i2t5cw6cn8myj",
     "createdAt": new Date("2026-03-06T08:13:25.595Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.050Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaui3000o2t5cntvlh5rx",
@@ -10655,7 +13179,12 @@ async function main() {
     "userId": "cmmemauhw000m2t5ccx064u2a",
     "createdAt": new Date("2026-03-06T08:13:25.611Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.131Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauii000s2t5cxcjtfzne",
@@ -10684,7 +13213,12 @@ async function main() {
     "userId": "cmmemauic000q2t5couw2nfpl",
     "createdAt": new Date("2026-03-06T08:13:25.627Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.228Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauiz000w2t5cz7jikbl1",
@@ -10713,7 +13247,12 @@ async function main() {
     "userId": "cmmemauis000u2t5cw8bpe8pv",
     "createdAt": new Date("2026-03-06T08:13:25.643Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.310Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaujf00102t5cud071pkw",
@@ -10742,7 +13281,12 @@ async function main() {
     "userId": "cmmemauj9000y2t5ctb5q8dt4",
     "createdAt": new Date("2026-03-06T08:13:25.660Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.404Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaujx00142t5cbwz1bfzc",
@@ -10771,7 +13315,12 @@ async function main() {
     "userId": "cmmemaujr00122t5ct9s7n6s0",
     "createdAt": new Date("2026-03-06T08:13:25.678Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.500Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaukd00182t5cwyj7ry2l",
@@ -10800,7 +13349,12 @@ async function main() {
     "userId": "cmmemauk700162t5cpd5k5fmx",
     "createdAt": new Date("2026-03-06T08:13:25.693Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.591Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauks001c2t5c8hvn4s8d",
@@ -10829,7 +13383,12 @@ async function main() {
     "userId": "cmmemaukl001a2t5cs4j40dox",
     "createdAt": new Date("2026-03-06T08:13:25.708Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.676Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaula001g2t5chtfrucfi",
@@ -10858,7 +13417,12 @@ async function main() {
     "userId": "cmmemaul3001e2t5c50o5b9xx",
     "createdAt": new Date("2026-03-06T08:13:25.726Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.759Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemault001k2t5caxfjbu6z",
@@ -10887,7 +13451,12 @@ async function main() {
     "userId": "cmmemaulm001i2t5c8aogbt3i",
     "createdAt": new Date("2026-03-06T08:13:25.745Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.843Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaum8001o2t5cwtzslzbk",
@@ -10916,7 +13485,12 @@ async function main() {
     "userId": "cmmemaum1001m2t5cxh30iwhe",
     "createdAt": new Date("2026-03-06T08:13:25.761Z"),
     "updatedAt": new Date("2026-03-06T18:45:46.931Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaumn001s2t5cxk77asoq",
@@ -10945,7 +13519,12 @@ async function main() {
     "userId": "cmmemaumh001q2t5c2eyizk4l",
     "createdAt": new Date("2026-03-06T08:13:25.776Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.011Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaun4001w2t5cgxflmx0m",
@@ -10974,7 +13553,12 @@ async function main() {
     "userId": "cmmemaumy001u2t5cfdep6vhl",
     "createdAt": new Date("2026-03-06T08:13:25.792Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.095Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaunj00202t5cnnf7zyrv",
@@ -11003,7 +13587,12 @@ async function main() {
     "userId": "cmmemaunc001y2t5cjfwt3f39",
     "createdAt": new Date("2026-03-06T08:13:25.807Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.180Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaunx00242t5ciintulqv",
@@ -11032,7 +13621,12 @@ async function main() {
     "userId": "cmmemaunr00222t5cgzip6k1l",
     "createdAt": new Date("2026-03-06T08:13:25.822Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.264Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauod00282t5chor64h5n",
@@ -11061,7 +13655,12 @@ async function main() {
     "userId": "cmmemauo700262t5coa0rvqls",
     "createdAt": new Date("2026-03-06T08:13:25.837Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.343Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauor002c2t5ca389w65n",
@@ -11090,7 +13689,12 @@ async function main() {
     "userId": "cmmemauol002a2t5c8f7re6sm",
     "createdAt": new Date("2026-03-06T08:13:25.851Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.424Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaup5002g2t5cgp1cf58d",
@@ -11119,7 +13723,12 @@ async function main() {
     "userId": "cmmemauoy002e2t5c10e0swk7",
     "createdAt": new Date("2026-03-06T08:13:25.865Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.507Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaupj002k2t5cthf74mli",
@@ -11148,7 +13757,12 @@ async function main() {
     "userId": "cmmemaupd002i2t5cfzxhaewi",
     "createdAt": new Date("2026-03-06T08:13:25.880Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.598Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaupz002o2t5ctdmyomgw",
@@ -11177,7 +13791,12 @@ async function main() {
     "userId": "cmmemaups002m2t5cyabcxypl",
     "createdAt": new Date("2026-03-06T08:13:25.895Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.682Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauqd002s2t5c2irtdodd",
@@ -11206,7 +13825,12 @@ async function main() {
     "userId": "cmmemauq6002q2t5crskfy73u",
     "createdAt": new Date("2026-03-06T08:13:25.909Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.768Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemauqu002w2t5crsx7vb67",
@@ -11235,7 +13859,12 @@ async function main() {
     "userId": "cmmemauqn002u2t5corygwxhd",
     "createdAt": new Date("2026-03-06T08:13:25.926Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.849Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaur800302t5ci89g7h4v",
@@ -11264,7 +13893,12 @@ async function main() {
     "userId": "cmmemaur2002y2t5ciwtho6wc",
     "createdAt": new Date("2026-03-06T08:13:25.940Z"),
     "updatedAt": new Date("2026-03-06T18:45:47.927Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaurp00342t5ckex04spx",
@@ -11293,7 +13927,12 @@ async function main() {
     "userId": "cmmemaurg00322t5cmgofgy9m",
     "createdAt": new Date("2026-03-06T08:13:25.957Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.018Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemavyu0008h5a5ho7e2a4y",
@@ -11322,7 +13961,12 @@ async function main() {
     "userId": "cmmemavyq0006h5a5u72gac4r",
     "createdAt": new Date("2026-03-06T08:13:27.510Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.565Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemavz4000ch5a57ooj198g",
@@ -11351,7 +13995,12 @@ async function main() {
     "userId": "cmmemavyz000ah5a5w7ecqmo3",
     "createdAt": new Date("2026-03-06T08:13:27.520Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.644Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemavzh000gh5a5as0nc10w",
@@ -11380,7 +14029,12 @@ async function main() {
     "userId": "cmmemavza000eh5a5pbj04qxo",
     "createdAt": new Date("2026-03-06T08:13:27.533Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.724Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemavzv000kh5a59taiw8r8",
@@ -11409,7 +14063,12 @@ async function main() {
     "userId": "cmmemavzp000ih5a5ysdu38cv",
     "createdAt": new Date("2026-03-06T08:13:27.547Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.804Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw09000oh5a5kuup4p3d",
@@ -11438,7 +14097,12 @@ async function main() {
     "userId": "cmmemaw03000mh5a5bhnv9bmp",
     "createdAt": new Date("2026-03-06T08:13:27.562Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.884Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw0p000sh5a52z3xhucb",
@@ -11467,7 +14131,12 @@ async function main() {
     "userId": "cmmemaw0j000qh5a5b1ayn409",
     "createdAt": new Date("2026-03-06T08:13:27.577Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.964Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw1a000wh5a5pxcpz6lc",
@@ -11496,7 +14165,12 @@ async function main() {
     "userId": "cmmemaw12000uh5a5h0qhdz6r",
     "createdAt": new Date("2026-03-06T08:13:27.598Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.047Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw1p0010h5a5il6ilrg5",
@@ -11525,7 +14199,12 @@ async function main() {
     "userId": "cmmemaw1j000yh5a5rbfbvi3b",
     "createdAt": new Date("2026-03-06T08:13:27.613Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.129Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw270014h5a571dwh1fp",
@@ -11554,7 +14233,12 @@ async function main() {
     "userId": "cmmemaw1z0012h5a5phjj43h4",
     "createdAt": new Date("2026-03-06T08:13:27.631Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.209Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw2l0018h5a5o6lgyyw2",
@@ -11583,7 +14267,12 @@ async function main() {
     "userId": "cmmemaw2g0016h5a5vay133e2",
     "createdAt": new Date("2026-03-06T08:13:27.646Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.292Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw32001ch5a5s4fv6yxm",
@@ -11612,7 +14301,12 @@ async function main() {
     "userId": "cmmemaw2w001ah5a5hq3w9bq1",
     "createdAt": new Date("2026-03-06T08:13:27.662Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.376Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw3h001gh5a5r74ewcfc",
@@ -11641,7 +14335,12 @@ async function main() {
     "userId": "cmmemaw3a001eh5a5fhvimhol",
     "createdAt": new Date("2026-03-06T08:13:27.677Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.455Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw3v001kh5a5bvub14wm",
@@ -11670,7 +14369,12 @@ async function main() {
     "userId": "cmmemaw3p001ih5a5niafswdr",
     "createdAt": new Date("2026-03-06T08:13:27.692Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.533Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw49001oh5a5rw74c5yc",
@@ -11699,7 +14403,12 @@ async function main() {
     "userId": "cmmemaw43001mh5a54nmv7pmu",
     "createdAt": new Date("2026-03-06T08:13:27.705Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.614Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw4o001sh5a52gpyg05i",
@@ -11728,7 +14437,12 @@ async function main() {
     "userId": "cmmemaw4i001qh5a5o1i15uss",
     "createdAt": new Date("2026-03-06T08:13:27.721Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.695Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw52001wh5a5cjzyy6f6",
@@ -11757,7 +14471,12 @@ async function main() {
     "userId": "cmmemaw4x001uh5a5s4jdwl9e",
     "createdAt": new Date("2026-03-06T08:13:27.735Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.777Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw5o0020h5a59kdwmkd3",
@@ -11786,7 +14505,12 @@ async function main() {
     "userId": "cmmemaw5e001yh5a5vsvlfi7b",
     "createdAt": new Date("2026-03-06T08:13:27.756Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.861Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw630024h5a57d74sb2e",
@@ -11815,7 +14539,12 @@ async function main() {
     "userId": "cmmemaw5x0022h5a5m10uzyvr",
     "createdAt": new Date("2026-03-06T08:13:27.771Z"),
     "updatedAt": new Date("2026-03-06T18:45:51.949Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw6b0028h5a5zrcj8795",
@@ -11844,7 +14573,12 @@ async function main() {
     "userId": "cmmemaw690026h5a5cj46ck0m",
     "createdAt": new Date("2026-03-06T08:13:27.779Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.045Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw6l002ch5a52tniwuzo",
@@ -11873,7 +14607,12 @@ async function main() {
     "userId": "cmmemaw6h002ah5a5fkxj6a13",
     "createdAt": new Date("2026-03-06T08:13:27.789Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.128Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw77002gh5a5qu6qv4mo",
@@ -11902,7 +14641,12 @@ async function main() {
     "userId": "cmmemaw6t002eh5a52nl7cvtu",
     "createdAt": new Date("2026-03-06T08:13:27.811Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.212Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw7p002kh5a533gyz8gj",
@@ -11931,7 +14675,12 @@ async function main() {
     "userId": "cmmemaw7g002ih5a5ia0lvmsw",
     "createdAt": new Date("2026-03-06T08:13:27.829Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.313Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw81002oh5a5pck2f16l",
@@ -11960,7 +14709,12 @@ async function main() {
     "userId": "cmmemaw7x002mh5a5h0f5fef2",
     "createdAt": new Date("2026-03-06T08:13:27.842Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.399Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw8f002sh5a5rwbtxmq9",
@@ -11989,7 +14743,12 @@ async function main() {
     "userId": "cmmemaw89002qh5a5n3yqwjmi",
     "createdAt": new Date("2026-03-06T08:13:27.855Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.491Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw8v002wh5a5xb39xh30",
@@ -12018,7 +14777,12 @@ async function main() {
     "userId": "cmmemaw8r002uh5a5i55z4q3t",
     "createdAt": new Date("2026-03-06T08:13:27.872Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.574Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw990030h5a5gtpzu06x",
@@ -12047,7 +14811,12 @@ async function main() {
     "userId": "cmmemaw94002yh5a5do11vit5",
     "createdAt": new Date("2026-03-06T08:13:27.886Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.656Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaw9u0034h5a55yyt4na6",
@@ -12076,7 +14845,12 @@ async function main() {
     "userId": "cmmemaw9o0032h5a5agfyr2b1",
     "createdAt": new Date("2026-03-06T08:13:27.906Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.746Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawa50038h5a52c6fbx6z",
@@ -12105,7 +14879,12 @@ async function main() {
     "userId": "cmmemawa00036h5a5vltzoz3z",
     "createdAt": new Date("2026-03-06T08:13:27.917Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.826Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawad003ch5a54zdnldlt",
@@ -12134,7 +14913,12 @@ async function main() {
     "userId": "cmmemawaa003ah5a5asz490s1",
     "createdAt": new Date("2026-03-06T08:13:27.925Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.914Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawao003gh5a58hmzgmox",
@@ -12163,7 +14947,12 @@ async function main() {
     "userId": "cmmemawaj003eh5a5iz4itwzl",
     "createdAt": new Date("2026-03-06T08:13:27.936Z"),
     "updatedAt": new Date("2026-03-06T18:45:52.996Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawb3003kh5a5c84ulsgh",
@@ -12192,7 +14981,12 @@ async function main() {
     "userId": "cmmemaway003ih5a59vwharm9",
     "createdAt": new Date("2026-03-06T08:13:27.951Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.078Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawbl003oh5a5g5vq6im9",
@@ -12221,7 +15015,12 @@ async function main() {
     "userId": "cmmemawbg003mh5a5wae4lbaq",
     "createdAt": new Date("2026-03-06T08:13:27.969Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.160Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawbv003sh5a5kilff4tk",
@@ -12250,7 +15049,12 @@ async function main() {
     "userId": "cmmemawbs003qh5a5eakq3trh",
     "createdAt": new Date("2026-03-06T08:13:27.980Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.241Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemawc7003wh5a5udt14r1e",
@@ -12279,7 +15083,12 @@ async function main() {
     "userId": "cmmemawc3003uh5a50vjsm383",
     "createdAt": new Date("2026-03-06T08:13:27.991Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.321Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxiv0008zwiy7w3vn4hw",
@@ -12308,7 +15117,12 @@ async function main() {
     "userId": "cmmemaxir0006zwiy5y7hcitm",
     "createdAt": new Date("2026-03-06T08:13:29.527Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.107Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxj8000czwiy5c0pwdoe",
@@ -12337,7 +15151,12 @@ async function main() {
     "userId": "cmmemaxj1000azwiyj3gd1qs3",
     "createdAt": new Date("2026-03-06T08:13:29.541Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.186Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxjq000gzwiymhu385lc",
@@ -12366,7 +15185,12 @@ async function main() {
     "userId": "cmmemaxji000ezwiy3adetdvq",
     "createdAt": new Date("2026-03-06T08:13:29.558Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.269Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxk4000kzwiyipt7glc0",
@@ -12395,7 +15219,12 @@ async function main() {
     "userId": "cmmemaxjz000izwiyiipymm6m",
     "createdAt": new Date("2026-03-06T08:13:29.572Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.349Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxki000ozwiysxhl9oeb",
@@ -12424,7 +15253,12 @@ async function main() {
     "userId": "cmmemaxkc000mzwiy1r6hlmqx",
     "createdAt": new Date("2026-03-06T08:13:29.587Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.435Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxkx000szwiyxqw4138y",
@@ -12453,7 +15287,12 @@ async function main() {
     "userId": "cmmemaxkq000qzwiy99dnjhu0",
     "createdAt": new Date("2026-03-06T08:13:29.601Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.523Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxlb000wzwiyyxftbwkq",
@@ -12482,7 +15321,12 @@ async function main() {
     "userId": "cmmemaxl4000uzwiyw47cg46j",
     "createdAt": new Date("2026-03-06T08:13:29.615Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.604Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxlq0010zwiygbac8uq2",
@@ -12511,7 +15355,12 @@ async function main() {
     "userId": "cmmemaxlk000yzwiygo11cff3",
     "createdAt": new Date("2026-03-06T08:13:29.630Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.688Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxm50014zwiyabijta5r",
@@ -12540,7 +15389,12 @@ async function main() {
     "userId": "cmmemaxlz0012zwiy0to1xg2s",
     "createdAt": new Date("2026-03-06T08:13:29.645Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.776Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxmk0018zwiylgih7ilm",
@@ -12569,7 +15423,12 @@ async function main() {
     "userId": "cmmemaxmd0016zwiyr88ryu3g",
     "createdAt": new Date("2026-03-06T08:13:29.660Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.859Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxmx001czwiyopyopu0o",
@@ -12598,7 +15457,12 @@ async function main() {
     "userId": "cmmemaxmr001azwiy3vhzf364",
     "createdAt": new Date("2026-03-06T08:13:29.673Z"),
     "updatedAt": new Date("2026-03-06T18:45:48.947Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxna001gzwiyaj2nli2z",
@@ -12627,7 +15491,12 @@ async function main() {
     "userId": "cmmemaxn4001ezwiy1r68fyz3",
     "createdAt": new Date("2026-03-06T08:13:29.686Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.035Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxnp001kzwiy7colbdrz",
@@ -12656,7 +15525,12 @@ async function main() {
     "userId": "cmmemaxnj001izwiyiufsjs4l",
     "createdAt": new Date("2026-03-06T08:13:29.701Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.116Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxo3001ozwiyzu84872z",
@@ -12685,7 +15559,12 @@ async function main() {
     "userId": "cmmemaxnx001mzwiy2339n1c7",
     "createdAt": new Date("2026-03-06T08:13:29.716Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.205Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxol001szwiyntl9jiy8",
@@ -12714,7 +15593,12 @@ async function main() {
     "userId": "cmmemaxoe001qzwiyspi1llil",
     "createdAt": new Date("2026-03-06T08:13:29.733Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.290Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxoy001wzwiy354qc1ys",
@@ -12743,7 +15627,12 @@ async function main() {
     "userId": "cmmemaxos001uzwiy7mfyw8jl",
     "createdAt": new Date("2026-03-06T08:13:29.746Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.370Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxpd0020zwiy13mffjfs",
@@ -12772,7 +15661,12 @@ async function main() {
     "userId": "cmmemaxp6001yzwiyvh9oxz5q",
     "createdAt": new Date("2026-03-06T08:13:29.761Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.456Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxpr0024zwiyu3b7w0w1",
@@ -12801,7 +15695,12 @@ async function main() {
     "userId": "cmmemaxpl0022zwiy0q8yqy5i",
     "createdAt": new Date("2026-03-06T08:13:29.776Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.550Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxq90028zwiy9g73zojn",
@@ -12830,7 +15729,12 @@ async function main() {
     "userId": "cmmemaxq20026zwiy0wcihbfn",
     "createdAt": new Date("2026-03-06T08:13:29.793Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.630Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxqm002czwiyedop8wgf",
@@ -12859,7 +15763,12 @@ async function main() {
     "userId": "cmmemaxqg002azwiy7godocxd",
     "createdAt": new Date("2026-03-06T08:13:29.807Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.716Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxr2002gzwiy7ua1qjz2",
@@ -12888,7 +15797,12 @@ async function main() {
     "userId": "cmmemaxqv002ezwiyzuq0vgna",
     "createdAt": new Date("2026-03-06T08:13:29.823Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.807Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxri002kzwiyjdddv6cm",
@@ -12917,7 +15831,12 @@ async function main() {
     "userId": "cmmemaxrb002izwiy8v1se7fq",
     "createdAt": new Date("2026-03-06T08:13:29.838Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.895Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxrw002ozwiyyjcfz34f",
@@ -12946,7 +15865,12 @@ async function main() {
     "userId": "cmmemaxrq002mzwiysg8ks5d5",
     "createdAt": new Date("2026-03-06T08:13:29.853Z"),
     "updatedAt": new Date("2026-03-06T18:45:49.977Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxsb002szwiy96gx4i5g",
@@ -12975,7 +15899,12 @@ async function main() {
     "userId": "cmmemaxs5002qzwiy8nn04vkh",
     "createdAt": new Date("2026-03-06T08:13:29.867Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.062Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxss002wzwiyqe9dr9ms",
@@ -13004,7 +15933,12 @@ async function main() {
     "userId": "cmmemaxsj002uzwiyoc9c3uxn",
     "createdAt": new Date("2026-03-06T08:13:29.884Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.144Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxt90030zwiyy96ybggu",
@@ -13033,7 +15967,12 @@ async function main() {
     "userId": "cmmemaxt2002yzwiy5hqs98cc",
     "createdAt": new Date("2026-03-06T08:13:29.901Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.224Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxtn0034zwiybvb2xqgq",
@@ -13062,7 +16001,12 @@ async function main() {
     "userId": "cmmemaxth0032zwiyin2xz8so",
     "createdAt": new Date("2026-03-06T08:13:29.915Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.321Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxu20038zwiyxup18swo",
@@ -13091,7 +16035,12 @@ async function main() {
     "userId": "cmmemaxtw0036zwiyuyfb0z6w",
     "createdAt": new Date("2026-03-06T08:13:29.931Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.401Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaxui003czwiypr1zfhkv",
@@ -13120,7 +16069,12 @@ async function main() {
     "userId": "cmmemaxua003azwiy5jh39q8a",
     "createdAt": new Date("2026-03-06T08:13:29.946Z"),
     "updatedAt": new Date("2026-03-06T18:45:50.485Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz5h000811oeww8pzirl",
@@ -13149,7 +16103,12 @@ async function main() {
     "userId": "cmmemaz5d000611oeoffknrkd",
     "createdAt": new Date("2026-03-06T08:13:31.637Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.402Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz5x000c11oe4somtd72",
@@ -13178,7 +16137,12 @@ async function main() {
     "userId": "cmmemaz5r000a11oe9wm1qksv",
     "createdAt": new Date("2026-03-06T08:13:31.654Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.482Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz6d000g11oey6y4luea",
@@ -13207,7 +16171,12 @@ async function main() {
     "userId": "cmmemaz66000e11oel7qapx2u",
     "createdAt": new Date("2026-03-06T08:13:31.669Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.567Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz6v000k11oer0czugb4",
@@ -13236,7 +16205,12 @@ async function main() {
     "userId": "cmmemaz6o000i11oejllogbh7",
     "createdAt": new Date("2026-03-06T08:13:31.687Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.650Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz7e000o11oexj6kgy9b",
@@ -13265,7 +16239,12 @@ async function main() {
     "userId": "cmmemaz76000m11oeav340dfs",
     "createdAt": new Date("2026-03-06T08:13:31.706Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.731Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz7x000s11oek539lbhm",
@@ -13294,7 +16273,12 @@ async function main() {
     "userId": "cmmemaz7p000q11oebdgozl6y",
     "createdAt": new Date("2026-03-06T08:13:31.726Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.814Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz8d000w11oegix3p1s5",
@@ -13323,7 +16307,12 @@ async function main() {
     "userId": "cmmemaz86000u11oe93jytk1f",
     "createdAt": new Date("2026-03-06T08:13:31.741Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.894Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz8w001011oefmsctvrk",
@@ -13352,7 +16341,12 @@ async function main() {
     "userId": "cmmemaz8o000y11oef3x620zh",
     "createdAt": new Date("2026-03-06T08:13:31.760Z"),
     "updatedAt": new Date("2026-03-06T18:45:53.975Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz9g001411oevf6vj3dw",
@@ -13381,7 +16375,12 @@ async function main() {
     "userId": "cmmemaz98001211oeyrnn563m",
     "createdAt": new Date("2026-03-06T08:13:31.780Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.055Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemaz9z001811oeya8kos4y",
@@ -13410,7 +16409,12 @@ async function main() {
     "userId": "cmmemaz9r001611oe72y5r6n5",
     "createdAt": new Date("2026-03-06T08:13:31.799Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.135Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazad001c11oe03prytun",
@@ -13439,7 +16443,12 @@ async function main() {
     "userId": "cmmemaza7001a11oed533xz5z",
     "createdAt": new Date("2026-03-06T08:13:31.813Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.226Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazas001g11oezjm38k69",
@@ -13468,7 +16477,12 @@ async function main() {
     "userId": "cmmemazal001e11oecgpny7gm",
     "createdAt": new Date("2026-03-06T08:13:31.828Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.318Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazba001k11oex3qofyqd",
@@ -13497,7 +16511,12 @@ async function main() {
     "userId": "cmmemazb3001i11oelx3nowx5",
     "createdAt": new Date("2026-03-06T08:13:31.846Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.409Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazbq001o11oe6buymdjf",
@@ -13526,7 +16545,12 @@ async function main() {
     "userId": "cmmemazbk001m11oeeq6m7fhe",
     "createdAt": new Date("2026-03-06T08:13:31.862Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.504Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazc3001s11oed6dcpy6a",
@@ -13555,7 +16579,12 @@ async function main() {
     "userId": "cmmemazbx001q11oe5fptl9h5",
     "createdAt": new Date("2026-03-06T08:13:31.876Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.586Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazcl001w11oen5bp2xtt",
@@ -13584,7 +16613,12 @@ async function main() {
     "userId": "cmmemazce001u11oe9yuz1rcr",
     "createdAt": new Date("2026-03-06T08:13:31.893Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.666Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazcz002011oe7pp1fd4r",
@@ -13613,7 +16647,12 @@ async function main() {
     "userId": "cmmemazct001y11oe1t4ynimf",
     "createdAt": new Date("2026-03-06T08:13:31.908Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.753Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazdi002411oe6xxriu40",
@@ -13642,7 +16681,12 @@ async function main() {
     "userId": "cmmemazda002211oeborz1vea",
     "createdAt": new Date("2026-03-06T08:13:31.926Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.841Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazdw002811oe8iovhzrp",
@@ -13671,7 +16715,12 @@ async function main() {
     "userId": "cmmemazdq002611oe9k264mah",
     "createdAt": new Date("2026-03-06T08:13:31.940Z"),
     "updatedAt": new Date("2026-03-06T18:45:54.937Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazeb002c11oermwduly6",
@@ -13700,7 +16749,12 @@ async function main() {
     "userId": "cmmemaze3002a11oe4avcz5lw",
     "createdAt": new Date("2026-03-06T08:13:31.955Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.023Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazep002g11oesgqb12g0",
@@ -13729,7 +16783,12 @@ async function main() {
     "userId": "cmmemazej002e11oegi7vijuy",
     "createdAt": new Date("2026-03-06T08:13:31.969Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.107Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazf7002k11oeuof29cbj",
@@ -13758,7 +16817,12 @@ async function main() {
     "userId": "cmmemazf0002i11oe2tclqk56",
     "createdAt": new Date("2026-03-06T08:13:31.988Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.189Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazft002o11oeck3oduum",
@@ -13787,7 +16851,12 @@ async function main() {
     "userId": "cmmemazfl002m11oe6c9dbogl",
     "createdAt": new Date("2026-03-06T08:13:32.009Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.271Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazgc002s11oelyxm2orn",
@@ -13816,7 +16885,12 @@ async function main() {
     "userId": "cmmemazg5002q11oeyp26ps76",
     "createdAt": new Date("2026-03-06T08:13:32.028Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.354Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazgv002w11oeo3esimdt",
@@ -13845,7 +16919,12 @@ async function main() {
     "userId": "cmmemazgn002u11oeg6myf4by",
     "createdAt": new Date("2026-03-06T08:13:32.048Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.441Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazhg003011oeaueybwqd",
@@ -13874,7 +16953,12 @@ async function main() {
     "userId": "cmmemazh8002y11oepo7xzdn4",
     "createdAt": new Date("2026-03-06T08:13:32.068Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.524Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazhy003411oehzglktoc",
@@ -13903,7 +16987,12 @@ async function main() {
     "userId": "cmmemazhq003211oewi2w0tvo",
     "createdAt": new Date("2026-03-06T08:13:32.086Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.606Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazii003811oeqff8cpb4",
@@ -13932,7 +17021,12 @@ async function main() {
     "userId": "cmmemazia003611oe04u5yonv",
     "createdAt": new Date("2026-03-06T08:13:32.106Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.691Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemazj3003c11oe3d927ca6",
@@ -13961,7 +17055,12 @@ async function main() {
     "userId": "cmmemaziu003a11oevdywmnil",
     "createdAt": new Date("2026-03-06T08:13:32.127Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.778Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb10z00089uqf5ja9e55r",
@@ -13990,7 +17089,12 @@ async function main() {
     "userId": "cmmemb10t00069uqfq7o0h5qx",
     "createdAt": new Date("2026-03-06T08:13:34.068Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.859Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb11f000c9uqf6a8kcbvb",
@@ -14019,7 +17123,12 @@ async function main() {
     "userId": "cmmemb119000a9uqfs0x8urr1",
     "createdAt": new Date("2026-03-06T08:13:34.084Z"),
     "updatedAt": new Date("2026-03-06T18:45:55.939Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb11x000g9uqfevf7g5o3",
@@ -14048,7 +17157,12 @@ async function main() {
     "userId": "cmmemb11q000e9uqfsue22vyr",
     "createdAt": new Date("2026-03-06T08:13:34.101Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.019Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb12c000k9uqfvoc4p9du",
@@ -14077,7 +17191,12 @@ async function main() {
     "userId": "cmmemb125000i9uqfo4e3wzvw",
     "createdAt": new Date("2026-03-06T08:13:34.116Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.101Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb12q000o9uqfpp4amafs",
@@ -14106,7 +17225,12 @@ async function main() {
     "userId": "cmmemb12l000m9uqflyl3a6tz",
     "createdAt": new Date("2026-03-06T08:13:34.131Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.185Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb136000s9uqf1156k6lu",
@@ -14135,7 +17259,12 @@ async function main() {
     "userId": "cmmemb130000q9uqf3c5oe1up",
     "createdAt": new Date("2026-03-06T08:13:34.146Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.265Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb13p000w9uqfn7xxm0un",
@@ -14164,7 +17293,12 @@ async function main() {
     "userId": "cmmemb13i000u9uqfmd10l41w",
     "createdAt": new Date("2026-03-06T08:13:34.165Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.345Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb14500109uqfo367dhcy",
@@ -14193,7 +17327,12 @@ async function main() {
     "userId": "cmmemb13y000y9uqf72zte9ly",
     "createdAt": new Date("2026-03-06T08:13:34.181Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.434Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb14p00149uqf4fq9uclf",
@@ -14222,7 +17361,12 @@ async function main() {
     "userId": "cmmemb14j00129uqf5wgjjfbh",
     "createdAt": new Date("2026-03-06T08:13:34.201Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.515Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb15300189uqftst08r66",
@@ -14251,7 +17395,12 @@ async function main() {
     "userId": "cmmemb14w00169uqfq44iwp6c",
     "createdAt": new Date("2026-03-06T08:13:34.216Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.598Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb15o001c9uqfr8izp2yr",
@@ -14280,7 +17429,12 @@ async function main() {
     "userId": "cmmemb15g001a9uqfecedx2j9",
     "createdAt": new Date("2026-03-06T08:13:34.236Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.686Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb168001g9uqf9y1nij2t",
@@ -14309,7 +17463,12 @@ async function main() {
     "userId": "cmmemb15z001e9uqfqxetju4w",
     "createdAt": new Date("2026-03-06T08:13:34.256Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.768Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb16r001k9uqf8z5c7z83",
@@ -14338,7 +17497,12 @@ async function main() {
     "userId": "cmmemb16k001i9uqfyu7hg7f9",
     "createdAt": new Date("2026-03-06T08:13:34.276Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.848Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb17d001o9uqfbx1i4h8u",
@@ -14367,7 +17531,12 @@ async function main() {
     "userId": "cmmemb174001m9uqfnoropcdd",
     "createdAt": new Date("2026-03-06T08:13:34.297Z"),
     "updatedAt": new Date("2026-03-06T18:45:56.932Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb180001s9uqfoaa267nc",
@@ -14396,7 +17565,12 @@ async function main() {
     "userId": "cmmemb17p001q9uqf6rctc4ty",
     "createdAt": new Date("2026-03-06T08:13:34.320Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.016Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb18h001w9uqf32fwhw7z",
@@ -14425,7 +17599,12 @@ async function main() {
     "userId": "cmmemb189001u9uqf4b1n0umn",
     "createdAt": new Date("2026-03-06T08:13:34.338Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.100Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb18x00209uqfcuuxr34n",
@@ -14454,7 +17633,12 @@ async function main() {
     "userId": "cmmemb18s001y9uqf57mvkewf",
     "createdAt": new Date("2026-03-06T08:13:34.354Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.182Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb19c00249uqfsjjxa6x1",
@@ -14483,7 +17667,12 @@ async function main() {
     "userId": "cmmemb19700229uqf0y3esvqt",
     "createdAt": new Date("2026-03-06T08:13:34.369Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.265Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb19o00289uqfuv72wi0z",
@@ -14512,7 +17701,12 @@ async function main() {
     "userId": "cmmemb19l00269uqfyqruhujc",
     "createdAt": new Date("2026-03-06T08:13:34.381Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.349Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb1a1002c9uqfhbjw35pc",
@@ -14541,7 +17735,12 @@ async function main() {
     "userId": "cmmemb19x002a9uqfxetgonzk",
     "createdAt": new Date("2026-03-06T08:13:34.393Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.435Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb1a8002g9uqfpuy0g6gq",
@@ -14570,7 +17769,12 @@ async function main() {
     "userId": "cmmemb1a5002e9uqfroykcb9h",
     "createdAt": new Date("2026-03-06T08:13:34.401Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.521Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb1ag002k9uqfdq861ix2",
@@ -14599,7 +17803,12 @@ async function main() {
     "userId": "cmmemb1ae002i9uqf0ev49sxh",
     "createdAt": new Date("2026-03-06T08:13:34.409Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.603Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb1ap002o9uqfwb6azxz2",
@@ -14628,7 +17837,12 @@ async function main() {
     "userId": "cmmemb1al002m9uqf4xw9m0qa",
     "createdAt": new Date("2026-03-06T08:13:34.418Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.691Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb1ax002s9uqfs3s8banm",
@@ -14657,7 +17871,12 @@ async function main() {
     "userId": "cmmemb1au002q9uqfyu7ra9bx",
     "createdAt": new Date("2026-03-06T08:13:34.425Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.778Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2v60008zvljapr0j0nk",
@@ -14686,7 +17905,12 @@ async function main() {
     "userId": "cmmemb2v20006zvljfsoeqk2h",
     "createdAt": new Date("2026-03-06T08:13:36.450Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.873Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2vn000czvljxh7svtt5",
@@ -14715,7 +17939,12 @@ async function main() {
     "userId": "cmmemb2vi000azvljpzp4154o",
     "createdAt": new Date("2026-03-06T08:13:36.467Z"),
     "updatedAt": new Date("2026-03-06T18:45:57.957Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2vz000gzvljtuf8nuv7",
@@ -14744,7 +17973,12 @@ async function main() {
     "userId": "cmmemb2vu000ezvljpvdwsovs",
     "createdAt": new Date("2026-03-06T08:13:36.479Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.044Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2wi000kzvljqefdtlsr",
@@ -14773,7 +18007,12 @@ async function main() {
     "userId": "cmmemb2wa000izvljkd0vq998",
     "createdAt": new Date("2026-03-06T08:13:36.498Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.129Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2x0000ozvljl58ekjum",
@@ -14802,7 +18041,12 @@ async function main() {
     "userId": "cmmemb2ww000mzvljl6nr4ah8",
     "createdAt": new Date("2026-03-06T08:13:36.516Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.230Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2xh000szvljkuqs7yjj",
@@ -14831,7 +18075,12 @@ async function main() {
     "userId": "cmmemb2xc000qzvljji02w84y",
     "createdAt": new Date("2026-03-06T08:13:36.533Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.310Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2xw000wzvljo18hbv7m",
@@ -14860,7 +18109,12 @@ async function main() {
     "userId": "cmmemb2xr000uzvljsbdljf3m",
     "createdAt": new Date("2026-03-06T08:13:36.548Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.401Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2yi0010zvljhfbit3g3",
@@ -14889,7 +18143,12 @@ async function main() {
     "userId": "cmmemb2yb000yzvljlztolx4n",
     "createdAt": new Date("2026-03-06T08:13:36.570Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.483Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2yv0014zvljl3n4h9ff",
@@ -14918,7 +18177,12 @@ async function main() {
     "userId": "cmmemb2yr0012zvljffci20vl",
     "createdAt": new Date("2026-03-06T08:13:36.583Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.573Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2zi0018zvlj2grfag6d",
@@ -14947,7 +18211,12 @@ async function main() {
     "userId": "cmmemb2zd0016zvljqqw6ow9n",
     "createdAt": new Date("2026-03-06T08:13:36.606Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.657Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb2zw001czvljxl55uo26",
@@ -14976,7 +18245,12 @@ async function main() {
     "userId": "cmmemb2zr001azvljctjp0ekt",
     "createdAt": new Date("2026-03-06T08:13:36.620Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.753Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb30b001gzvlj23qhs9yx",
@@ -15005,7 +18279,12 @@ async function main() {
     "userId": "cmmemb306001ezvljldhfek9m",
     "createdAt": new Date("2026-03-06T08:13:36.635Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.842Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb30n001kzvlj906skuuq",
@@ -15034,7 +18313,12 @@ async function main() {
     "userId": "cmmemb30i001izvljjs021ktt",
     "createdAt": new Date("2026-03-06T08:13:36.647Z"),
     "updatedAt": new Date("2026-03-06T18:45:58.927Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb313001ozvlj2opmheu5",
@@ -15063,7 +18347,12 @@ async function main() {
     "userId": "cmmemb30z001mzvljwt082clh",
     "createdAt": new Date("2026-03-06T08:13:36.663Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.010Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb31h001szvljv2zlhvkr",
@@ -15092,7 +18381,12 @@ async function main() {
     "userId": "cmmemb31d001qzvlj5leonyxo",
     "createdAt": new Date("2026-03-06T08:13:36.678Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.091Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb31y001wzvljfhp6tctj",
@@ -15121,7 +18415,12 @@ async function main() {
     "userId": "cmmemb31s001uzvljfof7t25y",
     "createdAt": new Date("2026-03-06T08:13:36.694Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.172Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb32b0020zvlje08m5549",
@@ -15150,7 +18449,12 @@ async function main() {
     "userId": "cmmemb326001yzvlj2na8moah",
     "createdAt": new Date("2026-03-06T08:13:36.707Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.262Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb32t0024zvljljrigp3f",
@@ -15179,7 +18483,12 @@ async function main() {
     "userId": "cmmemb32m0022zvlj2x6sy5w2",
     "createdAt": new Date("2026-03-06T08:13:36.725Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.344Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb3380028zvljepd4fllk",
@@ -15208,7 +18517,12 @@ async function main() {
     "userId": "cmmemb3320026zvlj1hk9tl0e",
     "createdAt": new Date("2026-03-06T08:13:36.740Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.427Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb33l002czvljm56ma6w0",
@@ -15237,7 +18551,12 @@ async function main() {
     "userId": "cmmemb33h002azvljcxlm84oo",
     "createdAt": new Date("2026-03-06T08:13:36.753Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.508Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb342002gzvljahjd98qy",
@@ -15266,7 +18585,12 @@ async function main() {
     "userId": "cmmemb33x002ezvljefg91lqe",
     "createdAt": new Date("2026-03-06T08:13:36.770Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.592Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb34d002kzvlj7k8gq1m6",
@@ -15295,7 +18619,12 @@ async function main() {
     "userId": "cmmemb34a002izvljk6yst91v",
     "createdAt": new Date("2026-03-06T08:13:36.781Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.674Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb34q002ozvljy4ui3k3n",
@@ -15324,7 +18653,12 @@ async function main() {
     "userId": "cmmemb34m002mzvlj05bukx2p",
     "createdAt": new Date("2026-03-06T08:13:36.794Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.757Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb356002szvlj8l26niza",
@@ -15353,7 +18687,12 @@ async function main() {
     "userId": "cmmemb353002qzvljh0gkwvu9",
     "createdAt": new Date("2026-03-06T08:13:36.810Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.838Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb35h002wzvlj6bpny917",
@@ -15382,7 +18721,12 @@ async function main() {
     "userId": "cmmemb35d002uzvljm6edgzs3",
     "createdAt": new Date("2026-03-06T08:13:36.821Z"),
     "updatedAt": new Date("2026-03-06T18:45:59.926Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb35v0030zvljegtehdr3",
@@ -15411,7 +18755,12 @@ async function main() {
     "userId": "cmmemb35r002yzvlj45hp5ycl",
     "createdAt": new Date("2026-03-06T08:13:36.835Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.017Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb3670034zvljaibo1kac",
@@ -15440,7 +18789,12 @@ async function main() {
     "userId": "cmmemb3630032zvljofe653m8",
     "createdAt": new Date("2026-03-06T08:13:36.847Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.105Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb36m0038zvlj89g5ybzh",
@@ -15469,7 +18823,12 @@ async function main() {
     "userId": "cmmemb36h0036zvljekohbp2q",
     "createdAt": new Date("2026-03-06T08:13:36.862Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.204Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb36z003czvlj2513hy87",
@@ -15498,7 +18857,12 @@ async function main() {
     "userId": "cmmemb36v003azvljq6usc3ta",
     "createdAt": new Date("2026-03-06T08:13:36.875Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.299Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb37j003gzvljfvl4hk0p",
@@ -15527,7 +18891,12 @@ async function main() {
     "userId": "cmmemb37b003ezvlj5nfoapj0",
     "createdAt": new Date("2026-03-06T08:13:36.895Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.389Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmemb37v003kzvljrds8pzhf",
@@ -15556,7 +18925,12 @@ async function main() {
     "userId": "cmmemb37q003izvljitczyu6m",
     "createdAt": new Date("2026-03-06T08:13:36.907Z"),
     "updatedAt": new Date("2026-03-06T18:46:00.480Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   },
   {
     "id": "cmmiml3d5031wdofh9p2uigxt",
@@ -15585,7 +18959,692 @@ async function main() {
     "userId": "cmmiml3d0031udofh52g2qxhk",
     "createdAt": new Date("2026-03-09T03:32:28.361Z"),
     "updatedAt": new Date("2026-03-09T03:32:28.361Z"),
-    "savingsBalance": 0
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzt9ql0003cz8e04fhk82k",
+    "nis": "2526007B200",
+    "nisn": null,
+    "name": "M. Nizar Al-Kahfi",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzt9ou0001cz8e9n7id3uw",
+    "createdAt": new Date("2026-03-12T21:41:35.756Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.756Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzt9t00007cz8e5zi6d8mu",
+    "nis": "2526007B201",
+    "nisn": null,
+    "name": "M. Rizal",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzt9s30005cz8eqbwmxxes",
+    "createdAt": new Date("2026-03-12T21:41:35.844Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.844Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzt9ur000bcz8ewpd8j49k",
+    "nis": "2526007B202",
+    "nisn": null,
+    "name": "M. Rizki Hidayat",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzt9tw0009cz8etgewgu6d",
+    "createdAt": new Date("2026-03-12T21:41:35.908Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.908Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzt9wh000fcz8enho3xd9a",
+    "nis": "2526007B203",
+    "nisn": null,
+    "name": "Mustika Rahayu",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzt9vm000dcz8ecacyaks3",
+    "createdAt": new Date("2026-03-12T21:41:35.969Z"),
+    "updatedAt": new Date("2026-03-12T21:41:35.969Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzt9yf000jcz8eip8fzm35",
+    "nis": "2526007B204",
+    "nisn": null,
+    "name": "Nazwa Azzahra Firdisya",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzt9xh000hcz8eq2uvwjeg",
+    "createdAt": new Date("2026-03-12T21:41:36.039Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.039Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzta0g000ncz8e9kvsba0l",
+    "nis": "2526007B205",
+    "nisn": null,
+    "name": "Nuri Febrianti",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzt9zj000lcz8ejjvjqzpz",
+    "createdAt": new Date("2026-03-12T21:41:36.112Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.112Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzta29000rcz8e527fwh03",
+    "nis": "2526007B206",
+    "nisn": null,
+    "name": "Pasha Putra Triana",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzta1d000pcz8evcq18pm8",
+    "createdAt": new Date("2026-03-12T21:41:36.177Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.177Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzta4d000vcz8et1urjov2",
+    "nis": "2526007B207",
+    "nisn": null,
+    "name": "Raihan Padillah Syaputra",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzta3d000tcz8edctfi4zs",
+    "createdAt": new Date("2026-03-12T21:41:36.253Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.253Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzta68000zcz8emu6lzz7u",
+    "nis": "2526007B208",
+    "nisn": null,
+    "name": "Raisya Salasabila",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzta5b000xcz8efeed1gkh",
+    "createdAt": new Date("2026-03-12T21:41:36.320Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.320Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzta840013cz8eklfsqq5j",
+    "nis": "2526007B209",
+    "nisn": null,
+    "name": "Revan Saparudin",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzta740011cz8ecgk5ehqa",
+    "createdAt": new Date("2026-03-12T21:41:36.388Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.388Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnzta9v0017cz8ejm1gj6b8",
+    "nis": "2526007B210",
+    "nisn": null,
+    "name": "M. Rido",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnzta900015cz8ewaedvpxp",
+    "createdAt": new Date("2026-03-12T21:41:36.451Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.451Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztabk001bcz8emk3zv56x",
+    "nis": "2526007B211",
+    "nisn": null,
+    "name": "Rifki Hanafiah",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztaap0019cz8epruykuew",
+    "createdAt": new Date("2026-03-12T21:41:36.512Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.512Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztadh001fcz8ez1yvz8tb",
+    "nis": "2526007B212",
+    "nisn": null,
+    "name": "Rifki Almuharom",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztaci001dcz8eusvkabxx",
+    "createdAt": new Date("2026-03-12T21:41:36.581Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.581Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztafc001jcz8eoqrrt78t",
+    "nis": "2526007B213",
+    "nisn": null,
+    "name": "Salman Alfarij",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztaef001hcz8ea1pxhlor",
+    "createdAt": new Date("2026-03-12T21:41:36.649Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.649Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztahb001ncz8e0id01y54",
+    "nis": "2526007B214",
+    "nisn": null,
+    "name": "Sandi Sopandi",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztag9001lcz8etma1hxdj",
+    "createdAt": new Date("2026-03-12T21:41:36.719Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.719Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztaj2001rcz8evl7thuv5",
+    "nis": "2526007B215",
+    "nisn": null,
+    "name": "Siti Aisyah",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztai7001pcz8e9yei21rf",
+    "createdAt": new Date("2026-03-12T21:41:36.783Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.783Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztakx001vcz8e1l7xzfyh",
+    "nis": "2526007B216",
+    "nisn": null,
+    "name": "Ulva Nurul Afiyah",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztajz001tcz8e7o8mnt06",
+    "createdAt": new Date("2026-03-12T21:41:36.849Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.849Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztamq001zcz8e1vkktozf",
+    "nis": "2526007B217",
+    "nisn": null,
+    "name": "Yuliah Pardah Saidah",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztalv001xcz8ely87j2ev",
+    "createdAt": new Date("2026-03-12T21:41:36.914Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.914Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztaof0023cz8enc8bht9q",
+    "nis": "2526007B218",
+    "nisn": null,
+    "name": "Zainal Iksan Abana",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztank0021cz8ee11etxjd",
+    "createdAt": new Date("2026-03-12T21:41:36.976Z"),
+    "updatedAt": new Date("2026-03-12T21:41:36.976Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
+  },
+  {
+    "id": "cmmnztaq70027cz8e008s66w8",
+    "nis": "2526007B219",
+    "nisn": null,
+    "name": "Bunga",
+    "gender": null,
+    "pob": null,
+    "dob": null,
+    "religion": null,
+    "nationality": "WNI",
+    "address": null,
+    "phone": null,
+    "email": null,
+    "fatherName": null,
+    "motherName": null,
+    "guardianName": null,
+    "parentJob": null,
+    "parentPhone": null,
+    "parentAddress": null,
+    "bloodType": null,
+    "healthHistory": null,
+    "photo": null,
+    "rombelId": "cmmdv3o5d00h412mll0vkjlnf",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "userId": "cmmnztapa0025cz8exyb16j5w",
+    "createdAt": new Date("2026-03-12T21:41:37.040Z"),
+    "updatedAt": new Date("2026-03-12T21:41:37.040Z"),
+    "savingsBalance": 0,
+    "bio": null,
+    "coverPhoto": null,
+    "publishActivities": true,
+    "publishProfile": true,
+    "showFamily": false
   }
 ];
     for (let i = 0; i < studentData.length; i += 50) {
@@ -15593,6 +19652,460 @@ async function main() {
         // @ts-ignore
         await (prisma["student"] || prisma["student"]).createMany({ data: chunk, skipDuplicates: true });
     }
+
+    console.log('Seeding bill...');
+    // @ts-ignore
+    await (prisma["bill"] || prisma["bill"]).createMany({ data: [
+  {
+    "id": "cmmnxhdcw0005gdg8l9rmt1z1",
+    "studentId": "cmmemasz80008qy82cexheohl",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcw0007gdg85uzg9h64",
+    "studentId": "cmmemaszn000cqy82onp3e0ue",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcw0009gdg894fz0vin",
+    "studentId": "cmmemat02000gqy82jqj3sm55",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcw000bgdg8jywutr7p",
+    "studentId": "cmmemat0h000kqy825iva7erc",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcw000dgdg8ypz3uvhj",
+    "studentId": "cmmemat0z000oqy82aur6qy7g",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcw000fgdg84wf8vmz3",
+    "studentId": "cmmemat1e000sqy827m1rj1xe",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000hgdg8hvjk2lc3",
+    "studentId": "cmmemat1v000wqy82icw4e5yx",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000jgdg88kiociyp",
+    "studentId": "cmmemat290010qy82fbgmder3",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000lgdg8cp3adzme",
+    "studentId": "cmmemat2m0014qy82dqa2z1an",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000ngdg85c8gw4bx",
+    "studentId": "cmmemat300018qy828wf7h4jn",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000pgdg80rlztbhz",
+    "studentId": "cmmemat3f001cqy82ndvzinzk",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000rgdg85za4h3op",
+    "studentId": "cmmemat3x001gqy82did5mh80",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000tgdg8v71a7m1r",
+    "studentId": "cmmemat4a001kqy820w37q8vk",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000vgdg8y3w3d4e9",
+    "studentId": "cmmemat4p001oqy82jzr7tknv",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000xgdg8mozejhwl",
+    "studentId": "cmmemat55001sqy8296k5pda6",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcx000zgdg8291x7djj",
+    "studentId": "cmmemat5m001wqy82ni4k04wt",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcy0011gdg8nzqk5eh7",
+    "studentId": "cmmemat6a0020qy824hp8azlc",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcy0013gdg8oalhrov9",
+    "studentId": "cmmemat6s0024qy82huij00wt",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcy0015gdg8pk4ir0sa",
+    "studentId": "cmmemat7c0028qy82g7i36dnf",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcy0017gdg8tnrfns9k",
+    "studentId": "cmmemat7r002cqy82cg4wv2zu",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 0,
+    "status": "UNPAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  },
+  {
+    "id": "cmmnxhdcy0019gdg8gzet42yw",
+    "studentId": "cmmemat87002gqy82g0lsghmh",
+    "semesterId": "cmmdv3nkk000b12ml5imi8l4u",
+    "title": "SPP Januari 2026",
+    "amount": 150000,
+    "paidAmount": 150000,
+    "status": "PAID",
+    "type": "SPP",
+    "dueDate": new Date("2026-01-20T00:00:00.000Z"),
+    "createdAt": new Date("2026-03-12T20:36:21.337Z"),
+    "saleId": null
+  }
+], skipDuplicates: true });
+
+    console.log('Seeding transaction...');
+    // @ts-ignore
+    await (prisma["transaction"] || prisma["transaction"]).createMany({ data: [
+  {
+    "id": "cmmnxr9al0029gdg8plan58p0",
+    "billId": null,
+    "studentId": null,
+    "saleId": null,
+    "amount": 150000000,
+    "type": "IN",
+    "category": "BOS",
+    "categoryId": null,
+    "description": "Dana BOS Tahap 1 TA cmmdv3nkd000712mle083u9nc",
+    "paymentMethod": "TRANSFER",
+    "proofImage": null,
+    "referenceNumber": null,
+    "status": "SUCCESS",
+    "verifiedBy": null,
+    "date": new Date("2026-03-12T20:44:02.637Z"),
+    "createdAt": new Date("2026-03-12T20:44:02.637Z"),
+    "updatedAt": new Date("2026-03-12T20:44:02.637Z")
+  },
+  {
+    "id": "cmmnxvogh002rgdg8x71vmz8b",
+    "billId": null,
+    "studentId": "cmmemat87002gqy82g0lsghmh",
+    "saleId": null,
+    "amount": 100000,
+    "type": "IN",
+    "category": "DEPOSIT",
+    "categoryId": null,
+    "description": "Deposit via CASH (Mobile)",
+    "paymentMethod": "CASH",
+    "proofImage": null,
+    "referenceNumber": null,
+    "status": "SUCCESS",
+    "verifiedBy": null,
+    "date": new Date("2026-03-12T20:47:28.912Z"),
+    "createdAt": new Date("2026-03-12T20:47:28.914Z"),
+    "updatedAt": new Date("2026-03-12T20:48:08.267Z")
+  },
+  {
+    "id": "cmmnxzq990039gdg8r90hb0ne",
+    "billId": null,
+    "studentId": null,
+    "saleId": null,
+    "amount": 25000,
+    "type": "OUT",
+    "category": "PEMBAYARAN_HUTANG",
+    "categoryId": null,
+    "description": "Pembayaran hutang supplier (Ref: cmmnxzeb)",
+    "paymentMethod": "CASH",
+    "proofImage": null,
+    "referenceNumber": null,
+    "status": "SUCCESS",
+    "verifiedBy": null,
+    "date": new Date("2026-03-12T20:50:37.870Z"),
+    "createdAt": new Date("2026-03-12T20:50:37.870Z"),
+    "updatedAt": new Date("2026-03-12T21:22:53.179Z")
+  },
+  {
+    "id": "cmmnxzu8m003bgdg8v7h6gyyz",
+    "billId": null,
+    "studentId": null,
+    "saleId": null,
+    "amount": 100000,
+    "type": "OUT",
+    "category": "PEMBAYARAN_HUTANG",
+    "categoryId": null,
+    "description": "Pembayaran hutang supplier (Ref: cmmnxzeb)",
+    "paymentMethod": "CASH",
+    "proofImage": null,
+    "referenceNumber": null,
+    "status": "PENDING",
+    "verifiedBy": null,
+    "date": new Date("2026-03-12T20:50:43.030Z"),
+    "createdAt": new Date("2026-03-12T20:50:43.030Z"),
+    "updatedAt": new Date("2026-03-12T20:50:43.030Z")
+  },
+  {
+    "id": "cmmnz4iu8000l9vh0rvrzapae",
+    "billId": null,
+    "studentId": "cmmemat87002gqy82g0lsghmh",
+    "saleId": null,
+    "amount": 125000,
+    "type": "IN",
+    "category": "DEPOSIT",
+    "categoryId": null,
+    "description": "Deposit via CASH (Mobile)",
+    "paymentMethod": "CASH",
+    "proofImage": null,
+    "referenceNumber": null,
+    "status": "SUCCESS",
+    "verifiedBy": null,
+    "date": new Date("2026-03-12T21:22:21.151Z"),
+    "createdAt": new Date("2026-03-12T21:22:21.152Z"),
+    "updatedAt": new Date("2026-03-12T21:23:07.114Z")
+  },
+  {
+    "id": "cmmnz65fh000u9vh0qydfb5i6",
+    "billId": "cmmnxhdcy0019gdg8gzet42yw",
+    "studentId": "cmmemat87002gqy82g0lsghmh",
+    "saleId": null,
+    "amount": 150000,
+    "type": "IN",
+    "category": "SPP",
+    "categoryId": null,
+    "description": "Pembayaran SPP Januari 2026 via DEPOSIT (Lunas)",
+    "paymentMethod": "DEPOSIT",
+    "proofImage": null,
+    "referenceNumber": null,
+    "status": "SUCCESS",
+    "verifiedBy": "cmmemat80002eqy82u5zc0kjc",
+    "date": new Date("2026-03-12T21:23:37.086Z"),
+    "createdAt": new Date("2026-03-12T21:23:37.086Z"),
+    "updatedAt": new Date("2026-03-12T21:23:37.086Z")
+  },
+  {
+    "id": "cmmnzks7u00159vh0btb50lu7",
+    "billId": null,
+    "studentId": null,
+    "saleId": null,
+    "amount": 1500000,
+    "type": "OUT",
+    "category": "DANA BOS",
+    "categoryId": "cmmnwu5uc0009lyvxffsft0lq",
+    "description": "Beli ATK",
+    "paymentMethod": "CASH",
+    "proofImage": "",
+    "referenceNumber": "1",
+    "status": "SUCCESS",
+    "verifiedBy": null,
+    "date": new Date("2026-03-12T21:34:59.802Z"),
+    "createdAt": new Date("2026-03-12T21:34:59.802Z"),
+    "updatedAt": new Date("2026-03-12T21:34:59.802Z")
+  }
+], skipDuplicates: true });
+
+    console.log('Seeding purchasetransaction...');
+    // @ts-ignore
+    await (prisma["purchasetransaction"] || prisma["purchasetransaction"]).createMany({ data: [
+  {
+    "id": "cmmnxzebo0034gdg8u00s36vx",
+    "supplierId": "cmmnxzcbz0031gdg8n9cn3gqv",
+    "totalAmount": 225000,
+    "paidAmount": 125000,
+    "remainingAmount": 100000,
+    "status": "PARTIAL",
+    "date": new Date("2026-03-12T00:00:00.000Z"),
+    "expenseId": null,
+    "createdAt": new Date("2026-03-12T20:50:22.402Z"),
+    "updatedAt": new Date("2026-03-12T20:50:42.995Z")
+  }
+], skipDuplicates: true });
+
+    console.log('Seeding purchasedetail...');
+    // @ts-ignore
+    await (prisma["purchasedetail"] || prisma["purchasedetail"]).createMany({ data: [
+  {
+    "id": "cmmnxzebo0036gdg87n6ezvh3",
+    "purchaseTransactionId": "cmmnxzebo0034gdg8u00s36vx",
+    "productId": "cmmnxycor002zgdg85pu9xihh",
+    "quantity": 100,
+    "costPrice": 1000,
+    "subtotal": 100000
+  },
+  {
+    "id": "cmmnxzebo0037gdg8krgtkey4",
+    "purchaseTransactionId": "cmmnxzebo0034gdg8u00s36vx",
+    "productId": "cmmnxyjo30030gdg8880tejx6",
+    "quantity": 100,
+    "costPrice": 1250,
+    "subtotal": 125000
+  }
+], skipDuplicates: true });
 
     console.log('Seeding schedule...');
     const scheduleData = [
@@ -20223,6 +24736,21 @@ async function main() {
         await (prisma["schedule"] || prisma["schedule"]).createMany({ data: chunk, skipDuplicates: true });
     }
 
+    console.log('Seeding bosfund...');
+    // @ts-ignore
+    await (prisma["bosfund"] || prisma["bosfund"]).createMany({ data: [
+  {
+    "id": "cmmnxr99u0028gdg8j00lmq1q",
+    "amount": 150000000,
+    "receivedDate": new Date("2026-02-28T17:00:00.000Z"),
+    "stage": "Tahap 1",
+    "academicYearId": "cmmdv3nkd000712mle083u9nc",
+    "description": "",
+    "createdAt": new Date("2026-03-12T20:44:02.610Z"),
+    "updatedAt": new Date("2026-03-12T20:44:02.610Z")
+  }
+], skipDuplicates: true });
+
     console.log('Seeding exam_package...');
     // @ts-ignore
     await (prisma["exam_package"] || prisma["exam_package"]).createMany({ data: [
@@ -20239,11 +24767,11 @@ async function main() {
     "passingGrade": 75,
     "pgCount": 25,
     "essayCount": 10,
-    "pgWeight": 50,
-    "essayWeight": 50,
     "status": "READY",
     "createdAt": new Date("2026-03-05T20:58:32.542Z"),
-    "updatedAt": new Date("2026-03-08T21:44:57.068Z")
+    "updatedAt": new Date("2026-03-08T21:44:57.068Z"),
+    "essayWeight": 50,
+    "pgWeight": 50
   },
   {
     "id": "cmmfbnhpr0018kmt25nzwd2kp",
@@ -20258,11 +24786,11 @@ async function main() {
     "passingGrade": 75,
     "pgCount": 0,
     "essayCount": 0,
-    "pgWeight": 70,
-    "essayWeight": 30,
     "status": "DRAFT",
     "createdAt": new Date("2026-03-06T20:03:05.967Z"),
-    "updatedAt": new Date("2026-03-08T22:07:40.956Z")
+    "updatedAt": new Date("2026-03-08T22:07:40.956Z"),
+    "essayWeight": 30,
+    "pgWeight": 70
   }
 ], skipDuplicates: true });
 

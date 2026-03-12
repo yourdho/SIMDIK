@@ -1,337 +1,903 @@
 "use client"
 
-import { useState } from "react"
-import { useForm, useFieldArray } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
+import { useState, useEffect, useRef, KeyboardEvent } from "react"
 import { Button } from "@/components/ui/button"
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { createSale, updateSale } from "./actions"
-import { SaleSchema } from "@/lib/schemas"
-import { Trash2, Plus, ShoppingCart, User, UserPlus } from "lucide-react"
-import { toast } from "sonner"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
+import {
+    Card, CardContent, CardHeader, CardTitle,
+} from "@/components/ui/card"
+import {
+    Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog"
+import {
+    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table"
+import {
+    Search, Plus, Minus, Trash2, CheckCircle2, Loader2,
+    ShoppingCart, User, Banknote, CreditCard, Wallet, X,
+    ShoppingBag, RotateCcw,
+} from "lucide-react"
+import { toast } from "sonner"
+import { createSale, updateSale } from "./actions"
 
-export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: { 
-    students: any[], 
-    products: any[], 
-    sale?: any,
-    onSuccess?: () => void,
-    onOpenChange?: (open: boolean) => void 
-}) {
-    const [loading, setLoading] = useState(false)
-    const [isGeneral, setIsGeneral] = useState(sale ? !sale.studentId : true)
+// ─── Types ─────────────────────────────────────────────────────────
+interface CartItem {
+    productId: string
+    name: string
+    price: number
+    quantity: number
+    stock: number
+}
 
-    const form = useForm<z.infer<typeof SaleSchema>>({
-        resolver: zodResolver(SaleSchema) as any,
-        defaultValues: {
-            studentId: sale?.studentId || null,
-            customerName: sale?.customerName || (sale?.studentId ? null : "Umum"),
-            paymentMethod: sale?.paymentMethod || "CASH",
-            items: sale?.saledetail?.map((d: any) => ({
+interface SaleFormProps {
+    students: any[]
+    products: any[]
+    sale?: any
+    onSuccess?: () => void
+    onOpenChange?: (open: boolean) => void
+}
+
+// ─── Payment method config ──────────────────────────────────────────
+const PAYMENT_METHODS = [
+    { value: "CASH", label: "Tunai", icon: Banknote, color: "emerald" },
+    { value: "TRANSFER", label: "Transfer", icon: CreditCard, color: "blue" },
+    { value: "E-WALLET", label: "E-Wallet", icon: Wallet, color: "purple" },
+]
+
+// ─── Helper: format rupiah ──────────────────────────────────────────
+const fmt = (n: number) => n.toLocaleString("id-ID")
+
+// ═══════════════════════════════════════════════════════════════════
+// Main Component
+// ═══════════════════════════════════════════════════════════════════
+export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: SaleFormProps) {
+    const isEdit = !!sale
+
+    // ── Cart state ──────────────────────────────────────────────────
+    const [cart, setCart] = useState<CartItem[]>(() => {
+        if (sale?.saledetail) {
+            return sale.saledetail.map((d: any) => ({
                 productId: d.productId,
+                name: d.product?.name ?? "",
+                price: Number(d.price),
                 quantity: d.quantity,
-                price: d.price
-            })) || [{ productId: "", quantity: 1, price: 0 }]
-        },
+                stock: d.product?.stock ?? 999,
+            }))
+        }
+        return []
     })
 
-    const { fields, append, remove } = useFieldArray({
-        control: form.control,
-        name: "items"
-    })
+    // ── Product search ──────────────────────────────────────────────
+    const [productQuery, setProductQuery] = useState("")
+    const [filteredProducts, setFilteredProducts] = useState<any[]>([])
+    const [showProductDropdown, setShowProductDropdown] = useState(false)
+    const [activeProductIdx, setActiveProductIdx] = useState(0)
+    const [inputQty, setInputQty] = useState(1)
+    const productSearchRef = useRef<HTMLInputElement>(null)
+    const productDropdownRef = useRef<HTMLDivElement>(null)
+    const qtyRef = useRef<HTMLInputElement>(null)
 
-    const watchItems = form.watch("items")
-    const total = watchItems.reduce((acc, item) => acc + (item.quantity * item.price), 0)
+    // ── Student / customer state ────────────────────────────────────
+    const [isGeneral, setIsGeneral] = useState(sale ? !sale.studentId : true)
+    const [customerName, setCustomerName] = useState(sale?.customerName ?? "Umum")
+    const [studentSearch, setStudentSearch] = useState(() => sale?.student?.name ?? "")
+    const [selectedStudentId, setSelectedStudentId] = useState<string | null>(sale?.studentId ?? null)
+    const [showStudentDropdown, setShowStudentDropdown] = useState(false)
+    const [activeStudentIdx, setActiveStudentIdx] = useState(0)
+    const studentSearchRef = useRef<HTMLInputElement>(null)
+    const studentDropdownRef = useRef<HTMLDivElement>(null)
 
-    async function onSubmit(values: z.infer<typeof SaleSchema>) {
+    const filteredStudents = students.filter(s =>
+        s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
+        s.rombel?.name?.toLowerCase().includes(studentSearch.toLowerCase())
+    ).slice(0, 40)
+
+    // ── Payment dialog ──────────────────────────────────────────────
+    const [dialogOpen, setDialogOpen] = useState(false)
+    const [paymentMethod, setPaymentMethod] = useState(sale?.paymentMethod ?? "CASH")
+    const [payAmount, setPayAmount] = useState(0)
+    const [loading, setLoading] = useState(false)
+    const payAmountRef = useRef<HTMLInputElement>(null)
+
+    // ── Derived totals ──────────────────────────────────────────────
+    const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
+    const change = payAmount - total
+
+    // ── Product search filter ───────────────────────────────────────
+    useEffect(() => {
+        if (!productQuery.trim()) {
+            setFilteredProducts([])
+            setShowProductDropdown(false)
+            return
+        }
+        const q = productQuery.toLowerCase()
+        const res = products
+            .filter(p => p.name.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q))
+            .slice(0, 20)
+        setFilteredProducts(res)
+        setShowProductDropdown(res.length > 0)
+        setActiveProductIdx(0)
+    }, [productQuery, products])
+
+    // ── Auto-scroll product dropdown ────────────────────────────────
+    useEffect(() => {
+        if (productDropdownRef.current) {
+            const el = productDropdownRef.current.children[activeProductIdx] as HTMLElement
+            el?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+        }
+    }, [activeProductIdx])
+
+    // ── Auto-scroll student dropdown ────────────────────────────────
+    useEffect(() => {
+        if (studentDropdownRef.current) {
+            const el = studentDropdownRef.current.children[activeStudentIdx] as HTMLElement
+            el?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+        }
+    }, [activeStudentIdx])
+
+    // ── Global keyboard shortcuts ───────────────────────────────────
+    useEffect(() => {
+        const handler = (e: globalThis.KeyboardEvent) => {
+            // F1 → focus cari siswa
+            if (e.key === "F1") {
+                e.preventDefault()
+                if (!isGeneral) {
+                    studentSearchRef.current?.focus()
+                }
+            }
+            // F2 → focus cari produk
+            if (e.key === "F2") {
+                e.preventDefault()
+                productSearchRef.current?.focus()
+            }
+            // F4 → buka dialog bayar
+            if (e.key === "F4") {
+                e.preventDefault()
+                if (cart.length > 0) handleOpenPayment()
+            }
+            // Esc → tutup dropdown
+            if (e.key === "Escape") {
+                setShowProductDropdown(false)
+                setShowStudentDropdown(false)
+            }
+        }
+        window.addEventListener("keydown", handler)
+        return () => window.removeEventListener("keydown", handler)
+    }, [cart.length, isGeneral])
+
+    // ── Close dropdowns on outside click ───────────────────────────
+    useEffect(() => {
+        const handler = (e: MouseEvent) => {
+            if (!productDropdownRef.current?.contains(e.target as Node) &&
+                !productSearchRef.current?.contains(e.target as Node)) {
+                setShowProductDropdown(false)
+            }
+            if (!studentDropdownRef.current?.contains(e.target as Node) &&
+                !studentSearchRef.current?.contains(e.target as Node)) {
+                setShowStudentDropdown(false)
+            }
+        }
+        document.addEventListener("mousedown", handler)
+        return () => document.removeEventListener("mousedown", handler)
+    }, [])
+
+    // ── Cart operations ─────────────────────────────────────────────
+    const addToCart = (product: any, qty = inputQty) => {
+        if (product.stock <= 0) {
+            toast.error(`Stok ${product.name} habis!`)
+            return
+        }
+        if (qty > product.stock) {
+            toast.error(`Stok tidak cukup! Sisa: ${product.stock}`)
+            return
+        }
+        setCart(prev => {
+            const existing = prev.find(i => i.productId === product.id)
+            if (existing) {
+                const newQty = existing.quantity + qty
+                if (newQty > product.stock) {
+                    toast.error(`Stok tidak cukup! Sisa: ${product.stock}`)
+                    return prev
+                }
+                return prev.map(i => i.productId === product.id
+                    ? { ...i, quantity: newQty }
+                    : i
+                )
+            }
+            return [...prev, {
+                productId: product.id,
+                name: product.name,
+                price: product.price,
+                quantity: qty,
+                stock: product.stock,
+            }]
+        })
+        // Reset search
+        setProductQuery("")
+        setFilteredProducts([])
+        setShowProductDropdown(false)
+        setInputQty(1)
+        // Re-focus search input
+        setTimeout(() => productSearchRef.current?.focus(), 50)
+        toast.success(`${product.name} ditambahkan`, { duration: 1000 })
+    }
+
+    const updateQty = (productId: string, delta: number) => {
+        setCart(prev => prev
+            .map(i => i.productId === productId
+                ? { ...i, quantity: Math.max(1, i.quantity + delta) }
+                : i
+            )
+            .filter(i => i.quantity > 0)
+        )
+    }
+
+    const removeFromCart = (productId: string) => {
+        setCart(prev => prev.filter(i => i.productId !== productId))
+    }
+
+    const resetCart = () => {
+        if (cart.length === 0 && !selectedStudentId) return
+        if (confirm("Reset semua item keranjang?")) {
+            setCart([])
+            setSelectedStudentId(null)
+            setStudentSearch("")
+            setCustomerName("Umum")
+            setIsGeneral(true)
+            setPayAmount(0)
+            toast.info("Keranjang dikosongkan")
+        }
+    }
+
+    // ── Keyboard handlers ───────────────────────────────────────────
+    const handleProductKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "ArrowDown") {
+            e.preventDefault()
+            setActiveProductIdx(i => Math.min(i + 1, filteredProducts.length - 1))
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault()
+            setActiveProductIdx(i => Math.max(i - 1, 0))
+        } else if (e.key === "Enter") {
+            e.preventDefault()
+            const p = filteredProducts[activeProductIdx]
+            if (p) {
+                // First Enter: confirm product, focus qty
+                setProductQuery(p.name)
+                setShowProductDropdown(false)
+                setTimeout(() => {
+                    qtyRef.current?.focus()
+                    qtyRef.current?.select()
+                }, 50)
+            }
+        } else if (e.key === "Escape") {
+            setShowProductDropdown(false)
+            setProductQuery("")
+        }
+    }
+
+    const handleQtyKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") {
+            e.preventDefault()
+            // Find product by current query
+            const p = filteredProducts[activeProductIdx] || products.find(p => p.name === productQuery)
+            if (p) {
+                addToCart(p, inputQty)
+            }
+        }
+    }
+
+    const handleStudentKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "ArrowDown") {
+            e.preventDefault()
+            setActiveStudentIdx(i => Math.min(i + 1, filteredStudents.length - 1))
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault()
+            setActiveStudentIdx(i => Math.max(i - 1, 0))
+        } else if (e.key === "Enter") {
+            e.preventDefault()
+            const s = filteredStudents[activeStudentIdx]
+            if (s) selectStudent(s)
+        } else if (e.key === "Escape") {
+            setShowStudentDropdown(false)
+        } else if (e.key === "Tab") {
+            setShowStudentDropdown(false)
+        }
+    }
+
+    const selectStudent = (s: any) => {
+        setSelectedStudentId(s.id)
+        setStudentSearch(s.name)
+        setShowStudentDropdown(false)
+        setActiveStudentIdx(0)
+        // Move focus to product search
+        setTimeout(() => productSearchRef.current?.focus(), 50)
+    }
+
+    // ── Payment ─────────────────────────────────────────────────────
+    const handleOpenPayment = () => {
+        if (cart.length === 0) { toast.error("Keranjang masih kosong!"); return }
+        setPayAmount(total) // auto-fill with exact total
+        setDialogOpen(true)
+        // Focus pay amount field after dialog opens
+        setTimeout(() => {
+            payAmountRef.current?.focus()
+            payAmountRef.current?.select()
+        }, 200)
+    }
+
+    const handleSubmit = async () => {
+        if (cart.length === 0) { toast.error("Keranjang kosong"); return }
         setLoading(true)
         try {
-            const res = sale 
-                ? await updateSale(sale.id, values)
-                : await createSale(values)
+            const values = {
+                studentId: isGeneral ? null : (selectedStudentId || null),
+                customerName: isGeneral ? (customerName || "Umum") : null,
+                paymentMethod,
+                items: cart.map(i => ({
+                    productId: i.productId,
+                    quantity: i.quantity,
+                    price: i.price,
+                })),
+            }
+
+            const res = isEdit
+                ? await updateSale(sale.id, values as any)
+                : await createSale(values as any)
 
             if (res.error) {
                 toast.error(res.error)
             } else {
-                toast.success(sale ? "Data penjualan diperbarui" : "Transaksi penjualan berhasil")
-                if (!sale) {
-                    form.reset({
-                        studentId: null,
-                        customerName: "Umum",
-                        paymentMethod: "CASH",
-                        items: [{ productId: "", quantity: 1, price: 0 }]
-                    })
+                toast.success(isEdit ? "Transaksi berhasil diperbarui!" : "Transaksi berhasil! 🎉")
+                setDialogOpen(false)
+                if (!isEdit) {
+                    // Reset for next transaction
+                    setCart([])
+                    setSelectedStudentId(null)
+                    setStudentSearch("")
+                    setCustomerName("Umum")
                     setIsGeneral(true)
+                    setPayAmount(0)
+                    setPaymentMethod("CASH")
+                    setTimeout(() => productSearchRef.current?.focus(), 100)
                 }
                 if (onSuccess) onSuccess()
                 if (onOpenChange) onOpenChange(false)
             }
-        } catch (error) {
-            toast.error("Terjadi kesalahan")
+        } catch {
+            toast.error("Terjadi kesalahan. Coba lagi.")
         } finally {
             setLoading(false)
         }
     }
 
+    // ── Render ──────────────────────────────────────────────────────
     return (
-        <Form {...form}>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2">
-                    <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-                        <CardHeader className="bg-muted/30 border-b border-primary/5 pb-4">
-                            <CardTitle className="text-xl flex items-center gap-2">
-                                <ShoppingCart className="h-5 w-5 text-primary" />
-                                Pilih Produk
+        <div className="space-y-4">
+            {/* Shortcut hint - only on desktop */}
+            {!isEdit && (
+                <div className="hidden lg:flex items-center gap-3 text-[10px] text-muted-foreground bg-muted/30 rounded-xl px-4 py-2 border border-dashed">
+                    <span className="font-bold">⌨️ Shortcut:</span>
+                    <span className="bg-white border rounded px-1.5 py-0.5 font-mono font-bold">F1</span> Cari Siswa
+                    <span className="bg-white border rounded px-1.5 py-0.5 font-mono font-bold">F2</span> Cari Barang
+                    <span className="bg-white border rounded px-1.5 py-0.5 font-mono font-bold">F4</span> Bayar
+                    <span className="bg-white border rounded px-1.5 py-0.5 font-mono font-bold">↑↓</span> Navigasi
+                    <span className="bg-white border rounded px-1.5 py-0.5 font-mono font-bold">Enter</span> Pilih
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+                {/* ══════════════════════════════════════════
+                    LEFT: Keranjang Belanja
+                ══════════════════════════════════════════ */}
+                <div className="lg:col-span-2 space-y-4">
+
+                    {/* Product Search Bar */}
+                    <Card className="border-t-4 border-t-primary shadow-sm bg-white">
+                        <CardHeader className="pb-2 pt-4 px-4 border-b">
+                            <CardTitle className="text-sm font-black uppercase tracking-wider text-primary flex items-center gap-2">
+                                <ShoppingCart className="h-4 w-4" />
+                                Cari &amp; Tambah Produk
+                                <span className="text-[9px] bg-muted border rounded px-1 font-normal text-muted-foreground">F2</span>
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="p-6">
-                            <form className="space-y-6">
-                                {fields.map((field, index) => (
-                                    <div key={field.id} className="flex flex-col md:flex-row gap-4 items-end p-4 rounded-2xl bg-muted/20 border border-primary/5">
-                                        <div className="flex-1 w-full space-y-1.5">
-                                            <label className="text-xs font-bold text-muted-foreground ml-1">Nama Produk</label>
-                                            <FormField
-                                                control={form.control as any}
-                                                name={`items.${index}.productId`}
-                                                render={({ field }) => (
-                                                    <FormItem className="space-y-0">
-                                                        <Select
-                                                            onValueChange={(val) => {
-                                                                field.onChange(val)
-                                                                const prod = products.find(p => p.id === val)
-                                                                if (prod) {
-                                                                    form.setValue(`items.${index}.price`, prod.price)
-                                                                }
-                                                            }}
-                                                            defaultValue={field.value}
-                                                        >
-                                                            <FormControl>
-                                                                <SelectTrigger className="rounded-xl h-11 bg-white border-primary/10">
-                                                                    <SelectValue placeholder="Pilih Produk" />
-                                                                </SelectTrigger>
-                                                            </FormControl>
-                                                            <SelectContent className="rounded-xl">
-                                                                {products.map(p => (
-                                                                    <SelectItem key={p.id} value={p.id} disabled={p.stock <= 0}>
-                                                                        {p.name} (Stok: {p.stock} | Rp {p.price.toLocaleString()})
-                                                                    </SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                        <FormMessage />
-                                                    </FormItem>
-                                                )}
-                                            />
-                                        </div>
-
-                                        <div className="w-full md:w-32 space-y-1.5">
-                                            <label className="text-xs font-bold text-muted-foreground ml-1">Jumlah</label>
-                                            <FormField
-                                                control={form.control as any}
-                                                name={`items.${index}.quantity`}
-                                                render={({ field }) => (
-                                                    <FormItem className="space-y-0">
-                                                        <FormControl>
-                                                            <Input
-                                                                type="number"
-                                                                className="rounded-xl h-11 bg-white border-primary/10"
-                                                                {...field}
-                                                                onChange={e => field.onChange(parseInt(e.target.value))}
-                                                            />
-                                                        </FormControl>
-                                                        <FormMessage />
-                                                    </FormItem>
-                                                )}
-                                            />
-                                        </div>
-
-                                        <div className="w-full md:w-40 space-y-1.5">
-                                            <label className="text-xs font-bold text-muted-foreground ml-1">Subtotal</label>
-                                            <div className="h-11 flex items-center px-4 rounded-xl bg-white border border-primary/10 font-bold text-sm">
-                                                Rp {((watchItems[index]?.quantity || 0) * (watchItems[index]?.price || 0)).toLocaleString("id-ID")}
-                                            </div>
-                                        </div>
-
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-11 w-11 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                                            onClick={() => remove(index)}
-                                            disabled={fields.length === 1}
+                        <CardContent className="p-3">
+                            <div className="flex gap-2">
+                                {/* Search input */}
+                                <div className="relative flex-1">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input
+                                        id="pos-search"
+                                        ref={productSearchRef}
+                                        value={productQuery}
+                                        onChange={e => setProductQuery(e.target.value)}
+                                        onKeyDown={handleProductKeyDown}
+                                        onFocus={() => productQuery && setShowProductDropdown(true)}
+                                        placeholder="Ketik nama barang... (F2)"
+                                        className="pl-9 h-12 text-base font-bold shadow-sm bg-muted/30 border-primary/20 focus-visible:ring-primary rounded-xl"
+                                        autoComplete="off"
+                                    />
+                                    {/* Dropdown */}
+                                    {showProductDropdown && filteredProducts.length > 0 && (
+                                        <div
+                                            ref={productDropdownRef}
+                                            className="absolute top-full left-0 w-full mt-1 bg-white border border-primary/10 rounded-xl shadow-2xl z-50 max-h-[300px] overflow-y-auto"
                                         >
-                                            <Trash2 className="h-5 w-5" />
-                                        </Button>
-                                    </div>
-                                ))}
-
+                                            {filteredProducts.map((p, i) => (
+                                                <div
+                                                    key={p.id}
+                                                    onMouseDown={() => addToCart(p)}
+                                                    onMouseEnter={() => setActiveProductIdx(i)}
+                                                    className={`flex items-center justify-between px-4 py-3 cursor-pointer border-b last:border-0 transition-colors ${i === activeProductIdx ? "bg-primary text-white" : "hover:bg-primary/5"}`}
+                                                >
+                                                    <div>
+                                                        <div className="font-bold text-sm">{p.name}</div>
+                                                        <div className={`text-xs mt-0.5 ${i === activeProductIdx ? "text-white/70" : "text-muted-foreground"}`}>
+                                                            {p.category} &bull; Stok: {p.stock}
+                                                        </div>
+                                                    </div>
+                                                    <div className="text-right shrink-0 ml-4">
+                                                        <div className={`font-black text-sm ${i === activeProductIdx ? "text-white" : "text-primary"}`}>
+                                                            Rp {fmt(p.price)}
+                                                        </div>
+                                                        {p.stock <= 0 && (
+                                                            <span className="text-[9px] bg-red-100 text-red-600 rounded px-1">HABIS</span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {productQuery && filteredProducts.length === 0 && (
+                                        <div className="absolute top-full left-0 w-full mt-1 bg-white border border-primary/10 rounded-xl shadow-lg z-50 px-4 py-3 text-sm text-muted-foreground text-center">
+                                            Produk &quot;{productQuery}&quot; tidak ditemukan
+                                        </div>
+                                    )}
+                                </div>
+                                {/* Qty input */}
+                                <Input
+                                    id="pos-qty"
+                                    ref={qtyRef}
+                                    type="number"
+                                    min={1}
+                                    value={inputQty}
+                                    onChange={e => setInputQty(Math.max(1, parseInt(e.target.value) || 1))}
+                                    onFocus={e => e.target.select()}
+                                    onKeyDown={handleQtyKeyDown}
+                                    className="w-20 h-12 text-center text-base font-bold border-primary/20 rounded-xl"
+                                    placeholder="Qty"
+                                />
+                                {/* Add button */}
                                 <Button
                                     type="button"
-                                    variant="outline"
-                                    className="w-full rounded-2xl border-dashed border-2 py-8 hover:bg-primary/5 hover:border-primary/20 transition-all flex flex-col items-center gap-2"
-                                    onClick={() => append({ productId: "", quantity: 1, price: 0 })}
+                                    className="h-12 px-4 rounded-xl font-bold shadow-sm"
+                                    onClick={() => {
+                                        const p = filteredProducts[activeProductIdx] || products.find(p => p.name === productQuery)
+                                        if (p) addToCart(p, inputQty)
+                                        else toast.error("Pilih produk terlebih dahulu")
+                                    }}
                                 >
-                                    <Plus className="h-5 w-5" />
-                                    <span className="font-bold">Tambah Produk Lain</span>
+                                    <Plus className="h-5 w-5 mr-1 hidden sm:inline" />
+                                    Tambah
                                 </Button>
-                            </form>
+                            </div>
+
+                            {/* Product grid chips - quick access (only show top 8 available products) */}
+                            {!productQuery && (
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    {products.filter(p => p.stock > 0).slice(0, 8).map(p => (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => addToCart(p, 1)}
+                                            className="flex items-center gap-1.5 bg-muted/50 hover:bg-primary hover:text-white border border-primary/10 rounded-xl px-3 py-1.5 text-xs font-bold transition-all group"
+                                        >
+                                            <span>{p.name}</span>
+                                            <span className="text-[10px] opacity-60 group-hover:opacity-80">Rp {fmt(p.price)}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    {/* Cart Table */}
+                    <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
+                        <CardHeader className="pb-3 pt-4 px-4 border-b flex-row items-center justify-between">
+                            <CardTitle className="text-sm font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                                <ShoppingBag className="h-4 w-4 text-primary" />
+                                Keranjang Belanja
+                                {cart.length > 0 && (
+                                    <Badge className="text-[10px] h-5 px-1.5">{cart.length} Item</Badge>
+                                )}
+                            </CardTitle>
+                            {cart.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={resetCart}
+                                    className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors"
+                                >
+                                    <RotateCcw className="h-3 w-3" /> Reset
+                                </button>
+                            )}
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            {cart.length === 0 ? (
+                                <div className="py-16 flex flex-col items-center gap-3 text-muted-foreground">
+                                    <ShoppingCart className="h-12 w-12 opacity-20" />
+                                    <p className="font-medium">Keranjang masih kosong</p>
+                                    <p className="text-xs opacity-60">Cari produk di atas atau klik tombol produk</p>
+                                </div>
+                            ) : (
+                                <div className="overflow-x-auto">
+                                    <Table>
+                                        <TableHeader className="bg-muted/30">
+                                            <TableRow className="hover:bg-transparent border-none">
+                                                <TableHead className="pl-4 py-3 text-xs font-black uppercase text-primary w-8">#</TableHead>
+                                                <TableHead className="py-3 text-xs font-black uppercase text-primary">Produk</TableHead>
+                                                <TableHead className="py-3 text-xs font-black uppercase text-primary text-right">Harga</TableHead>
+                                                <TableHead className="py-3 text-xs font-black uppercase text-primary text-center w-32">Jumlah</TableHead>
+                                                <TableHead className="py-3 text-xs font-black uppercase text-primary text-right">Subtotal</TableHead>
+                                                <TableHead className="py-3 pr-4 w-10"></TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {cart.map((item, idx) => (
+                                                <TableRow key={item.productId} className="hover:bg-primary/5 transition-colors border-primary/5">
+                                                    <TableCell className="pl-4 py-3 text-xs text-muted-foreground font-mono">{idx + 1}</TableCell>
+                                                    <TableCell className="py-3">
+                                                        <div className="font-bold text-sm">{item.name}</div>
+                                                        <div className="text-[10px] text-muted-foreground">Rp {fmt(item.price)} / pcs</div>
+                                                    </TableCell>
+                                                    <TableCell className="py-3 text-right text-sm font-mono">
+                                                        {fmt(item.price)}
+                                                    </TableCell>
+                                                    <TableCell className="py-3 text-center">
+                                                        <div className="flex items-center justify-center gap-1">
+                                                            <Button
+                                                                type="button" variant="outline" size="icon"
+                                                                className="h-7 w-7 rounded-full border-primary/20 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                                                                onClick={() => updateQty(item.productId, -1)}
+                                                            >
+                                                                <Minus className="h-3 w-3" />
+                                                            </Button>
+                                                            <span className="w-8 text-center font-black text-sm">{item.quantity}</span>
+                                                            <Button
+                                                                type="button" variant="outline" size="icon"
+                                                                className="h-7 w-7 rounded-full border-primary/20 hover:bg-primary/5"
+                                                                onClick={() => updateQty(item.productId, 1)}
+                                                                disabled={item.quantity >= item.stock}
+                                                            >
+                                                                <Plus className="h-3 w-3" />
+                                                            </Button>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="py-3 text-right font-black text-primary text-sm">
+                                                        Rp {fmt(item.price * item.quantity)}
+                                                    </TableCell>
+                                                    <TableCell className="py-3 pr-2 text-right">
+                                                        <Button
+                                                            type="button" variant="ghost" size="icon"
+                                                            className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                                                            onClick={() => removeFromCart(item.productId)}
+                                                        >
+                                                            <Trash2 className="h-3.5 w-3.5" />
+                                                        </Button>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
 
-                <div className="space-y-6">
-                    <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-                        <CardHeader className="bg-muted/30 border-b border-primary/5">
-                            <CardTitle className="text-lg flex items-center justify-between">
+                {/* ══════════════════════════════════════════
+                    RIGHT: Pelanggan + Total + Bayar
+                ══════════════════════════════════════════ */}
+                <div className="space-y-4">
+
+                    {/* Pelanggan */}
+                    <Card className="border-l-4 border-l-orange-400 shadow-sm bg-white">
+                        <CardHeader className="pb-2 pt-4 px-4">
+                            <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center justify-between">
                                 <span className="flex items-center gap-2">
-                                    <User className="h-5 w-5 text-primary" />
+                                    <User className="h-4 w-4 text-orange-500" />
                                     Pelanggan
+                                    <span className="text-[9px] bg-muted border rounded px-1 font-normal text-muted-foreground">F1</span>
                                 </span>
-                                <div className="flex bg-muted/50 p-1 rounded-xl">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setIsGeneral(true)
-                                            form.setValue("studentId", null)
-                                            form.setValue("customerName", "Umum")
-                                        }}
-                                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${isGeneral ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
-                                    >
-                                        Umum
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setIsGeneral(false)
-                                            form.setValue("customerName", null)
-                                        }}
-                                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${!isGeneral ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
-                                    >
-                                        Siswa
-                                    </button>
-                                </div>
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="p-6 space-y-4">
-                            {!isGeneral ? (
-                                <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-muted-foreground ml-1">Pilih Siswa</label>
-                                    <FormField
-                                        control={form.control as any}
-                                        name="studentId"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <Select onValueChange={field.onChange} defaultValue={field.value || ""}>
-                                                    <FormControl>
-                                                        <SelectTrigger className="rounded-xl h-11 bg-white border-primary/10">
-                                                            <SelectValue placeholder="Pilih Siswa" />
-                                                        </SelectTrigger>
-                                                    </FormControl>
-                                                    <SelectContent className="rounded-xl max-h-[300px]">
-                                                        {students.map(s => (
-                                                            <SelectItem key={s.id} value={s.id}>{s.name} ({s.rombel.name})</SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
+                        <CardContent className="px-4 pb-4 space-y-3">
+                            {/* Toggle Umum / Siswa */}
+                            <div className="flex rounded-xl overflow-hidden border border-primary/10 bg-muted/30">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setIsGeneral(true)
+                                        setSelectedStudentId(null)
+                                        setStudentSearch("")
+                                        setCustomerName("Umum")
+                                    }}
+                                    className={`flex-1 py-2.5 text-sm font-bold transition-all ${isGeneral ? "bg-primary text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+                                >
+                                    👤 Umum
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setIsGeneral(false)
+                                        setCustomerName("")
+                                    }}
+                                    className={`flex-1 py-2.5 text-sm font-bold transition-all ${!isGeneral ? "bg-primary text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+                                >
+                                    🎓 Siswa
+                                </button>
+                            </div>
+
+                            {isGeneral ? (
+                                <div>
+                                    <Label className="text-xs font-bold text-muted-foreground">Nama Pembeli</Label>
+                                    <Input
+                                        value={customerName}
+                                        onChange={e => setCustomerName(e.target.value)}
+                                        placeholder="Nama pembeli (opsional)"
+                                        className="mt-1.5 h-11 rounded-xl border-primary/10 bg-muted/20"
                                     />
                                 </div>
                             ) : (
-                                <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-muted-foreground ml-1">Nama Pembeli</label>
-                                    <FormField
-                                        control={form.control as any}
-                                        name="customerName"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormControl>
-                                                    <Input
-                                                        className="rounded-xl h-11 bg-white border-primary/10"
-                                                        {...field}
-                                                        value={field.value || ""}
-                                                    />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
+                                <div className="relative">
+                                    <Label className="text-xs font-bold text-muted-foreground">
+                                        Cari Siswa
+                                        <span className="ml-1 text-[9px] font-normal opacity-60">(↑↓ navigasi, Enter pilih)</span>
+                                    </Label>
+                                    <div className="relative mt-1.5">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            id="pos-student-search"
+                                            ref={studentSearchRef}
+                                            value={studentSearch}
+                                            onChange={e => {
+                                                setStudentSearch(e.target.value)
+                                                setSelectedStudentId(null)
+                                                setShowStudentDropdown(true)
+                                                setActiveStudentIdx(0)
+                                            }}
+                                            onKeyDown={handleStudentKeyDown}
+                                            onFocus={() => setShowStudentDropdown(true)}
+                                            placeholder="Nama atau kelas... (F1)"
+                                            className="pl-9 pr-8 h-11 rounded-xl border-primary/10 bg-muted/20"
+                                            autoComplete="off"
+                                        />
+                                        {studentSearch && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setStudentSearch("")
+                                                    setSelectedStudentId(null)
+                                                    studentSearchRef.current?.focus()
+                                                }}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
                                         )}
-                                    />
+                                    </div>
+
+                                    {/* Student dropdown */}
+                                    {showStudentDropdown && filteredStudents.length > 0 && (
+                                        <div
+                                            ref={studentDropdownRef}
+                                            className="absolute z-50 w-full mt-1 bg-white border border-primary/10 rounded-xl shadow-2xl max-h-[240px] overflow-y-auto"
+                                        >
+                                            {filteredStudents.map((s, i) => (
+                                                <div
+                                                    key={s.id}
+                                                    onMouseDown={() => selectStudent(s)}
+                                                    onMouseEnter={() => setActiveStudentIdx(i)}
+                                                    className={`flex items-center justify-between px-4 py-2.5 cursor-pointer border-b last:border-0 transition-colors text-sm ${i === activeStudentIdx ? "bg-primary text-white" : "hover:bg-primary/5"}`}
+                                                >
+                                                    <span className="font-medium">{s.name}</span>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className={`text-[9px] h-4 px-1.5 rounded-full border-0 shrink-0 ml-2 ${i === activeStudentIdx ? "bg-white/20 text-white" : "bg-indigo-50 text-indigo-600"}`}
+                                                    >
+                                                        {s.rombel?.name}
+                                                    </Badge>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {showStudentDropdown && studentSearch && filteredStudents.length === 0 && (
+                                        <div className="absolute z-50 w-full mt-1 bg-white border border-primary/10 rounded-xl shadow-lg px-4 py-3 text-sm text-muted-foreground text-center">
+                                            Siswa tidak ditemukan
+                                        </div>
+                                    )}
+
+                                    {/* Selected student display */}
+                                    {selectedStudentId && (
+                                        <div className="mt-2 p-2 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-between">
+                                            <div>
+                                                <div className="text-xs font-bold text-emerald-700">✓ Siswa dipilih</div>
+                                                <div className="text-xs text-emerald-600">{studentSearch}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSelectedStudentId(null)
+                                                    setStudentSearch("")
+                                                    studentSearchRef.current?.focus()
+                                                }}
+                                                className="text-emerald-500 hover:text-rose-500"
+                                            >
+                                                <X className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             )}
-
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-muted-foreground ml-1">Metode Pembayaran</label>
-                                <FormField
-                                    control={form.control as any}
-                                    name="paymentMethod"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                                <FormControl>
-                                                    <SelectTrigger className="rounded-xl h-11 bg-white border-primary/10">
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent className="rounded-xl">
-                                                    <SelectItem value="CASH">Tunai (Cash)</SelectItem>
-                                                    <SelectItem value="TRANSFER">Transfer Bank</SelectItem>
-                                                    <SelectItem value="E-WALLET">E-Wallet</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-primary text-white">
-                        <CardHeader>
-                            <CardTitle className="text-lg">Ringkasan Pesanan</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="flex justify-between items-center text-sm opacity-80">
-                                <span>Jumlah Item</span>
-                                <span className="font-bold">{watchItems.length}</span>
+                    {/* Total & Bayar */}
+                    <Card className="bg-primary text-white shadow-lg overflow-hidden rounded-3xl">
+                        <CardContent className="p-5 space-y-4">
+                            <div className="space-y-1">
+                                <div className="text-xs font-black uppercase tracking-widest text-white/60">Total Belanja</div>
+                                <div className="text-4xl font-black tracking-tight">
+                                    Rp {fmt(total)}
+                                </div>
+                                <div className="text-xs text-white/60">
+                                    {cart.length} jenis produk &bull; {cart.reduce((s, i) => s + i.quantity, 0)} pcs total
+                                </div>
                             </div>
-                            <div className="border-t border-white/20 pt-4 opacity-80">
-                                <span>Total Pembayaran</span>
-                            </div>
-                            <div className="text-3xl font-black">
-                                Rp {total.toLocaleString("id-ID")}
-                            </div>
-                        </CardContent>
-                        <CardFooter className="pb-6">
+
                             <Button
-                                disabled={loading || fields.some((_, i) => !watchItems[i]?.productId || (watchItems[i]?.quantity || 0) <= 0)}
-                                onClick={form.handleSubmit(onSubmit as any)}
-                                className="w-full rounded-2xl bg-white text-primary hover:bg-slate-100 font-bold py-6"
+                                id="btn-bayar"
+                                type="button"
+                                onClick={handleOpenPayment}
+                                disabled={cart.length === 0 || loading}
+                                className="w-full bg-white text-primary hover:bg-slate-50 font-black text-base h-14 rounded-2xl shadow-md disabled:opacity-50 transition-all"
                             >
-                                {loading ? "Memproses..." : "Selesaikan Transaksi"}
+                                {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <CheckCircle2 className="mr-2 h-5 w-5" />}
+                                {isEdit ? "Simpan Perubahan" : "Selesaikan Transaksi (F4)"}
                             </Button>
-                        </CardFooter>
+
+                            {cart.length === 0 && (
+                                <p className="text-center text-xs text-white/40">Tambahkan produk ke keranjang dulu</p>
+                            )}
+                        </CardContent>
                     </Card>
                 </div>
             </div>
-        </Form>
+
+            {/* ══════════════════════════════════════════
+                PAYMENT DIALOG
+            ══════════════════════════════════════════ */}
+            <Dialog open={dialogOpen} onOpenChange={open => {
+                setDialogOpen(open)
+                if (!open) setTimeout(() => productSearchRef.current?.focus(), 100)
+            }}>
+                <DialogContent className="sm:max-w-md rounded-3xl">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-black">Konfirmasi Pembayaran</DialogTitle>
+                        <DialogDescription>
+                            Pilih metode bayar lalu konfirmasi transaksi
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-5 py-2">
+                        {/* Payment method selector */}
+                        <div className="grid grid-cols-3 gap-2">
+                            {PAYMENT_METHODS.map(pm => {
+                                const Icon = pm.icon
+                                const isActive = paymentMethod === pm.value
+                                return (
+                                    <button
+                                        key={pm.value}
+                                        type="button"
+                                        onClick={() => setPaymentMethod(pm.value)}
+                                        className={`border rounded-2xl p-3 flex flex-col items-center gap-1.5 transition-all cursor-pointer ${isActive
+                                            ? pm.color === "emerald" ? "bg-emerald-50 border-emerald-400 ring-2 ring-emerald-200"
+                                                : pm.color === "blue" ? "bg-blue-50 border-blue-400 ring-2 ring-blue-200"
+                                                    : "bg-purple-50 border-purple-400 ring-2 ring-purple-200"
+                                            : "hover:bg-muted/50 border-muted-foreground/20"
+                                            }`}
+                                    >
+                                        <Icon className={`h-6 w-6 ${isActive
+                                            ? pm.color === "emerald" ? "text-emerald-600"
+                                                : pm.color === "blue" ? "text-blue-600"
+                                                    : "text-purple-600"
+                                            : "text-muted-foreground"
+                                            }`} />
+                                        <span className={`text-xs font-black ${isActive
+                                            ? pm.color === "emerald" ? "text-emerald-700"
+                                                : pm.color === "blue" ? "text-blue-700"
+                                                    : "text-purple-700"
+                                            : "text-muted-foreground"
+                                            }`}>{pm.label}</span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+
+                        {/* Order summary */}
+                        <div className="bg-muted/30 border rounded-2xl p-4 space-y-3">
+                            <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Subtotal</span>
+                                <span className="font-bold">Rp {fmt(total)}</span>
+                            </div>
+                            <div className="border-t pt-3 flex justify-between">
+                                <span className="font-bold text-base">Total Tagihan</span>
+                                <span className="font-black text-2xl text-primary">Rp {fmt(total)}</span>
+                            </div>
+                        </div>
+
+                        {/* Pay amount (only for cash) */}
+                        {paymentMethod === "CASH" && (
+                            <div className="space-y-2">
+                                <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
+                                    Uang Dibayar (Rp)
+                                </Label>
+                                <Input
+                                    ref={payAmountRef}
+                                    id="pay-amount"
+                                    type="number"
+                                    min={0}
+                                    value={payAmount}
+                                    onChange={e => setPayAmount(Number(e.target.value))}
+                                    onFocus={e => e.target.select()}
+                                    onKeyDown={e => e.key === "Enter" && !loading && handleSubmit()}
+                                    className="h-14 text-right text-2xl font-black border-primary/30 rounded-2xl"
+                                    placeholder="0"
+                                />
+
+                                {/* Quick amount buttons */}
+                                <div className="flex gap-2 flex-wrap">
+                                    {[total, Math.ceil(total / 5000) * 5000, Math.ceil(total / 10000) * 10000, Math.ceil(total / 50000) * 50000].filter((v, i, a) => a.indexOf(v) === i && v >= total).slice(0, 4).map(amt => (
+                                        <button
+                                            key={amt}
+                                            type="button"
+                                            onClick={() => setPayAmount(amt)}
+                                            className="flex-1 min-w-[80px] text-xs font-bold bg-primary/5 hover:bg-primary/10 border border-primary/10 rounded-xl py-2 transition-all"
+                                        >
+                                            Rp {fmt(amt)}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {/* Change display */}
+                                {payAmount > 0 && (
+                                    <div className={`p-3 rounded-2xl text-center border ${change >= 0 ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-rose-50 border-rose-200 text-rose-700"}`}>
+                                        <div className="text-xs font-bold uppercase">{change >= 0 ? "💵 Kembalian" : "⚠️ Kurang Bayar"}</div>
+                                        <div className="text-2xl font-black font-mono mt-1">
+                                            Rp {fmt(Math.abs(change))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    <DialogFooter className="flex gap-2">
+                        <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={loading} className="flex-1 rounded-2xl">
+                            Batal
+                        </Button>
+                        <Button
+                            onClick={handleSubmit}
+                            disabled={loading || (paymentMethod === "CASH" && payAmount < total)}
+                            className="flex-1 font-bold h-12 rounded-2xl"
+                        >
+                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                            {paymentMethod === "CASH" && payAmount < total ? `Kurang Rp ${fmt(total - payAmount)}` : "Proses Transaksi"}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
     )
 }

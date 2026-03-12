@@ -28,7 +28,7 @@ import {
 } from "lucide-react"
 import { format } from "date-fns"
 import { toast } from "sonner"
-import { createDeposit, approveDeposit, createWithdrawal } from "./actions"
+import { createDeposit, createWithdrawal } from "./actions"
 import {
     Dialog,
     DialogContent,
@@ -116,23 +116,6 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
         }
     }
 
-    const handleApprove = async (id: string) => {
-        if (!confirm("Setujui deposit ini? Saldo siswa akan bertambah.")) return
-        
-        setLoading(true)
-        try {
-            const res = await approveDeposit(id)
-            if (res.success) {
-                toast.success("Deposit berhasil disetujui")
-            } else {
-                toast.error(res.error || "Gagal menyetujui")
-            }
-        } catch (error) {
-            toast.error("Terjadi kesalahan")
-        } finally {
-            setLoading(false)
-        }
-    }
 
     return (
         <div className="space-y-6">
@@ -368,16 +351,9 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                     )}
                                 </TableCell>
                                 <TableCell className="py-5 px-6 text-right">
-                                    {d.status === "PENDING" && (
-                                        <Button
-                                            size="sm"
-                                            onClick={() => handleApprove(d.id)}
-                                            className="rounded-xl h-8 bg-primary hover:bg-primary/90 font-bold text-[10px]"
-                                            disabled={loading}
-                                        >
-                                            Verifikasi
-                                        </Button>
-                                    )}
+                                    <span className="text-[10px] text-muted-foreground italic">
+                                        Cek Menu Transaksi
+                                    </span>
                                 </TableCell>
                             </TableRow>
                         ))}

@@ -17,10 +17,10 @@ import { TransactionDateFilter } from "./TransactionDateFilter"
 import { Button } from "@/components/ui/button"
 
 interface TransactionFiltersProps {
-    // Academic props removed as transactions are now general
+    categories?: any[]
 }
 
-export function TransactionFilters({ }: TransactionFiltersProps) {
+export function TransactionFilters({ categories = [] }: TransactionFiltersProps) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -99,11 +99,11 @@ export function TransactionFilters({ }: TransactionFiltersProps) {
                             </SelectTrigger>
                             <SelectContent className="rounded-xl shadow-xl">
                                 <SelectItem value="all">Semua Kategori</SelectItem>
-                                <SelectItem value="SPP">SPP</SelectItem>
-                                <SelectItem value="BOS">Dana BOS</SelectItem>
-                                <SelectItem value="SERAGAM">Seragam</SelectItem>
-                                <SelectItem value="GAJI">Gaji</SelectItem>
-                                <SelectItem value="LAINNYA">Lainnya</SelectItem>
+                                {categories.map((cat) => (
+                                    <SelectItem key={cat.id} value={cat.name}>
+                                        {cat.name}
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>

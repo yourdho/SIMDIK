@@ -62,38 +62,6 @@ export async function createDeposit(data: {
     }
 }
 
-export async function approveDeposit(id: string) {
-    try {
-        const transaction = await prisma.transaction.findUnique({
-            where: { id },
-            include: { student: true }
-        })
-
-        if (!transaction || !transaction.studentId) return { error: "Transaksi tidak ditemukan" }
-        if (transaction.status === "SUCCESS") return { error: "Transaksi sudah diverifikasi" }
-
-        await prisma.$transaction([
-            prisma.transaction.update({
-                where: { id },
-                data: { status: "SUCCESS" }
-            }),
-            prisma.student.update({
-                where: { id: transaction.studentId },
-                data: {
-                    savingsBalance: {
-                        increment: transaction.amount
-                    }
-                }
-            })
-        ])
-
-        revalidatePath("/dashboard/cash/deposit")
-        revalidatePath("/mobile-siswa")
-        return { success: true }
-    } catch (error: any) {
-        return { error: error.message }
-    }
-}
 
 export async function createWithdrawal(data: {
     studentId: string,

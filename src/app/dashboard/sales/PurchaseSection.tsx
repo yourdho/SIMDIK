@@ -84,6 +84,7 @@ export function PurchaseSection({ products, suppliers, purchases }: PurchaseSect
                                 products={products} 
                                 suppliers={suppliers} 
                                 onEdit={(p) => setEditingPurchase(p)}
+                                hidePayment={true}
                             />
                         </div>
                     </Card>

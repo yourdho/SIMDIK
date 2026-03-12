@@ -44,6 +44,7 @@ export const TransactionSchema = z.object({
     amount: z.coerce.number().min(1, "Jumlah harus lebih dari 0"),
     type: z.enum(["IN", "OUT"]),
     category: z.string().min(1, "Kategori harus diisi"),
+    categoryId: z.string().optional().nullable(),
     description: z.string().optional(),
     paymentMethod: z.string(),
     studentId: z.string().optional(),
@@ -149,6 +150,10 @@ export const SubjectSchema = z.object({
     name: z.string().min(1, "Nama mata pelajaran harus diisi"),
     code: z.string().min(1, "Kode mata pelajaran harus diisi"),
     description: z.string().optional().nullable(),
+})
+
+export const TransactionCategorySchema = z.object({
+    name: z.string().min(1, "Nama kategori harus diisi"),
 })
 
 export const ScheduleSchema = z.object({

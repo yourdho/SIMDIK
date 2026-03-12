@@ -33,12 +33,14 @@ export function PurchaseHistoryTable({
     purchases, 
     products, 
     suppliers,
-    onEdit
+    onEdit,
+    hidePayment = false
 }: { 
     purchases: any[], 
     products: any[], 
     suppliers: any[],
-    onEdit: (purchase: any) => void
+    onEdit?: (purchase: any) => void,
+    hidePayment?: boolean
 }) {
     const [selectedDebt, setSelectedDebt] = useState<any>(null)
     const [payAmount, setPayAmount] = useState("")
@@ -169,15 +171,17 @@ export function PurchaseHistoryTable({
                             <TableCell className="pr-6 py-4 text-right">
                                 <div className="flex items-center justify-end gap-2">
                                     <PurchaseDetailDialog purchase={p} />
-                                    <Button 
-                                        variant="ghost" 
-                                        size="icon" 
-                                        className="h-9 w-9 rounded-xl text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                                        onClick={() => onEdit(p)}
-                                    >
-                                        <Pencil size={16} />
-                                    </Button>
-                                    {p.status !== 'PAID' && (
+                                    {onEdit && (
+                                        <Button 
+                                            variant="ghost" 
+                                            size="icon" 
+                                            className="h-9 w-9 rounded-xl text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                                            onClick={() => onEdit(p)}
+                                        >
+                                            <Pencil size={16} />
+                                        </Button>
+                                    )}
+                                    {!hidePayment && p.status !== 'PAID' && (
                                         <Button
                                             size="sm"
                                             variant="outline"

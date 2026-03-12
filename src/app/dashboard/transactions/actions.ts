@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
-import { TransactionSchema } from "@/lib/schemas"
+import { TransactionSchema, TransactionCategorySchema } from "@/lib/schemas"
 import fs from "fs"
 import path from "path"
 
@@ -137,35 +137,66 @@ export async function getTransactions({
 }
 
 export async function createTransaction(data: z.infer<typeof TransactionSchema>) {
-    await prisma.transaction.create({
-        data: {
-            amount: data.amount,
-            type: data.type,
-            category: data.category,
-            description: data.description,
-            paymentMethod: data.paymentMethod,
-            studentId: data.studentId === "null" ? null : data.studentId,
-            proofImage: data.proofImage,
-            referenceNumber: data.referenceNumber,
-            status: "SUCCESS"
-        }
-    })
-    revalidatePath("/dashboard/transactions")
-    return { success: true }
+    try {
+        await prisma.$transaction(async (tx) => {
+            const transactionData: any = {
+                amount: data.amount,
+                type: data.type,
+                category: data.category,
+                categoryId: data.categoryId,
+                description: data.description,
+                paymentMethod: data.paymentMethod,
+                studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
+                proofImage: data.proofImage,
+                referenceNumber: data.referenceNumber,
+                status: "SUCCESS"
+            }
+
+            await (tx as any).transaction.create({
+                data: transactionData
+            })
+
+            // Update student balance if it's a successful deposit
+            const category = data.category?.toUpperCase() || ""
+            const isDeposit = ["DEPOSIT", "TOPUP", "TABUNGAN", "SIMPANAN"].includes(category) || 
+                             category.startsWith("DEPOSIT") || 
+                             category.startsWith("TABUNGAN") || 
+                             category.startsWith("SIMPANAN")
+
+            if (isDeposit && transactionData.studentId) {
+                await tx.student.update({
+                    where: { id: transactionData.studentId },
+                    data: {
+                        savingsBalance: {
+                            increment: data.amount
+                        }
+                    }
+                })
+            }
+        })
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/dashboard/cash/deposit")
+        revalidatePath("/mobile-siswa")
+        return { success: true }
+    } catch (e: any) {
+        console.error("Create Transaction Error:", e)
+        return { error: "Gagal membuat transaksi: " + e.message }
+    }
 }
 
 export async function updateTransaction(id: string, data: z.infer<typeof TransactionSchema>) {
     try {
         console.log("Updating transaction:", id, data)
-        await prisma.transaction.update({
+        await (prisma as any).transaction.update({
             where: { id },
             data: {
                 amount: data.amount,
                 type: data.type,
                 category: data.category,
+                categoryId: data.categoryId,
                 description: data.description,
                 paymentMethod: data.paymentMethod,
-                studentId: data.studentId === "null" ? null : data.studentId,
+                studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
                 proofImage: data.proofImage,
                 referenceNumber: data.referenceNumber,
             }
@@ -201,6 +232,53 @@ export async function deleteTransaction(id: string) {
     }
 }
 
+export async function verifyTransaction(id: string) {
+    try {
+        const transaction = await (prisma as any).transaction.findUnique({
+            where: { id },
+            include: { student: true }
+        })
+
+        if (!transaction) return { error: "Transaksi tidak ditemukan" }
+        if (transaction.status === "SUCCESS") return { error: "Transaksi sudah sukses" }
+
+        await prisma.$transaction(async (tx) => {
+            // 1. Update Transaction Status
+            await (tx as any).transaction.update({
+                where: { id },
+                data: { status: "SUCCESS" }
+            })
+
+            // 2. If Deposit / Topup, update student balance
+            const category = transaction.category?.toUpperCase() || ""
+            const isDeposit = ["DEPOSIT", "TOPUP", "TABUNGAN", "SIMPANAN"].includes(category) || 
+                             category.startsWith("DEPOSIT") || 
+                             category.startsWith("TABUNGAN") || 
+                             category.startsWith("SIMPANAN")
+
+            if (isDeposit && transaction.studentId) {
+                await tx.student.update({
+                    where: { id: transaction.studentId },
+                    data: {
+                        savingsBalance: {
+                            increment: transaction.amount
+                        }
+                    }
+                })
+            }
+        })
+
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/dashboard/cash/deposit")
+        revalidatePath("/mobile-siswa")
+        
+        return { success: true }
+    } catch (e: any) {
+        console.error("Verify Transaction Error:", e)
+        return { error: "Gagal memverifikasi transaksi: " + e.message }
+    }
+}
+
 export async function getTransactionById(id: string) {
     return await prisma.transaction.findUnique({
         where: { id },
@@ -212,4 +290,44 @@ export async function getTransactionById(id: string) {
             }
         }
     })
+}
+// --- Transaction Category Actions ---
+export async function getTransactionCategories() {
+    return await (prisma as any).transactioncategory.findMany({
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' }
+    })
+}
+
+export async function createTransactionCategory(data: z.infer<typeof TransactionCategorySchema>) {
+    try {
+        await (prisma as any).transactioncategory.create({ data })
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: "Gagal membuat kategori: " + (e.message || "Unknown error") }
+    }
+}
+
+export async function updateTransactionCategory(id: string, data: z.infer<typeof TransactionCategorySchema>) {
+    try {
+        await (prisma as any).transactioncategory.update({ where: { id }, data })
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { success: false, error: "Gagal mengupdate kategori: " + (e.message || "Unknown error") }
+    }
+}
+
+export async function deleteTransactionCategory(id: string) {
+    try {
+        await (prisma as any).transactioncategory.delete({ where: { id } })
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/dashboard/master")
+        return { success: true }
+    } catch (e: any) {
+        return { error: "Gagal menghapus kategori. Pastikan tidak ada transaksi terkait." }
+    }
 }

@@ -30,7 +30,8 @@ import {
     MoreHorizontal,
     Pencil,
     Trash2,
-    Briefcase
+    Briefcase,
+    Tag
 } from "lucide-react"
 import { MajorManager } from "../settings/MajorManager"
 import { SubjectManager } from "./SubjectManager"

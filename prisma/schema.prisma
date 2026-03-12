@@ -621,6 +621,7 @@ model transaction {
   amount              Float
   type                String
   category            String
+  categoryId          String?
   description         String?
   paymentMethod       String
   proofImage          String?
@@ -634,9 +635,19 @@ model transaction {
   bill                bill?                @relation(fields: [billId], references: [id], map: "Transaction_billId_fkey")
   sale                sale?                @relation(fields: [saleId], references: [id], map: "Transaction_saleId_fkey")
   student             student?             @relation(fields: [studentId], references: [id], map: "Transaction_studentId_fkey")
+  transactioncategory transactioncategory? @relation(fields: [categoryId], references: [id])
 
   @@index([billId], map: "Transaction_billId_fkey")
   @@index([studentId], map: "Transaction_studentId_fkey")
+  @@index([categoryId])
+}
+
+model transactioncategory {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions transaction[]
 }
 
 model jabatan {

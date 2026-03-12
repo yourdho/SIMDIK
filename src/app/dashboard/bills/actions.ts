@@ -210,6 +210,16 @@ export async function payBill(billId: string, amount: number, method: string) {
 
     if (!bill) return { error: "Tagihan tidak ditemukan" }
 
+    // Ownership check for students
+    if (session.user.role === "SISWA") {
+        const student = await prisma.student.findUnique({
+            where: { userId: session.user.id }
+        })
+        if (!student || bill.studentId !== student.id) {
+            return { error: "Anda tidak berwenang membayar tagihan ini" }
+        }
+    }
+
     if (bill.status === "PAID") return { error: "Tagihan sudah lunas" }
 
     const remaining = bill.amount - bill.paidAmount
@@ -221,34 +231,57 @@ export async function payBill(billId: string, amount: number, method: string) {
     const newStatus = newPaidAmount >= bill.amount ? "PAID" : "UNPAID"
 
     try {
-        await prisma.$transaction([
-            prisma.transaction.create({
+        await prisma.$transaction(async (tx) => {
+            // If paying with Deposit, check and update balance first
+            if (method === "DEPOSIT") {
+                const student = await tx.student.findUnique({
+                    where: { id: bill.studentId }
+                })
+                if (!student) throw new Error("Profil siswa tidak ditemukan")
+                if (student.savingsBalance < amount) {
+                    throw new Error(`Saldo deposit tidak mencukupi (Saldo: Rp ${student.savingsBalance.toLocaleString("id-ID")})`)
+                }
+
+                await tx.student.update({
+                    where: { id: student.id },
+                    data: {
+                        savingsBalance: { decrement: amount }
+                    }
+                })
+            }
+
+            // 1. Create Transaction
+            await (tx as any).transaction.create({
                 data: {
                     billId: bill.id,
                     studentId: bill.studentId,
                     amount: amount,
                     type: "IN",
-                    category: "SPP",
+                    category: bill.type === "SPP" ? "SPP" : "TAGIHAN",
                     paymentMethod: method,
-                    description: `Pembayaran ${bill.title} (${amount < remaining ? 'Angsuran' : 'Lunas'})`,
+                    description: `Pembayaran ${bill.title} via ${method} (${amount < remaining ? 'Angsuran' : 'Lunas'})`,
                     status: "SUCCESS",
-                    verifiedBy: session.user?.id
+                    verifiedBy: session.user?.id || (method === "DEPOSIT" ? "SYSTEM" : undefined)
                 }
-            }),
-            prisma.bill.update({
+            })
+
+            // 2. Update Bill
+            await tx.bill.update({
                 where: { id: billId },
                 data: {
                     paidAmount: { increment: amount },
                     status: newStatus
                 }
             })
-        ])
+        })
 
         revalidatePath("/dashboard/bills")
+        revalidatePath("/dashboard/transactions")
+        revalidatePath("/mobile-siswa")
         return { success: true }
-    } catch (error) {
+    } catch (error: any) {
         console.error("Payment error:", error)
-        return { error: "Gagal memproses pembayaran" }
+        return { error: error.message || "Gagal memproses pembayaran" }
     }
 }
 

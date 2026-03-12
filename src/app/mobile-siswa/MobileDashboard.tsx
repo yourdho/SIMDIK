@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { toast } from "sonner"
-import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson, getAttendanceHistory, getLastScheduleTime, updateStudentProfile, getStudentActivities, uploadActivity, getAllStudentActivities, searchAndGetFriends, deleteStudentActivity, recordStoryView, getPublicProfile as fetchPublicProfile, getPaymentSettings, requestDeposit, createMidtransSnapToken, recordActivity, getFollowStats, getSchoolProfile, getHolidayToday } from "./actions"
+import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson, getAttendanceHistory, getLastScheduleTime, updateStudentProfile, getStudentActivities, uploadActivity, getAllStudentActivities, searchAndGetFriends, deleteStudentActivity, recordStoryView, fetchPublicProfile, getPaymentSettings, requestDeposit, createMidtransSnapToken, recordActivity, getFollowStats, getSchoolProfile, getHolidayToday, payBillAction } from "./actions"
 import { toggleLike, addComment, getComments, toggleFollow } from "../dashboard/social/actions"
 import CameraCapture from "./CameraCapture"
 import { Globe, LogOut, MapPin as MapPinIcon, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard, ClipboardCheck, RefreshCcw, X, ChevronLeft, Camera, Save, Phone, Briefcase, Users, Heart, Edit3, Image as ImageIcon, MoreVertical, Settings, ToggleLeft, ToggleRight, Share2, Info, MessageSquare, Search, Bell, MessageCircle, ThumbsUp, Video, Trash2, Wallet, PiggyBank, Smile, MoreHorizontal, Send, Palmtree, MapPin } from "lucide-react"
@@ -169,7 +169,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         getTodaySchedule().then(setSchedule)
         getHolidayToday().then(setHoliday)
 
-        if (activeTab === 'finance' && !financeData) {
+        if ((activeTab === 'home' || activeTab === 'finance') && !financeData) {
             setLoading(true)
             getFinancialData().then(data => {
                 setFinanceData(data)
@@ -447,7 +447,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
     const cartTotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0)
 
-    const handleCheckout = async (method: 'CASH' | 'INSTALLMENT') => {
+    const handleCheckout = async (method: 'CASH' | 'INSTALLMENT' | 'DEPOSIT') => {
         if (cart.length === 0) return
         setLoading(true)
         const items = cart.map(c => ({ productId: c.productId, quantity: c.quantity }))
@@ -459,13 +459,42 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 setCart([])
                 // Refresh products stock
                 getProducts().then(setProducts)
-                if (method === 'INSTALLMENT') {
+                if (method === 'INSTALLMENT' || method === 'DEPOSIT') {
                     // Refresh bills if needed
                     getFinancialData().then(setFinanceData)
                 }
             } else {
                 toast.error(result.error)
             }
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handlePayBill = async (bill: any, method: string) => {
+        const remaining = bill.amount - bill.paidAmount
+        if (remaining <= 0) return
+
+        if (method === 'DEPOSIT') {
+            const balance = (financeData as any)?.savingsBalance || 0
+            if (balance < remaining) {
+                return toast.error(`Saldo tidak mencukupi. Saldo: ${formatRupiah(balance)}`)
+            }
+
+            if (!confirm(`Bayar tagihan "${bill.title}" sebesar ${formatRupiah(remaining)} menggunakan saldo deposit?`)) return
+        }
+
+        setLoading(true)
+        try {
+            const res = await payBillAction(bill.id, remaining, method)
+            if (res.success) {
+                toast.success("Pembayaran berhasil!")
+                getFinancialData().then(setFinanceData)
+            } else {
+                toast.error(res.error || "Gagal membayar")
+            }
+        } catch (e) {
+            toast.error("Terjadi kesalahan")
         } finally {
             setLoading(false)
         }
@@ -817,54 +846,36 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                 {activeTab === 'home' && (
                     <div className="space-y-6">
+                        {/* Status Summary Card */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-gradient-to-br from-emerald-500/20 to-teal-600/20 backdrop-blur-xl border border-emerald-500/30 rounded-3xl p-4 shadow-lg shadow-black/10">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                        <Wallet className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300/70">Tabungan</span>
+                                </div>
+                                <p className="text-white font-black text-sm truncate">{formatRupiah((financeData as any)?.savingsBalance || student.savingsBalance || 0)}</p>
+                            </div>
+                            <div className="bg-gradient-to-br from-rose-500/20 to-pink-600/20 backdrop-blur-xl border border-rose-500/30 rounded-3xl p-4 shadow-lg shadow-black/10">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-7 h-7 rounded-lg bg-rose-500/20 flex items-center justify-center text-rose-400">
+                                        <History className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-rose-300/70">Tagihan</span>
+                                </div>
+                                <p className="text-white font-black text-sm truncate">{formatRupiah(financeData?.bills.reduce((acc, b) => acc + (b.amount - b.paidAmount), 0) || 0)}</p>
+                            </div>
+                        </div>
                         {/* Quick Menu Grid */}
                         <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-5 shadow-lg shadow-black/20">
                             <h3 className="text-white font-black text-lg leading-tight mb-4 px-1">Menu Utama</h3>
                             <div className="grid grid-cols-4 gap-y-6 gap-x-2">
-                                <button 
-                                    onClick={() => handleMenuClick('Absensi', 'absen')} 
-                                    disabled={!!holiday || schedule.length === 0 || isOutOfOperationalHours}
-                                    className="flex flex-col items-center gap-2 group disabled:opacity-50"
-                                >
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-indigo-300 group-active:scale-95 transition-all">
-                                        <Fingerprint className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Absensi</span>
-                                </button>
-
-                                <button onClick={() => handleMenuClick('Ujian', undefined, '/mobile-siswa/ujian/dashboard')} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-orange-300 group-active:scale-95 transition-all outline-none">
-                                        <PenTool className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Ujian</span>
-                                </button>
-
-                                <button onClick={() => handleMenuClick('History Absen', 'absen')} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
-                                        <History className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">History<br />Absen</span>
-                                </button>
-
-                                <button onClick={() => handleMenuClick('Nilai Siswa', 'academic')} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-blue-300 group-active:scale-95 transition-all">
-                                        <ClipboardList className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Nilai<br />Siswa</span>
-                                </button>
-
                                 <button onClick={() => handleMenuClick('Jadwal Pelajaran', 'academic')} className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-cyan-300 group-active:scale-95 transition-all">
                                         <BookOpen className="w-6 h-6 drop-shadow-md" />
                                     </div>
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Jadwal<br />Pelajaran</span>
-                                </button>
-
-                                <button onClick={() => { handleMenuClick('Tabungan', 'savings'); setFinanceView('deposit'); }} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
-                                        <PiggyBank className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tabungan</span>
                                 </button>
 
                                 <button onClick={() => handleMenuClick('Social Feed', 'social')} className="flex flex-col items-center gap-2 group">
@@ -874,11 +885,46 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Social<br />Feed</span>
                                 </button>
 
-                                <button onClick={() => handleMenuClick('Pembelian Seragam', 'store')} className="flex flex-col items-center gap-2 group">
+                                <button onClick={() => { handleMenuClick('Tabungan', 'savings'); setFinanceView('deposit'); }} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
+                                        <PiggyBank className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tabungan</span>
+                                </button>
+
+                                <button onClick={() => { handleMenuClick('Tagihan & SPP', 'finance'); setFinanceView('bills'); }} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-rose-400 group-active:scale-95 transition-all">
+                                        <CreditCard className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tagihan<br />& SPP</span>
+                                </button>
+
+                                <button onClick={() => handleMenuClick('Ujian', undefined, '/mobile-siswa/ujian/dashboard')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-orange-300 group-active:scale-95 transition-all outline-none">
+                                        <PenTool className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Ujian</span>
+                                </button>
+
+                                <button onClick={() => handleMenuClick('Nilai Siswa', 'academic')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-blue-300 group-active:scale-95 transition-all">
+                                        <ClipboardList className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Nilai<br />Siswa</span>
+                                </button>
+
+                                <button onClick={() => handleMenuClick('Toko Sekolah', 'store')} className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-sky-300 group-active:scale-95 transition-all">
                                         <ShoppingBag className="w-6 h-6 drop-shadow-md" />
                                     </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Pembelian<br />Seragam</span>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Toko<br />Sekolah</span>
+                                </button>
+
+                                <button onClick={() => handleMenuClick('History Absen', 'absen')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
+                                        <History className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">History<br />Absen</span>
                                 </button>
                             </div>
                         </div>
@@ -1194,12 +1240,12 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 {activeTab === 'savings' && (
                     <div className="space-y-6 pb-24">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-white font-black text-xl">Tabungan & Deposit</h2>
+                            <h2 className="text-white font-black text-xl">Tabungan</h2>
                             <Button 
                                 onClick={() => setIsDepositModalOpen(true)}
                                 className="rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold h-10 px-5 shadow-lg shadow-emerald-500/20 gap-2 border border-emerald-400"
                             >
-                                <Plus className="w-4 h-4" /> Deposit
+                                <Plus className="w-4 h-4" /> Tambah Tabungan
                             </Button>
                         </div>
 
@@ -1314,21 +1360,45 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 )}
                                 {financeData?.bills.map(bill => (
                                     <div key={bill.id} className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl relative overflow-hidden">
-                                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-rose-500/80"></div>
+                                        <div className={cn(
+                                            "absolute left-0 top-0 bottom-0 w-1.5",
+                                            bill.type === 'SPP' ? "bg-indigo-500" : "bg-rose-500"
+                                        )}></div>
                                         <div className="p-5 pl-6">
                                             <div className="flex justify-between items-start mb-4">
                                                 <div>
-                                                    <h4 className="font-black text-white text-lg leading-tight">{bill.title}</h4>
-                                                    <p className="text-[10px] text-white/50 font-bold tracking-widest uppercase mt-1.5">{bill.type}</p>
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <h4 className="font-black text-white text-lg leading-tight">{bill.title}</h4>
+                                                        {bill.type === 'SPP' ? (
+                                                            <Badge className="bg-indigo-500/20 text-indigo-300 border-none text-[8px] font-black tracking-widest uppercase">SPP</Badge>
+                                                        ) : (
+                                                            <Badge className="bg-rose-500/20 text-rose-300 border-none text-[8px] font-black tracking-widest uppercase">HUTANG</Badge>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-[10px] text-white/50 font-bold tracking-widest uppercase">{formatDate(bill.dueDate)}</p>
                                                 </div>
                                                 <Badge variant="outline" className="text-rose-300 bg-rose-500/20 border-rose-500/30 uppercase tracking-widest px-3 py-1 text-[10px] font-black">UNPAID</Badge>
                                             </div>
-                                            <div className="flex justify-between items-end mt-4 pt-4 border-t border-white/10">
+                                            
+                                            <div className="flex items-center justify-between mt-4 mb-4">
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Jatuh Tempo</p>
-                                                    <p className="text-xs font-semibold text-rose-300">{format(new Date(bill.dueDate), "dd MMM yyyy")}</p>
+                                                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Total Tagihan</p>
+                                                    <p className="font-black text-xl text-white">{formatRupiah(bill.amount)}</p>
                                                 </div>
-                                                <p className="font-black text-xl text-white">{formatRupiah(bill.amount)}</p>
+                                                <div className="text-right">
+                                                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Sisa</p>
+                                                    <p className="font-black text-lg text-rose-400">{formatRupiah(bill.amount - bill.paidAmount)}</p>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 gap-2 pt-4 border-t border-white/10">
+                                                <Button 
+                                                    onClick={() => handlePayBill(bill, 'DEPOSIT')}
+                                                    disabled={loading}
+                                                    className="w-full h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs gap-2 shadow-lg shadow-emerald-500/20"
+                                                >
+                                                    <Wallet className="w-4 h-4" /> Bayar pakai Tabungan
+                                                </Button>
                                             </div>
                                         </div>
                                     </div>
@@ -1394,7 +1464,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     <div className="space-y-6 pb-32">
                         <div className="mb-4">
                             <div className="flex items-center gap-3">
-                                <h2 className="text-white font-black text-xl">Koperasi Seragam</h2>
+                                <h2 className="text-white font-black text-xl">Toko Sekolah</h2>
                                 <Badge className="bg-indigo-500 hover:bg-indigo-500 text-white font-black border-indigo-400 border">{products.length} Item</Badge>
                             </div>
                         </div>
@@ -1890,21 +1960,30 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 </div>
                             ))}
                         </div>
-                        <div className="grid grid-cols-2 gap-3 px-2">
+                        <div className="grid grid-cols-1 gap-3 px-2">
                             <Button
-                                className="w-full h-12 rounded-2xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-black border border-rose-500/30 uppercase tracking-widest text-xs"
-                                onClick={() => handleCheckout('INSTALLMENT')}
+                                className="w-full h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black shadow-lg shadow-emerald-500/30 drop-shadow-md uppercase tracking-widest text-sm border border-emerald-400 gap-2"
+                                onClick={() => handleCheckout('DEPOSIT')}
                                 disabled={loading}
                             >
-                                Cicilan
+                                <Wallet className="w-5 h-5" /> Bayar Pakai Saldo
                             </Button>
-                            <Button
-                                className="w-full h-12 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-black shadow-lg shadow-indigo-500/30 drop-shadow uppercase tracking-widest text-xs border border-indigo-400"
-                                onClick={() => handleCheckout('CASH')}
-                                disabled={loading}
-                            >
-                                Tunai
-                            </Button>
+                            <div className="grid grid-cols-2 gap-3">
+                                <Button
+                                    className="w-full h-12 rounded-2xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-black border border-rose-500/30 uppercase tracking-widest text-[10px]"
+                                    onClick={() => handleCheckout('INSTALLMENT')}
+                                    disabled={loading}
+                                >
+                                    Hutang (Cicilan)
+                                </Button>
+                                <Button
+                                    className="w-full h-12 rounded-2xl bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 font-black border border-indigo-500/30 uppercase tracking-widest text-[10px]"
+                                    onClick={() => handleCheckout('CASH')}
+                                    disabled={loading}
+                                >
+                                    Bayar Tunai
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 )
@@ -1918,9 +1997,9 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'home' ? 'hidden' : 'inline-block'}`}>Home</span>
                     </Button>
 
-                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'academic' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('academic')}>
-                        <GraduationCap className={`${activeTab === 'academic' ? 'fill-cyan-500 stroke-cyan-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
-                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'academic' ? 'hidden' : 'inline-block'}`}>Mapel</span>
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'finance' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('finance')}>
+                        <CreditCard className={`${activeTab === 'finance' ? 'fill-rose-500 stroke-rose-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'finance' ? 'hidden' : 'inline-block'}`}>Keuangan</span>
                     </Button>
 
                     {/* Center Action Button (Absen) */}
@@ -2573,7 +2652,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                             </div>
                             <div>
                                 <h3 className="text-2xl font-black text-white">Tambah Tabungan</h3>
-                                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mt-1">Isi detail deposit Anda</p>
+                                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mt-1">Isi detail tabungan Anda</p>
                             </div>
                         </div>
 
@@ -2694,7 +2773,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 {isProcessingDeposit ? (
                                     <><RefreshCcw className="w-6 h-6 animate-spin" /> Memproses...</>
                                 ) : (
-                                    "Kirim Permintaan Deposit"
+                                    "Kirim Permintaan Tabungan"
                                 )}
                             </Button>
                         </div>
