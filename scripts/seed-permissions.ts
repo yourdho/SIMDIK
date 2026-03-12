@@ -47,6 +47,17 @@ const permissionsList = [
 async function main() {
     console.log('Seeding permissions...')
 
+    // Cleanup: Remove old permissions not in our new list to avoid confusion
+    const newPermissionNames = permissionsList.map(p => p.name)
+    const cleanup = await prisma.permission.deleteMany({
+        where: {
+            name: { notIn: newPermissionNames }
+        }
+    })
+    if (cleanup.count > 0) {
+        console.log(`🗑️ Cleaned up ${cleanup.count} old permissions.`)
+    }
+
     const permissionIds = []
 
     for (const p of permissionsList) {
@@ -87,20 +98,29 @@ async function main() {
         console.log('Attached all permissions to ADMIN')
     }
     
-    // Keuangan get finance + maybe some student view
+    // Keuangan role assignment with new names
     const keuanganRole = await prisma.role.findFirst({ where: { name: 'KEUANGAN' } })
     if (keuanganRole) {
-        const financePerms = await prisma.permission.findMany({
-            where: { name: { startsWith: 'finance:' } }
-        })
-        const otherPerms = await prisma.permission.findMany({
-            where: { name: { in: ['student:data', 'sales:store', 'inventory:products', 'inventory:stock'] } }
+        const selectedNames = [
+            'Tagihan & SPP', 
+            'Transaksi', 
+            'Pembayaran Hutang', 
+            'Kas & Dana BOS', 
+            'Tabungan & Deposit', 
+            'Laporan Keuangan',
+            'Data Siswa',
+            'Kantin / Toko',
+            'Data Barang',
+            'Persediaan Barang'
+        ]
+        const perms = await prisma.permission.findMany({
+            where: { name: { in: selectedNames } }
         })
         await prisma.role.update({
             where: { id: keuanganRole.id },
             data: {
                 permission: {
-                    set: [...financePerms, ...otherPerms].map(p => ({ id: p.id }))
+                    set: perms.map(p => ({ id: p.id }))
                 }
             }
         })
