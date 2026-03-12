@@ -19942,7 +19942,7 @@ async function main() {
     "amount": 150000000,
     "type": "IN",
     "category": "BOS",
-    "categoryId": null,
+    
     "description": "Dana BOS Tahap 1 TA cmmdv3nkd000712mle083u9nc",
     "paymentMethod": "TRANSFER",
     "proofImage": null,
@@ -19961,7 +19961,7 @@ async function main() {
     "amount": 100000,
     "type": "IN",
     "category": "DEPOSIT",
-    "categoryId": null,
+    
     "description": "Deposit via CASH (Mobile)",
     "paymentMethod": "CASH",
     "proofImage": null,
@@ -19980,7 +19980,7 @@ async function main() {
     "amount": 25000,
     "type": "OUT",
     "category": "PEMBAYARAN_HUTANG",
-    "categoryId": null,
+    
     "description": "Pembayaran hutang supplier (Ref: cmmnxzeb)",
     "paymentMethod": "CASH",
     "proofImage": null,
@@ -19999,7 +19999,7 @@ async function main() {
     "amount": 100000,
     "type": "OUT",
     "category": "PEMBAYARAN_HUTANG",
-    "categoryId": null,
+    
     "description": "Pembayaran hutang supplier (Ref: cmmnxzeb)",
     "paymentMethod": "CASH",
     "proofImage": null,
@@ -20018,7 +20018,7 @@ async function main() {
     "amount": 125000,
     "type": "IN",
     "category": "DEPOSIT",
-    "categoryId": null,
+    
     "description": "Deposit via CASH (Mobile)",
     "paymentMethod": "CASH",
     "proofImage": null,
@@ -20037,7 +20037,7 @@ async function main() {
     "amount": 150000,
     "type": "IN",
     "category": "SPP",
-    "categoryId": null,
+    
     "description": "Pembayaran SPP Januari 2026 via DEPOSIT (Lunas)",
     "paymentMethod": "DEPOSIT",
     "proofImage": null,
