@@ -58,6 +58,32 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                 </DialogHeader>
                 
                 <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                    {/* Select All / Deselect All */}
+                    <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                            {selectedIds.length} dari {permissions.length} dipilih
+                        </span>
+                        <div className="flex gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="rounded-xl text-xs font-bold border-slate-200 h-8 px-3"
+                                onClick={() => setSelectedIds(permissions.map(p => p.id))}
+                            >
+                                Pilih Semua
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="rounded-xl text-xs font-bold text-slate-500 h-8 px-3"
+                                onClick={() => setSelectedIds([])}
+                            >
+                                Hapus Semua
+                            </Button>
+                        </div>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-8">
                         {permissions.map((perm) => (
                             <div 
