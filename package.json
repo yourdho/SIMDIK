@@ -38,6 +38,8 @@
     "dompurify": "^3.3.2",
     "groq-sdk": "^0.37.0",
     "html-react-parser": "^5.2.17",
+    "jspdf": "^4.2.0",
+    "jspdf-autotable": "^5.0.7",
     "katex": "^0.16.37",
     "lucide-react": "^0.562.0",
     "midtrans-client": "^1.4.3",

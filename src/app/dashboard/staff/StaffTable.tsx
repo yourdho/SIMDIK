@@ -22,6 +22,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { jsPDF } from "jspdf"
+import autoTable from "jspdf-autotable"
+import { FileDown } from "lucide-react"
+import { format } from "date-fns"
+import { id } from "date-fns/locale"
 
 interface StaffTableProps {
     staffList: any[]
@@ -35,6 +40,51 @@ export function StaffTable({ staffList, roles, jabatans, availableUsers = [], de
     const [searchTerm, setSearchTerm] = useState("")
     const [roleFilter, setRoleFilter] = useState("all")
     const [jabatanFilter, setJabatanFilter] = useState("all")
+
+    const handleExportPDF = () => {
+        const doc = new jsPDF()
+        
+        // Title
+        doc.setFontSize(18)
+        doc.text("DAFTAR DATA PEGAWAI / STAFF", 14, 20)
+        doc.setFontSize(11)
+        doc.text(`Dicetak pada: ${format(new Date(), "dd MMMM yyyy HH:mm", { locale: id })}`, 14, 28)
+        doc.text(`Sekolah: SMP/SMK IT AL-HAWARI`, 14, 34)
+
+        const tableBody = filteredStaff.map((staff, index) => {
+            const roleName = staff.user?.role?.name || "-"
+            const jabatanName = staff.jabatan?.name || "-"
+            const username = staff.user?.username 
+                ? (staff.user.username.split('@')[0])
+                : "-"
+
+            return [
+                index + 1,
+                staff.nip || "-",
+                staff.name,
+                username,
+                staff.nip || "alhawari123"
+            ]
+        })
+
+        autoTable(doc, {
+            startY: 40,
+            head: [['No', 'NIP', 'Nama', 'Username', 'Password']],
+            body: tableBody,
+            theme: 'grid',
+            headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold' },
+            styles: { fontSize: 10, cellPadding: 4 },
+            columnStyles: {
+                0: { cellWidth: 10 },
+                1: { cellWidth: 40 },
+                2: { cellWidth: 60 },
+                3: { cellWidth: 50 },
+                4: { cellWidth: 35 },
+            }
+        })
+
+        doc.save(`Data_Staff_${format(new Date(), "yyyyMMdd")}.pdf`)
+    }
 
     const filteredStaff = staffList.filter((s: any) => {
         const searchStr = searchTerm.toLowerCase()
@@ -119,6 +169,16 @@ export function StaffTable({ staffList, roles, jabatans, availableUsers = [], de
                                 ))}
                             </SelectContent>
                         </Select>
+
+                        {/* Export Button */}
+                        <Button 
+                            variant="outline" 
+                            onClick={handleExportPDF}
+                            className="w-full sm:w-auto rounded-2xl border-primary/20 text-primary hover:bg-primary/5 font-bold h-[42px] px-6 gap-2"
+                        >
+                            <FileDown size={16} />
+                            Export PDF
+                        </Button>
                     </div>
 
                     <Badge variant="secondary" className="hidden md:flex bg-primary/10 text-primary border-none font-bold px-4 py-1.5 rounded-full">
