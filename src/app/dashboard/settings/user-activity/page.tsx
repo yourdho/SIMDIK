@@ -1,6 +1,6 @@
 import { auth } from "@/auth"
 import { getUserActivities } from "./actions"
-import UserActivityClient from "./UserActivityClient"
+import UserActivityClient from "@/app/dashboard/settings/user-activity/UserActivityClient"
 import { redirect } from "next/navigation"
 
 export const metadata = {
