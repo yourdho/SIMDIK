@@ -6,8 +6,8 @@ import { getSchoolProfile } from "./dashboard/settings/actions"
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getSchoolProfile()
-  const schoolName = profile?.name || "SIMDIK Al-Hawari"
-  
+  const schoolName = profile?.name || "SIMDIK"
+
   return {
     title: {
       default: schoolName,
@@ -38,7 +38,7 @@ export default async function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <Providers>
-            {children}
+          {children}
         </Providers>
       </body>
     </html>

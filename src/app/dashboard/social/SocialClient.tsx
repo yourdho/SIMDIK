@@ -52,7 +52,7 @@ function StoryViewer({ groups, activeGroupIdx, onClose, onPrev, onNext }: {
 
     useEffect(() => {
         if (!story) return
-        recordStoryView(story.id).catch(() => {})
+        recordStoryView(story.id).catch(() => { })
         setProgress(0)
         const interval = setInterval(() => {
             setProgress(prev => {
@@ -229,293 +229,190 @@ function ActivityCard({ activity, currentUserId, currentUser }: { activity: any;
     }
 
     const handleWhatsApp = () => {
-        const text = encodeURIComponent(`${authorName} di SIMDIK:\n${activity.caption || ''}`)
+        const text = encodeURIComponent(`${authorName} di Sistem informasi Sekolah:\n${activity.caption || ''}`)
         window.open(`https://wa.me/?text=${text}`, '_blank')
     }
 
     return (
         <>
-        <div className="bg-white dark:bg-[#242526] rounded-xl shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
-            {/* Post Header */}
-            <div className="p-3 flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                    <div className="shrink-0">
-                        <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false}
-                            avatarClassName="h-10 w-10 border-none shadow-none rounded-full" />
-                    </div>
-                    <div className="flex flex-col">
-                        <div className="flex items-center gap-1.5">
-                            <span className="font-bold hover:underline cursor-pointer">{authorName}</span>
-                            {isTeacher && <div className="bg-blue-500 h-3.5 w-3.5 rounded-full flex items-center justify-center text-[7px] text-white">✓</div>}
+            <div className="bg-white dark:bg-[#242526] rounded-xl shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
+                {/* Post Header */}
+                <div className="p-3 flex items-start justify-between">
+                    <div className="flex items-center gap-2">
+                        <div className="shrink-0">
+                            <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false}
+                                avatarClassName="h-10 w-10 border-none shadow-none rounded-full" />
                         </div>
-                        <div className="flex items-center gap-1 text-[13px] text-gray-500 dark:text-[#b0b3b8]">
-                            <span>{new Date(activity.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
-                            <span>•</span>
-                            <Users size={12} />
-                        </div>
-                    </div>
-                </div>
-                <button className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/5 text-gray-500">
-                    <MoreHorizontal size={20} />
-                </button>
-            </div>
-
-            {/* Content */}
-            <div className="px-3 pb-3">
-                <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{activity.caption}</p>
-                {activity.location && <p className="text-blue-500 text-sm mt-1 font-medium">— di {activity.location}</p>}
-            </div>
-
-            {/* Image — clickable to open lightbox */}
-            {activity.photoUrl && (
-                <div
-                    className="w-full bg-gray-100 dark:bg-black/20 border-y border-gray-100 dark:border-white/5 cursor-zoom-in group relative"
-                    onClick={handleOpenPhotoViewer}
-                >
-                    <img src={activity.photoUrl} className="w-full max-h-[600px] object-contain mx-auto transition-opacity group-hover:opacity-95" alt="" />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 rounded-full p-2">
-                            <Eye size={22} className="text-white" />
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Stats */}
-            <div className="px-4 py-2 flex items-center justify-between text-[13px] text-gray-500 dark:text-[#b0b3b8]">
-                <div className="flex items-center gap-1.5">
-                    {likeCount > 0 && (
-                        <>
-                            <div className="flex -space-x-1">
-                                <div className="h-[18px] w-[18px] rounded-full bg-blue-500 flex items-center justify-center text-[10px] text-white border border-white shadow-sm">👍</div>
-                                {likeCount > 1 && <div className="h-[18px] w-[18px] rounded-full bg-red-500 flex items-center justify-center text-[10px] text-white border border-white shadow-sm">❤️</div>}
+                        <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5">
+                                <span className="font-bold hover:underline cursor-pointer">{authorName}</span>
+                                {isTeacher && <div className="bg-blue-500 h-3.5 w-3.5 rounded-full flex items-center justify-center text-[7px] text-white">✓</div>}
                             </div>
-                            <span className="hover:underline cursor-pointer">{likeCount}</span>
-                        </>
-                    )}
-                </div>
-                <div className="flex items-center gap-3">
-                    {commentCount > 0 && (
-                        <button onClick={handleOpenComments} className="hover:underline">
-                            {commentCount} komentar
-                        </button>
-                    )}
-                    <span>{activity._count?.views || 0} tayangan</span>
-                </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="mx-3 py-1 border-t border-gray-100 dark:border-white/5 flex items-center">
-                <button
-                    onClick={handleLike}
-                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] rounded-md transition-all font-bold text-[15px] ${liked ? 'text-blue-600' : 'text-gray-500 dark:text-[#b0b3b8]'}`}
-                >
-                    <span className={`text-xl transition-transform ${liked ? 'scale-125' : 'scale-100'}`}>
-                        {liked ? '👍' : '👍'}
-                    </span>
-                    <span className={liked ? 'text-blue-600' : ''}>Suka</span>
-                </button>
-                <button
-                    onClick={handleOpenComments}
-                    className="flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] rounded-md transition-colors text-gray-500 dark:text-[#b0b3b8] font-bold text-[15px]"
-                >
-                    <MessageSquare size={20} />
-                    Komentar
-                </button>
-                <button
-                    onClick={() => setShowShareModal(true)}
-                    className="flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] rounded-md transition-colors text-gray-500 dark:text-[#b0b3b8] font-bold text-[15px]"
-                >
-                    <Share2 size={20} />
-                    Bagikan
-                </button>
-            </div>
-        </div>
-
-        {/* ── Photo Lightbox ──────────────────────────────────────────── */}
-        {showPhotoViewer && activity.photoUrl && (
-            <div className="fixed inset-0 z-[200] bg-black flex" onClick={() => setShowPhotoViewer(false)}>
-                {/* Close button */}
-                <button
-                    onClick={() => setShowPhotoViewer(false)}
-                    className="absolute top-4 left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                >
-                    <X size={22} />
-                </button>
-
-                {/* Image side */}
-                <div className="flex-1 flex items-center justify-center p-4 min-w-0" onClick={e => e.stopPropagation()}>
-                    <img
-                        src={activity.photoUrl}
-                        className="max-h-full max-w-full object-contain select-none"
-                        alt=""
-                        draggable={false}
-                    />
+                            <div className="flex items-center gap-1 text-[13px] text-gray-500 dark:text-[#b0b3b8]">
+                                <span>{new Date(activity.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
+                                <span>•</span>
+                                <Users size={12} />
+                            </div>
+                        </div>
+                    </div>
+                    <button className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/5 text-gray-500">
+                        <MoreHorizontal size={20} />
+                    </button>
                 </div>
 
-                {/* Right panel */}
-                <div
-                    className="w-[380px] shrink-0 bg-white dark:bg-[#242526] flex flex-col h-full overflow-hidden"
-                    onClick={e => e.stopPropagation()}
-                >
-                    {/* Author header */}
-                    <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-white/10">
-                        <div className="flex items-center gap-3">
-                            <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false} avatarClassName="h-10 w-10 rounded-full border-none shadow-none" />
-                            <div>
-                                <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">{authorName}</span>
-                                    {isTeacher && <div className="bg-blue-500 h-3.5 w-3.5 rounded-full flex items-center justify-center text-[7px] text-white">✓</div>}
+                {/* Content */}
+                <div className="px-3 pb-3">
+                    <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{activity.caption}</p>
+                    {activity.location && <p className="text-blue-500 text-sm mt-1 font-medium">— di {activity.location}</p>}
+                </div>
+
+                {/* Image — clickable to open lightbox */}
+                {activity.photoUrl && (
+                    <div
+                        className="w-full bg-gray-100 dark:bg-black/20 border-y border-gray-100 dark:border-white/5 cursor-zoom-in group relative"
+                        onClick={handleOpenPhotoViewer}
+                    >
+                        <img src={activity.photoUrl} className="w-full max-h-[600px] object-contain mx-auto transition-opacity group-hover:opacity-95" alt="" />
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 rounded-full p-2">
+                                <Eye size={22} className="text-white" />
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Stats */}
+                <div className="px-4 py-2 flex items-center justify-between text-[13px] text-gray-500 dark:text-[#b0b3b8]">
+                    <div className="flex items-center gap-1.5">
+                        {likeCount > 0 && (
+                            <>
+                                <div className="flex -space-x-1">
+                                    <div className="h-[18px] w-[18px] rounded-full bg-blue-500 flex items-center justify-center text-[10px] text-white border border-white shadow-sm">👍</div>
+                                    {likeCount > 1 && <div className="h-[18px] w-[18px] rounded-full bg-red-500 flex items-center justify-center text-[10px] text-white border border-white shadow-sm">❤️</div>}
                                 </div>
-                                <p className="text-xs text-gray-500">{new Date(activity.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                            </div>
-                        </div>
-                        <button onClick={() => setShowPhotoViewer(false)} className="h-9 w-9 rounded-full bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 flex items-center justify-center transition-colors">
-                            <X size={18} />
-                        </button>
-                    </div>
-
-                    {/* Caption */}
-                    {activity.caption && (
-                        <div className="px-4 py-3 border-b border-gray-100 dark:border-white/10">
-                            <p className="text-[14px] leading-relaxed whitespace-pre-wrap">{activity.caption}</p>
-                            {activity.location && <p className="text-blue-500 text-xs mt-1">— di {activity.location}</p>}
-                        </div>
-                    )}
-
-                    {/* Stats */}
-                    <div className="px-4 py-2 flex items-center justify-between text-[13px] text-gray-500 border-b border-gray-100 dark:border-white/10">
-                        <div className="flex items-center gap-1.5">
-                            {likeCount > 0 && (
-                                <><span className="text-base">👍</span><span>{likeCount}</span></>
-                            )}
-                        </div>
-                        <span>{commentCount} komentar</span>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex items-center border-b border-gray-100 dark:border-white/10">
-                        <button onClick={handleLike} className={`flex-1 flex items-center justify-center gap-2 py-2 hover:bg-gray-100 dark:hover:bg-white/5 font-bold text-[14px] transition-all ${liked ? 'text-blue-600' : 'text-gray-500'}`}>
-                            <span className={`text-lg transition-transform ${liked ? 'scale-125' : 'scale-100'}`}>👍</span>
-                            Suka
-                        </button>
-                        <button onClick={() => { setShowPhotoViewer(false); setShowShareModal(true) }} className="flex-1 flex items-center justify-center gap-2 py-2 hover:bg-gray-100 dark:hover:bg-white/5 font-bold text-[14px] text-gray-500 transition-colors">
-                            <Share2 size={18} /> Bagikan
-                        </button>
-                    </div>
-
-                    {/* Comments list */}
-                    <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-                        {comments.length === 0 && (
-                            <p className="text-center text-sm text-gray-400 py-8 italic">Belum ada komentar.</p>
+                                <span className="hover:underline cursor-pointer">{likeCount}</span>
+                            </>
                         )}
-                        {comments.map((c: any) => (
-                            <div key={c.id} className="flex items-start gap-2">
-                                <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center text-xs font-bold text-blue-600 shrink-0">
-                                    {c.user?.name?.[0] ?? 'U'}
-                                </div>
-                                <div>
-                                    <div className="bg-gray-100 dark:bg-[#3a3b3c] rounded-2xl px-3 py-2 inline-block">
-                                        <p className="text-xs font-bold">{c.user?.name}</p>
-                                        <p className="text-sm">{c.content}</p>
-                                    </div>
-                                    <p className="text-[11px] text-gray-400 ml-2 mt-0.5">
-                                        {c.createdAt ? new Date(c.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
                     </div>
-
-                    {/* Comment input */}
-                    <div className="p-3 border-t border-gray-100 dark:border-white/10 flex items-center gap-2">
-                        <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center shrink-0 text-xs font-bold text-blue-600">
-                            {currentUser?.name?.[0] ?? 'A'}
-                        </div>
-                        <div className="flex-1 flex items-center gap-2 bg-gray-100 dark:bg-[#3a3b3c] rounded-full px-3 py-1.5">
-                            <input
-                                ref={lightboxCommentRef}
-                                type="text"
-                                value={commentText}
-                                onChange={e => setCommentText(e.target.value)}
-                                onKeyDown={e => e.key === 'Enter' && handleSubmitComment()}
-                                placeholder="Komentari sebagai..."
-                                className="flex-1 bg-transparent outline-none text-sm"
-                            />
-                            <button onClick={handleSubmitComment} disabled={loadingComment || !commentText.trim()}
-                                className="text-blue-500 disabled:opacity-30 hover:text-blue-600 transition-colors">
-                                {loadingComment ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                    <div className="flex items-center gap-3">
+                        {commentCount > 0 && (
+                            <button onClick={handleOpenComments} className="hover:underline">
+                                {commentCount} komentar
                             </button>
-                        </div>
+                        )}
+                        <span>{activity._count?.views || 0} tayangan</span>
                     </div>
                 </div>
-            </div>
-        )}
 
-        {/* ── Comment Modal ───────────────────────────────────────────── */}
-        {showCommentModal && (
-            <div className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowCommentModal(false)}>
-                <div className="bg-white dark:bg-[#242526] rounded-2xl shadow-2xl w-full max-w-[600px] max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-                    {/* Modal Header */}
-                    <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-white/10">
-                        <div className="w-8" />
-                        <h3 className="font-bold text-xl">Postingan {authorName}</h3>
-                        <button onClick={() => setShowCommentModal(false)} className="h-9 w-9 rounded-full bg-gray-200 dark:bg-white/10 flex items-center justify-center hover:bg-gray-300 dark:hover:bg-white/20 transition-colors">
-                            <X size={20} />
-                        </button>
+                {/* Action Buttons */}
+                <div className="mx-3 py-1 border-t border-gray-100 dark:border-white/5 flex items-center">
+                    <button
+                        onClick={handleLike}
+                        className={`flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] rounded-md transition-all font-bold text-[15px] ${liked ? 'text-blue-600' : 'text-gray-500 dark:text-[#b0b3b8]'}`}
+                    >
+                        <span className={`text-xl transition-transform ${liked ? 'scale-125' : 'scale-100'}`}>
+                            {liked ? '👍' : '👍'}
+                        </span>
+                        <span className={liked ? 'text-blue-600' : ''}>Suka</span>
+                    </button>
+                    <button
+                        onClick={handleOpenComments}
+                        className="flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] rounded-md transition-colors text-gray-500 dark:text-[#b0b3b8] font-bold text-[15px]"
+                    >
+                        <MessageSquare size={20} />
+                        Komentar
+                    </button>
+                    <button
+                        onClick={() => setShowShareModal(true)}
+                        className="flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] rounded-md transition-colors text-gray-500 dark:text-[#b0b3b8] font-bold text-[15px]"
+                    >
+                        <Share2 size={20} />
+                        Bagikan
+                    </button>
+                </div>
+            </div>
+
+            {/* ── Photo Lightbox ──────────────────────────────────────────── */}
+            {showPhotoViewer && activity.photoUrl && (
+                <div className="fixed inset-0 z-[200] bg-black flex" onClick={() => setShowPhotoViewer(false)}>
+                    {/* Close button */}
+                    <button
+                        onClick={() => setShowPhotoViewer(false)}
+                        className="absolute top-4 left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                    >
+                        <X size={22} />
+                    </button>
+
+                    {/* Image side */}
+                    <div className="flex-1 flex items-center justify-center p-4 min-w-0" onClick={e => e.stopPropagation()}>
+                        <img
+                            src={activity.photoUrl}
+                            className="max-h-full max-w-full object-contain select-none"
+                            alt=""
+                            draggable={false}
+                        />
                     </div>
 
-                    {/* Post preview */}
-                    <div className="overflow-y-auto flex-1 px-4">
-                        {/* Author */}
-                        <div className="flex items-center gap-2 py-3">
-                            <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false} avatarClassName="h-10 w-10 rounded-full border-none shadow-none" />
-                            <div>
-                                <p className="font-bold">{authorName}</p>
-                                <p className="text-xs text-gray-500">{new Date(activity.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    {/* Right panel */}
+                    <div
+                        className="w-[380px] shrink-0 bg-white dark:bg-[#242526] flex flex-col h-full overflow-hidden"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        {/* Author header */}
+                        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-white/10">
+                            <div className="flex items-center gap-3">
+                                <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false} avatarClassName="h-10 w-10 rounded-full border-none shadow-none" />
+                                <div>
+                                    <div className="flex items-center gap-1">
+                                        <span className="font-bold text-sm">{authorName}</span>
+                                        {isTeacher && <div className="bg-blue-500 h-3.5 w-3.5 rounded-full flex items-center justify-center text-[7px] text-white">✓</div>}
+                                    </div>
+                                    <p className="text-xs text-gray-500">{new Date(activity.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                </div>
                             </div>
+                            <button onClick={() => setShowPhotoViewer(false)} className="h-9 w-9 rounded-full bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 flex items-center justify-center transition-colors">
+                                <X size={18} />
+                            </button>
                         </div>
 
                         {/* Caption */}
-                        {activity.caption && <p className="text-[15px] leading-relaxed whitespace-pre-wrap mb-3">{activity.caption}</p>}
-
-                        {/* Image */}
-                        {activity.photoUrl && (
-                            <div className="rounded-xl overflow-hidden mb-3 border border-gray-100 dark:border-white/10">
-                                <img src={activity.photoUrl} className="w-full max-h-[350px] object-contain bg-gray-50" alt="" />
+                        {activity.caption && (
+                            <div className="px-4 py-3 border-b border-gray-100 dark:border-white/10">
+                                <p className="text-[14px] leading-relaxed whitespace-pre-wrap">{activity.caption}</p>
+                                {activity.location && <p className="text-blue-500 text-xs mt-1">— di {activity.location}</p>}
                             </div>
                         )}
 
-                        {/* Stats inside modal */}
-                        <div className="flex items-center justify-between py-2 border-y border-gray-100 dark:border-white/10 text-sm text-gray-500">
+                        {/* Stats */}
+                        <div className="px-4 py-2 flex items-center justify-between text-[13px] text-gray-500 border-b border-gray-100 dark:border-white/10">
                             <div className="flex items-center gap-1.5">
                                 {likeCount > 0 && (
-                                    <><span>👍</span><span>{likeCount}</span></>
+                                    <><span className="text-base">👍</span><span>{likeCount}</span></>
                                 )}
                             </div>
                             <span>{commentCount} komentar</span>
                         </div>
 
-                        {/* Action buttons inside modal */}
-                        <div className="flex items-center py-1 border-b border-gray-100 dark:border-white/10 mb-3">
-                            <button onClick={handleLike} className={`flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-white/5 rounded-md font-bold text-[15px] transition-all ${liked ? 'text-blue-600' : 'text-gray-500'}`}>
-                                <span className={`text-xl transition-transform ${liked ? 'scale-125' : 'scale-100'}`}>👍</span>
+                        {/* Action buttons */}
+                        <div className="flex items-center border-b border-gray-100 dark:border-white/10">
+                            <button onClick={handleLike} className={`flex-1 flex items-center justify-center gap-2 py-2 hover:bg-gray-100 dark:hover:bg-white/5 font-bold text-[14px] transition-all ${liked ? 'text-blue-600' : 'text-gray-500'}`}>
+                                <span className={`text-lg transition-transform ${liked ? 'scale-125' : 'scale-100'}`}>👍</span>
                                 Suka
                             </button>
-                            <button onClick={() => { setShowCommentModal(false); setShowShareModal(true) }} className="flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-white/5 rounded-md font-bold text-[15px] text-gray-500 transition-colors">
-                                <Share2 size={20} /> Bagikan
+                            <button onClick={() => { setShowPhotoViewer(false); setShowShareModal(true) }} className="flex-1 flex items-center justify-center gap-2 py-2 hover:bg-gray-100 dark:hover:bg-white/5 font-bold text-[14px] text-gray-500 transition-colors">
+                                <Share2 size={18} /> Bagikan
                             </button>
                         </div>
 
                         {/* Comments list */}
-                        <div className="space-y-3 pb-2">
+                        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
                             {comments.length === 0 && (
-                                <p className="text-center text-sm text-gray-400 py-4 italic">Belum ada komentar. Jadilah yang pertama!</p>
+                                <p className="text-center text-sm text-gray-400 py-8 italic">Belum ada komentar.</p>
                             )}
                             {comments.map((c: any) => (
                                 <div key={c.id} className="flex items-start gap-2">
                                     <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center text-xs font-bold text-blue-600 shrink-0">
-                                        {c.user?.name?.[0] ?? "U"}
+                                        {c.user?.name?.[0] ?? 'U'}
                                     </div>
                                     <div>
                                         <div className="bg-gray-100 dark:bg-[#3a3b3c] rounded-2xl px-3 py-2 inline-block">
@@ -529,94 +426,197 @@ function ActivityCard({ activity, currentUserId, currentUser }: { activity: any;
                                 </div>
                             ))}
                         </div>
-                    </div>
 
-                    {/* Comment input */}
-                    <div className="p-4 border-t border-gray-100 dark:border-white/10 flex items-center gap-3 bg-white dark:bg-[#242526]">
-                        <div className="h-9 w-9 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center shrink-0 text-xs font-bold text-blue-600">
-                            {currentUser?.name?.[0] ?? 'A'}
+                        {/* Comment input */}
+                        <div className="p-3 border-t border-gray-100 dark:border-white/10 flex items-center gap-2">
+                            <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center shrink-0 text-xs font-bold text-blue-600">
+                                {currentUser?.name?.[0] ?? 'A'}
+                            </div>
+                            <div className="flex-1 flex items-center gap-2 bg-gray-100 dark:bg-[#3a3b3c] rounded-full px-3 py-1.5">
+                                <input
+                                    ref={lightboxCommentRef}
+                                    type="text"
+                                    value={commentText}
+                                    onChange={e => setCommentText(e.target.value)}
+                                    onKeyDown={e => e.key === 'Enter' && handleSubmitComment()}
+                                    placeholder="Komentari sebagai..."
+                                    className="flex-1 bg-transparent outline-none text-sm"
+                                />
+                                <button onClick={handleSubmitComment} disabled={loadingComment || !commentText.trim()}
+                                    className="text-blue-500 disabled:opacity-30 hover:text-blue-600 transition-colors">
+                                    {loadingComment ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex-1 flex items-center gap-2 bg-gray-100 dark:bg-[#3a3b3c] rounded-full px-4 py-2">
-                            <input
-                                ref={commentInputRef}
-                                type="text"
-                                value={commentText}
-                                onChange={e => setCommentText(e.target.value)}
-                                onKeyDown={e => e.key === 'Enter' && handleSubmitComment()}
-                                placeholder="Komentari sebagai..."
-                                className="flex-1 bg-transparent outline-none text-sm"
-                            />
-                            <button onClick={handleSubmitComment} disabled={loadingComment || !commentText.trim()}
-                                className="text-blue-500 disabled:opacity-30 hover:text-blue-600 transition-colors">
-                                {loadingComment ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                    </div>
+                </div>
+            )}
+
+            {/* ── Comment Modal ───────────────────────────────────────────── */}
+            {showCommentModal && (
+                <div className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowCommentModal(false)}>
+                    <div className="bg-white dark:bg-[#242526] rounded-2xl shadow-2xl w-full max-w-[600px] max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-white/10">
+                            <div className="w-8" />
+                            <h3 className="font-bold text-xl">Postingan {authorName}</h3>
+                            <button onClick={() => setShowCommentModal(false)} className="h-9 w-9 rounded-full bg-gray-200 dark:bg-white/10 flex items-center justify-center hover:bg-gray-300 dark:hover:bg-white/20 transition-colors">
+                                <X size={20} />
                             </button>
                         </div>
+
+                        {/* Post preview */}
+                        <div className="overflow-y-auto flex-1 px-4">
+                            {/* Author */}
+                            <div className="flex items-center gap-2 py-3">
+                                <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false} avatarClassName="h-10 w-10 rounded-full border-none shadow-none" />
+                                <div>
+                                    <p className="font-bold">{authorName}</p>
+                                    <p className="text-xs text-gray-500">{new Date(activity.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                </div>
+                            </div>
+
+                            {/* Caption */}
+                            {activity.caption && <p className="text-[15px] leading-relaxed whitespace-pre-wrap mb-3">{activity.caption}</p>}
+
+                            {/* Image */}
+                            {activity.photoUrl && (
+                                <div className="rounded-xl overflow-hidden mb-3 border border-gray-100 dark:border-white/10">
+                                    <img src={activity.photoUrl} className="w-full max-h-[350px] object-contain bg-gray-50" alt="" />
+                                </div>
+                            )}
+
+                            {/* Stats inside modal */}
+                            <div className="flex items-center justify-between py-2 border-y border-gray-100 dark:border-white/10 text-sm text-gray-500">
+                                <div className="flex items-center gap-1.5">
+                                    {likeCount > 0 && (
+                                        <><span>👍</span><span>{likeCount}</span></>
+                                    )}
+                                </div>
+                                <span>{commentCount} komentar</span>
+                            </div>
+
+                            {/* Action buttons inside modal */}
+                            <div className="flex items-center py-1 border-b border-gray-100 dark:border-white/10 mb-3">
+                                <button onClick={handleLike} className={`flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-white/5 rounded-md font-bold text-[15px] transition-all ${liked ? 'text-blue-600' : 'text-gray-500'}`}>
+                                    <span className={`text-xl transition-transform ${liked ? 'scale-125' : 'scale-100'}`}>👍</span>
+                                    Suka
+                                </button>
+                                <button onClick={() => { setShowCommentModal(false); setShowShareModal(true) }} className="flex-1 flex items-center justify-center gap-2 py-1.5 hover:bg-gray-100 dark:hover:bg-white/5 rounded-md font-bold text-[15px] text-gray-500 transition-colors">
+                                    <Share2 size={20} /> Bagikan
+                                </button>
+                            </div>
+
+                            {/* Comments list */}
+                            <div className="space-y-3 pb-2">
+                                {comments.length === 0 && (
+                                    <p className="text-center text-sm text-gray-400 py-4 italic">Belum ada komentar. Jadilah yang pertama!</p>
+                                )}
+                                {comments.map((c: any) => (
+                                    <div key={c.id} className="flex items-start gap-2">
+                                        <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center text-xs font-bold text-blue-600 shrink-0">
+                                            {c.user?.name?.[0] ?? "U"}
+                                        </div>
+                                        <div>
+                                            <div className="bg-gray-100 dark:bg-[#3a3b3c] rounded-2xl px-3 py-2 inline-block">
+                                                <p className="text-xs font-bold">{c.user?.name}</p>
+                                                <p className="text-sm">{c.content}</p>
+                                            </div>
+                                            <p className="text-[11px] text-gray-400 ml-2 mt-0.5">
+                                                {c.createdAt ? new Date(c.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Comment input */}
+                        <div className="p-4 border-t border-gray-100 dark:border-white/10 flex items-center gap-3 bg-white dark:bg-[#242526]">
+                            <div className="h-9 w-9 rounded-full bg-blue-100 dark:bg-[#3a3b3c] flex items-center justify-center shrink-0 text-xs font-bold text-blue-600">
+                                {currentUser?.name?.[0] ?? 'A'}
+                            </div>
+                            <div className="flex-1 flex items-center gap-2 bg-gray-100 dark:bg-[#3a3b3c] rounded-full px-4 py-2">
+                                <input
+                                    ref={commentInputRef}
+                                    type="text"
+                                    value={commentText}
+                                    onChange={e => setCommentText(e.target.value)}
+                                    onKeyDown={e => e.key === 'Enter' && handleSubmitComment()}
+                                    placeholder="Komentari sebagai..."
+                                    className="flex-1 bg-transparent outline-none text-sm"
+                                />
+                                <button onClick={handleSubmitComment} disabled={loadingComment || !commentText.trim()}
+                                    className="text-blue-500 disabled:opacity-30 hover:text-blue-600 transition-colors">
+                                    {loadingComment ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        )}
+            )}
 
-        {/* ── Share Modal ─────────────────────────────────────────────── */}
-        {showShareModal && (
-            <div className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowShareModal(false)}>
-                <div className="bg-white dark:bg-[#242526] rounded-2xl shadow-2xl w-full max-w-[500px] overflow-hidden" onClick={e => e.stopPropagation()}>
-                    {/* Header */}
-                    <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-white/10">
-                        <div className="w-8" />
-                        <h3 className="font-bold text-xl">Bagikan</h3>
-                        <button onClick={() => setShowShareModal(false)} className="h-9 w-9 rounded-full bg-gray-200 dark:bg-white/10 flex items-center justify-center hover:bg-gray-300 dark:hover:bg-white/20">
-                            <X size={20} />
-                        </button>
-                    </div>
+            {/* ── Share Modal ─────────────────────────────────────────────── */}
+            {showShareModal && (
+                <div className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowShareModal(false)}>
+                    <div className="bg-white dark:bg-[#242526] rounded-2xl shadow-2xl w-full max-w-[500px] overflow-hidden" onClick={e => e.stopPropagation()}>
+                        {/* Header */}
+                        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-white/10">
+                            <div className="w-8" />
+                            <h3 className="font-bold text-xl">Bagikan</h3>
+                            <button onClick={() => setShowShareModal(false)} className="h-9 w-9 rounded-full bg-gray-200 dark:bg-white/10 flex items-center justify-center hover:bg-gray-300 dark:hover:bg-white/20">
+                                <X size={20} />
+                            </button>
+                        </div>
 
-                    <div className="p-4 space-y-5">
-                        {/* Author preview */}
-                        <div className="flex items-center gap-3 bg-gray-50 dark:bg-[#3a3b3c] rounded-xl p-3">
-                            <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false} avatarClassName="h-10 w-10 rounded-full border-none shadow-none" />
+                        <div className="p-4 space-y-5">
+                            {/* Author preview */}
+                            <div className="flex items-center gap-3 bg-gray-50 dark:bg-[#3a3b3c] rounded-xl p-3">
+                                <StudentAvatar name={authorName} nis={authorId} src={authorPhoto} showDetails={false} avatarClassName="h-10 w-10 rounded-full border-none shadow-none" />
+                                <div>
+                                    <p className="font-bold text-sm">{authorName}</p>
+                                    {activity.caption && <p className="text-xs text-gray-500 line-clamp-2">{activity.caption}</p>}
+                                </div>
+                            </div>
+
+                            {/* Share Options */}
                             <div>
-                                <p className="font-bold text-sm">{authorName}</p>
-                                {activity.caption && <p className="text-xs text-gray-500 line-clamp-2">{activity.caption}</p>}
-                            </div>
-                        </div>
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Bagikan ke</p>
+                                <div className="grid grid-cols-3 gap-3">
+                                    <button onClick={handleWhatsApp}
+                                        className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-green-50 dark:bg-white/5 hover:bg-green-100 dark:hover:bg-white/10 transition-colors group">
+                                        <div className="h-12 w-12 rounded-full bg-green-500 flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform">
+                                            📱
+                                        </div>
+                                        <span className="text-xs font-bold text-gray-700 dark:text-gray-300">WhatsApp</span>
+                                    </button>
 
-                        {/* Share Options */}
-                        <div>
-                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Bagikan ke</p>
-                            <div className="grid grid-cols-3 gap-3">
-                                <button onClick={handleWhatsApp}
-                                    className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-green-50 dark:bg-white/5 hover:bg-green-100 dark:hover:bg-white/10 transition-colors group">
-                                    <div className="h-12 w-12 rounded-full bg-green-500 flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform">
-                                        📱
-                                    </div>
-                                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">WhatsApp</span>
-                                </button>
+                                    <button onClick={handleCopyLink}
+                                        className={`flex flex-col items-center gap-2 p-4 rounded-2xl transition-colors group ${linkCopied ? 'bg-blue-50 dark:bg-blue-500/10' : 'bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10'}`}>
+                                        <div className={`h-12 w-12 rounded-full flex items-center justify-center text-white text-xl group-hover:scale-110 transition-transform ${linkCopied ? 'bg-blue-500' : 'bg-gray-500'}`}>
+                                            {linkCopied ? '✓' : '🔗'}
+                                        </div>
+                                        <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                            {linkCopied ? 'Tersalin!' : 'Salin tautan'}
+                                        </span>
+                                    </button>
 
-                                <button onClick={handleCopyLink}
-                                    className={`flex flex-col items-center gap-2 p-4 rounded-2xl transition-colors group ${linkCopied ? 'bg-blue-50 dark:bg-blue-500/10' : 'bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10'}`}>
-                                    <div className={`h-12 w-12 rounded-full flex items-center justify-center text-white text-xl group-hover:scale-110 transition-transform ${linkCopied ? 'bg-blue-500' : 'bg-gray-500'}`}>
-                                        {linkCopied ? '✓' : '🔗'}
-                                    </div>
-                                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                                        {linkCopied ? 'Tersalin!' : 'Salin tautan'}
-                                    </span>
-                                </button>
-
-                                <button onClick={() => {
-                                    const text = encodeURIComponent(`${authorName}: ${activity.caption || ''}`)
-                                    window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank')
-                                }}
-                                    className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors group">
-                                    <div className="h-12 w-12 rounded-full bg-black flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform">
-                                        𝕏
-                                    </div>
-                                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">X / Twitter</span>
-                                </button>
+                                    <button onClick={() => {
+                                        const text = encodeURIComponent(`${authorName}: ${activity.caption || ''}`)
+                                        window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank')
+                                    }}
+                                        className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors group">
+                                        <div className="h-12 w-12 rounded-full bg-black flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform">
+                                            𝕏
+                                        </div>
+                                        <span className="text-xs font-bold text-gray-700 dark:text-gray-300">X / Twitter</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        )}
+            )}
         </>
     )
 }

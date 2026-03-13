@@ -344,11 +344,7 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
             <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
                 <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-sidebar-border/10 shadow-sm shrink-0 overflow-hidden">
-                        {schoolLogo ? (
-                            <img src={schoolLogo} alt="Logo" className="w-6 h-6 object-contain" />
-                        ) : (
-                            <School size={20} className="text-primary" />
-                        )}
+                        <img src={schoolLogo || "/logo.jpg"} alt="Logo" className="w-6 h-6 object-contain" />
                     </div>
                     <div className="flex flex-col">
                         <span className="text-sm font-black tracking-tighter text-white uppercase leading-none">

@@ -8,11 +8,11 @@ import { id } from "date-fns/locale"
 import { Button } from "@/components/ui/button"
 import { toggleLike, addComment, getComments } from "../../dashboard/social/actions"
 
-export function MobilePostCard({ post, currentUserId, userName, onViewProfile }: { 
-    post: any; 
-    currentUserId: string; 
-    userName: string, 
-    onViewProfile: (id: string, type: 'STUDENT' | 'TEACHER') => void 
+export function MobilePostCard({ post, currentUserId, userName, onViewProfile }: {
+    post: any;
+    currentUserId: string;
+    userName: string,
+    onViewProfile: (id: string, type: 'STUDENT' | 'TEACHER') => void
 }) {
     const isLikedInitial = post.likes?.some((l: any) => l.userId === currentUserId) ?? false
     const [liked, setLiked] = useState(isLikedInitial)
@@ -66,7 +66,7 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
 
     const handleWhatsApp = () => {
         const author = post.teacher?.user?.name || post.student?.user?.name || 'Seseorang'
-        const text = encodeURIComponent(`${author} di SIMDIK:\n${post.caption || ''}`)
+        const text = encodeURIComponent(`${author} di Sistem informasi Sekolah:\n${post.caption || ''}`)
         window.open(`https://wa.me/?text=${text}`, '_blank')
         setShowShare(false)
     }
@@ -93,8 +93,8 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
                         </div>
                     ) : (
                         <div className="flex items-center gap-1.5 opacity-0">
-                             <ThumbsUp className="w-4 h-4" />
-                             <span className="text-[14px]">0</span>
+                            <ThumbsUp className="w-4 h-4" />
+                            <span className="text-[14px]">0</span>
                         </div>
                     )}
                 </div>
@@ -105,21 +105,21 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
 
             {/* Actions Bar */}
             <div className="px-1 py-1 flex items-center border-b border-gray-100">
-                <button 
+                <button
                     onClick={handleLike}
                     className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg active:scale-95 transition-all ${liked ? 'text-blue-600' : 'text-slate-600'}`}
                 >
                     <ThumbsUp className={`w-5 h-5 ${liked ? 'fill-current' : ''}`} />
                     <span className="text-[14px] font-bold">Suka</span>
                 </button>
-                <button 
+                <button
                     onClick={handleToggleComments}
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 text-slate-600 rounded-lg active:scale-95 transition-all"
                 >
                     <MessageSquare className="w-5 h-5" />
                     <span className="text-[14px] font-bold">Komentar</span>
                 </button>
-                <button 
+                <button
                     onClick={() => setShowShare(true)}
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 text-slate-600 rounded-lg active:scale-95 transition-all"
                 >
@@ -134,7 +134,7 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
                     <div className="p-3 space-y-4">
                         {comments.map((c: any) => (
                             <div key={c.id} className="flex gap-2">
-                                <div 
+                                <div
                                     onClick={() => onViewProfile(c.user.student?.id || c.user.teacher?.id, c.user.teacher ? 'TEACHER' : 'STUDENT')}
                                     className="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0 cursor-pointer"
                                 >
@@ -147,7 +147,7 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
                                 <div className="flex-1">
                                     <div className="bg-white border border-gray-200 p-2.5 rounded-2xl shadow-sm">
                                         <div className="flex items-center justify-between gap-1">
-                                            <p 
+                                            <p
                                                 onClick={() => onViewProfile(c.user.student?.id || c.user.teacher?.id, c.user.teacher ? 'TEACHER' : 'STUDENT')}
                                                 className="font-bold text-slate-900 text-[13px] hover:underline cursor-pointer"
                                             >{c.user.name}</p>
@@ -169,7 +169,7 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
                             {/* Current user photo would go here if passed as prop */}
                         </div>
                         <div className="flex-1 relative">
-                            <input 
+                            <input
                                 ref={commentRef}
                                 type="text"
                                 value={commentText}
@@ -201,8 +201,8 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
                                 <span className="text-sm font-bold text-blue-800">{linkCopied ? 'Tersalin!' : 'Salin Tautan'}</span>
                             </button>
                         </div>
-                        <Button 
-                            variant="ghost" 
+                        <Button
+                            variant="ghost"
                             className="w-full mt-6 h-12 rounded-xl text-slate-500 font-bold"
                             onClick={() => setShowShare(false)}
                         >

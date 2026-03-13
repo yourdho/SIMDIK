@@ -45,7 +45,7 @@ export default async function BlockedPage({ searchParams }: { searchParams: Prom
             </div>
 
             <p className="mt-10 text-white/20 text-xs font-bold uppercase tracking-widest">
-                Sistem Monitoring Ujian • SIMDIK
+                Sistem Monitoring Ujian • Sistem informasi Sekolah
             </p>
         </div>
     )

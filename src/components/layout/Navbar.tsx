@@ -88,16 +88,14 @@ export function Navbar({
 
             {/* School Logo & Name - Desktop */}
             <div className="hidden md:flex items-center gap-3 ml-4">
-                {logo ? (
-                    <img src={logo} alt="Logo" className="h-10 w-10 object-contain rounded-md bg-muted/20 p-0.5" />
-                ) : (
-                    <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary font-bold">
-                        {schoolName?.[0] || "S"}
-                    </div>
-                )}
+                <img 
+                    src={logo || "/logo.jpg"} 
+                    alt="Logo" 
+                    className="h-10 w-10 object-contain rounded-md bg-white p-0.5 shadow-sm border border-primary/10" 
+                />
                 <div className="flex flex-col">
                     <span className="font-bold text-sm text-foreground leading-tight max-w-[250px] truncate">
-                        {isSocialPage ? "SapaTeman" : (schoolName || "SIMDIK SEKOLAH")}
+                        {isSocialPage ? "SapaTeman" : (schoolName || "SIMDIK")}
                     </span>
                     <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none mt-1">
                         {session?.user?.role === 'ADMIN' ? 'Administrator' : `Portal ${session?.user?.role || 'User'}`}

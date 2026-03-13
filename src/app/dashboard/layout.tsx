@@ -9,9 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
     const profile = await getSchoolProfile()
     return {
         title: "Dashboard",
-        // The template in RootLayout will make this "Dashboard : SIMDIK Al-Hawari"
+        // The template in RootLayout will make this "Dashboard : Sistem informasi Sekolah"
         // if we want to be explicit or use the profile name:
-        // title: `Dashboard : ${profile?.name || "SIMDIK Al-Hawari"}`,
+        // title: `Dashboard : ${profile?.name || "Sistem informasi Sekolah"}`,
     }
 }
 

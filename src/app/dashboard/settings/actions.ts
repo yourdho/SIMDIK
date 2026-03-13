@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { writeFile } from "fs/promises"
+import { writeFile, mkdir } from "fs/promises"
 import { join } from "path"
 
 const ProfileSchema = z.object({
@@ -33,7 +33,9 @@ const ProfileSchema = z.object({
 
 export async function getSchoolProfile() {
     try {
-        return await prisma.schoolprofile.findFirst()
+        return await (prisma as any).schoolprofile.findFirst({
+            orderBy: { updatedAt: 'desc' }
+        })
     } catch (e) {
         console.error("Error fetching profile:", e)
         return null
@@ -80,9 +82,23 @@ export async function updateSchoolProfile(formData: FormData) {
             const bytes = await file.arrayBuffer()
             const buffer = Buffer.from(bytes)
             const fileName = `logo-${Date.now()}.png`
-            const path = join(process.cwd(), "public/uploads", fileName)
-            await writeFile(path, buffer)
-            logoUrl = `/uploads/${fileName}`
+            const uploadDir = join(process.cwd(), "public/uploads")
+            
+            // Ensure directory exists
+            try {
+                await mkdir(uploadDir, { recursive: true })
+            } catch (err) {
+                console.error("Error creating uploads directory:", err)
+            }
+            
+            const path = join(uploadDir, fileName)
+            try {
+                await writeFile(path, buffer)
+                logoUrl = `/uploads/${fileName}`
+            } catch (err: any) {
+                console.error("File write error:", err)
+                return { error: `Gagal menulis file ke server: ${err.message}. Pastikan folder public/uploads di VPS memiliki izin tulis (chmod 775).` }
+            }
         }
 
         const { 
@@ -156,7 +172,7 @@ export async function updateSchoolProfile(formData: FormData) {
             })
         }
 
-        revalidatePath("/dashboard")
+        revalidatePath("/", "layout")
         return { success: true }
     } catch (error: any) {
         console.error("Error saving profile:", error)

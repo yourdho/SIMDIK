@@ -3,7 +3,7 @@ import ProfileClient from "./ProfileClient"
 import { auth } from "@/auth"
 
 export const metadata = {
-    title: "Profil Saya | SIMDIK",
+    title: "Profil Saya | Sistem informasi Sekolah",
     description: "Kelola data profil dan foto pegawai",
 }
 

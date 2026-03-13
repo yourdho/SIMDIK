@@ -85,18 +85,18 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         onConfirm: () => void;
         type?: 'danger' | 'info';
     }>({ isOpen: false, title: '', message: '', onConfirm: () => { } })
-    
+
     useEffect(() => {
         loadFollowStats()
         // Listen for internal profile updates
         const handler = () => loadFollowStats()
         window.addEventListener('refreshFollowers', handler)
-        // Bind global function for share icon access in PostCard
-        ;(window as any).openFriendsList = (tab: any, mode: 'view' | 'share' = 'view') => {
-            setFriendTab(tab || 'following')
-            setFriendListMode(mode)
-            setIsFriendsListOpen(true)
-        }
+            // Bind global function for share icon access in PostCard
+            ; (window as any).openFriendsList = (tab: any, mode: 'view' | 'share' = 'view') => {
+                setFriendTab(tab || 'following')
+                setFriendListMode(mode)
+                setIsFriendsListOpen(true)
+            }
         return () => window.removeEventListener('refreshFollowers', handler)
     }, [])
 
@@ -277,18 +277,18 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
             setStoryProgress(0);
         }
     };
-    
+
     // EXAM LOCK CHECK
     useEffect(() => {
         const checkActiveExam = async () => {
             try {
                 const sessionsData = await getAvailableSessions();
                 setSessions(sessionsData);
-                
+
                 // Removed auto-redirect to allow access to other menus
-            } catch (e) {}
+            } catch (e) { }
         }
-        
+
         checkActiveExam();
         const interval = setInterval(checkActiveExam, 30000); // Check every 30s
         return () => clearInterval(interval);
@@ -297,7 +297,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const handleMenuClick = async (menuName: string, tabToSet?: string, path?: string) => {
         // Record activity
         recordActivity("MENU_ACCESS", `Mengakses menu ${menuName}`)
-        
+
         if (tabToSet) {
             setActiveTab(tabToSet)
         }
@@ -415,12 +415,12 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 const { latitude, longitude } = position.coords
                 const isCheckIn = cameraState.type === 'CHECKIN'
                 const action = isCheckIn ? checkIn : checkOut
-                
+
                 // Heuristic to detect if it's a photo URL or an NIS code
                 const isCode = photoUrl.length < 30 && !photoUrl.includes('/')
                 const result = await action(
-                    latitude, 
-                    longitude, 
+                    latitude,
+                    longitude,
                     isCode ? undefined : photoUrl,
                     isCode ? photoUrl : undefined
                 )
@@ -674,9 +674,9 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         const toggleRes = await toggleFollow(id);
         if (toggleRes.success) {
             setSearchResults(prev => prev.map(f => f.id === id ? { ...f, isFollowing: toggleRes.isFollowing } : f));
-            
+
             toast.success(toggleRes.isFollowing ? "Berhasil mengikuti pengguna ini" : "Batal mengikuti.");
-            
+
             // Refresh stats
             loadFollowStats();
 
@@ -747,24 +747,24 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 if (res.success && res.token) {
                     // @ts-ignore
                     window.snap.pay(res.token, {
-                        onSuccess: function(result: any) {
+                        onSuccess: function (result: any) {
                             toast.success("Pembayaran berhasil!")
                             setIsDepositModalOpen(false)
                             setDepositAmount("")
                             setSelectedPaymentMethod(null)
                             getFinancialData().then(setFinanceData)
                         },
-                        onPending: function(result: any) {
+                        onPending: function (result: any) {
                             toast.info("Pembayaran tertunda. Harap selesaikan pembayaran.")
                             setIsDepositModalOpen(false)
                             setDepositAmount("")
                             setSelectedPaymentMethod(null)
                             getFinancialData().then(setFinanceData)
                         },
-                        onError: function(result: any) {
+                        onError: function (result: any) {
                             toast.error("Pembayaran gagal.")
                         },
-                        onClose: function() {
+                        onClose: function () {
                             toast.info("Pembayaran ditutup.")
                         }
                     })
@@ -880,7 +880,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     <div className="space-y-6">
                         {/* Exam Banner Alert */}
                         {sessions.some(s => s.status === 'RUNNING' && !s.isSubmitted) && (
-                            <Link 
+                            <Link
                                 href="/mobile-siswa/ujian/dashboard"
                                 className="flex items-center gap-4 p-4 bg-orange-500 rounded-3xl shadow-lg border border-orange-400 animate-pulse"
                             >
@@ -986,7 +986,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         {!holiday && (
                             <div className={cn(
                                 "border rounded-3xl p-5 relative overflow-hidden flex items-center gap-4",
-                                (schedule.length === 0 || isOutOfOperationalHours) 
+                                (schedule.length === 0 || isOutOfOperationalHours)
                                     ? "bg-slate-500/20 border-slate-500/40 text-slate-100"
                                     : "bg-emerald-500/20 border-emerald-500/40 text-emerald-100"
                             )}>
@@ -1006,10 +1006,10 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         <>
                                             <h3 className="text-emerald-300 font-black text-base shadow-sm">Selamat Belajar!</h3>
                                             <p className="text-[10px] font-semibold tracking-wide text-emerald-300/80 mt-1 uppercase">
-                                                {!attendance?.checkIn 
-                                                    ? "Jangan lupa absen melalui tombol sidik jari di bawah layar." 
-                                                    : !attendance?.checkOut 
-                                                        ? "Jangan lupa absen pulang setelah jam pelajaran selesai." 
+                                                {!attendance?.checkIn
+                                                    ? "Jangan lupa absen melalui tombol sidik jari di bawah layar."
+                                                    : !attendance?.checkOut
+                                                        ? "Jangan lupa absen pulang setelah jam pelajaran selesai."
                                                         : "Terima kasih sudah menyelesaikan absensi hari ini."}
                                             </p>
                                         </>
@@ -1052,7 +1052,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <div className="mt-4 px-2">
                                         <p className="text-[10px] text-white/40 font-medium italic text-center">
                                             Kamu berada di peringkat #{academicInsights.myStats.scoreRank} dari {academicInsights.myStats.totalGradeStudents} siswa di {academicInsights.studentInfo.gradeLevel}.
@@ -1170,10 +1170,10 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             academicInsights.topTeachers.map((t: any, idx: number) => (
                                                 <div key={t.id} className="flex items-center gap-4">
                                                     <div className="relative">
-                                                      <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 overflow-hidden">
-                                                          {t.photo ? <img src={t.photo} className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-white/10" />}
-                                                      </div>
-                                                      {idx === 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 flex items-center justify-center text-[8px] text-white">★</span></span>}
+                                                        <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                                                            {t.photo ? <img src={t.photo} className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-white/10" />}
+                                                        </div>
+                                                        {idx === 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 flex items-center justify-center text-[8px] text-white">★</span></span>}
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <p className="text-sm font-black text-white truncate">{t.name}</p>
@@ -1199,11 +1199,11 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 )}
 
                 {activeTab === 'social' && (
-                    <SocialFeed 
-                        user={user} 
-                        profile={student} 
-                        type="STUDENT" 
-                        setPublicProfileModal={setPublicProfileModal} 
+                    <SocialFeed
+                        user={user}
+                        profile={student}
+                        type="STUDENT"
+                        setPublicProfileModal={setPublicProfileModal}
                     />
                 )}
 
@@ -1244,8 +1244,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             disabled={loading || !!holiday || schedule.length === 0 || isOutOfOperationalHours}
                                             className={cn(
                                                 "relative h-24 w-24 rounded-full shadow-xl flex items-center justify-center transition-all active:scale-95 border border-white/30 disabled:opacity-50",
-                                                (holiday || schedule.length === 0 || isOutOfOperationalHours) 
-                                                    ? "bg-slate-500 cursor-not-allowed" 
+                                                (holiday || schedule.length === 0 || isOutOfOperationalHours)
+                                                    ? "bg-slate-500 cursor-not-allowed"
                                                     : "bg-gradient-to-br from-indigo-500 to-purple-600"
                                             )}
                                         >
@@ -1368,7 +1368,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         const jakartaNow = new Intl.DateTimeFormat('en-GB', {
                                             timeZone: 'Asia/Jakarta',
                                             hour: '2-digit', minute: '2-digit', hour12: false
-                                        }).format(now) 
+                                        }).format(now)
                                         return jakartaNow >= sch.startTime && jakartaNow < sch.endTime
                                     })()
 
@@ -1377,7 +1377,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         const jakartaNow = new Intl.DateTimeFormat('en-GB', {
                                             timeZone: 'Asia/Jakarta',
                                             hour: '2-digit', minute: '2-digit', hour12: false
-                                        }).format(now) 
+                                        }).format(now)
                                         return jakartaNow >= sch.endTime
                                     })()
 
@@ -1385,8 +1385,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     return (
                                         <div key={sch.id} className={cn(
                                             "relative overflow-hidden transition-all duration-300 rounded-3xl p-5 border",
-                                            isActive 
-                                                ? "bg-emerald-500/20 border-emerald-500/40 shadow-lg shadow-emerald-500/10" 
+                                            isActive
+                                                ? "bg-emerald-500/20 border-emerald-500/40 shadow-lg shadow-emerald-500/10"
                                                 : "bg-white/10 backdrop-blur-xl border-white/15"
                                         )}>
                                             {isActive && (
@@ -1396,8 +1396,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 <div>
                                                     <div className={cn(
                                                         "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold tracking-widest uppercase mb-3",
-                                                        isActive 
-                                                            ? "bg-emerald-500 text-white border-emerald-400 shadow-md" 
+                                                        isActive
+                                                            ? "bg-emerald-500 text-white border-emerald-400 shadow-md"
                                                             : "bg-white/5 border-white/20 text-white/70"
                                                     )}>
                                                         {sch.startTime} - {sch.endTime}
@@ -1423,10 +1423,10 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                         ) : !isActive ? (
                                                             <span className="text-[9px] font-bold text-white/50 uppercase tracking-widest px-2 py-1 bg-white/5 rounded-lg border border-white/10 shadow-sm">Belum Waktunya</span>
                                                         ) : sch.teacherAttendance?.checkIn ? (
-                                                            <Button 
-                                                                size="sm" 
-                                                                onClick={() => handleLessonCheckIn(sch.id)} 
-                                                                disabled={loading} 
+                                                            <Button
+                                                                size="sm"
+                                                                onClick={() => handleLessonCheckIn(sch.id)}
+                                                                disabled={loading}
                                                                 className="rounded-xl px-4 h-10 font-bold border shadow-md transition-all active:scale-95 bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-400"
                                                             >
                                                                 Absen Mapel
@@ -1467,7 +1467,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     <div className="space-y-6 pb-24">
                         <div className="flex items-center justify-between">
                             <h2 className="text-white font-black text-xl">Tabungan</h2>
-                            <Button 
+                            <Button
                                 onClick={() => setIsDepositModalOpen(true)}
                                 className="rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold h-10 px-5 shadow-lg shadow-emerald-500/20 gap-2 border border-emerald-400"
                             >
@@ -1608,7 +1608,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 </div>
                                                 <Badge variant="outline" className="text-rose-300 bg-rose-500/20 border-rose-500/30 uppercase tracking-widest px-3 py-1 text-[10px] font-black">UNPAID</Badge>
                                             </div>
-                                            
+
                                             <div className="flex items-center justify-between mt-4 mb-4">
                                                 <div>
                                                     <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Total Tagihan</p>
@@ -1621,7 +1621,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             </div>
 
                                             <div className="grid grid-cols-1 gap-2 pt-4 border-t border-white/10">
-                                                <Button 
+                                                <Button
                                                     onClick={() => handlePayBill(bill, 'DEPOSIT')}
                                                     disabled={loading}
                                                     className="w-full h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs gap-2 shadow-lg shadow-emerald-500/20"
@@ -2158,7 +2158,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         </div>
 
                         <div className="text-center text-xs font-bold text-white/30 tracking-widest pb-6">
-                            <p>SIMDIK SEKOLAH V1.0</p>
+                            <p>Sistem informasi Sekolah SEKOLAH V1.0</p>
                         </div>
                     </div>
                 )}
@@ -2172,19 +2172,19 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                         {/* Grade Sub-Tabs */}
                         <div className="flex p-1.5 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl">
-                            <button 
+                            <button
                                 onClick={() => setGradesSubTab('per-subject')}
                                 className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all ${gradesSubTab === 'per-subject' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
                             >
                                 Pelajaran
                             </button>
-                            <button 
+                            <button
                                 onClick={() => setGradesSubTab('recap')}
                                 className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all ${gradesSubTab === 'recap' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
                             >
                                 Rekap
                             </button>
-                            <button 
+                            <button
                                 onClick={() => setGradesSubTab('remedial')}
                                 className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all ${gradesSubTab === 'remedial' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
                             >
@@ -2228,7 +2228,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                     <p className="text-[9px] text-white/30 font-black uppercase tracking-widest">Nilai Akhir</p>
                                                 </div>
                                             </div>
-                                            
+
                                             <div className="space-y-2 mt-4 pt-4 border-t border-white/5">
                                                 {s.scores.map((score: any, idx: number) => (
                                                     <div key={idx} className="flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-white/[0.02]">
@@ -2279,7 +2279,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                     <span className="text-[10px] font-black text-white/50">{s.avg.toFixed(1)}</span>
                                                 </div>
                                                 <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                                                    <div 
+                                                    <div
                                                         className={`h-full rounded-full transition-all duration-1000 ${s.avg >= 85 ? 'bg-emerald-400' : s.avg >= 75 ? 'bg-indigo-400' : 'bg-rose-500'}`}
                                                         style={{ width: `${s.avg}%` }}
                                                     ></div>
@@ -2494,7 +2494,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         <AlertCircle className="w-5 h-5" />
                                         Pusat Bantuan
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => signOut()}
                                         className="w-full h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center px-6 gap-4 text-white font-black hover:bg-white/10 transition-all mt-4"
                                     >
@@ -3032,7 +3032,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 </div>
             )}
 
-            <PublicProfileModal 
+            <PublicProfileModal
                 isOpen={publicProfileModal.isOpen}
                 id={publicProfileModal.id || ''}
                 type={publicProfileModal.type}
@@ -3045,7 +3045,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsDepositModalOpen(false)}></div>
                     <div className="relative w-full bg-[#1e1b4b] rounded-t-[3rem] p-8 pb-12 animate-in slide-in-from-bottom duration-500 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl border-t border-white/10">
                         <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-8"></div>
-                        
+
                         <div className="flex items-center gap-4 mb-8">
                             <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                                 <Plus className="w-8 h-8" />
@@ -3062,8 +3062,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 <label className="text-[10px] font-black text-white/40 uppercase tracking-[0.25em] ml-1">Jumlah Setoran (Rp)</label>
                                 <div className="relative group">
                                     <div className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-black text-emerald-400">Rp</div>
-                                    <input 
-                                        type="number" 
+                                    <input
+                                        type="number"
                                         placeholder="0"
                                         value={depositAmount}
                                         onChange={(e) => setDepositAmount(e.target.value)}
@@ -3077,7 +3077,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 <label className="text-[10px] font-black text-white/40 uppercase tracking-[0.25em] ml-1">Pilih Metode Pembayaran</label>
                                 <div className="grid grid-cols-1 gap-3">
                                     {paymentSettings?.enableCash && (
-                                        <button 
+                                        <button
                                             onClick={() => setSelectedPaymentMethod("CASH")}
                                             className={`flex items-center justify-between p-5 rounded-[2rem] border-2 transition-all active:scale-[0.98] ${selectedPaymentMethod === 'CASH' ? 'bg-emerald-500/20 border-emerald-500' : 'bg-white/5 border-white/5 hover:border-white/10'}`}
                                         >
@@ -3096,7 +3096,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                                     {paymentSettings?.enableBankTransfer && (
                                         <div className="space-y-3">
-                                            <button 
+                                            <button
                                                 onClick={() => setSelectedPaymentMethod("BANK_TRANSFER")}
                                                 className={`w-full flex items-center justify-between p-5 rounded-[2rem] border-2 transition-all active:scale-[0.98] ${selectedPaymentMethod === 'BANK_TRANSFER' ? 'bg-indigo-500/20 border-indigo-500' : 'bg-white/5 border-white/5 hover:border-white/10'}`}
                                             >
@@ -3111,7 +3111,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 </div>
                                                 {selectedPaymentMethod === 'BANK_TRANSFER' && <CheckCircle className="w-6 h-6 text-indigo-500" />}
                                             </button>
-                                            
+
                                             {selectedPaymentMethod === 'BANK_TRANSFER' && (
                                                 <div className="mx-2 p-5 bg-white/5 rounded-3xl border border-white/10 animate-in slide-in-from-top-2 duration-300">
                                                     <div className="flex items-center gap-3 mb-4">
@@ -3146,7 +3146,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     )}
 
                                     {paymentSettings?.enableMidtrans && (
-                                        <button 
+                                        <button
                                             onClick={() => setSelectedPaymentMethod("MIDTRANS")}
                                             className={`flex items-center justify-between p-5 rounded-[2rem] border-2 transition-all active:scale-[0.98] ${selectedPaymentMethod === 'MIDTRANS' ? 'bg-orange-500/20 border-orange-500' : 'bg-white/5 border-white/5 hover:border-white/10'}`}
                                         >
@@ -3165,7 +3165,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 </div>
                             </div>
 
-                            <Button 
+                            <Button
                                 onClick={handleRequestDeposit}
                                 disabled={isProcessingDeposit}
                                 className="w-full h-16 rounded-[2rem] bg-emerald-500 hover:bg-emerald-600 text-white text-lg font-black shadow-xl shadow-emerald-500/20 border border-emerald-400 mt-4 active:scale-95 transition-all gap-3"
@@ -3188,12 +3188,12 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     <div className="px-4 pt-4 pb-2 flex items-center justify-between">
                         <h2 className="text-2xl font-bold text-slate-900">Notifikasi</h2>
                         <div className="flex items-center gap-2">
-                             <button className="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full transition-all active:scale-95">
+                            <button className="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full transition-all active:scale-95">
                                 <Search className="w-5 h-5 text-slate-600" />
-                             </button>
-                             <button onClick={() => setIsNotificationOpen(false)} className="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full transition-all active:scale-95">
+                            </button>
+                            <button onClick={() => setIsNotificationOpen(false)} className="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full transition-all active:scale-95">
                                 <X className="w-5 h-5 text-slate-600" />
-                             </button>
+                            </button>
                         </div>
                     </div>
 
@@ -3206,8 +3206,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     {/* Notification List */}
                     <div className="flex-1 overflow-y-auto pb-20">
                         <div className="px-4 py-3 flex items-center justify-between">
-                             <h3 className="font-bold text-slate-900 text-lg">Baru</h3>
-                             <button className="text-blue-600 text-sm font-semibold">Lihat semua</button>
+                            <h3 className="font-bold text-slate-900 text-lg">Baru</h3>
+                            <button className="text-blue-600 text-sm font-semibold">Lihat semua</button>
                         </div>
 
                         <div className="divide-y divide-gray-100">
@@ -3216,10 +3216,10 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 const authorName = act.teacher ? author.name : author.user.name;
                                 const authorPhoto = act.teacher ? author.photo : author.photo;
                                 const isUnread = !act.views?.some((v: any) => v.studentId === student.id);
-                                
+
                                 return (
-                                    <div 
-                                        key={act.id} 
+                                    <div
+                                        key={act.id}
                                         className={`px-4 py-4 flex gap-4 active:bg-gray-100 transition-colors cursor-pointer ${isUnread ? 'bg-blue-50/40' : ''}`}
                                         onClick={() => {
                                             if (act.type === 'POST' || !act.type) setActiveTab('aktivitas');
@@ -3241,7 +3241,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                                         <div className="flex-1 min-w-0 flex flex-col justify-center">
                                             <p className="text-[15px] text-slate-900 leading-tight">
-                                                <span className="font-bold">{authorName}</span> 
+                                                <span className="font-bold">{authorName}</span>
                                                 {act.type === 'STORY' ? ' menambahkan cerita baru.' : (act.caption ? ` memposting: "${act.caption.substring(0, 50)}${act.caption.length > 50 ? '...' : ''}"` : ' mengunggah postingan baru.')}
                                             </p>
                                             <p className={`text-[13px] mt-1.5 ${isUnread ? 'text-[#1877F2] font-bold' : 'text-slate-500'}`}>
@@ -3254,7 +3254,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 <div className="w-3 h-3 bg-[#1877F2] rounded-full shadow-sm"></div>
                                             </div>
                                         )}
-                                        
+
                                         <div className="shrink-0 flex items-start pt-1">
                                             <button className="p-2 hover:bg-gray-200 rounded-full transition-colors text-slate-400">
                                                 <MoreHorizontal className="w-5 h-5" />
@@ -3289,14 +3289,14 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     </div>
 
                     <div className="flex h-12 border-b border-gray-100 shrink-0">
-                        <button 
+                        <button
                             onClick={() => setFriendTab('following')}
                             className={`flex-1 font-bold text-sm tracking-tight transition-all relative ${friendTab === 'following' ? 'text-indigo-600' : 'text-slate-500'}`}
                         >
                             Following ({followStats.followingCount})
                             {friendTab === 'following' && <div className="absolute bottom-0 left-1/4 right-1/4 h-1 bg-indigo-600 rounded-t-full"></div>}
                         </button>
-                        <button 
+                        <button
                             onClick={() => setFriendTab('followers')}
                             className={`flex-1 font-bold text-sm tracking-tight transition-all relative ${friendTab === 'followers' ? 'text-indigo-600' : 'text-slate-500'}`}
                         >
@@ -3321,7 +3321,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         <p className="text-xs text-slate-500 font-medium">NIS: {f.nis}</p>
                                     </div>
                                     {friendListMode === 'share' ? (
-                                        <button 
+                                        <button
                                             onClick={() => {
                                                 toast.success(`Berhasil membagikan ke ${f.user?.name}`);
                                                 setIsFriendsListOpen(false);
@@ -3332,7 +3332,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             Kirim
                                         </button>
                                     ) : (
-                                        <button 
+                                        <button
                                             onClick={() => {
                                                 setIsFriendsListOpen(false);
                                                 setPublicProfileModal({ isOpen: true, id: f.id, type: 'STUDENT' });
