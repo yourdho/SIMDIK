@@ -32,7 +32,7 @@ import { id } from "date-fns/locale"
 import { getUserActivities } from "./actions"
 import { Button } from "@/components/ui/button"
 
-export function UserActivityClient({ initialData }: { initialData: any[] }) {
+export default function UserActivityClient({ initialData }: { initialData: any[] }) {
     const [activities, setActivities] = useState(initialData)
     const [searchTerm, setSearchTerm] = useState("")
     const [statusFilter, setStatusFilter] = useState("all")
