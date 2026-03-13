@@ -74,7 +74,7 @@ export function PWAInstallPrompt() {
                     </div>
 
                     <div className="flex-1 min-w-0 pr-4">
-                        <h4 className="font-bold text-slate-900 text-sm">Instal App Al-Hawari</h4>
+                        <h4 className="font-bold text-slate-900 text-sm">Instal Sistem Informasi Sekolah</h4>
                         <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
                             {isIOS 
                                 ? "Klik tombol 'Share' lalu pilih 'Add to Home Screen' untuk memasang di layar HP/Tablet Anda." 

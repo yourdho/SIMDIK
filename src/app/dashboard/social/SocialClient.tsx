@@ -229,7 +229,7 @@ function ActivityCard({ activity, currentUserId, currentUser }: { activity: any;
     }
 
     const handleWhatsApp = () => {
-        const text = encodeURIComponent(`${authorName} di Sistem informasi Sekolah:\n${activity.caption || ''}`)
+        const text = encodeURIComponent(`${authorName} di Sistem Informasi Sekolah:\n${activity.caption || ''}`)
         window.open(`https://wa.me/?text=${text}`, '_blank')
     }
 

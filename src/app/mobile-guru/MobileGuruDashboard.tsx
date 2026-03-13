@@ -853,7 +853,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                         </div>
                         <div>
                             <h1 className="text-[#0866ff] font-black text-xl tracking-tighter leading-none">
-                                {activeTab === 'social' ? 'SapaTeman' : (schoolProfile?.name || 'Sistem informasi Sekolah SEKOLAH')}
+                                {activeTab === 'social' ? 'SapaTeman' : (schoolProfile?.name || 'Sistem Informasi Sekolah')}
                             </h1>
                             <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal Akademik Guru</p>
                         </div>
@@ -2909,7 +2909,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     <img src="/logo.jpg" alt="Logo" className="w-6 h-6 object-contain" />
                                 </div>
                                 <div className="text-center">
-                                    <p className="text-[10px] font-black text-slate-800 uppercase">Sistem informasi Sekolah Guru v2.0</p>
+                                    <p className="text-[10px] font-black text-slate-800 uppercase">{schoolProfile?.name || "Sistem Informasi Sekolah"} Guru v2.0</p>
                                     <p className="text-[8px] font-bold text-slate-400 uppercase mt-0.5 tracking-[0.2em]">Build with Passion • 2026</p>
                                 </div>
                             </div>

@@ -66,7 +66,7 @@ export function MobilePostCard({ post, currentUserId, userName, onViewProfile }:
 
     const handleWhatsApp = () => {
         const author = post.teacher?.user?.name || post.student?.user?.name || 'Seseorang'
-        const text = encodeURIComponent(`${author} di Sistem informasi Sekolah:\n${post.caption || ''}`)
+        const text = encodeURIComponent(`${author} di Sistem Informasi Sekolah:\n${post.caption || ''}`)
         window.open(`https://wa.me/?text=${text}`, '_blank')
         setShowShare(false)
     }

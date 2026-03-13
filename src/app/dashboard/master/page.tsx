@@ -15,9 +15,13 @@ import { RombelForm } from "./RombelForm"
 import { RombelList } from "./RombelList"
 import { RombelActions } from "./RombelActions"
 import { ClassForm } from "./ClassForm"
+import { ClassActions } from "./ClassActions"
 import { SchoolLevelForm } from "./SchoolLevelForm"
+import { SchoolLevelActions } from "./SchoolLevelActions"
 import { AcademicYearForm } from "./AcademicYearForm"
+import { AcademicYearActions } from "./AcademicYearActions"
 import { SemesterForm } from "./SemesterForm"
+import { SemesterActions } from "./SemesterActions"
 import {
     Settings2,
     BookOpen,
@@ -153,10 +157,8 @@ export default async function MasterDataPage() {
                                                 {c.schoolLevel.name}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="py-4 px-6 text-right font-medium text-primary hover:underline cursor-pointer">
-                                            <Button variant="ghost" size="icon" className="rounded-full">
-                                                <MoreHorizontal size={18} />
-                                            </Button>
+                                        <TableCell className="py-4 px-6 text-right">
+                                            <ClassActions classItem={c} schoolLevels={schoolLevels} majors={majors} />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -191,15 +193,7 @@ export default async function MasterDataPage() {
                                         <TableCell className="py-4 px-6 font-bold text-foreground">{l.name}</TableCell>
                                         <TableCell className="py-4 px-6 text-sm text-muted-foreground">{l.description || "-"}</TableCell>
                                         <TableCell className="py-4 px-6 text-right">
-                                            <SchoolLevelForm
-                                                mode="edit"
-                                                initialData={l}
-                                                trigger={
-                                                    <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-primary">
-                                                        <Pencil size={16} />
-                                                    </Button>
-                                                }
-                                            />
+                                            <SchoolLevelActions level={l} />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -227,8 +221,9 @@ export default async function MasterDataPage() {
                                     {academicYears.map((y) => (
                                         <TableRow key={y.id} className="group hover:bg-muted/20 border-primary/5">
                                             <TableCell className="py-4 px-6 font-bold text-foreground">{y.name}</TableCell>
-                                            <TableCell className="py-4 px-6 text-right">
+                                            <TableCell className="py-4 px-6 text-right flex items-center justify-end gap-2">
                                                 <YearStatusToggle id={y.id} isActive={y.isActive} />
+                                                <AcademicYearActions year={y} />
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -264,16 +259,7 @@ export default async function MasterDataPage() {
                                             <SemesterStatusToggle id={s.id} isActive={s.isActive} />
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-right">
-                                            <SemesterForm
-                                                academicYears={academicYears}
-                                                mode="edit"
-                                                initialData={s}
-                                                trigger={
-                                                    <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-primary">
-                                                        <Pencil size={16} />
-                                                    </Button>
-                                                }
-                                            />
+                                            <SemesterActions semester={s} academicYears={academicYears} />
                                         </TableCell>
                                     </TableRow>
                                 ))}

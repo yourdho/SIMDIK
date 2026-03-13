@@ -34,9 +34,10 @@ interface StaffTableProps {
     jabatans: any[]
     availableUsers?: any[]
     defaultDomain?: string
+    schoolName?: string
 }
 
-export function StaffTable({ staffList, roles, jabatans, availableUsers = [], defaultDomain = "@al-hawari.sch.id" }: StaffTableProps) {
+export function StaffTable({ staffList, roles, jabatans, availableUsers = [], defaultDomain = "@sekolah.id", schoolName = "Sistem Informasi Sekolah" }: StaffTableProps) {
     const [searchTerm, setSearchTerm] = useState("")
     const [roleFilter, setRoleFilter] = useState("all")
     const [jabatanFilter, setJabatanFilter] = useState("all")
@@ -49,7 +50,7 @@ export function StaffTable({ staffList, roles, jabatans, availableUsers = [], de
         doc.text("DAFTAR DATA PEGAWAI / STAFF", 14, 20)
         doc.setFontSize(11)
         doc.text(`Dicetak pada: ${format(new Date(), "dd MMMM yyyy HH:mm", { locale: id })}`, 14, 28)
-        doc.text(`Sekolah: SMP/SMK IT AL-HAWARI`, 14, 34)
+        doc.text(`Sekolah: ${schoolName}`, 14, 34)
 
         const tableBody = filteredStaff.map((staff, index) => {
             const roleName = staff.user?.role?.name || "-"
@@ -63,7 +64,7 @@ export function StaffTable({ staffList, roles, jabatans, availableUsers = [], de
                 staff.nip || "-",
                 staff.name,
                 username,
-                staff.nip || "alhawari123"
+                staff.nip || "sekolah123"
             ]
         })
 

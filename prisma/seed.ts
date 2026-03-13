@@ -296,15 +296,15 @@ async function main() {
     await (prisma["schoolprofile"] || prisma["schoolprofile"]).createMany({ data: [
   {
     "id": "cmmdthfcn000012gkcbalt4y6",
-    "name": "SMP/SMK IT Al-Hawari",
+    "name": "Sistem Informasi Pendidikan",
     "address": "Kp. Curug RT/RW 02/06, Desa Cipareuan, Kec. Cibiuk, Kabupaten Garut, Jawa Barat, 44193",
     "village": "Cipareuan",
     "district": "Cibiuk",
     "city": "Garut",
     "province": "Jawa Barat",
     "phone": "0895-3266-12155",
-    "email": "admin@al-hawari.sch.id",
-    "website": "https://al-hawari.sch.id/",
+    "email": "admin@sekolah.id",
+    "website": "http://sekolah.id",
     "logo": "/logo.jpg",
     "updatedAt": new Date("2026-03-10T21:08:22.580Z"),
     "latitude": -6.928994655609131,

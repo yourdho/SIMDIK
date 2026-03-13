@@ -6,7 +6,7 @@ import { getSchoolProfile } from "./dashboard/settings/actions"
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getSchoolProfile()
-  const schoolName = profile?.name || "SIMDIK"
+  const schoolName = profile?.name || "Sistem Informasi Sekolah"
 
   return {
     title: {
@@ -33,7 +33,7 @@ export default async function RootLayout({
         <meta name="theme-color" content="#6366f1" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content={profile?.name || "SIMDIK"} />
+        <meta name="apple-mobile-web-app-title" content={profile?.name || "Sistem Informasi Sekolah"} />
         <link rel="apple-touch-icon" href={logoUrl} />
       </head>
       <body suppressHydrationWarning>

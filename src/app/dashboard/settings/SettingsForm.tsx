@@ -19,7 +19,7 @@ export function SettingsForm({ initialData }: { initialData: any }) {
     // Using defaultValue is simpler if we rely on FormData, but controlled allows "Clear" etc.
     // I'll use controlled to match previous style.
     const [formData, setFormData] = useState({
-        name: initialData?.name || "SIMDIK",
+        name: initialData?.name || "Sistem Informasi Sekolah",
         address: initialData?.address || "",
         village: initialData?.village || "",
         district: initialData?.district || "",
@@ -178,7 +178,7 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                                 name="website"
                                 value={formData.website}
                                 onChange={e => setFormData({ ...formData, website: e.target.value })}
-                                placeholder="https://al-hawari.sch.id"
+                                placeholder="http://sekolah-anda.sch.id"
                                 className="h-11 rounded-xl"
                             />
                             <p className="text-[10px] text-muted-foreground">Harus menggunakan awalan http:// atau https://</p>

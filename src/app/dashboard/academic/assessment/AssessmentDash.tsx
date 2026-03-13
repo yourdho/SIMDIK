@@ -210,7 +210,7 @@ function AssessmentDashContent({
         const score = result.score?.toFixed(0) || 0;
         const passingGrade = (result.session?.package?.passingGrade || 70);
         const status = (result.score || 0) >= passingGrade ? 'LULUS' : 'REMIDI';
-        const schoolName = schoolProfile?.name || "SMP IT AL-HAWARI";
+        const schoolName = schoolProfile?.name || "Sistem Informasi Sekolah";
 
         const message = `Assalamualaikum Bapak/Ibu Orang Tua, Berikut adalah laporan hasil ujian ananda *${student.name}* di ${schoolName}:%0A%0A*Mata Pelajaran:* ${result.session?.package?.subject?.name || "-"}%0A*Sesi:* ${result.session?.name}%0A*Skor Akhir:* ${score}%0A*KKM:* ${passingGrade}%0A*Status:* ${status}%0A%0ATerima kasih atas perhatiannya.`;
 
@@ -386,7 +386,7 @@ function AssessmentDashContent({
                 </style>
             </head>
             <body>
-                <div class="header">SMP ISLAM TERPADU AL-HAWARI</div>
+                <div class="header">${schoolProfile?.name || "Sistem Informasi Sekolah"}</div>
                 <div class="header">REKAPITULASI HASIL UJIAN ONLINE</div>
                 <br/>
                 <table style="border:none !important">
@@ -2242,7 +2242,7 @@ function AssessmentDashContent({
                         {printMode === 'STUDENT_LIST' && (
                     <div className="p-4" style={{ color: 'black' }}>
                         <div className="kop-surat">
-                            <h1 className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '15pt' }}>{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                            <h1 className="font-bold uppercase m-0 leading-tight" style={{ fontSize: '15pt' }}>{schoolProfile?.name || "Sistem Informasi Sekolah"}</h1>
                             {/* Alamat dihilangkan sesuai request */}
                             <h2 className="font-bold mt-6 mb-2 uppercase underline" style={{ fontSize: '13pt' }}>DAFTAR AKUN LOGIN SISWA</h2>
                         </div>

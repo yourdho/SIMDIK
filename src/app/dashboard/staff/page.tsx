@@ -24,10 +24,10 @@ export default async function StaffPage() {
                 const url = new URL(profile.website.startsWith('http') ? profile.website : `https://${profile.website}`);
                 return "@" + url.hostname.replace(/^www\./, '');
             } catch {
-                return "@al-hawari.sch.id";
+                return "@sekolah.id";
             }
         })()
-        : "@al-hawari.sch.id";
+        : "@sekolah.id";
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto animate-in fade-in duration-700 pb-10">
@@ -46,7 +46,7 @@ export default async function StaffPage() {
             </div>
 
             {/* Main Table Section - Clean & Focused */}
-            <StaffTable staffList={staffList} roles={roles} jabatans={jabatans} availableUsers={availableUsers} defaultDomain={defaultDomain} />
+            <StaffTable staffList={staffList} roles={roles} jabatans={jabatans} availableUsers={availableUsers} defaultDomain={defaultDomain} schoolName={profile?.name} />
         </div>
     )
 }

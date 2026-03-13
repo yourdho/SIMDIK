@@ -5,7 +5,7 @@ import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 
 export const metadata = {
-    title: "Sosial Feed | Sistem informasi Sekolah",
+    title: "Sosial Feed | Sistem Informasi Sekolah",
     description: "Aktivitas terbaru siswa dan guru di sekolah",
 }
 

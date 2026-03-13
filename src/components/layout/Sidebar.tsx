@@ -348,7 +348,7 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     </div>
                     <div className="flex flex-col">
                         <span className="text-sm font-black tracking-tighter text-white uppercase leading-none">
-                            {pathname?.includes('/social') ? "SapaTeman" : (schoolName || "SIMDIK")}
+                            {pathname?.includes('/social') ? "SapaTeman" : (schoolName || "Sistem Informasi Sekolah")}
                         </span>
                         <span className="text-[10px] font-bold tracking-[0.2em] text-primary-foreground/60 uppercase leading-none mt-1">
                             SEKOLAH

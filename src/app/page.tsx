@@ -42,7 +42,7 @@ export default async function Home() {
                     <div className="space-y-4">
                         <BadgeGeneric text="Premium Digital Gateway" />
                         <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/40 uppercase">
-                            PORTAL DIGITAL <br /><span className="text-indigo-400">{profile?.name || "AL-HAWARI"}</span>
+                            PORTAL DIGITAL <br /><span className="text-indigo-400">{profile?.name || "Sistem Informasi Sekolah"}</span>
                         </h1>
                         <p className="text-lg text-slate-400 max-w-lg mx-auto font-medium leading-relaxed">
                             Akses layanan pendidikan modern dalam satu genggaman. Pilih portal Anda di bawah ini.

@@ -63,7 +63,7 @@ export const PrintPreview = React.forwardRef<HTMLDivElement, PrintPreviewProps>(
 
                     {/* Tulisan Tengah */}
                     <div className="flex-1 text-center px-2">
-                        <h1 className="text-xl font-black uppercase tracking-widest mt-0.5 mb-0.5">{schoolProfile?.name || "SMP ISLAM TERPADU AL-HAWARI"}</h1>
+                        <h1 className="text-xl font-black uppercase tracking-widest mt-0.5 mb-0.5">{schoolProfile?.name || "Sistem Informasi Sekolah"}</h1>
                         {/* Alamat dan judul provinsi dihilangkan sesuai request */}
                     </div>
 

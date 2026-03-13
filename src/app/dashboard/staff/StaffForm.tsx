@@ -58,7 +58,7 @@ interface StaffFormProps {
     defaultDomain?: string
 }
 
-export function StaffForm({ roles, jabatans, availableUsers = [], staff, defaultDomain = "@al-hawari.sch.id" }: StaffFormProps) {
+export function StaffForm({ roles, jabatans, availableUsers = [], staff, defaultDomain = "@sekolah.id" }: StaffFormProps) {
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)

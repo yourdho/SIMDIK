@@ -2,12 +2,16 @@ import { redirect } from 'next/navigation'
 import { getUjianStudent } from '../actions'
 import Link from 'next/link'
 import { ShieldAlert } from 'lucide-react'
+import { getSchoolProfile } from '../../actions'
 
 export default async function BlockedPage({ searchParams }: { searchParams: Promise<{ session?: string }> }) {
     const student = await getUjianStudent()
     if (!student) redirect('/mobile-siswa/login')
 
-    const params = await searchParams
+    const [params, profile] = await Promise.all([
+        searchParams,
+        getSchoolProfile()
+    ])
 
     return (
         <div className="min-h-screen flex flex-col items-center justify-center p-5 text-center">
@@ -45,7 +49,7 @@ export default async function BlockedPage({ searchParams }: { searchParams: Prom
             </div>
 
             <p className="mt-10 text-white/20 text-xs font-bold uppercase tracking-widest">
-                Sistem Monitoring Ujian • Sistem informasi Sekolah
+                Sistem Monitoring Ujian • {profile?.name || "Sistem Informasi Sekolah"}
             </p>
         </div>
     )

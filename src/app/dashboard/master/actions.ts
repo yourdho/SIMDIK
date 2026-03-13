@@ -280,15 +280,39 @@ export async function updateSchoolLevel(id: string, data: z.infer<typeof SchoolL
     }
 }
 
+export async function getSchoolLevelStats(id: string) {
+    try {
+        const classes = await prisma.class.findMany({ where: { schoolLevelId: id }, select: { id: true } })
+        const classIds = classes.map(c => c.id)
+        const rombels = await prisma.rombel.findMany({ where: { classId: { in: classIds } }, select: { id: true } })
+        const studentCount = await prisma.student.count({ 
+            where: { rombelId: { in: rombels.map(r => r.id) } } 
+        })
+        return { classCount: classes.length, rombelCount: rombels.length, studentCount }
+    } catch (e) {
+        return { classCount: 0, rombelCount: 0, studentCount: 0 }
+    }
+}
+
 export async function deleteSchoolLevel(id: string) {
     try {
+        const classes = await prisma.class.findMany({
+            where: { schoolLevelId: id },
+            select: { id: true }
+        })
+
+        for (const c of classes) {
+            await deleteClass(c.id)
+        }
+
         await prisma.schoollevel.delete({ where: { id } })
+        
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
     } catch (e: any) {
-        if (e.code === 'P2003') return { error: "Tidak dapat menghapus data yang sedang digunakan" }
-        return { error: "Gagal menghapus tingkatan" }
+        console.error("Delete SchoolLevel Error:", e)
+        return { error: "Gagal menghapus tingkatan: " + (e.message || "Unknown error") }
     }
 }
 
@@ -312,15 +336,26 @@ export async function updateClass(id: string, data: z.infer<typeof ClassSchema>)
 
 export async function deleteClass(id: string) {
     try {
+        // 1. Get all rombels in this class
+        const rombels = await prisma.rombel.findMany({
+            where: { classId: id },
+            select: { id: true }
+        })
+
+        // 2. Delete each rombel using the deep delete logic
+        for (const r of rombels) {
+            await deleteRombel(r.id)
+        }
+
+        // 3. Delete the class itself
         await prisma.$executeRaw`DELETE FROM class WHERE id=${id}`
+        
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
     } catch (e: any) {
-        if (e.message?.includes("Foreign key constraint")) {
-            return { error: "Kelas sedang digunakan oleh data lain (Siswa/Rombel)" }
-        }
-        return { error: "Gagal menghapus kelas" }
+        console.error("Delete Class Error:", e)
+        return { error: "Gagal menghapus kelas: " + (e.message || "Unknown error") }
     }
 }
 
@@ -365,14 +400,43 @@ export async function toggleAcademicYearStatus(id: string) {
     }
 }
 
+export async function getAcademicYearStats(id: string) {
+    try {
+        const semesters = await prisma.semester.findMany({ where: { academicYearId: id }, select: { id: true } })
+        const semesterIds = semesters.map(s => s.id)
+        const rombels = await prisma.rombel.findMany({ where: { semesterId: { in: semesterIds } }, select: { id: true } })
+        const studentCount = await prisma.student.count({ 
+            where: { rombelId: { in: rombels.map(r => r.id) } } 
+        })
+        return { semesterCount: semesters.length, rombelCount: rombels.length, studentCount }
+    } catch (e) {
+        return { semesterCount: 0, rombelCount: 0, studentCount: 0 }
+    }
+}
+
 export async function deleteAcademicYear(id: string) {
     try {
+        const semesters = await prisma.semester.findMany({
+            where: { academicYearId: id },
+            select: { id: true }
+        })
+
+        for (const s of semesters) {
+            await deleteSemester(s.id)
+        }
+
+        // Clean other direct relations
+        await prisma.bosfund.deleteMany({ where: { academicYearId: id } })
+        await prisma.feedefinition.deleteMany({ where: { academicYearId: id } })
+        
         await prisma.academicyear.delete({ where: { id } })
+        
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
-    } catch (e) {
-        return { error: "Gagal menghapus tahun ajaran" }
+    } catch (e: any) {
+        console.error("Delete AcademicYear Error:", e)
+        return { error: "Gagal menghapus tahun ajaran: " + (e.message || "Unknown error") }
     }
 }
 
@@ -394,14 +458,52 @@ export async function updateSemester(id: string, data: z.infer<typeof SemesterSc
     }
 }
 
+export async function getSemesterStats(id: string) {
+    try {
+        const rombels = await prisma.rombel.findMany({ where: { semesterId: id }, select: { id: true } })
+        const studentCount = await prisma.student.count({ 
+            where: { rombelId: { in: rombels.map(r => r.id) } } 
+        })
+        const billCount = await prisma.bill.count({ where: { semesterId: id } })
+        return { rombelCount: rombels.length, studentCount, billCount }
+    } catch (e) {
+        return { rombelCount: 0, studentCount: 0, billCount: 0 }
+    }
+}
+
 export async function deleteSemester(id: string) {
     try {
+        const rombels = await prisma.rombel.findMany({
+            where: { semesterId: id },
+            select: { id: true }
+        })
+
+        for (const r of rombels) {
+            await deleteRombel(r.id)
+        }
+
+        // Clean semester-specific data
+        await prisma.bill.updateMany({
+            where: { semesterId: id },
+            data: { semesterId: null }
+        })
+        
+        await prisma.exam_session.deleteMany({ where: { semesterId: id } })
+        // Packages usually span school levels but can be semester specific in some schemas. 
+        // In our schema, packages have semesterId. 
+        await prisma.exam_package.updateMany({
+            where: { semesterId: id },
+            data: { semesterId: null }
+        })
+
         await prisma.semester.delete({ where: { id } })
+        
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
-    } catch (e) {
-        return { error: "Gagal menghapus semester" }
+    } catch (e: any) {
+        console.error("Delete Semester Error:", e)
+        return { error: "Gagal menghapus semester: " + (e.message || "Unknown error") }
     }
 }
 
@@ -417,26 +519,93 @@ export async function updateRombel(id: string, data: z.infer<typeof RombelSchema
     return { success: true }
 }
 
+export async function getRombelStats(id: string) {
+    try {
+        const studentCount = await prisma.student.count({ where: { rombelId: id } })
+        return { studentCount }
+    } catch (e) {
+        return { studentCount: 0 }
+    }
+}
+
+export async function getClassStats(id: string) {
+    try {
+        const rombels = await prisma.rombel.findMany({ where: { classId: id }, select: { id: true } })
+        const studentCount = await prisma.student.count({ 
+            where: { rombelId: { in: rombels.map(r => r.id) } } 
+        })
+        return { rombelCount: rombels.length, studentCount }
+    } catch (e) {
+        return { rombelCount: 0, studentCount: 0 }
+    }
+}
+
 export async function deleteRombel(id: string) {
     try {
-        await prisma.rombel.delete({ where: { id } })
+        // Start a heavy transaction to clean EVERYTHING
+        await prisma.$transaction(async (tx) => {
+            // 1. Find all students in this rombel
+            const students = await tx.student.findMany({
+                where: { rombelId: id },
+                select: { id: true, userId: true }
+            })
+
+            const studentIds = students.map(s => s.id)
+            const userIds = students.map(s => s.userId).filter(Boolean) as string[]
+
+            if (studentIds.length > 0) {
+                // Delete all student-related data manually since no cascade in schema
+                await tx.attendance.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.lessonattendance.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.student_answer.deleteMany({ where: { participation: { studentId: { in: studentIds } } } })
+                await tx.exam_participation.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.transaction.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.bill.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.sale.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.studenthistory.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.student_activity_view.deleteMany({ where: { studentId: { in: studentIds } } })
+                await tx.student_activity_like.deleteMany({ where: { userId: { in: userIds } } })
+                await tx.student_activity_comment.deleteMany({ where: { userId: { in: userIds } } })
+                await tx.student_follow.deleteMany({ where: { OR: [{ followerId: { in: studentIds } }, { followingId: { in: studentIds } }] } })
+                
+                // Activities have cascade but better safe
+                await tx.student_activity.deleteMany({ where: { studentId: { in: studentIds } } })
+
+                // Delete Student records
+                await tx.student.deleteMany({ where: { id: { in: studentIds } } })
+
+                // Delete User accounts
+                if (userIds.length > 0) {
+                    await tx.user.deleteMany({ where: { id: { in: userIds } } })
+                }
+            }
+
+            // 2. Clean Rombel-specific metadata
+            await tx.schedule.deleteMany({ where: { rombelId: id } })
+            await tx.exam_session_rombel.deleteMany({ where: { rombelId: id } })
+
+            // 3. Delete the Rombel itself
+            await tx.rombel.delete({ where: { id } })
+        })
+
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
-    } catch (e) {
-        return { error: "Gagal menghapus rombel. Pastikan tidak ada siswa atau tagihan terkait." }
+    } catch (e: any) {
+        console.error("Delete Rombel Error:", e)
+        return { error: "Gagal menghapus rombel: " + (e.message || "Unknown error") }
     }
 }
 
 export async function bulkDeleteRombels(ids: string[]) {
     try {
-        await prisma.rombel.deleteMany({
-            where: { id: { in: ids } }
-        })
+        for (const id of ids) {
+            await deleteRombel(id)
+        }
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
-    } catch (error) {
-        return { success: false, error: "Gagal menghapus beberapa rombel. Pastikan tidak ada data terkait (siswa/tagihan)." }
+    } catch (error: any) {
+        return { success: false, error: "Gagal menghapus beberapa rombel: " + error.message }
     }
 }

@@ -5,6 +5,7 @@ import { deleteRombel } from "./actions"
 import { Button } from "@/components/ui/button"
 import { Pencil, Trash2, MoreHorizontal } from "lucide-react"
 import { toast } from "sonner"
+import { getRombelStats } from "./actions"
 import { RombelForm } from "./RombelForm"
 import {
     DropdownMenu,
@@ -26,13 +27,22 @@ export function RombelActions({ rombel, classes, semesters, teachers, majors }: 
     const [loading, setLoading] = useState(false)
 
     async function handleDelete() {
-        if (!confirm(`Hapus rombel "${rombel.name}"?`)) return
-
         setLoading(true)
         try {
+            const stats = await getRombelStats(rombel.id)
+            
+            let message = `Hapus rombel "${rombel.name}"?`
+            if (stats.studentCount > 0) {
+                message = `HATI-HATI! Rombel "${rombel.name}" memiliki ${stats.studentCount} siswa.\n\n` +
+                          `Menghapus rombel ini akan menghapus SEMUA data terkait siswa tersebut (Akun, Nilai, Absensi, dan Keuangan) secara permanen.\n\n` +
+                          `Apakah Anda yakin ingin melanjutkan?`
+            }
+
+            if (!confirm(message)) return
+
             const res = await deleteRombel(rombel.id)
             if (res.success) {
-                toast.success("Rombel berhasil dihapus")
+                toast.success("Rombel dan seluruh data terkait berhasil dihapus")
             } else {
                 toast.error(res.error || "Gagal menghapus rombel")
             }
@@ -45,30 +55,25 @@ export function RombelActions({ rombel, classes, semesters, teachers, majors }: 
 
     return (
         <>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="rounded-full">
-                        <MoreHorizontal size={18} />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="rounded-xl p-2 w-40">
-                    <DropdownMenuItem
-                        onClick={() => setEditOpen(true)}
-                        className="rounded-lg gap-2 cursor-pointer py-2"
-                    >
-                        <Pencil size={14} className="text-indigo-500" />
-                        <span>Edit</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        onClick={handleDelete}
-                        disabled={loading}
-                        className="rounded-lg gap-2 cursor-pointer py-2 text-red-600 focus:text-red-700 focus:bg-red-50"
-                    >
-                        <Trash2 size={14} />
-                        <span>Hapus</span>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center justify-end gap-2">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setEditOpen(true)}
+                    className="h-8 w-8 rounded-full text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                >
+                    <Pencil size={16} />
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleDelete}
+                    disabled={loading}
+                    className="h-8 w-8 rounded-full text-red-600 hover:text-red-700 hover:bg-red-50"
+                >
+                    <Trash2 size={16} />
+                </Button>
+            </div>
 
             <RombelForm
                 mode="edit"

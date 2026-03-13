@@ -1907,7 +1907,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 </div>
                                                 <div>
                                                     <p className="text-white/40 text-[10px] font-black uppercase tracking-widest">Status Siswa</p>
-                                                    <p className="text-white font-black">Aktif di {student.school?.name || "SMP IT AL-HAWARI"}</p>
+                                                    <p className="text-white font-black">Aktif di {schoolProfile?.name || "Sistem Informasi Sekolah"}</p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-4">
@@ -2158,7 +2158,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         </div>
 
                         <div className="text-center text-xs font-bold text-white/30 tracking-widest pb-6">
-                            <p>Sistem informasi Sekolah SEKOLAH V1.0</p>
+                            <p>{schoolProfile?.name || "Sistem Informasi Sekolah"} V1.0</p>
                         </div>
                     </div>
                 )}

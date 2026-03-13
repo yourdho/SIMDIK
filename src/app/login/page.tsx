@@ -179,7 +179,7 @@ export default function LoginPage() {
 
                 <div className="mt-16 text-center">
                     <p className="text-slate-300 text-[10px] font-black uppercase tracking-[0.5em]">
-                        &copy; 2026 Sistem informasi Sekolah SYSTEM
+                        &copy; 2026 {schoolProfile?.name || "Sistem Informasi Sekolah"} SYSTEM
                     </p>
                 </div>
             </div>
