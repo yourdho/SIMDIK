@@ -3,6 +3,8 @@
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { GoogleGenerativeAI } from "@google/generative-ai"
+import Groq from "groq-sdk"
 
 function getJakartaDate() {
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
@@ -839,15 +841,31 @@ export async function getExamResultsMobile(sessionId: string) {
     const session = await auth()
     if (!session?.user) return []
 
-    return await (prisma as any).exam_participation.findMany({
+    const participations = await (prisma as any).exam_participation.findMany({
         where: { sessionId },
         include: {
             student: {
-                select: { id: true, name: true, nis: true }
+                select: { id: true, name: true, nis: true, photo: true }
+            },
+            answers: {
+                where: {
+                    question: { type: { not: 'PG' } },
+                    score: 0,
+                    OR: [
+                        { aiFeedback: null },
+                        { aiFeedback: "" }
+                    ]
+                },
+                select: { id: true }
             }
         },
         orderBy: { student: { name: 'asc' } }
     })
+
+    return participations.map((p: any) => ({
+        ...p,
+        pendingManualGrading: p.answers.length
+    }))
 }
 
 // --- CURD Bank Soal Mobile ---
@@ -1017,5 +1035,191 @@ export async function getSchoolProfile() {
     } catch (e) {
         console.error("Error fetching school profile:", e)
         return null
+    }
+}
+
+export async function getGradingDataMobile(participationId: string) {
+    if (!participationId) return null;
+    const p = prisma as any;
+
+    try {
+        const current = await p.exam_participation.findUnique({
+            where: { id: participationId },
+            include: {
+                student: true,
+                answers: {
+                    include: {
+                        question: true
+                    }
+                },
+                session: {
+                    include: {
+                        package: {
+                            include: {
+                                questions: { orderBy: { order: 'asc' } },
+                                subject: true,
+                            }
+                        },
+                        participations: {
+                            select: {
+                                id: true,
+                                status: true,
+                                score: true,
+                                student: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        nis: true
+                                    }
+                                }
+                            },
+                            orderBy: { student: { name: 'asc' } }
+                        }
+                    }
+                }
+            }
+        });
+
+        if (!current) return null;
+        const siblings = current.session?.participations || [];
+        return { current, siblings };
+    } catch (error) {
+        console.error("Grading Data Fetch Error:", error);
+        return null;
+    }
+}
+
+export async function calculateParticipationScoreMobile(participationId: string) {
+    const p = prisma as any;
+    const participation = await p.exam_participation.findUnique({
+        where: { id: participationId },
+        include: {
+            answers: { include: { question: true } },
+            session: { include: { package: { include: { questions: true } } } }
+        }
+    });
+
+    if (!participation) return 0;
+
+    const pkg = participation.session.package;
+    const allQuestions = pkg.questions;
+    const pgQuestions = allQuestions.filter((q: any) => q.type === 'PG');
+    const essayQuestions = allQuestions.filter((q: any) => q.type !== 'PG');
+
+    let pgMax = 0;
+    for (const q of pgQuestions) pgMax += q.weight || 1;
+    let essayMax = 0;
+    for (const q of essayQuestions) essayMax += q.weight || 1;
+
+    let pgEarned = 0;
+    let essayEarned = 0;
+
+    for (const ans of participation.answers) {
+        if (ans.question.type === 'PG') {
+            let correctText = (ans.question.correctAnswer || '').trim().toUpperCase();
+            const parsedIdx = parseInt(correctText, 10);
+            if (!isNaN(parsedIdx)) {
+                correctText = String.fromCharCode(65 + parsedIdx);
+            }
+            const studentAnsText = (ans.answerText || '').trim().toUpperCase();
+            const isCorrect = correctText === studentAnsText;
+            pgEarned += (isCorrect ? (ans.question.weight || 1) : 0);
+        } else {
+            essayEarned += ans.score || 0;
+        }
+    }
+
+    const rawPg = pgMax > 0 ? (pgEarned / pgMax) * 100 : 0;
+    const rawEssay = essayMax > 0 ? (essayEarned / essayMax) * 100 : 0;
+    const pgWeightVal = pkg.pgWeight ?? 100;
+    const essayWeightVal = pkg.essayWeight ?? 0;
+    const finalScore = (rawPg * (pgWeightVal / 100)) + (rawEssay * (essayWeightVal / 100));
+
+    await p.exam_participation.update({
+        where: { id: participationId },
+        data: { score: finalScore }
+    });
+
+    return finalScore;
+}
+
+export async function upsertStudentAnswerScoreMobile(participationId: string, questionId: string, score: number, feedback?: string) {
+    try {
+        const p = prisma as any;
+        const existing = await p.student_answer.findFirst({
+            where: { participationId, questionId }
+        });
+
+        if (existing) {
+            await p.student_answer.update({
+                where: { id: existing.id },
+                data: {
+                    score,
+                    aiFeedback: feedback || undefined
+                }
+            });
+        } else {
+            await p.student_answer.create({
+                data: {
+                    participationId,
+                    questionId,
+                    score,
+                    answerText: "(Koreksi manual - Tidak dijawab siswa)",
+                    aiFeedback: feedback
+                }
+            });
+        }
+
+        const updatedScore = await calculateParticipationScoreMobile(participationId);
+        revalidatePath('/mobile-guru')
+        return { success: true, score: updatedScore };
+    } catch (error: any) {
+        return { success: false, error: error.message };
+    }
+}
+
+export async function gradeWithAIMobile(questionText: string, studentAnswer: string, maxScore: number) {
+    try {
+        if (!process.env.GEMINI_API_KEY) return { success: false, error: "Gemini API Key belum disetel" }
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+        const model = genAI.getGenerativeModel({
+            model: "gemini-flash-latest",
+            generationConfig: { responseMimeType: "application/json" }
+        });
+
+        const prompt = `Anda asisten guru profesional. Nilailah jawaban essay ini.\nPERTANYAAN: ${questionText}\nJAWABAN SISWA: ${studentAnswer}\nSKOR MAKSIMAL: ${maxScore}\nFormat JSON: { "score": number, "feedback": "string" }`;
+        const result = await model.generateContent(prompt);
+        const data = JSON.parse(result.response.text());
+
+        return {
+            success: true,
+            score: typeof data.score === 'number' ? data.score : 0,
+            feedback: data.feedback || "Tidak ada feedback."
+        };
+    } catch (error: any) {
+        return { success: false, error: error.message };
+    }
+}
+
+export async function gradeWithGroqMobile(questionText: string, studentAnswer: string, maxScore: number) {
+    try {
+        if (!process.env.GROQ_API_KEY) return { success: false, error: "Groq API Key belum disetel" }
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+        const prompt = `Anda asisten guru. Nilailah jawaban essay ini.\nPERTANYAAN: ${questionText}\nJAWABAN SISWA: ${studentAnswer}\nSKOR MAKSIMAL: ${maxScore}\nFormat JSON:\n{ "score": number, "feedback": "penjelasan singkat" }`;
+        
+        const completion = await groq.chat.completions.create({
+            messages: [{ role: "user", content: prompt }],
+            model: "llama-3.3-70b-versatile",
+            response_format: { type: "json_object" }
+        });
+
+        const data = JSON.parse(completion.choices[0]?.message?.content || "{}");
+        return {
+            success: true,
+            score: typeof data.score === 'number' ? data.score : 0,
+            feedback: data.feedback || "Tidak ada feedback."
+        };
+    } catch (error: any) {
+        return { success: false, error: error.message };
     }
 }

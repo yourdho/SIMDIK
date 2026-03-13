@@ -7,10 +7,14 @@ import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
 import { format } from "date-fns"
 import { useRouter } from "next/navigation"
-import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday } from "./actions"
+import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday, getGradingDataMobile, upsertStudentAnswerScoreMobile, gradeWithAIMobile, gradeWithGroqMobile } from "./actions"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
 import { RichTextEditor } from "@/components/RichTextEditor"
+import { MessageSquareText, Award, ClipboardCheck, BookCheck, Wand2, Loader2 } from "lucide-react"
 import "katex/dist/katex.min.css"
 import { SocialFeed } from "../mobile-common/SocialFeed/SocialFeed"
 import { PublicProfileModal } from "../mobile-common/SocialFeed/PublicProfileModal"
@@ -41,6 +45,84 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
     const [selectedSessionResults, setSelectedSessionResults] = useState<any[]>([])
     const [selectedSessionId, setSelectedSessionId] = useState<string>("")
     const [examLoading, setExamLoading] = useState(false)
+    
+    // Grading States
+    const [gradingParticipation, setGradingParticipation] = useState<any>(null)
+    const [gradingScores, setGradingScores] = useState<Record<string, number>>({})
+    const [aiFeedbacks, setAiFeedbacks] = useState<Record<string, string>>({})
+    const [isSavingGrading, setIsSavingGrading] = useState(false)
+    const [gradingAI, setGradingAI] = useState<Record<string, boolean>>({})
+    const [selectedAgent, setSelectedAgent] = useState<'gemini' | 'groq'>('groq')
+    const [gradingTypeFilter, setGradingTypeFilter] = useState<'PG' | 'ESSAY'>('ESSAY')
+    const [resultsStatusFilter, setResultsStatusFilter] = useState<'ALL' | 'PENDING' | 'DONE'>('PENDING')
+    const [gradingStatusFilter, setGradingStatusFilter] = useState<'ALL' | 'PENDING' | 'DONE'>('PENDING')
+
+    const fetchGradingData = async (participationId: string) => {
+        setExamLoading(true)
+        try {
+            const data = await getGradingDataMobile(participationId)
+            if (data) {
+                setGradingParticipation(data.current)
+                const scores: any = {}
+                const feedbacks: any = {}
+                const pkgQuestions = data.current.session?.package?.questions || []
+                pkgQuestions.forEach((q: any) => {
+                    const ans = data.current.answers?.find((a: any) => a.questionId === q.id)
+                    if (q.type !== 'PG') {
+                        scores[q.id] = ans?.score || 0
+                    }
+                    if (ans?.aiFeedback) {
+                        feedbacks[q.id] = ans.aiFeedback
+                    }
+                })
+                setGradingScores(scores)
+                setAiFeedbacks(feedbacks)
+            }
+        } catch (error) {
+            toast.error("Gagal mengambil data penilaian")
+        } finally {
+            setExamLoading(false)
+        }
+    }
+
+    const handleSaveGrading = async () => {
+        setIsSavingGrading(true)
+        try {
+            for (const [qId, score] of Object.entries(gradingScores)) {
+                await upsertStudentAnswerScoreMobile(gradingParticipation.id, qId, score, aiFeedbacks[qId])
+            }
+            toast.success("Penilaian berhasil disimpan")
+            // Refresh participation data to get updated total score if needed, 
+            // but for simplicity we can just go back or refresh locally
+            if (selectedSessionId) fetchExamResults(selectedSessionId)
+            setGradingParticipation(null)
+        } catch (error: any) {
+            toast.error("Gagal menyimpan: " + error.message)
+        } finally {
+            setIsSavingGrading(false)
+        }
+    }
+
+    const handleAIGrade = async (questionId: string, questionText: string, studentAnswer: string, maxScore: number) => {
+        setGradingAI(prev => ({ ...prev, [questionId]: true }))
+        try {
+            const result = selectedAgent === 'gemini'
+                ? await gradeWithAIMobile(questionText, studentAnswer, maxScore)
+                : await gradeWithGroqMobile(questionText, studentAnswer, maxScore)
+
+            if (result.success) {
+                setGradingScores(prev => ({ ...prev, [questionId]: result.score }))
+                setAiFeedbacks(prev => ({ ...prev, [questionId]: result.feedback }))
+                toast.success("AI berhasil menilai")
+            } else {
+                toast.error("AI gagal menilai: " + result.error)
+            }
+        } catch (error) {
+            toast.error("Terjadi kesalahan sistem")
+        } finally {
+            setGradingAI(prev => ({ ...prev, [questionId]: false }))
+        }
+    }
 
     // Profile Edit State
     const [profileForm, setProfileForm] = useState({
@@ -1428,6 +1510,407 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                 ))}
                             </div>
                         )}
+                    </div>
+                )}
+
+                {activeTab === 'exam_results' && (
+                    <div className="animate-in fade-in slide-in-from-right-4 duration-300 pb-32">
+                        <div className="flex items-center gap-2 mb-6 text-slate-900">
+                            <button onClick={() => {
+                                if (gradingParticipation) {
+                                    setGradingParticipation(null)
+                                } else if (selectedSessionId) {
+                                    setSelectedSessionId("")
+                                    setSelectedSessionResults([])
+                                } else {
+                                    setActiveTab('home')
+                                }
+                            }} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 active:scale-95 transition-all">
+                                <ChevronLeft className="w-5 h-5" />
+                            </button>
+                            <h2 className="text-xl font-black">{gradingParticipation ? 'Periksa Jawaban' : (selectedSessionId ? 'Detail Hasil' : 'Hasil Ujian')}</h2>
+                        </div>
+
+                        {examLoading ? (
+                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                                <div className="w-10 h-10 border-4 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
+                            </div>
+                        ) : gradingParticipation ? (
+                            <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+                                {/* Student Summary Card */}
+                                <div className="bg-indigo-600 rounded-[2rem] p-6 text-white shadow-lg relative overflow-hidden">
+                                    <div className="relative z-10 flex justify-between items-center">
+                                        <div>
+                                            <h3 className="text-lg font-black leading-tight">{gradingParticipation.student?.name}</h3>
+                                            <p className="text-[10px] font-bold opacity-70 uppercase tracking-widest mt-0.5">NIS: {gradingParticipation.student?.nis}</p>
+                                        </div>
+                                        <div className="bg-white/20 backdrop-blur-md rounded-2xl p-3 text-center min-w-[80px]">
+                                            <span className="block text-[8px] uppercase font-black opacity-60 mb-0.5">Skor Total</span>
+                                            <div className="text-xl font-black">{gradingParticipation.score?.toFixed(1) || '0.0'}</div>
+                                        </div>
+                                    </div>
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16" />
+                                </div>
+
+                                {/* Filter and Agent Selector */}
+                                <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100">
+                                            <button 
+                                                onClick={() => setGradingTypeFilter('ESSAY')}
+                                                className={cn(
+                                                    "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    gradingTypeFilter === 'ESSAY' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Essay</button>
+                                            <button 
+                                                onClick={() => setGradingTypeFilter('PG')}
+                                                className={cn(
+                                                    "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    gradingTypeFilter === 'PG' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Ganda</button>
+                                        </div>
+
+                                        <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100">
+                                            <button 
+                                                onClick={() => setSelectedAgent('gemini')}
+                                                className={cn(
+                                                    "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    selectedAgent === 'gemini' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Gemini</button>
+                                            <button 
+                                                onClick={() => setSelectedAgent('groq')}
+                                                className={cn(
+                                                    "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    selectedAgent === 'groq' ? "bg-white text-orange-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Groq</button>
+                                        </div>
+                                    </div>
+
+                                    <Button 
+                                        onClick={handleSaveGrading}
+                                        disabled={isSavingGrading}
+                                        className="w-full bg-indigo-600 h-10 rounded-xl font-black text-xs uppercase shadow-md active:scale-95 transition-all"
+                                    >
+                                        {isSavingGrading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                                        Simpan Nilai
+                                    </Button>
+
+                                    <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100">
+                                        <button 
+                                            onClick={() => setGradingStatusFilter('ALL')}
+                                            className={cn(
+                                                "flex-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                gradingStatusFilter === 'ALL' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400"
+                                            )}
+                                        >Semua</button>
+                                        <button 
+                                            onClick={() => setGradingStatusFilter('PENDING')}
+                                            className={cn(
+                                                "flex-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                gradingStatusFilter === 'PENDING' ? "bg-white text-rose-600 shadow-sm" : "text-slate-400"
+                                            )}
+                                        >Belum</button>
+                                        <button 
+                                            onClick={() => setGradingStatusFilter('DONE')}
+                                            className={cn(
+                                                "flex-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                gradingStatusFilter === 'DONE' ? "bg-white text-emerald-600 shadow-sm" : "text-slate-400"
+                                            )}
+                                        >Sudah</button>
+                                    </div>
+                                </div>
+
+                                {/* Questions List */}
+                                <div className="space-y-4 pb-12">
+                                    {(gradingParticipation.session?.package?.questions || [])
+                                        .filter((q: any) => {
+                                            if (gradingTypeFilter && q.type !== gradingTypeFilter) return false
+                                            if (gradingStatusFilter === 'ALL') return true
+                                            
+                                            const ans = gradingParticipation.answers?.find((a: any) => a.questionId === q.id)
+                                            // Done logic: score > 0 OR has aiFeedback (meaning it was touched)
+                                            const isDone = q.type === 'PG' ? true : (ans && (ans.score > 0 || (ans.aiFeedback && ans.aiFeedback.length > 0)))
+                                            
+                                            return gradingStatusFilter === 'DONE' ? isDone : !isDone
+                                        })
+                                        .map((q: any, idx: number) => {
+                                        const ans = gradingParticipation.answers?.find((a: any) => a.questionId === q.id)
+                                        const isPG = q.type === 'PG'
+                                        
+                                        return (
+                                            <div key={q.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-300">
+                                                <div className="p-5 border-b border-slate-50 flex justify-between items-start gap-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center font-black text-xs text-slate-400">
+                                                            {idx + 1}
+                                                        </div>
+                                                        <div>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-[10px] font-black text-slate-800 uppercase tracking-widest leading-none">Soal {isPG ? 'PG' : 'Essay'}</span>
+                                                                <Badge variant="outline" className="text-[8px] font-black py-0 h-4 border-slate-100">{q.weight} Poin</Badge>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="p-5 space-y-4">
+                                                    <div className="text-slate-600 text-sm font-medium leading-relaxed" dangerouslySetInnerHTML={{ __html: q.text }} />
+                                                    
+                                                    <div className="space-y-2">
+                                                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Jawaban Siswa</p>
+                                                        <div className={cn(
+                                                            "p-4 rounded-2xl font-bold text-sm",
+                                                            isPG ? (ans?.isCorrect ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700") : "bg-slate-50 text-slate-700"
+                                                        )}>
+                                                            {isPG ? `Pilihan: ${ans?.answerText || '-'}` : (ans?.answerText || 'Tidak ada jawaban')}
+                                                        </div>
+                                                    </div>
+
+                                                    {!isPG && (
+                                                        <div className="space-y-4 pt-2">
+                                                            <div className="grid grid-cols-2 gap-3">
+                                                                <div className="space-y-1.5">
+                                                                    <Label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Skor</Label>
+                                                                    <div className="relative">
+                                                                        <Input 
+                                                                            type="number" 
+                                                                            step="0.1"
+                                                                            max={q.weight}
+                                                                            className="h-10 rounded-xl font-black text-center"
+                                                                            value={gradingScores[q.id] || 0}
+                                                                            onChange={(e) => {
+                                                                                const val = parseFloat(e.target.value)
+                                                                                setGradingScores(prev => ({ ...prev, [q.id]: isNaN(val) ? 0 : val }))
+                                                                            }}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                <div className="flex flex-col gap-1 mt-auto">
+                                                                    <Button 
+                                                                        onClick={() => handleAIGrade(q.id, q.text, ans?.answerText || "", q.weight)}
+                                                                        disabled={gradingAI[q.id] || !ans?.answerText}
+                                                                        variant="outline"
+                                                                        className="h-10 rounded-xl border-purple-200 bg-purple-50 text-purple-600 font-black text-[10px] uppercase shadow-sm"
+                                                                    >
+                                                                        {gradingAI[q.id] ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <Wand2 className="w-3 h-3 mr-2" />}
+                                                                        Koreksi AI
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="space-y-1.5 focus-within:translate-y-[-2px] transition-all">
+                                                                <div className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 uppercase tracking-widest px-1">
+                                                                    <MessageSquareText className="w-3 h-3" /> Feedback Guru
+                                                                </div>
+                                                                <Textarea 
+                                                                    placeholder="Tambahkan feedback untuk siswa..."
+                                                                    className="rounded-2xl text-xs bg-slate-50 border-transparent focus:bg-white focus:border-indigo-100 min-h-[80px] font-medium"
+                                                                    value={aiFeedbacks[q.id] || ""}
+                                                                    onChange={(e) => setAiFeedbacks(prev => ({ ...prev, [q.id]: e.target.value }))}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+
+                                    {(gradingParticipation.session?.package?.questions || [])
+                                        .filter((q: any) => {
+                                            if (gradingTypeFilter && q.type !== gradingTypeFilter) return false
+                                            if (gradingStatusFilter === 'ALL') return true
+                                            const ans = gradingParticipation.answers?.find((a: any) => a.questionId === q.id)
+                                            const isDone = q.type === 'PG' ? true : (ans && (ans.score > 0 || (ans.aiFeedback && ans.aiFeedback.length > 0)))
+                                            return gradingStatusFilter === 'DONE' ? isDone : !isDone
+                                        }).length > 0 && (
+                                        <div className="pt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                            <Button 
+                                                onClick={handleSaveGrading}
+                                                disabled={isSavingGrading}
+                                                className="w-full bg-indigo-600 h-14 rounded-[1.5rem] font-black text-sm uppercase shadow-xl shadow-indigo-100 active:scale-95 transition-all flex items-center justify-center gap-3"
+                                            >
+                                                {isSavingGrading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+                                                Simpan Semua Nilai
+                                            </Button>
+                                            <p className="text-center text-[10px] font-bold text-slate-400 uppercase mt-4 tracking-widest">Pastikan semua nilai sudah benar sebelum disimpan</p>
+                                        </div>
+                                    )}
+
+                                    {(gradingParticipation.session?.package?.questions || [])
+                                        .filter((q: any) => {
+                                            if (gradingTypeFilter && q.type !== gradingTypeFilter) return false
+                                            if (gradingStatusFilter === 'ALL') return true
+                                            const ans = gradingParticipation.answers?.find((a: any) => a.questionId === q.id)
+                                            const isDone = q.type === 'PG' ? true : (ans && (ans.score > 0 || (ans.aiFeedback && ans.aiFeedback.length > 0)))
+                                            return gradingStatusFilter === 'DONE' ? isDone : !isDone
+                                        }).length === 0 && (
+                                        <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm opacity-60">
+                                            <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4">
+                                                <ClipboardCheck className="w-8 h-8" />
+                                            </div>
+                                            <p className="text-slate-400 font-bold text-sm">
+                                                {gradingStatusFilter === 'PENDING' ? 'Semua soal sudah dinilai' : `Tidak ada soal tipe ${gradingTypeFilter} untuk diperiksa.`}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ) : !selectedSessionId ? (
+                            <div className="grid gap-4">
+                                {examSessions.length === 0 ? (
+                                    <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
+                                        <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4">
+                                            <GraduationCap className="w-8 h-8" />
+                                        </div>
+                                        <p className="text-slate-400 font-bold text-sm">Belum ada sesi ujian yang terjadwal.</p>
+                                    </div>
+                                ) : (
+                                    examSessions.map((session: any) => (
+                                        <button 
+                                            key={session.id} 
+                                            onClick={() => fetchExamResults(session.id)}
+                                            className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-3 active:scale-98 transition-all text-left"
+                                        >
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                                    <GraduationCap className="w-6 h-6" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <h4 className="font-black text-slate-800 truncate leading-tight mb-0.5">{session.name}</h4>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <p className="text-[10px] text-slate-400 font-bold uppercase truncate">{session.package?.subject?.name || 'Mapel'}</p>
+                                                        <span className="w-0.5 h-0.5 rounded-full bg-slate-200" />
+                                                        <p className="text-[10px] text-indigo-500 font-black uppercase">
+                                                            {session.rombels?.[0]?.rombel?.name || 'Semua'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <ChevronRight className="w-5 h-5 text-slate-300" />
+                                            </div>
+                                            <div className="flex items-center justify-between pt-2 border-t border-slate-50 text-[10px]">
+                                                <div className="flex gap-3">
+                                                    <div className="flex flex-col">
+                                                        <span className="font-black text-slate-400 uppercase leading-none mb-0.5" >Peserta</span>
+                                                        <span className="font-black text-slate-700 leading-none">{session._count?.participations || 0}</span>
+                                                    </div>
+                                                    <div className="flex flex-col pl-3 border-l border-slate-100">
+                                                        <span className="font-black text-slate-400 uppercase leading-none mb-0.5">Waktu</span>
+                                                        <span className="font-black text-slate-700 leading-none">{format(new Date(session.startTime), 'dd/MM/yy HH:mm')}</span>
+                                                    </div>
+                                                </div>
+                                                <Badge className={cn(
+                                                    "rounded-lg font-black uppercase text-[8px] border-none px-2 py-0.5 h-6",
+                                                    session.status === 'COMPLETED' ? "bg-emerald-500 text-white" : 
+                                                    session.status === 'STARTED' ? "bg-amber-500 text-white animate-pulse" : "bg-slate-400 text-white"
+                                                )}>
+                                                    {session.status}
+                                                </Badge>
+                                            </div>
+                                        </button>
+                                    ))
+                                )}
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                                    <div className="flex items-center justify-between mb-6 px-1">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-600"></div>
+                                            <p className="text-[10px] font-black text-slate-800 uppercase tracking-widest">{selectedSessionResults.length} Siswa Mengerjakan</p>
+                                        </div>
+                                        <button onClick={() => fetchExamResults(selectedSessionId)} className="text-indigo-600 text-[10px] font-black uppercase border-b border-indigo-600 pb-0.5">Refresh</button>
+                                    </div>
+                                        <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100 mb-6">
+                                            <button 
+                                                onClick={() => setResultsStatusFilter('ALL')}
+                                                className={cn(
+                                                    "flex-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    resultsStatusFilter === 'ALL' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Semua Siswa</button>
+                                            <button 
+                                                onClick={() => setResultsStatusFilter('PENDING')}
+                                                className={cn(
+                                                    "flex-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    resultsStatusFilter === 'PENDING' ? "bg-white text-rose-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Belum Diperiksa</button>
+                                            <button 
+                                                onClick={() => setResultsStatusFilter('DONE')}
+                                                className={cn(
+                                                    "flex-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all",
+                                                    resultsStatusFilter === 'DONE' ? "bg-white text-emerald-600 shadow-sm" : "text-slate-400"
+                                                )}
+                                            >Sudah Siap</button>
+                                        </div>
+
+                                        {selectedSessionResults.filter((r: any) => {
+                                            if (resultsStatusFilter === 'ALL') return true
+                                            const isPending = (r.pendingManualGrading || 0) > 0
+                                            return resultsStatusFilter === 'PENDING' ? isPending : !isPending
+                                        }).length === 0 ? (
+                                            <div className="flex flex-col items-center justify-center py-10 opacity-30">
+                                                <ClipboardList className="w-10 h-10 mb-2" />
+                                                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">
+                                                    {resultsStatusFilter === 'PENDING' ? 'Keren! Semua sudah diperiksa' : 'Belum ada hasil'}
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            selectedSessionResults
+                                            .filter((r: any) => {
+                                                if (resultsStatusFilter === 'ALL') return true
+                                                const isPending = (r.pendingManualGrading || 0) > 0
+                                                return resultsStatusFilter === 'PENDING' ? isPending : !isPending
+                                            })
+                                            .map((result: any, idx: number) => (
+                                                <div key={result.id} className="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 rounded-3xl border border-slate-100 transition-colors group">
+                                                    <div className="flex items-center gap-3 overflow-hidden">
+                                                        <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-slate-400 font-black text-xs shrink-0 shadow-sm">
+                                                            {idx + 1}
+                                                        </div>
+                                                        <div className="truncate">
+                                                            <p className="font-black text-slate-800 text-xs truncate leading-tight">{result.student?.name}</p>
+                                                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight mt-0.5">NIS: {result.student?.nis}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="text-right">
+                                                            <p className={cn(
+                                                                "text-sm font-black leading-none mb-1",
+                                                                (result.score || 0) >= 75 ? "text-emerald-600" : "text-rose-600"
+                                                            )}>
+                                                                {result.score !== null ? result.score.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-'}
+                                                            </p>
+                                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-tighter leading-none">SKOR</p>
+                                                        </div>
+                                                        <div className="flex flex-col gap-1 items-end">
+                                                            <div className={cn(
+                                                                "px-2 py-0.5 rounded-lg text-[8px] font-black uppercase whitespace-nowrap",
+                                                                result.status === 'FINISHED' ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                                                            )}>
+                                                                {result.status === 'FINISHED' ? 'SELESAI' : result.status}
+                                                            </div>
+                                                            <button 
+                                                                onClick={() => fetchGradingData(result.id)}
+                                                                className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center active:scale-90 transition-all shadow-lg shadow-indigo-100"
+                                                                title="Periksa"
+                                                            >
+                                                                <ClipboardCheck className="w-5 h-5" />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        }
                     </div>
                 )}
 
