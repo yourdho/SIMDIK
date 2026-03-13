@@ -119,6 +119,7 @@ export async function getTeacherDashboardData(userId: string) {
             include: {
                 schedule: {
                     include: {
+                        subject: true,
                         rombel: {
                             include: {
                                 student: true
@@ -132,30 +133,56 @@ export async function getTeacherDashboardData(userId: string) {
 
         if (!teacher) return null;
 
-        const allStudentsSet = new Set();
-        const rombelSet = new Set();
-        
-        teacher.schedule.forEach(s => {
-            rombelSet.add(s.rombelId);
-            s.rombel.student.forEach(student => allStudentsSet.add(student.id));
-        });
-
-        // Current Day in Jakarta
+        // Today's schedule with attendance status
         const now = new Date();
         const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
         const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
         const dayOfWeek = dayMap[jakartaDayStr] ?? now.getDay()
-        
-        const schedulesToday = teacher.schedule.filter(s => s.dayOfWeek === dayOfWeek);
+        const todayDate = new Date(now.toLocaleDateString('en-CA')) // YYYY-MM-DD in local
+
+        const schedulesToday = teacher.schedule
+            .filter(s => s.dayOfWeek === dayOfWeek)
+            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        // Fetch attendance for these schedules today
+        const attendanceToday = await prisma.teacher_lesson_attendance.findMany({
+            where: {
+                teacherId: teacher.id,
+                date: todayDate
+            }
+        })
+
+        const detailedSchedule = schedulesToday.map(s => {
+            const hasAttended = attendanceToday.some(att => att.scheduleId === s.id)
+            return {
+                id: s.id,
+                subject: s.subject.name,
+                rombel: s.rombel.name,
+                startTime: s.startTime,
+                endTime: s.endTime,
+                hasAttended,
+                studentCount: s.rombel.student.length
+            }
+        })
+
+        // General Stats
+        const allStudentsSet = new Set();
+        const rombelSet = new Set();
+        teacher.schedule.forEach(s => {
+            rombelSet.add(s.rombelId);
+            s.rombel.student.forEach(student => allStudentsSet.add(student.id));
+        });
 
         return {
             stats: {
                 totalRombel: rombelSet.size,
                 totalStudents: allStudentsSet.size,
                 totalPackages: teacher.packages.length,
-                schedulesTodayCount: schedulesToday.length
+                schedulesTodayCount: schedulesToday.length,
+                pendingAttendance: schedulesToday.length - attendanceToday.length
             },
-            teacherName: teacher.name
+            teacherName: teacher.name,
+            todaySchedule: detailedSchedule
         }
     } catch (error) {
         console.error("Teacher Dashboard Data Fetch Error:", error);
@@ -432,6 +459,167 @@ export async function getAcademicInsights() {
         }
     } catch (error) {
         console.error("Academic Insights Error:", error)
+        return null
+    }
+}
+
+export async function getCanteenDashboardData() {
+    try {
+        const now = new Date()
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+
+        // 1. Sales Stats
+        const salesThisMonth = await prisma.sale.findMany({
+            where: {
+                createdAt: { gte: startOfMonth }
+            }
+        })
+
+        const totalSalesMonth = salesThisMonth.reduce((acc, s) => acc + s.totalAmount, 0)
+        
+        const salesToday = salesThisMonth.filter(s => s.createdAt >= startOfDay)
+        const totalSalesToday = salesToday.reduce((acc, s) => acc + s.totalAmount, 0)
+        const countSalesToday = salesToday.length
+
+        // 2. Top Selling Products (This Month)
+        const saleDetails = await prisma.saledetail.findMany({
+            where: {
+                sale: { createdAt: { gte: startOfMonth } }
+            },
+            include: {
+                product: true
+            }
+        })
+
+        const productStats: Record<string, { name: string, quantity: number, total: number }> = {}
+        saleDetails.forEach(sd => {
+            if (!productStats[sd.productId]) {
+                productStats[sd.productId] = { name: sd.product.name, quantity: 0, total: 0 }
+            }
+            productStats[sd.productId].quantity += sd.quantity
+            productStats[sd.productId].total += sd.subtotal
+        })
+
+        const topProducts = Object.values(productStats)
+            .sort((a, b) => b.quantity - a.quantity)
+            .slice(0, 5)
+
+        // 3. Recent Sales
+        const recentSales = await prisma.sale.findMany({
+            take: 8,
+            orderBy: { createdAt: 'desc' },
+            include: {
+                student: true
+            }
+        })
+
+        // 4. Low Stock Products
+        const lowStockProducts = await prisma.product.findMany({
+            where: { stock: { lte: 10 } },
+            take: 5,
+            orderBy: { stock: 'asc' }
+        })
+
+        return {
+            stats: {
+                totalSalesMonth,
+                totalSalesToday,
+                countSalesToday,
+                lowStockCount: await prisma.product.count({ where: { stock: { lte: 5 } } }),
+                totalProducts: await prisma.product.count()
+            },
+            topProducts,
+            recentSales,
+            lowStockProducts
+        }
+    } catch (error) {
+        console.error("Canteen Dashboard Error:", error)
+        return null
+    }
+}
+
+export async function getStudentDesktopDashboardData(userId: string) {
+    try {
+        const student = await prisma.student.findFirst({
+            where: { userId },
+            include: {
+                rombel: {
+                    include: {
+                        schedule: {
+                            include: { subject: true, teacher: true }
+                        }
+                    }
+                },
+                bill: {
+                    where: { status: { not: 'PAID' } },
+                    orderBy: { dueDate: 'asc' }
+                },
+                exam_participation: {
+                    where: { status: 'FINISHED' },
+                    orderBy: { finishedAt: 'desc' },
+                    take: 5,
+                    include: {
+                        session: {
+                            include: { package: { include: { subject: true } } }
+                        }
+                    }
+                }
+            }
+        })
+
+        if (!student) return null
+
+        // Today's schedule
+        const now = new Date();
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
+        const dayOfWeek = dayMap[jakartaDayStr] ?? now.getDay()
+        const todaySchedule = (student.rombel?.schedule || [])
+            .filter((s: any) => s.dayOfWeek === dayOfWeek)
+            .sort((a: any, b: any) => a.startTime.localeCompare(b.startTime))
+
+        // Financial Summary
+        const unpaidAmount = student.bill.reduce((acc: number, b: any) => acc + (b.amount - b.paidAmount), 0)
+
+        return {
+            studentName: student.name,
+            rombelName: student.rombel?.name || "N/A",
+            todaySchedule: todaySchedule.map((s: any) => ({
+                subject: s.subject.name,
+                teacher: s.teacher?.name || "TBA",
+                time: `${s.startTime} - ${s.endTime}`
+            })),
+            financials: {
+                unpaidAmount,
+                savingsBalance: student.savingsBalance,
+                pendingBillsCount: student.bill.length
+            },
+            recentGrades: (student.exam_participation || []).map((p: any) => ({
+                subject: p.session.package.subject.name,
+                score: p.score,
+                date: p.finishedAt
+            }))
+        }
+    } catch (error) {
+        console.error("Student Desktop Dashboard Error:", error)
+        return null
+    }
+}
+
+export async function getExecutiveDashboardData() {
+    try {
+        const finance = await getDashboardData()
+        const academic = await getAcademicInsights()
+
+        return {
+            finance: finance?.stats,
+            academic: academic?.summary,
+            academicTrends: academic?.attendanceTrends,
+            chartData: finance?.chartData
+        }
+    } catch (error) {
+        console.error("Executive Dashboard Error:", error)
         return null
     }
 }
