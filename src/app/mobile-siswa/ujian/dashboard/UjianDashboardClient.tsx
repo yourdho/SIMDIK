@@ -113,7 +113,8 @@ export default function UjianDashboardClient({ student, sessions, history = [] }
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        {!sessions.some(s => !s.isSubmitted && (s.status === 'RUNNING' || (now && new Date(s.startTime) <= now && new Date(s.endTime) >= now))) && (
+                        {(!sessions.some(s => !s.isSubmitted && (s.status === 'RUNNING' || (now && new Date(s.startTime) <= now && new Date(s.endTime) >= now))) || 
+                          sessions.some(s => s.status === 'RUNNING' && !s.participation && !s.isSubmitted)) && (
                             <Link href="/mobile-siswa" className="px-3 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center hover:bg-white/20 transition-all text-white/80 font-bold text-xs">
                                 <ChevronLeft className="w-4 h-4 mr-1" strokeWidth={2.5} />
                                 Back

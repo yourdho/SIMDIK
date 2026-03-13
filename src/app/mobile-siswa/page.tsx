@@ -15,9 +15,9 @@ export default async function MobilePage() {
         return <div className="p-4 text-center">Student profile not found. Contact administrator.</div>
     }
 
-    // LOCK: Redirect directly to session if one is RUNNING
+    // LOCK: Redirect directly to session ONLY if they have ALREADY started/joined the session
     const sessions = await getAvailableSessions()
-    const activeRunning = sessions.find(s => s.status === 'RUNNING' && !s.isSubmitted)
+    const activeRunning = sessions.find(s => s.status === 'RUNNING' && s.participation && !s.isSubmitted)
     if (activeRunning) {
         redirect(`/mobile-siswa/ujian/dashboard`)
     }

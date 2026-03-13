@@ -25,6 +25,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const [loading, setLoading] = useState(false)
     const [schoolProfile, setSchoolProfile] = useState<any>(initialSchoolProfile)
     const [holiday, setHoliday] = useState<any>(null)
+    const [sessions, setSessions] = useState<any[]>([])
 
     useEffect(() => {
         if (!initialSchoolProfile) {
@@ -281,8 +282,10 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     useEffect(() => {
         const checkActiveExam = async () => {
             try {
-                const sessions = await getAvailableSessions();
-                const active = sessions.find(s => s.status === 'RUNNING' && !s.isSubmitted);
+                const sessionsData = await getAvailableSessions();
+                setSessions(sessionsData);
+                
+                const active = sessionsData.find(s => s.status === 'RUNNING' && s.participation && !s.isSubmitted);
                 if (active) {
                     router.replace(`/mobile-siswa/ujian/dashboard`);
                 }
@@ -290,7 +293,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         }
         
         checkActiveExam();
-        const interval = setInterval(checkActiveExam, 15000); // Check every 15s
+        const interval = setInterval(checkActiveExam, 30000); // Check every 30s
         return () => clearInterval(interval);
     }, [router]);
 
@@ -878,6 +881,25 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                 {activeTab === 'home' && (
                     <div className="space-y-6">
+                        {/* Exam Banner Alert */}
+                        {sessions.some(s => s.status === 'RUNNING' && !s.participation && !s.isSubmitted) && (
+                            <Link 
+                                href="/mobile-siswa/ujian/dashboard"
+                                className="flex items-center gap-4 p-4 bg-orange-500 rounded-3xl shadow-lg border border-orange-400 animate-pulse"
+                            >
+                                <div className="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center text-white flex-shrink-0">
+                                    <PenTool className="w-6 h-6" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-white font-black text-sm uppercase">Ujian Sedang Berlangsung!</p>
+                                    <p className="text-orange-100 text-[10px] font-bold truncate">
+                                        {sessions.find(s => s.status === 'RUNNING' && !s.participation)?.name}
+                                    </p>
+                                </div>
+                                <ChevronLeft className="w-5 h-5 text-white rotate-180" />
+                            </Link>
+                        )}
+
                         {/* Status Summary Card */}
                         <div className="grid grid-cols-2 gap-4">
                             <div className="bg-gradient-to-br from-emerald-500/20 to-teal-600/20 backdrop-blur-xl border border-emerald-500/30 rounded-3xl p-4 shadow-lg shadow-black/10">
