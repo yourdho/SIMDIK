@@ -138,9 +138,12 @@ export async function createSocialPost(formData: FormData) {
 
         if (!user) return { error: "User not found" }
 
+        const ownerId = user.student?.id || user.teacher?.id || session.user.id
+        const savedPhotoUrl = saveBase64Image(photoUrl, 'posts', ownerId)
+
         const data: any = {
             caption: content,
-            photoUrl: photoUrl,
+            photoUrl: savedPhotoUrl,
             location: location,
             type: "POST",
             date: new Date()

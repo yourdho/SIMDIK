@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { toast } from "sonner"
-import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson, getAttendanceHistory, getLastScheduleTime, updateStudentProfile, getStudentActivities, uploadActivity, getAllStudentActivities, searchAndGetFriends, deleteStudentActivity, recordStoryView, fetchPublicProfile, getPaymentSettings, requestDeposit, createMidtransSnapToken, recordActivity, getFollowStats, getSchoolProfile, getHolidayToday, payBillAction } from "./actions"
+import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson, getAttendanceHistory, getLastScheduleTime, updateStudentProfile, getStudentActivities, uploadActivity, getAllStudentActivities, searchAndGetFriends, deleteStudentActivity, recordStoryView, fetchPublicProfile, getPaymentSettings, requestDeposit, createMidtransSnapToken, recordActivity, getFollowStats, getSchoolProfile, getHolidayToday, payBillAction, getStudentAcademicInsights, getStudentGrades } from "./actions"
 import { toggleLike, addComment, getComments, toggleFollow } from "../dashboard/social/actions"
 import CameraCapture from "./CameraCapture"
-import { Globe, LogOut, MapPin as MapPinIcon, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard, ClipboardCheck, RefreshCcw, X, ChevronLeft, Camera, Save, Phone, Briefcase, Users, Heart, Edit3, Image as ImageIcon, MoreVertical, Settings, ToggleLeft, ToggleRight, Share2, Info, MessageSquare, Search, Bell, MessageCircle, ThumbsUp, Video, Trash2, Wallet, PiggyBank, Smile, MoreHorizontal, Send, Palmtree, MapPin } from "lucide-react"
+import { Globe, LogOut, MapPin as MapPinIcon, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard, ClipboardCheck, RefreshCcw, X, ChevronLeft, Camera, Save, Phone, Briefcase, Users, Heart, Edit3, Image as ImageIcon, MoreVertical, Settings, ToggleLeft, ToggleRight, Share2, Info, MessageSquare, Search, Bell, MessageCircle, ThumbsUp, Video, Trash2, Wallet, PiggyBank, Smile, MoreHorizontal, Send, Palmtree, MapPin, Trophy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { signOut } from "next-auth/react"
@@ -75,6 +75,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const [financeView, setFinanceView] = useState<'bills' | 'history' | 'deposit'>('bills')
     const [attendanceHistory, setAttendanceHistory] = useState<{ daily: any[], lessons: any[] }>({ daily: [], lessons: [] })
     const [lastSchedTime, setLastSchedTime] = useState<string>("15:00")
+    const [gradesData, setGradesData] = useState<any>(null)
+    const [gradesSubTab, setGradesSubTab] = useState<'per-subject' | 'recap' | 'remedial'>('per-subject')
     const [confirmModal, setConfirmModal] = useState<{
         isOpen: boolean;
         title: string;
@@ -118,6 +120,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string | null>(null)
     const [paymentSettings, setPaymentSettings] = useState<any>(null)
     const [isProcessingDeposit, setIsProcessingDeposit] = useState(false)
+    const [academicInsights, setAcademicInsights] = useState<any>(null)
 
     const showConfirm = (title: string, message: string, onConfirm: () => void, type: 'danger' | 'info' = 'info') => {
         setConfirmModal({ isOpen: true, title, message, onConfirm, type })
@@ -195,6 +198,17 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         if (activeTab === 'aktivitas') {
             getAllStudentActivities().then(res => {
                 if (res.success && res.activities) setAllActivities(res.activities)
+            })
+        }
+
+        if (activeTab === 'home') {
+            getStudentAcademicInsights().then(setAcademicInsights)
+        }
+        if (activeTab === 'grades' && !gradesData) {
+            setLoading(true)
+            getStudentGrades().then(data => {
+                setGradesData(data)
+                setLoading(false)
             })
         }
 
@@ -286,6 +300,13 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         
         if (tabToSet) {
             setActiveTab(tabToSet)
+        }
+
+        if (menuName === 'Nilai') {
+            setLoading(true)
+            const grades = await getStudentGrades()
+            setGradesData(grades)
+            setLoading(false)
         }
         if (path) {
             router.push(path)
@@ -826,6 +847,17 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
             {/* Main Content Area */}
             <div className={`flex-1 ${activeTab === 'social' ? 'px-0' : 'px-5'}`}>
+                {/* Holiday Announcement (Top Priority) */}
+                {holiday && (
+                    <div className="bg-amber-500/20 border border-amber-500/40 rounded-3xl p-5 relative overflow-hidden text-amber-100 flex items-center gap-4 mb-6 mt-2">
+                        <Palmtree className="w-10 h-10 text-amber-400 relative z-10" />
+                        <div className="relative z-10">
+                            <h3 className="text-amber-300 font-black text-base shadow-sm">Libur: {holiday.name}</h3>
+                            <p className="text-[10px] font-semibold tracking-wide text-amber-300/80 mt-1 uppercase">{holiday.description || "Kegiatan belajar mengajar diliburkan."}</p>
+                        </div>
+                        <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none w-32 h-32 transform translate-x-8 translate-y-8 bg-amber-500 rounded-full blur-3xl"></div>
+                    </div>
+                )}
 
                 {/* Shared User Info Card (Like UjianDashboard) */}
                 {activeTab !== 'profile' && activeTab !== 'social' && (
@@ -878,27 +910,6 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Jadwal<br />Pelajaran</span>
                                 </button>
 
-                                <button onClick={() => handleMenuClick('Social Feed', 'social')} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-rose-300 group-active:scale-95 transition-all">
-                                        <Globe className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Social<br />Feed</span>
-                                </button>
-
-                                <button onClick={() => { handleMenuClick('Tabungan', 'savings'); setFinanceView('deposit'); }} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
-                                        <PiggyBank className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tabungan</span>
-                                </button>
-
-                                <button onClick={() => { handleMenuClick('Tagihan & SPP', 'finance'); setFinanceView('bills'); }} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-rose-400 group-active:scale-95 transition-all">
-                                        <CreditCard className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tagihan<br />& SPP</span>
-                                </button>
-
                                 <button onClick={() => handleMenuClick('Ujian', undefined, '/mobile-siswa/ujian/dashboard')} className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-orange-300 group-active:scale-95 transition-all outline-none">
                                         <PenTool className="w-6 h-6 drop-shadow-md" />
@@ -906,11 +917,40 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Ujian</span>
                                 </button>
 
-                                <button onClick={() => handleMenuClick('Nilai Siswa', 'academic')} className="flex flex-col items-center gap-2 group">
+                                <button onClick={() => handleMenuClick('Nilai', 'grades')} className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-blue-300 group-active:scale-95 transition-all">
                                         <ClipboardList className="w-6 h-6 drop-shadow-md" />
                                     </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Nilai<br />Siswa</span>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Nilai</span>
+                                </button>
+
+                                <button onClick={() => handleMenuClick('Social Feed', 'social')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-rose-300 group-active:scale-95 transition-all">
+                                        <Globe className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Social<br />Feed</span>
+                                </button>
+
+                                {/* Row 2 */}
+                                <button onClick={() => { handleMenuClick('Tabungan', 'savings'); setFinanceView('deposit'); setActiveTab('finance'); }} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
+                                        <PiggyBank className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tabungan</span>
+                                </button>
+
+                                <button onClick={() => handleMenuClick('Keuangan', 'finance')} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-teal-400 group-active:scale-95 transition-all">
+                                        <Wallet className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Keuangan</span>
+                                </button>
+
+                                <button onClick={() => { handleMenuClick('Tagihan & Spp', 'finance'); setFinanceView('bills'); }} className="flex flex-col items-center gap-2 group">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-rose-400 group-active:scale-95 transition-all">
+                                        <CreditCard className="w-6 h-6 drop-shadow-md" />
+                                    </div>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tagihan<br />& Spp</span>
                                 </button>
 
                                 <button onClick={() => handleMenuClick('Toko Sekolah', 'store')} className="flex flex-col items-center gap-2 group">
@@ -919,27 +959,9 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     </div>
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Toko<br />Sekolah</span>
                                 </button>
-
-                                <button onClick={() => handleMenuClick('History Absen', 'absen')} className="flex flex-col items-center gap-2 group">
-                                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
-                                        <History className="w-6 h-6 drop-shadow-md" />
-                                    </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">History<br />Absen</span>
-                                </button>
                             </div>
                         </div>
 
-                        {/* Holiday Info */}
-                        {holiday && (
-                            <div className="bg-amber-500/20 border border-amber-500/40 rounded-3xl p-5 relative overflow-hidden text-amber-100 flex items-center gap-4">
-                                <Palmtree className="w-10 h-10 text-amber-400 relative z-10" />
-                                <div className="relative z-10">
-                                    <h3 className="text-amber-300 font-black text-base shadow-sm">Libur: {holiday.name}</h3>
-                                    <p className="text-[10px] font-semibold tracking-wide text-amber-300/80 mt-1 uppercase">{holiday.description || "Kegiatan belajar mengajar diliburkan."}</p>
-                                </div>
-                                <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none w-32 h-32 transform translate-x-8 translate-y-8 bg-amber-500 rounded-full blur-3xl"></div>
-                            </div>
-                        )}
 
                         {/* Pinned Info */}
                         {!holiday && (
@@ -978,6 +1000,180 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     "absolute right-0 bottom-0 opacity-10 pointer-events-none w-32 h-32 transform translate-x-8 translate-y-8 rounded-full blur-3xl",
                                     (schedule.length === 0 || isOutOfOperationalHours) ? "bg-slate-500" : "bg-emerald-500"
                                 )}></div>
+                            </div>
+                        )}
+                        {/* Academic Insights Sections */}
+                        {academicInsights && (
+                            <div className="space-y-8 pb-10">
+                                {/* My Academic Summary */}
+                                <div className="bg-gradient-to-br from-blue-600/30 via-indigo-600/20 to-purple-600/30 backdrop-blur-2xl border border-white/20 rounded-[2.5rem] p-6 shadow-2xl relative overflow-hidden">
+                                    <div className="flex items-center justify-between mb-6 relative z-10">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 flex items-center justify-center text-blue-300">
+                                                <GraduationCap className="w-6 h-6" />
+                                            </div>
+                                            <h3 className="text-white font-black text-lg tracking-tight">Ringkasan Akademik</h3>
+                                        </div>
+                                        <Badge className="bg-white/10 text-white/70 border-white/10 text-[9px] font-black uppercase tracking-widest px-3 py-1">Semester Aktif</Badge>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4 relative z-10">
+                                        <div className="bg-white/5 rounded-3xl p-4 border border-white/10 flex flex-col items-center text-center">
+                                            <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-2">Rata-rata Nilai</p>
+                                            <div className="text-3xl font-black text-white">{academicInsights.myStats.avgScore.toFixed(1)}</div>
+                                            <div className="flex items-center gap-1 mt-2 text-[10px] font-bold text-blue-300">
+                                                <Trophy className="w-3 h-3" /> Peringkat #{academicInsights.myStats.scoreRank}
+                                            </div>
+                                        </div>
+                                        <div className="bg-white/5 rounded-3xl p-4 border border-white/10 flex flex-col items-center text-center">
+                                            <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-2">Kehadiran Mapel</p>
+                                            <div className="text-3xl font-black text-white">{academicInsights.myStats.attendanceCount}</div>
+                                            <div className="flex items-center gap-1 mt-2 text-[10px] font-bold text-emerald-300">
+                                                <Users className="w-3 h-3" /> Peringkat #{academicInsights.myStats.attendanceRank}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="mt-4 px-2">
+                                        <p className="text-[10px] text-white/40 font-medium italic text-center">
+                                            Kamu berada di peringkat #{academicInsights.myStats.scoreRank} dari {academicInsights.myStats.totalGradeStudents} siswa di {academicInsights.studentInfo.gradeLevel}.
+                                        </p>
+                                    </div>
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -translate-y-8 translate-x-8"></div>
+                                </div>
+
+                                {/* Top Students in Grade (Juara Umum) */}
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between px-1">
+                                        <h3 className="text-white font-black text-base uppercase tracking-widest flex items-center gap-2">
+                                            <Trophy className="w-4 h-4 text-yellow-400" /> Juara Umum {academicInsights.studentInfo.gradeLevel}
+                                        </h3>
+                                    </div>
+                                    <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-1 px-1">
+                                        {academicInsights.gradeRankings.map((s: any, idx: number) => (
+                                            <div key={s.id} className="min-w-[140px] bg-white/10 backdrop-blur-xl border border-white/20 rounded-[2rem] p-4 flex flex-col items-center text-center relative overflow-hidden group">
+                                                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden mb-3 group-hover:scale-105 transition-transform">
+                                                    {s.photo ? <img src={s.photo} className="w-full h-full object-cover" /> : <div className="text-xs font-black text-white/30">{s.name.substring(0, 2)}</div>}
+                                                </div>
+                                                <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-yellow-500 flex items-center justify-center text-[10px] font-black text-indigo-950 shadow-lg border-2 border-indigo-900 leading-none">
+                                                    {idx + 1}
+                                                </div>
+                                                <p className="text-xs font-black text-white truncate w-full mb-1">{s.name?.split(' ')[0]}</p>
+                                                <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mb-2">{s.rombelName}</p>
+                                                <Badge className="bg-yellow-500/20 text-yellow-400 border-none text-[8px] font-black px-2 py-0.5 rounded-full">{s.avg.toFixed(1)}</Badge>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Top Students in Class (Juara Kelas) */}
+                                <div className="space-y-4">
+                                    <h3 className="text-white font-black text-base uppercase tracking-widest flex items-center gap-2 px-1">
+                                        <CheckCircle className="w-4 h-4 text-emerald-400" /> Bintang Kelas {academicInsights.studentInfo.rombelName}
+                                    </h3>
+                                    <div className="grid grid-cols-1 gap-3">
+                                        {academicInsights.rombelRankings.slice(0, 3).map((s: any, idx: number) => (
+                                            <div key={s.id} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+                                                <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden">
+                                                    {s.photo ? <img src={s.photo} className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-white/20" />}
+                                                </div>
+                                                <div className="flex-1">
+                                                    <p className="text-sm font-black text-white">{s.name}</p>
+                                                    <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mt-0.5">Nilai Rata: {s.avg.toFixed(1)}</p>
+                                                </div>
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ${idx === 0 ? 'bg-yellow-500 text-indigo-950' : idx === 1 ? 'bg-slate-300 text-indigo-950' : 'bg-amber-600 text-white'}`}>
+                                                    {idx + 1}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Attendance & Punctuality */}
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-3">
+                                        <h3 className="text-white font-black text-[10px] uppercase tracking-widest px-1">Paling Rajin</h3>
+                                        {academicInsights.rombelAttendance.slice(0, 3).map((s: any) => (
+                                            <div key={s.id} className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg overflow-hidden border border-emerald-500/20 flex-shrink-0">
+                                                    {s.photo ? <img src={s.photo} className="w-full h-full object-cover" /> : <User className="w-4 h-4 text-emerald-300/50" />}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[10px] font-black text-white truncate">{s.name.split(' ')[0]}</p>
+                                                    <p className="text-[8px] font-bold text-emerald-400 uppercase">{s.present} Hadir</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="space-y-3">
+                                        <h3 className="text-white font-black text-[10px] uppercase tracking-widest px-1">Tepat Waktu</h3>
+                                        {academicInsights.rombelPunctual.slice(0, 3).map((s: any) => (
+                                            <div key={s.id} className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-3 flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg overflow-hidden border border-blue-500/20 flex-shrink-0">
+                                                    {s.photo ? <img src={s.photo} className="w-full h-full object-cover" /> : <User className="w-4 h-4 text-blue-300/50" />}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[10px] font-black text-white truncate">{s.name.split(' ')[0]}</p>
+                                                    <p className="text-[8px] font-bold text-blue-400 uppercase">{s.late} Terlambat</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Popular Subjects */}
+                                <div className="space-y-4">
+                                    <h3 className="text-white font-black text-base uppercase tracking-widest flex items-center gap-2 px-1">
+                                        <Heart className="w-4 h-4 text-rose-400" /> Pelajaran Terpopuler
+                                    </h3>
+                                    <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                                        {academicInsights.popularSubjects.map((sub: any) => (
+                                            <div key={sub.name} className="flex-shrink-0 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-300">
+                                                    <BookOpen className="w-4 h-4" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs font-black text-white truncate">{sub.name}</p>
+                                                    <p className="text-[8px] font-bold text-white/30 uppercase tracking-[0.1em]">{sub.count} Partisipasi</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Punctual Teachers */}
+                                <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-[2.5rem] p-6">
+                                    <h3 className="text-white font-black text-base uppercase tracking-widest flex items-center gap-2 mb-6">
+                                        <Clock className="w-4 h-4 text-emerald-400" /> Guru Paling Tepat Waktu
+                                    </h3>
+                                    <div className="space-y-4">
+                                        {academicInsights.topTeachers.length > 0 ? (
+                                            academicInsights.topTeachers.map((t: any, idx: number) => (
+                                                <div key={t.id} className="flex items-center gap-4">
+                                                    <div className="relative">
+                                                      <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                                                          {t.photo ? <img src={t.photo} className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-white/10" />}
+                                                      </div>
+                                                      {idx === 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 flex items-center justify-center text-[8px] text-white">★</span></span>}
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-sm font-black text-white truncate">{t.name}</p>
+                                                        <div className="flex items-center gap-2 mt-1">
+                                                            <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                                                                <div className="h-full bg-emerald-500" style={{ width: `${t.ratio * 100}%` }}></div>
+                                                            </div>
+                                                            <span className="text-[9px] font-black text-emerald-400 uppercase">{(t.ratio * 100).toFixed(0)}%</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="text-center py-4">
+                                                <p className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]">Belum ada data presensi guru</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -1228,11 +1424,22 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                             </div>
                         </div>
 
-                        {/* Nilai / Materi Section Placeholder */}
-                        <div className="text-center bg-white/5 p-6 rounded-3xl border border-dashed border-white/20 text-white/40 mt-6">
-                            <ClipboardList className="w-8 h-8 mx-auto mb-3 opacity-50" />
-                            <p className="text-sm font-bold mb-1">Nilai Siswa</p>
-                            <p className="text-xs font-medium">Laporan nilai dan raport digital akan segera hadir.</p>
+                        {/* Nilai / Materi Section Cta */}
+                        <div className="bg-white/5 p-6 rounded-3xl border border-white/10 text-white/40 mt-6 group active:scale-[0.98] transition-all cursor-pointer" onClick={() => handleMenuClick('Nilai', 'grades')}>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                                        <ClipboardList className="w-6 h-6" />
+                                    </div>
+                                    <div className="text-left">
+                                        <p className="text-sm font-black text-white">Laporan Nilai Semester</p>
+                                        <p className="text-[10px] font-medium text-white/40">Lihat rekap nilai dan status remedial</p>
+                                    </div>
+                                </div>
+                                <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/20 group-hover:text-white/60 group-hover:bg-white/10 transition-all">
+                                    <ChevronLeft className="w-4 h-4 rotate-180" />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
@@ -1272,7 +1479,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                             </div>
 
                             <div className="space-y-3">
-                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category)).length === 0 && (
+                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category) || t.paymentMethod === 'SAVINGS' || t.paymentMethod === 'DEPOSIT').length === 0 && (
                                     <div className="bg-white/5 border border-white/5 rounded-[2rem] p-12 text-center">
                                         <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/5">
                                             <PiggyBank className="w-8 h-8 text-white/20" />
@@ -1281,32 +1488,35 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         <p className="text-[10px] text-white/20 uppercase tracking-widest mt-1">Mulai menabung untuk masa depan</p>
                                     </div>
                                 )}
-                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category)).map(tx => (
-                                    <div key={tx.id} className="bg-white/10 backdrop-blur-3xl border border-white/15 rounded-[2rem] p-5 flex items-center justify-between group active:scale-[0.98] transition-all relative overflow-hidden">
-                                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${tx.type === 'IN' ? (tx.status === 'SUCCESS' ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-rose-500'}`}></div>
-                                        <div className="flex items-center gap-4">
-                                            <div className={`h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner border border-white/10 ${tx.type === 'IN' ? (tx.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400') : 'bg-rose-500/20 text-rose-400'}`}>
-                                                {tx.type === 'IN' ? <PiggyBank className="w-6 h-6" /> : <Wallet className="w-6 h-6" />}
-                                            </div>
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Tabungan" : "Penarikan Tabungan")}</p>
+                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category) || t.paymentMethod === 'SAVINGS' || t.paymentMethod === 'DEPOSIT').map(tx => {
+                                    const isIncrement = tx.category === 'DEPOSIT' && tx.type === 'IN';
+                                    return (
+                                        <div key={tx.id} className="bg-white/10 backdrop-blur-3xl border border-white/15 rounded-[2rem] p-5 flex items-center justify-between group active:scale-[0.98] transition-all relative overflow-hidden">
+                                            <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${isIncrement ? (tx.status === 'SUCCESS' ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-rose-500'}`}></div>
+                                            <div className="flex items-center gap-4">
+                                                <div className={`h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner border border-white/10 ${isIncrement ? (tx.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400') : 'bg-rose-500/20 text-rose-400'}`}>
+                                                    {isIncrement ? <PiggyBank className="w-6 h-6" /> : <Wallet className="w-6 h-6" />}
                                                 </div>
-                                                <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
-                                                    <Clock className="w-3 h-3" /> {format(new Date(tx.date), "dd MMM yyyy, HH:mm", { locale: id })}
+                                                <div>
+                                                    <div className="flex items-center gap-2">
+                                                        <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Tabungan" : "Penarikan Tabungan")}</p>
+                                                    </div>
+                                                    <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
+                                                        <Clock className="w-3 h-3" /> {format(new Date(tx.date), "dd MMM yyyy, HH:mm", { locale: id })}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className={`font-black text-base ${isIncrement ? (tx.status === 'SUCCESS' ? 'text-emerald-400' : 'text-amber-400') : 'text-rose-400'}`}>
+                                                    {isIncrement ? '+' : '-'}{formatRupiah(tx.amount).replace("Rp", "").trim()}
                                                 </p>
+                                                <Badge className={`text-[8px] font-black border-none px-2.5 py-1 mt-1.5 rounded-full shadow-sm tracking-widest ${tx.status === 'SUCCESS' ? (isIncrement ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') : 'bg-amber-500/20 text-amber-300'}`}>
+                                                    {tx.status}
+                                                </Badge>
                                             </div>
                                         </div>
-                                        <div className="text-right">
-                                            <p className={`font-black text-base ${tx.type === 'IN' ? (tx.status === 'SUCCESS' ? 'text-emerald-400' : 'text-amber-400') : 'text-rose-400'}`}>
-                                                {tx.type === 'IN' ? '+' : '-'}{formatRupiah(tx.amount).replace("Rp", "").trim()}
-                                            </p>
-                                            <Badge className={`text-[8px] font-black border-none px-2.5 py-1 mt-1.5 rounded-full shadow-sm tracking-widest ${tx.status === 'SUCCESS' ? (tx.type === 'IN' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') : 'bg-amber-500/20 text-amber-300'}`}>
-                                                {tx.status}
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
@@ -1430,31 +1640,34 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                         {financeView === 'deposit' && (
                             <div className="space-y-3 mt-4">
-                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category)).length === 0 && (
+                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category) || t.paymentMethod === 'SAVINGS' || t.paymentMethod === 'DEPOSIT').length === 0 && (
                                     <p className="text-center py-8 text-white/50 text-sm font-bold">Belum ada riwayat tabungan.</p>
                                 )}
-                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category)).map(tx => (
-                                    <div key={tx.id} className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-5 flex items-center justify-between relative overflow-hidden">
-                                        <div className={`absolute left-0 top-0 bottom-0 w-1 ${tx.type === 'IN' ? 'bg-emerald-500/50' : 'bg-rose-500/50'}`}></div>
-                                        <div className="flex items-center gap-4">
-                                            <div className={`h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center ${tx.type === 'IN' ? 'text-emerald-300' : 'text-rose-300'}`}>
-                                                {tx.type === 'IN' ? <PiggyBank className="w-6 h-6" /> : <Wallet className="w-6 h-6" />}
+                                {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category) || t.paymentMethod === 'SAVINGS' || t.paymentMethod === 'DEPOSIT').map(tx => {
+                                    const isIncrement = tx.category === 'DEPOSIT' && tx.type === 'IN';
+                                    return (
+                                        <div key={tx.id} className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-5 flex items-center justify-between relative overflow-hidden">
+                                            <div className={`absolute left-0 top-0 bottom-0 w-1 ${isIncrement ? 'bg-emerald-500/50' : 'bg-rose-500/50'}`}></div>
+                                            <div className="flex items-center gap-4">
+                                                <div className={`h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center ${isIncrement ? 'text-emerald-300' : 'text-rose-300'}`}>
+                                                    {isIncrement ? <PiggyBank className="w-6 h-6" /> : <Wallet className="w-6 h-6" />}
+                                                </div>
+                                                <div>
+                                                    <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Tabungan" : "Penarikan Tabungan")}</p>
+                                                    <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest mt-1">{format(new Date(tx.date), "dd MMM yyyy", { locale: id })}</p>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Tabungan" : "Penarikan Tabungan")}</p>
-                                                <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest mt-1">{format(new Date(tx.date), "dd MMM yyyy", { locale: id })}</p>
+                                            <div className="text-right">
+                                                <p className={`font-black text-base ${isIncrement ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                    {isIncrement ? '+' : '-'}{formatRupiah(tx.amount).replace("Rp", "").trim()}
+                                                </p>
+                                                <Badge className={`text-[8px] font-black border-none px-2 py-0.5 mt-1 ${tx.status === 'SUCCESS' ? (isIncrement ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400') : 'bg-amber-500/20 text-amber-400'}`}>
+                                                    {tx.status}
+                                                </Badge>
                                             </div>
                                         </div>
-                                        <div className="text-right">
-                                            <p className={`font-black text-base ${tx.type === 'IN' ? 'text-emerald-400' : 'text-rose-400'}`}>
-                                                {tx.type === 'IN' ? '+' : '-'}{formatRupiah(tx.amount).replace("Rp", "").trim()}
-                                            </p>
-                                            <Badge className={`text-[8px] font-black border-none px-2 py-0.5 mt-1 ${tx.status === 'SUCCESS' ? (tx.type === 'IN' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400') : 'bg-amber-500/20 text-amber-400'}`}>
-                                                {tx.status}
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
@@ -1931,6 +2144,174 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                     </div>
                 )}
 
+                {activeTab === 'grades' && (
+                    <div className="space-y-6 pb-24">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-white font-black text-xl">Laporan Nilai</h2>
+                            <Badge className="bg-indigo-500/20 text-indigo-300 border-none font-black text-[10px] px-3 py-1">{gradesData?.semesterName || 'Semester Aktif'}</Badge>
+                        </div>
+
+                        {/* Grade Sub-Tabs */}
+                        <div className="flex p-1.5 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl">
+                            <button 
+                                onClick={() => setGradesSubTab('per-subject')}
+                                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all ${gradesSubTab === 'per-subject' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
+                            >
+                                Pelajaran
+                            </button>
+                            <button 
+                                onClick={() => setGradesSubTab('recap')}
+                                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all ${gradesSubTab === 'recap' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
+                            >
+                                Rekap
+                            </button>
+                            <button 
+                                onClick={() => setGradesSubTab('remedial')}
+                                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all ${gradesSubTab === 'remedial' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/40 hover:text-white/60'}`}
+                            >
+                                Remedial
+                                {gradesData?.subjects.filter((s: any) => s.isRemedial).length > 0 && (
+                                    <span className="ml-2 w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
+                                )}
+                            </button>
+                        </div>
+
+                        {loading && (
+                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                                <RefreshCcw className="w-10 h-10 text-indigo-400 animate-spin" />
+                                <p className="text-white/40 font-black text-xs uppercase tracking-widest">Memuat Nilai...</p>
+                            </div>
+                        )}
+
+                        {!loading && gradesSubTab === 'per-subject' && (
+                            <div className="space-y-4">
+                                {gradesData?.subjects.length === 0 && (
+                                    <div className="bg-white/5 border border-dashed border-white/10 rounded-3xl p-10 text-center">
+                                        <ClipboardList className="w-12 h-12 text-white/10 mx-auto mb-4" />
+                                        <p className="text-white/40 text-sm font-bold">Belum ada nilai ujian.</p>
+                                    </div>
+                                )}
+                                {gradesData?.subjects.map((s: any) => (
+                                    <div key={s.subject} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] overflow-hidden">
+                                        <div className="p-5">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                                                        <BookOpen className="w-5 h-5" />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="font-black text-white text-base leading-tight">{s.subject}</h4>
+                                                        <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest mt-1">{s.scores.length} Ujian</p>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className={`text-2xl font-black ${s.latest >= 75 ? 'text-emerald-400' : 'text-rose-400'}`}>{s.latest.toFixed(0)}</p>
+                                                    <p className="text-[9px] text-white/30 font-black uppercase tracking-widest">Nilai Akhir</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="space-y-2 mt-4 pt-4 border-t border-white/5">
+                                                {s.scores.map((score: any, idx: number) => (
+                                                    <div key={idx} className="flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-white/[0.02]">
+                                                        <span className="text-white/60 font-medium">{score.examName}</span>
+                                                        <span className="font-black text-white">{score.score?.toFixed(0)}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {!loading && gradesSubTab === 'recap' && (
+                            <div className="space-y-6">
+                                {/* GPA / Average Card */}
+                                <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-[2.5rem] p-8 text-center relative overflow-hidden shadow-2xl">
+                                    <Trophy className="absolute -top-6 -left-6 w-32 h-32 text-white/10 -rotate-12" />
+                                    <div className="relative z-10">
+                                        <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.3em] mb-2">Rata-rata Keseluruhan</p>
+                                        <h3 className="text-6xl font-black text-white tracking-tighter shadow-lg mb-2">{gradesData?.overallAvg.toFixed(1)}</h3>
+                                        <Badge className="bg-white/20 text-white border-white/10 uppercase tracking-widest text-[9px] px-4 py-1.5 rounded-full backdrop-blur-md">Skala 100</Badge>
+                                    </div>
+                                </div>
+
+                                {/* Stats Grid */}
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="bg-white/5 border border-white/10 rounded-3xl p-5">
+                                        <p className="text-white/40 text-[9px] font-bold uppercase tracking-widest mb-1">Mata Pelajaran</p>
+                                        <p className="text-xl font-black text-white">{gradesData?.subjects.length}</p>
+                                    </div>
+                                    <div className="bg-white/5 border border-white/10 rounded-3xl p-5">
+                                        <p className="text-white/40 text-[9px] font-bold uppercase tracking-widest mb-1">Total Ujian</p>
+                                        <p className="text-xl font-black text-white">{gradesData?.subjects.reduce((acc: number, s: any) => acc + s.scores.length, 0)}</p>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white/5 border border-white/10 rounded-[2rem] p-6">
+                                    <h4 className="text-white font-black text-sm uppercase tracking-widest mb-6 px-1 flex items-center gap-2">
+                                        <LayoutDashboard className="w-4 h-4 text-indigo-400" /> Sebaran Nilai
+                                    </h4>
+                                    <div className="space-y-5">
+                                        {gradesData?.subjects.sort((a: any, b: any) => b.avg - a.avg).map((s: any) => (
+                                            <div key={s.subject} className="space-y-2">
+                                                <div className="flex justify-between items-end px-1">
+                                                    <span className="text-xs font-black text-white">{s.subject}</span>
+                                                    <span className="text-[10px] font-black text-white/50">{s.avg.toFixed(1)}</span>
+                                                </div>
+                                                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className={`h-full rounded-full transition-all duration-1000 ${s.avg >= 85 ? 'bg-emerald-400' : s.avg >= 75 ? 'bg-indigo-400' : 'bg-rose-500'}`}
+                                                        style={{ width: `${s.avg}%` }}
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {!loading && gradesSubTab === 'remedial' && (
+                            <div className="space-y-4">
+                                {gradesData?.subjects.filter((s: any) => s.isRemedial).length === 0 ? (
+                                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-[2.5rem] p-10 text-center animate-in zoom-in duration-500">
+                                        <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-500/30">
+                                            <Smile className="w-10 h-10 text-emerald-400" />
+                                        </div>
+                                        <h3 className="text-white font-black text-xl mb-2">Hebat! Kamu Aman</h3>
+                                        <p className="text-white/50 text-xs font-medium px-4">Tidak ada mata pelajaran yang berada di bawah standar minimum (75).</p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="bg-rose-500/10 border border-rose-500/20 rounded-3xl p-5 flex items-center gap-4 mb-2">
+                                            <AlertCircle className="w-8 h-8 text-rose-400" />
+                                            <div>
+                                                <h4 className="text-rose-100 font-black text-sm">Perlu Perhatian</h4>
+                                                <p className="text-rose-100/60 text-[10px] font-medium leading-tight mt-0.5">Silakan hubungi guru pengampu untuk melakukan sesi remedial (Susulan/Perbaikan).</p>
+                                            </div>
+                                        </div>
+                                        {gradesData?.subjects.filter((s: any) => s.isRemedial).map((s: any) => (
+                                            <div key={s.subject} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-5 flex items-center justify-between">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 shadow-inner">
+                                                        <PenTool className="w-6 h-6" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-base text-white">{s.subject}</p>
+                                                        <p className="text-[10px] text-rose-400 font-black uppercase tracking-widest mt-1">Nilai: {s.latest.toFixed(0)}</p>
+                                                    </div>
+                                                </div>
+                                                <Button size="sm" className="bg-white/5 hover:bg-white/10 text-white text-[10px] font-black uppercase tracking-widest rounded-xl border border-white/10">Info</Button>
+                                            </div>
+                                        ))}
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
+
             </div>
 
             {/* Cart Overlay for Store */}
@@ -1997,9 +2378,9 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'home' ? 'hidden' : 'inline-block'}`}>Home</span>
                     </Button>
 
-                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'finance' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('finance')}>
-                        <CreditCard className={`${activeTab === 'finance' ? 'fill-rose-500 stroke-rose-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
-                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'finance' ? 'hidden' : 'inline-block'}`}>Keuangan</span>
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'academic' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('academic')}>
+                        <BookOpen className={`${activeTab === 'academic' ? 'fill-cyan-500 stroke-cyan-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'academic' ? 'hidden' : 'inline-block'}`}>Jadwal</span>
                     </Button>
 
                     {/* Center Action Button (Absen) */}
@@ -2013,13 +2394,13 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         </Button>
                     </div>
 
-                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'social' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('social')}>
-                        <Globe className={`${activeTab === 'social' ? 'fill-sky-500 stroke-sky-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
-                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'social' ? 'hidden' : 'inline-block'}`}>Social Feed</span>
+                    <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'grades' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('grades')}>
+                        <ClipboardCheck className={`${activeTab === 'grades' ? 'fill-blue-500 stroke-blue-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'grades' ? 'hidden' : 'inline-block'}`}>Nilai</span>
                     </Button>
 
                     <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'profile' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('profile')}>
-                        <User className={`${activeTab === 'profile' ? 'fill-emerald-500 stroke-emerald-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
+                        <User className={`${activeTab === 'profile' ? 'fill-indigo-500 stroke-indigo-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
                         <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'profile' ? 'hidden' : 'inline-block'}`}>Profil</span>
                     </Button>
                 </div>

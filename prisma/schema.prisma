@@ -301,6 +301,7 @@ model schoolprofile {
   bankName           String?
   enableBankTransfer Boolean  @default(false)
   enableCash         Boolean  @default(true)
+  enableSavings      Boolean  @default(true)
   enableMidtrans     Boolean  @default(false)
   midtransClientKey  String?
   midtransServerKey  String?
@@ -379,7 +380,7 @@ model student {
 model student_activity {
   id             String                     @id @default(cuid())
   studentId      String?
-  photoUrl       String?                    @db.VarChar(255)
+  photoUrl       String?                    @db.LongText
   caption        String?                    @db.LongText
   date           DateTime                   @default(now())
   createdAt      DateTime                   @default(now())

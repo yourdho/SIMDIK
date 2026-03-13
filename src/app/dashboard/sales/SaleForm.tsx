@@ -34,6 +34,7 @@ interface CartItem {
 interface SaleFormProps {
     students: any[]
     products: any[]
+    settings?: any
     sale?: any
     onSuccess?: () => void
     onOpenChange?: (open: boolean) => void
@@ -42,6 +43,7 @@ interface SaleFormProps {
 // ─── Payment method config ──────────────────────────────────────────
 const PAYMENT_METHODS = [
     { value: "CASH", label: "Tunai", icon: Banknote, color: "emerald" },
+    { value: "SAVINGS", label: "Tabungan", icon: Wallet, color: "orange" },
     { value: "TRANSFER", label: "Transfer", icon: CreditCard, color: "blue" },
     { value: "E-WALLET", label: "E-Wallet", icon: Wallet, color: "purple" },
 ]
@@ -52,7 +54,7 @@ const fmt = (n: number) => n.toLocaleString("id-ID")
 // ═══════════════════════════════════════════════════════════════════
 // Main Component
 // ═══════════════════════════════════════════════════════════════════
-export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: SaleFormProps) {
+export function SaleForm({ students, products, settings, sale, onSuccess, onOpenChange }: SaleFormProps) {
     const isEdit = !!sale
 
     // ── Cart state ──────────────────────────────────────────────────
@@ -91,6 +93,7 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
 
     const filteredStudents = students.filter(s =>
         s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
+        s.nis?.toLowerCase().includes(studentSearch.toLowerCase()) ||
         s.rombel?.name?.toLowerCase().includes(studentSearch.toLowerCase())
     ).slice(0, 40)
 
@@ -247,6 +250,7 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
             setCustomerName("Umum")
             setIsGeneral(true)
             setPayAmount(0)
+            setPaymentMethod("CASH")
             toast.info("Keranjang dikosongkan")
         }
     }
@@ -311,9 +315,15 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
         setStudentSearch(s.name)
         setShowStudentDropdown(false)
         setActiveStudentIdx(0)
+        
+        // If payment was SAVINGS but now we have a different student, keep it
+        // but if we were General and switched to Student, we might want to default to CASH or let them choose SAVINGS
+        
         // Move focus to product search
         setTimeout(() => productSearchRef.current?.focus(), 50)
     }
+
+    const selectedStudent = students.find(s => s.id === selectedStudentId)
 
     // ── Payment ─────────────────────────────────────────────────────
     const handleOpenPayment = () => {
@@ -329,6 +339,18 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
 
     const handleSubmit = async () => {
         if (cart.length === 0) { toast.error("Keranjang kosong"); return }
+        
+        if (paymentMethod === "SAVINGS") {
+            if (isGeneral || !selectedStudentId) {
+                toast.error("Metode pembayaran Tabungan hanya untuk Siswa!");
+                return;
+            }
+            if (selectedStudent && selectedStudent.savingsBalance < total) {
+                toast.error(`Saldo tidak cukup! Saldo: Rp ${fmt(selectedStudent.savingsBalance)}`);
+                return;
+            }
+        }
+
         setLoading(true)
         try {
             const values = {
@@ -669,8 +691,8 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
                                             }}
                                             onKeyDown={handleStudentKeyDown}
                                             onFocus={() => setShowStudentDropdown(true)}
-                                            placeholder="Nama atau kelas... (F1)"
-                                            className="pl-9 pr-8 h-11 rounded-xl border-primary/10 bg-muted/20"
+                                            placeholder="Nama, NIS (Scan), atau Kelas... (F1)"
+                                            className="pl-9 pr-8 h-11 rounded-xl border-primary/10 bg-muted/20 focus-visible:ring-orange-500"
                                             autoComplete="off"
                                         />
                                         {studentSearch && (
@@ -719,23 +741,42 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
                                     )}
 
                                     {/* Selected student display */}
-                                    {selectedStudentId && (
-                                        <div className="mt-2 p-2 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-between">
-                                            <div>
-                                                <div className="text-xs font-bold text-emerald-700">✓ Siswa dipilih</div>
-                                                <div className="text-xs text-emerald-600">{studentSearch}</div>
+                                    {selectedStudentId && selectedStudent && (
+                                        <div className="mt-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-2">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                                    <div className="text-xs font-black text-emerald-800 uppercase tracking-tighter">Siswa Terpilih</div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSelectedStudentId(null)
+                                                        setStudentSearch("")
+                                                        studentSearchRef.current?.focus()
+                                                    }}
+                                                    className="text-emerald-400 hover:text-rose-500 transition-colors"
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </button>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setSelectedStudentId(null)
-                                                    setStudentSearch("")
-                                                    studentSearchRef.current?.focus()
-                                                }}
-                                                className="text-emerald-500 hover:text-rose-500"
-                                            >
-                                                <X className="h-4 w-4" />
-                                            </button>
+                                            
+                                            <div className="flex justify-between items-end">
+                                                <div>
+                                                    <div className="text-sm font-black text-slate-900">{selectedStudent.name}</div>
+                                                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">NIS: {selectedStudent.nis} &bull; {selectedStudent.rombel?.name}</div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <div className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Saldo Tabungan</div>
+                                                    <div className="text-sm font-black text-emerald-700">Rp {fmt(selectedStudent.savingsBalance || 0)}</div>
+                                                </div>
+                                            </div>
+                                            
+                                            {selectedStudent.savingsBalance < total && total > 0 && (
+                                                <div className="pt-1 text-[9px] font-bold text-rose-500 flex items-center gap-1">
+                                                    <X className="h-3 w-3" /> Saldo tidak cukup untuk transaksi ini
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
@@ -793,33 +834,46 @@ export function SaleForm({ students, products, sale, onSuccess, onOpenChange }: 
                     <div className="space-y-5 py-2">
                         {/* Payment method selector */}
                         <div className="grid grid-cols-3 gap-2">
-                            {PAYMENT_METHODS.map(pm => {
-                                const Icon = pm.icon
-                                const isActive = paymentMethod === pm.value
+                            {PAYMENT_METHODS.filter(m => {
+                                        if (m.value === "CASH") return settings?.enableCash !== false
+                                        if (m.value === "SAVINGS") return settings?.enableSavings !== false
+                                        if (m.value === "TRANSFER") return settings?.enableBankTransfer === true
+                                        if (m.value === "E-WALLET") return settings?.enableMidtrans === true
+                                        return true
+                                    }).map((method) => {
+                                const Icon = method.icon
+                                const isActive = paymentMethod === method.value
+                                const colorClass = method.color === "emerald" ? "emerald" : 
+                                                 method.color === "orange" ? "orange" :
+                                                 method.color === "blue" ? "blue" : "purple"
+                                                 
                                 return (
                                     <button
-                                        key={pm.value}
+                                        key={method.value}
                                         type="button"
-                                        onClick={() => setPaymentMethod(pm.value)}
+                                        onClick={() => setPaymentMethod(method.value)}
                                         className={`border rounded-2xl p-3 flex flex-col items-center gap-1.5 transition-all cursor-pointer ${isActive
-                                            ? pm.color === "emerald" ? "bg-emerald-50 border-emerald-400 ring-2 ring-emerald-200"
-                                                : pm.color === "blue" ? "bg-blue-50 border-blue-400 ring-2 ring-blue-200"
+                                            ? colorClass === "emerald" ? "bg-emerald-50 border-emerald-400 ring-2 ring-emerald-200"
+                                                : colorClass === "orange" ? "bg-orange-50 border-orange-400 ring-2 ring-orange-200"
+                                                : colorClass === "blue" ? "bg-blue-50 border-blue-400 ring-2 ring-blue-200"
                                                     : "bg-purple-50 border-purple-400 ring-2 ring-purple-200"
                                             : "hover:bg-muted/50 border-muted-foreground/20"
                                             }`}
                                     >
                                         <Icon className={`h-6 w-6 ${isActive
-                                            ? pm.color === "emerald" ? "text-emerald-600"
-                                                : pm.color === "blue" ? "text-blue-600"
+                                            ? colorClass === "emerald" ? "text-emerald-600"
+                                                : colorClass === "orange" ? "text-orange-600"
+                                                : colorClass === "blue" ? "text-blue-600"
                                                     : "text-purple-600"
                                             : "text-muted-foreground"
                                             }`} />
                                         <span className={`text-xs font-black ${isActive
-                                            ? pm.color === "emerald" ? "text-emerald-700"
-                                                : pm.color === "blue" ? "text-blue-700"
+                                            ? colorClass === "emerald" ? "text-emerald-700"
+                                                : colorClass === "orange" ? "text-orange-700"
+                                                : colorClass === "blue" ? "text-blue-700"
                                                     : "text-purple-700"
                                             : "text-muted-foreground"
-                                            }`}>{pm.label}</span>
+                                            }`}>{method.label}</span>
                                     </button>
                                 )
                             })}

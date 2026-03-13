@@ -133,7 +133,7 @@ export async function createSale(data: z.infer<typeof SaleSchema>) {
                     type: "IN",
                     category: "Kantin",
                     categoryId: category.id,
-                    description: `Penjualan Item: ${customerDisplay}`,
+                    description: data.paymentMethod === "SAVINGS" ? `Belanja Kantin via Tabungan` : `Penjualan Item: ${customerDisplay}`,
                     paymentMethod: data.paymentMethod,
                     studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
                     saleId: newSale.id,
@@ -141,12 +141,31 @@ export async function createSale(data: z.infer<typeof SaleSchema>) {
                 }
             })
 
+            // 4. Handle Savings Balance deduction if payment method is SAVINGS
+            if (data.paymentMethod === "SAVINGS" && data.studentId && data.studentId !== "null") {
+                const studentData = await tx.student.findUnique({
+                    where: { id: data.studentId },
+                    select: { savingsBalance: true }
+                })
+
+                if (!studentData) throw new Error("Siswa tidak ditemukan")
+                if (studentData.savingsBalance < totalAmount) {
+                    throw new Error(`Saldo tabungan tidak mencukupi (Saldo: Rp ${studentData.savingsBalance.toLocaleString()})`)
+                }
+
+                await tx.student.update({
+                    where: { id: data.studentId },
+                    data: { savingsBalance: { decrement: totalAmount } }
+                })
+            }
+
             return newSale
         })
 
         revalidatePath("/dashboard/sales")
         revalidatePath("/dashboard/transactions")
         revalidatePath("/dashboard/cash")
+        revalidatePath("/mobile-siswa")
         return { success: true, saleId: sale.id }
     } catch (error: any) {
         console.error("Sale error detailed:", error)
@@ -173,6 +192,14 @@ export async function deleteSale(saleId: string) {
                 })
             }
 
+            // 2b. Restore Savings Balance if payment was SAVINGS
+            if (sale.paymentMethod === "SAVINGS" && sale.studentId) {
+                await tx.student.update({
+                    where: { id: sale.studentId },
+                    data: { savingsBalance: { increment: Number(sale.totalAmount) } }
+                })
+            }
+
             // 3. Delete related transaction record first (due to FK constraints if any, though here it's 1-1)
             await tx.transaction.deleteMany({
                 where: { saleId: saleId }
@@ -192,6 +219,7 @@ export async function deleteSale(saleId: string) {
         revalidatePath("/dashboard/sales")
         revalidatePath("/dashboard/transactions")
         revalidatePath("/dashboard/cash")
+        revalidatePath("/mobile-siswa")
 
         return { success: true }
     } catch (error: any) {
@@ -259,6 +287,32 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
                 : null
             const customerDisplay = student ? student.name : (data.customerName || "Umum")
 
+            // 6b. Handle Savings Balance Update
+            // If old was SAVINGS, restore it first
+            if (oldSale.paymentMethod === "SAVINGS" && oldSale.studentId) {
+                await tx.student.update({
+                    where: { id: oldSale.studentId },
+                    data: { savingsBalance: { increment: Number(oldSale.totalAmount) } }
+                })
+            }
+
+            // If new is SAVINGS, deduct it
+            if (data.paymentMethod === "SAVINGS" && data.studentId && data.studentId !== "null") {
+                const sData = await tx.student.findUnique({
+                    where: { id: data.studentId },
+                    select: { savingsBalance: true }
+                })
+                if (!sData) throw new Error("Siswa tidak ditemukan")
+                if (sData.savingsBalance < totalAmount) {
+                    throw new Error(`Saldo tabungan tidak mencukupi (Saldo: Rp ${sData.savingsBalance.toLocaleString()})`)
+                }
+
+                await tx.student.update({
+                    where: { id: data.studentId },
+                    data: { savingsBalance: { decrement: totalAmount } }
+                })
+            }
+
             // Find or create "Kantin" category
             const txAny = tx as any
             let category = await txAny.transactioncategory.findUnique({ 
@@ -278,7 +332,7 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
                     amount: totalAmount,
                     category: "Kantin",
                     categoryId: category.id,
-                    description: `Penjualan Item: ${customerDisplay}`,
+                    description: data.paymentMethod === "SAVINGS" ? `Belanja Kantin via Tabungan` : `Penjualan Item: ${customerDisplay}`,
                     paymentMethod: data.paymentMethod,
                     studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
                 }
@@ -288,6 +342,7 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
         revalidatePath("/dashboard/sales")
         revalidatePath("/dashboard/transactions")
         revalidatePath("/dashboard/cash")
+        revalidatePath("/mobile-siswa")
         return { success: true }
     } catch (error: any) {
         console.error("Update sale error:", error)

@@ -33,6 +33,7 @@ export function SettingsForm({ initialData }: { initialData: any }) {
         radius: initialData?.radius || 100,
         enableMidtrans: initialData?.enableMidtrans || false,
         enableCash: initialData?.enableCash || true,
+        enableSavings: initialData?.enableSavings || true,
         enableBankTransfer: initialData?.enableBankTransfer || false,
         midtransClientKey: initialData?.midtransClientKey || "",
         midtransServerKey: initialData?.midtransServerKey || "",
@@ -405,24 +406,48 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                         </div>
 
                         {/* Tunai */}
-                        <div className="p-6 rounded-2xl border border-emerald-100 bg-emerald-50/30">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
-                                        <Banknote className="w-5 h-5 text-emerald-600" />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="p-6 rounded-2xl border border-emerald-100 bg-emerald-50/30">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+                                            <Banknote className="w-5 h-5 text-emerald-600" />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-sm">Setor Tunai (Offline)</h3>
+                                            <p className="text-[10px] text-muted-foreground">Langsung ke bendahara.</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <h3 className="font-bold text-sm">Setor Tunai (Offline)</h3>
-                                        <p className="text-[10px] text-muted-foreground">Siswa langsung datang ke bendahara sekolah.</p>
+                                    <div className="flex items-center gap-2">
+                                        <Label className="text-xs">Aktif</Label>
+                                        <Switch 
+                                            name="enableCash" 
+                                            defaultChecked={formData.enableCash}
+                                            onCheckedChange={(checked) => setFormData({...formData, enableCash: checked})}
+                                        />
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <Label className="text-xs">Aktifkan</Label>
-                                    <Switch 
-                                        name="enableCash" 
-                                        defaultChecked={formData.enableCash}
-                                        onCheckedChange={(checked) => setFormData({...formData, enableCash: checked})}
-                                    />
+                            </div>
+
+                            <div className="p-6 rounded-2xl border border-orange-100 bg-orange-50/30">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center">
+                                            <Wallet className="w-5 h-5 text-orange-600" />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-sm">Setor Tabungan</h3>
+                                            <p className="text-[10px] text-muted-foreground">Memotong saldo tabungan siswa.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Label className="text-xs">Aktif</Label>
+                                        <Switch 
+                                            name="enableSavings" 
+                                            defaultChecked={formData.enableSavings}
+                                            onCheckedChange={(checked) => setFormData({...formData, enableSavings: checked})}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>

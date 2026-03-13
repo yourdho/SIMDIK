@@ -7,7 +7,10 @@ import { revalidatePath } from "next/cache"
 export async function getSavingsTransactions() {
     return await prisma.transaction.findMany({
         where: {
-            category: { in: ["DEPOSIT", "WITHDRAWAL"] }
+            OR: [
+                { category: { in: ["DEPOSIT", "WITHDRAWAL"] } },
+                { paymentMethod: { in: ["SAVINGS", "DEPOSIT"] } }
+            ]
         },
         include: {
             student: true

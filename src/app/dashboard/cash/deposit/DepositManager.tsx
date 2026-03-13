@@ -318,11 +318,23 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                             <TableRow key={d.id} className="group hover:bg-primary/5 transition-colors border-primary/5">
                                 <TableCell className="py-5 px-6">
                                     <div className="flex flex-col gap-1">
+                                        <div className="flex items-center gap-2 mb-1">
+                                            <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-[10px]">
+                                                {d.student?.name?.[0] || "?"}
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <p className="text-sm font-black text-slate-900 leading-none">{d.student?.name || "Umum"}</p>
+                                                <p className="text-[10px] font-bold text-muted-foreground mt-0.5">NIS {d.student?.nis || "-"}</p>
+                                            </div>
+                                        </div>
                                         <div className="flex items-center gap-2">
-                                            <div className={`w-1.5 h-1.5 rounded-full ${d.type === 'IN' ? 'bg-emerald-500' : 'bg-rose-500'}`}></div>
+                                            {(() => {
+                                                const isIncrement = d.category === 'DEPOSIT' && d.type === 'IN';
+                                                return <div className={`w-1.5 h-1.5 rounded-full ${isIncrement ? 'bg-emerald-500' : 'bg-rose-500'}`}></div>
+                                            })()}
                                             <span className="text-[10px] font-black tracking-widest uppercase text-muted-foreground">{d.category}</span>
                                         </div>
-                                        <p className="text-xs font-semibold text-slate-700">{d.description || "-"}</p>
+                                        <p className="text-xs font-semibold text-slate-500 line-clamp-1">{d.description || "-"}</p>
                                     </div>
                                 </TableCell>
                                 <TableCell className="py-5 px-6 text-xs font-medium text-muted-foreground">
@@ -334,9 +346,14 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                         {d.paymentMethod}
                                     </Badge>
                                 </TableCell>
-                                <TableCell className={`py-5 px-6 font-black ${d.type === 'IN' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                    {d.type === 'IN' ? '+' : '-'} Rp {d.amount.toLocaleString("id-ID")}
-                                </TableCell>
+                                {(() => {
+                                    const isIncrement = d.category === 'DEPOSIT' && d.type === 'IN';
+                                    return (
+                                        <TableCell className={`py-5 px-6 font-black ${isIncrement ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                            {isIncrement ? '+' : '-'} Rp {d.amount.toLocaleString("id-ID")}
+                                        </TableCell>
+                                    );
+                                })()}
                                 <TableCell className="py-5 px-6">
                                     {d.status === "SUCCESS" ? (
                                         <Badge className="bg-emerald-50 text-emerald-600 border-none rounded-full px-3 py-1 font-bold gap-1.5 shadow-none">

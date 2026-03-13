@@ -1443,3 +1443,308 @@ export async function getSchoolProfile() {
 export async function payBillAction(billId: string, amount: number, method: string) {
     return await payBill(billId, amount, method)
 }
+
+export async function getStudentAcademicInsights() {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return null
+
+    try {
+        // 0. Get Active Semester & Academic Year
+        const activeSemester = await prisma.semester.findFirst({
+            where: { isActive: true },
+            include: { academicyear: true }
+        })
+        if (!activeSemester) return null
+
+        const student = await prisma.student.findUnique({
+            where: { userId: session.user.id },
+            include: { 
+                rombel: {
+                    include: {
+                        Renamedclass: {
+                            include: { schoolLevel: true }
+                        }
+                    }
+                } 
+            }
+        })
+        if (!student) return null
+
+        const schoolLevelId = student.rombel.Renamedclass.schoolLevelId
+        const schoolLevelName = student.rombel.Renamedclass.schoolLevel.name
+        const rombelId = student.rombelId
+
+        // 1. All students in the same School Level (e.g., all SMK students)
+        const levelStudents = await prisma.student.findMany({
+            where: {
+                rombel: {
+                    Renamedclass: { schoolLevelId },
+                    semesterId: activeSemester.id
+                }
+            },
+            include: { rombel: true }
+        })
+        const studentIds = levelStudents.map(s => s.id)
+
+        const examParticipations = await prisma.exam_participation.findMany({
+            where: {
+                studentId: { in: studentIds },
+                status: { in: ['FINISHED', 'SUBMITTED'] },
+                score: { not: null },
+                session: {
+                    semesterId: activeSemester.id
+                }
+            },
+            include: {
+                student: { include: { rombel: true } },
+                session: {
+                    include: {
+                        package: {
+                            include: {
+                                subject: true
+                            }
+                        }
+                    }
+                }
+            }
+        })
+
+        const lessonAtts = await prisma.lessonattendance.findMany({
+            where: {
+                studentId: { in: studentIds },
+                schedule: {
+                    rombel: { semesterId: activeSemester.id }
+                }
+            },
+            include: {
+                student: { include: { rombel: true } }
+            }
+        })
+
+        // Calculations
+        const studentScores: Record<string, { id: string, name: string, total: number, count: number, rombelId: string, rombelName: string, avg: number, photo?: string | null }> = {}
+        examParticipations.forEach(p => {
+            if (!studentScores[p.studentId]) {
+                studentScores[p.studentId] = { 
+                    id: p.studentId,
+                    name: p.student.name, 
+                    total: 0, 
+                    count: 0, 
+                    rombelId: p.student.rombelId,
+                    rombelName: p.student.rombel.name.trim(),
+                    avg: 0,
+                    photo: p.student.photo
+                }
+            }
+            studentScores[p.studentId].total += p.score || 0
+            studentScores[p.studentId].count += 1
+            studentScores[p.studentId].avg = studentScores[p.studentId].total / studentScores[p.studentId].count
+        })
+
+        const studentAttendance: Record<string, { id: string, name: string, rombelId: string, rombelName: string, present: number, late: number, absent: number, photo?: string | null }> = {}
+        lessonAtts.forEach(att => {
+            if (!studentAttendance[att.studentId]) {
+                const s = levelStudents.find(ls => ls.id === att.studentId)
+                studentAttendance[att.studentId] = {
+                    id: att.studentId,
+                    name: s?.name || "Unknown",
+                    rombelId: s?.rombelId || "",
+                    rombelName: s?.rombel.name.trim() || "",
+                    present: 0,
+                    late: 0,
+                    absent: 0,
+                    photo: s?.photo
+                }
+            }
+            if (att.status === 'PRESENT') studentAttendance[att.studentId].present += 1
+            else if (att.status === 'LATE') studentAttendance[att.studentId].late += 1
+            else if (att.status === 'ALPA' || att.status === 'ABSENT') studentAttendance[att.studentId].absent += 1
+        })
+
+        // Rankings (Juara Umum Tingkatan)
+        const gradeRankings = Object.values(studentScores)
+            .sort((a, b) => b.avg - a.avg)
+            .slice(0, 5)
+
+        // Rankings (Juara Kelas)
+        const rombelRankings = Object.values(studentScores)
+            .filter(s => s.rombelId === rombelId)
+            .sort((a, b) => b.avg - a.avg)
+            .slice(0, 5)
+            
+        // Siswa Terajin (Rombel)
+        const rombelAttendance = Object.values(studentAttendance)
+            .filter(s => s.rombelId === rombelId)
+            .sort((a, b) => b.present - a.present)
+            .slice(0, 5)
+
+        // Siswa Paling Tepat Waktu (Rombel)
+        const rombelPunctual = Object.values(studentAttendance)
+            .filter(s => s.rombelId === rombelId && (s.present + s.late) > 0)
+            .sort((a, b) => a.late - b.late || b.present - a.present)
+            .slice(0, 5)
+
+        // Popular Subjects (Grade)
+        const subjectStats: Record<string, number> = {}
+        examParticipations.forEach(p => {
+            const subjectName = p.session.package.subject.name.trim()
+            subjectStats[subjectName] = (subjectStats[subjectName] || 0) + 1
+        })
+        const popularSubjects = Object.entries(subjectStats)
+            .map(([name, count]) => ({ name, count }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 5)
+
+        // Teacher Performance (Punctuality)
+        const teacherLessonAtts = await prisma.teacher_lesson_attendance.findMany({
+            where: {
+                schedule: {
+                    rombel: { semesterId: activeSemester.id }
+                }
+            },
+            include: {
+                teacher: true
+            }
+        })
+        const teacherStats: Record<string, { id: string, name: string, photo?: string | null, onTime: number, total: number, ratio: number }> = {}
+        teacherLessonAtts.forEach(att => {
+            if (!att.teacher) return
+            if (!teacherStats[att.teacherId]) {
+                teacherStats[att.teacherId] = { 
+                    id: att.teacherId, 
+                    name: att.teacher.name, 
+                    photo: att.teacher.photo,
+                    onTime: 0, 
+                    total: 0,
+                    ratio: 0
+                }
+            }
+            teacherStats[att.teacherId].total++
+            if (att.checkIn) teacherStats[att.teacherId].onTime++
+            teacherStats[att.teacherId].ratio = teacherStats[att.teacherId].onTime / teacherStats[att.teacherId].total
+        })
+
+        const topTeachers = Object.values(teacherStats)
+            .filter(t => t.total >= 1) 
+            .sort((a, b) => b.ratio - a.ratio || b.total - a.total)
+            .slice(0, 5)
+
+        // Find my position
+        const myScoreRank = Object.values(studentScores)
+            .sort((a, b) => b.avg - a.avg)
+            .findIndex(s => s.id === student.id) + 1
+
+        const myAttendanceRank = Object.values(studentAttendance)
+            .sort((a, b) => b.present - a.present)
+            .findIndex(s => s.id === student.id) + 1
+
+        return {
+            gradeRankings,
+            rombelRankings,
+            rombelAttendance,
+            rombelPunctual,
+            popularSubjects,
+            topTeachers,
+            myStats: {
+                avgScore: studentScores[student.id]?.avg || 0,
+                attendanceCount: (studentAttendance[student.id]?.present || 0) + (studentAttendance[student.id]?.late || 0),
+                scoreRank: myScoreRank || 0,
+                attendanceRank: myAttendanceRank || 0,
+                totalGradeStudents: levelStudents.length
+            },
+            studentInfo: {
+                id: student.id,
+                rombelId: student.rombelId,
+                rombelName: student.rombel.name,
+                gradeLevel: schoolLevelName
+            }
+        }
+
+    } catch (e) {
+        console.error("Error fetching student academic insights:", e)
+        return null
+    }
+}
+
+export async function getStudentGrades() {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return null
+
+    try {
+        const activeSemester = await prisma.semester.findFirst({
+            where: { isActive: true }
+        })
+        if (!activeSemester) return null
+
+        const student = await prisma.student.findUnique({
+            where: { userId: session.user.id }
+        })
+        if (!student) return null
+
+        const participations = await prisma.exam_participation.findMany({
+            where: {
+                studentId: student.id,
+                session: {
+                    semesterId: activeSemester.id
+                },
+                status: { in: ['FINISHED', 'SUBMITTED'] }
+            },
+            include: {
+                session: {
+                    include: {
+                        package: {
+                            include: {
+                                subject: true
+                            }
+                        }
+                    }
+                }
+            },
+            orderBy: {
+                finishedAt: 'desc'
+            }
+        })
+
+        const subjectGrades: Record<string, { subject: string, scores: any[], avg: number, latest: number }> = {}
+        
+        participations.forEach(p => {
+            const subjectName = p.session.package.subject.name
+            if (!subjectGrades[subjectName]) {
+                subjectGrades[subjectName] = {
+                    subject: subjectName,
+                    scores: [],
+                    avg: 0,
+                    latest: p.score || 0
+                }
+            }
+            subjectGrades[subjectName].scores.push({
+                examName: p.session.name,
+                score: p.score,
+                date: p.finishedAt
+            })
+        })
+
+        const gradesList = Object.values(subjectGrades).map(item => {
+            const total = item.scores.reduce((acc, s) => acc + (s.score || 0), 0)
+            const avg = total / item.scores.length
+            return {
+                ...item,
+                avg,
+                isRemedial: item.latest < 75
+            }
+        })
+
+        const overallAvg = gradesList.length > 0 
+            ? gradesList.reduce((acc, g) => acc + g.avg, 0) / gradesList.length 
+            : 0
+
+        return {
+            subjects: gradesList,
+            overallAvg,
+            semesterName: activeSemester.name
+        }
+    } catch (error) {
+        console.error("Error fetching student grades:", error)
+        return null
+    }
+}

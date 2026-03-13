@@ -20,9 +20,10 @@ export default async function DepositPage() {
     const totalDepositsToday = deposits.filter(d => {
         const today = new Date()
         const dDate = new Date(d.createdAt)
-        return dDate.getDate() === today.getDate() && 
+        const isToday = dDate.getDate() === today.getDate() && 
                dDate.getMonth() === today.getMonth() && 
                dDate.getFullYear() === today.getFullYear()
+        return isToday && d.category === 'DEPOSIT' && d.status === 'SUCCESS'
     }).reduce((acc, d) => acc + d.amount, 0)
 
     const stats = [
