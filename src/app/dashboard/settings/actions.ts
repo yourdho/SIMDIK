@@ -313,6 +313,7 @@ export async function deleteHoliday(id: string) {
     }
 }
 
+
 export async function updateOffDays(offDays: string) {
     try {
         const existingProfile = await prisma.schoolprofile.findFirst();
@@ -334,6 +335,87 @@ export async function updateOffDays(offDays: string) {
     } catch (error) {
         console.error("Error updating off days:", error)
         return { error: "Gagal memperbarui hari libur rutin" }
+    }
+}
+
+export async function resetDatabase() {
+    try {
+        // Run in transaction to handle foreign key constraints and atomicity
+        await prisma.$transaction(async (tx) => {
+            // Order is important to avoid FK violations
+            
+            // 1. Exam & Learning Data
+            await tx.student_answer.deleteMany({})
+            await tx.exam_participation.deleteMany({})
+            await tx.question.deleteMany({})
+            await tx.exam_package.deleteMany({})
+            await tx.exam_session_rombel.deleteMany({})
+            await tx.exam_session.deleteMany({})
+            
+            // 2. Attendance & Schedule
+            await tx.teacher_lesson_attendance.deleteMany({})
+            await tx.lessonattendance.deleteMany({})
+            await tx.teacher_attendance.deleteMany({})
+            await tx.attendance.deleteMany({})
+            await tx.schedule.deleteMany({})
+            
+            // 3. Social & Feed
+            await tx.student_activity_comment.deleteMany({})
+            await tx.student_activity_like.deleteMany({})
+            await tx.student_activity_view.deleteMany({})
+            await tx.student_activity.deleteMany({})
+            await tx.student_follow.deleteMany({})
+            await tx.user_follow.deleteMany({})
+            
+            // 4. Financial & Inventory
+            await tx.transaction.deleteMany({})
+            await tx.bill.deleteMany({})
+            await tx.saledetail.deleteMany({})
+            await tx.sale.deleteMany({})
+            await tx.purchasedetail.deleteMany({})
+            await tx.purchasetransaction.deleteMany({})
+            await tx.supplier.deleteMany({})
+            await tx.bosfund.deleteMany({})
+            await tx.feedefinition.deleteMany({})
+            
+            // 5. Academic Structures
+            await tx.studenthistory.deleteMany({})
+            
+            // 6. Users - Keep only non-student/non-teacher users (Admins, Bendahara, etc)
+            // First find students and teachers to get their userIds
+            const students = await tx.student.findMany({ select: { userId: true } })
+            const teachers = await tx.teacher.findMany({ select: { userId: true } })
+            
+            const studentUserIds = students.map(s => s.userId).filter(Boolean) as string[]
+            const teacherUserIds = teachers.map(t => t.userId).filter(Boolean) as string[]
+            
+            // Clear student and teacher specific profiles
+            await tx.student.deleteMany({})
+            await tx.teacher.deleteMany({})
+            
+            // Delete users associated with students/teachers if they exist
+            if (studentUserIds.length > 0 || teacherUserIds.length > 0) {
+                await tx.user.deleteMany({
+                    where: {
+                        id: { in: [...studentUserIds, ...teacherUserIds] }
+                    }
+                })
+            }
+            
+            // 7. Base Academic Data
+            await tx.rombel.deleteMany({})
+            await (tx as any).class.deleteMany({}) // Model name is Class but mapping is class
+            await tx.semester.deleteMany({})
+            await tx.academicyear.deleteMany({})
+            
+            // Note: We KEEP Roles, Permissions, TransactionCategories (COA), SchoolProfile, SchoolLevel, Major, Subject, Jabatan, Holiday
+        })
+
+        revalidatePath("/", "layout")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Database Reset Error:", error)
+        return { error: "Gagal mereset data: " + (error.message || "Terjadi kesalahan internal.") }
     }
 }
 

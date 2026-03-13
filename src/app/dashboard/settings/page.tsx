@@ -12,6 +12,7 @@ import { RombelForm } from "../master/RombelForm"
 import { ClassForm } from "../master/ClassForm"
 import { AcademicYearForm } from "../master/AcademicYearForm"
 import { HolidayManager } from "./HolidayManager"
+import { DatabaseReset } from "./DatabaseReset"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -36,7 +37,8 @@ import {
     MoreHorizontal,
     Building2,
     GraduationCap,
-    Palmtree
+    Palmtree,
+    Database
 } from "lucide-react"
 
 export default async function SettingsPage() {
@@ -80,6 +82,7 @@ export default async function SettingsPage() {
                     <TabsList className="bg-transparent gap-2 h-auto p-0 flex-nowrap md:flex-wrap">
                         <TabItem value="profile" icon={Building2} label="Profil Sekolah" />
                         <TabItem value="libur" icon={Palmtree} label="Hari Libur" />
+                        <TabItem value="system" icon={Database} label="Sistem" />
                     </TabsList>
                 </div>
 
@@ -91,6 +94,13 @@ export default async function SettingsPage() {
                 {/* --- Holiday Content --- */}
                 <TabsContent value="libur" className="mt-0 focus-visible:ring-0">
                     <HolidayManager holidays={holidays} profile={profile} />
+                </TabsContent>
+
+                {/* --- System Content --- */}
+                <TabsContent value="system" className="mt-0 focus-visible:ring-0">
+                    <div className="max-w-3xl mx-auto">
+                        <DatabaseReset />
+                    </div>
                 </TabsContent>
 
             </Tabs>
