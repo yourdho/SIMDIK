@@ -15,12 +15,8 @@ export default async function MobilePage() {
         return <div className="p-4 text-center">Student profile not found. Contact administrator.</div>
     }
 
-    // LOCK: Redirect directly to session ONLY if they have ALREADY started/joined the session
+    // ALLOW: Let students choose to enter exam or stay in dashboard
     const sessions = await getAvailableSessions()
-    const activeRunning = sessions.find(s => s.status === 'RUNNING' && s.participation && !s.isSubmitted)
-    if (activeRunning) {
-        redirect(`/mobile-siswa/ujian/dashboard`)
-    }
 
     const [attendance, schoolProfile] = await Promise.all([
         getTodayAttendance(student.id),

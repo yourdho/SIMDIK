@@ -285,10 +285,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 const sessionsData = await getAvailableSessions();
                 setSessions(sessionsData);
                 
-                const active = sessionsData.find(s => s.status === 'RUNNING' && s.participation && !s.isSubmitted);
-                if (active) {
-                    router.replace(`/mobile-siswa/ujian/dashboard`);
-                }
+                // Removed auto-redirect to allow access to other menus
             } catch (e) {}
         }
         
@@ -882,7 +879,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 {activeTab === 'home' && (
                     <div className="space-y-6">
                         {/* Exam Banner Alert */}
-                        {sessions.some(s => s.status === 'RUNNING' && !s.participation && !s.isSubmitted) && (
+                        {sessions.some(s => s.status === 'RUNNING' && !s.isSubmitted) && (
                             <Link 
                                 href="/mobile-siswa/ujian/dashboard"
                                 className="flex items-center gap-4 p-4 bg-orange-500 rounded-3xl shadow-lg border border-orange-400 animate-pulse"
@@ -893,7 +890,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 <div className="flex-1 min-w-0">
                                     <p className="text-white font-black text-sm uppercase">Ujian Sedang Berlangsung!</p>
                                     <p className="text-orange-100 text-[10px] font-bold truncate">
-                                        {sessions.find(s => s.status === 'RUNNING' && !s.participation)?.name}
+                                        {sessions.find(s => s.status === 'RUNNING' && !s.isSubmitted)?.name}
                                     </p>
                                 </div>
                                 <ChevronLeft className="w-5 h-5 text-white rotate-180" />
