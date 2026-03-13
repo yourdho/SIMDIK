@@ -289,21 +289,76 @@ export async function deleteStudent(id: string) {
             select: { userId: true, photo: true }
         })
 
-        if (!student) return { error: "Siswa tidak ditemukan" }
+        if (!student) return { success: false, error: "Siswa tidak ditemukan" }
 
-        await prisma.$transaction([
-            prisma.student.delete({ where: { id } }),
-            prisma.user.delete({ where: { id: student.userId } })
-        ])
+        await prisma.$transaction(async (tx) => {
+            const studentIds = [id]
+            const userIds = student.userId ? [student.userId] : []
+
+            // Find associated Sale IDs
+            const sales = await tx.sale.findMany({
+                where: { studentId: id },
+                select: { id: true }
+            })
+            const saleIds = sales.map(s => s.id)
+
+            // Find associated Bill IDs
+            const bills = await tx.bill.findMany({
+                where: { studentId: id },
+                select: { id: true }
+            })
+            const billIds = bills.map(b => b.id)
+
+            // 1. Delete child records
+            await tx.transaction.deleteMany({ 
+                where: { 
+                    OR: [
+                        { studentId: id },
+                        { billId: { in: billIds } },
+                        { saleId: { in: saleIds } }
+                    ] 
+                } 
+            })
+
+            await tx.bill.deleteMany({ where: { studentId: id } })
+
+            if (saleIds.length > 0) {
+                await tx.saledetail.deleteMany({ where: { saleId: { in: saleIds } } })
+            }
+            await tx.sale.deleteMany({ where: { studentId: id } })
+
+            await tx.attendance.deleteMany({ where: { studentId: id } })
+            await tx.lessonattendance.deleteMany({ where: { studentId: id } })
+            await tx.student_answer.deleteMany({ where: { participation: { studentId: id } } })
+            await tx.exam_participation.deleteMany({ where: { studentId: id } })
+            await tx.studenthistory.deleteMany({ where: { studentId: id } })
+            await tx.student_activity_view.deleteMany({ where: { studentId: id } })
+            
+            if (userIds.length > 0) {
+                await tx.student_activity_like.deleteMany({ where: { userId: { in: userIds } } })
+                await tx.student_activity_comment.deleteMany({ where: { userId: { in: userIds } } })
+            }
+            
+            await tx.student_follow.deleteMany({ where: { OR: [{ followerId: id }, { followingId: id }] } })
+            await tx.student_activity.deleteMany({ where: { studentId: id } })
+
+            // 2. Delete Student
+            await tx.student.delete({ where: { id } })
+
+            // 3. Delete User
+            if (student.userId) {
+                await tx.user.delete({ where: { id: student.userId } })
+            }
+        })
 
         // Cleanup Photo
         deletePhoto(student.photo);
 
         revalidatePath("/dashboard/students")
         return { success: true }
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error deleting student:", error)
-        return { error: "Gagal menghapus data siswa" }
+        return { success: false, error: "Gagal menghapus data siswa: " + (error.message || "Unknown error") }
     }
 }
 

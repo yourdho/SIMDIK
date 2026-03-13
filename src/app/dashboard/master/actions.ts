@@ -13,6 +13,11 @@ import {
     SubjectSchema
 } from "@/lib/schemas"
 
+export type ActionResponse = {
+    success: boolean;
+    error?: string;
+}
+
 const normalizeGradeName = (name: string) => {
     if (!name) return name;
     return name
@@ -51,13 +56,13 @@ export async function updateSubject(id: string, data: z.infer<typeof SubjectSche
     }
 }
 
-export async function deleteSubject(id: string) {
+export async function deleteSubject(id: string): Promise<ActionResponse> {
     try {
         await prisma.subject.delete({ where: { id } })
         revalidatePath("/dashboard/master")
         return { success: true }
     } catch (e: any) {
-        return { error: "Gagal menghapus mapel. Pastikan tidak ada jadwal atau ujian terkait." }
+        return { success: false, error: "Gagal menghapus mapel. Pastikan tidak ada jadwal atau ujian terkait." }
     }
 }
 
@@ -294,7 +299,7 @@ export async function getSchoolLevelStats(id: string) {
     }
 }
 
-export async function deleteSchoolLevel(id: string) {
+export async function deleteSchoolLevel(id: string): Promise<ActionResponse> {
     try {
         const classes = await prisma.class.findMany({
             where: { schoolLevelId: id },
@@ -302,7 +307,8 @@ export async function deleteSchoolLevel(id: string) {
         })
 
         for (const c of classes) {
-            await deleteClass(c.id)
+            const res = await deleteClass(c.id)
+            if (res.error) return res
         }
 
         await prisma.schoollevel.delete({ where: { id } })
@@ -312,7 +318,7 @@ export async function deleteSchoolLevel(id: string) {
         return { success: true }
     } catch (e: any) {
         console.error("Delete SchoolLevel Error:", e)
-        return { error: "Gagal menghapus tingkatan: " + (e.message || "Unknown error") }
+        return { success: false, error: "Gagal menghapus tingkatan: " + (e.message || "Unknown error") }
     }
 }
 
@@ -334,7 +340,7 @@ export async function updateClass(id: string, data: z.infer<typeof ClassSchema>)
     }
 }
 
-export async function deleteClass(id: string) {
+export async function deleteClass(id: string): Promise<ActionResponse> {
     try {
         // 1. Get all rombels in this class
         const rombels = await prisma.rombel.findMany({
@@ -344,18 +350,19 @@ export async function deleteClass(id: string) {
 
         // 2. Delete each rombel using the deep delete logic
         for (const r of rombels) {
-            await deleteRombel(r.id)
+            const res = await deleteRombel(r.id)
+            if (res.error) return res
         }
 
         // 3. Delete the class itself
-        await prisma.$executeRaw`DELETE FROM class WHERE id=${id}`
+        await prisma.class.delete({ where: { id } })
         
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
         return { success: true }
     } catch (e: any) {
         console.error("Delete Class Error:", e)
-        return { error: "Gagal menghapus kelas: " + (e.message || "Unknown error") }
+        return { success: false, error: "Gagal menghapus kelas: " + (e.message || "Unknown error") }
     }
 }
 
@@ -414,7 +421,7 @@ export async function getAcademicYearStats(id: string) {
     }
 }
 
-export async function deleteAcademicYear(id: string) {
+export async function deleteAcademicYear(id: string): Promise<ActionResponse> {
     try {
         const semesters = await prisma.semester.findMany({
             where: { academicYearId: id },
@@ -422,7 +429,8 @@ export async function deleteAcademicYear(id: string) {
         })
 
         for (const s of semesters) {
-            await deleteSemester(s.id)
+            const res = await deleteSemester(s.id)
+            if (res.error) return res
         }
 
         // Clean other direct relations
@@ -436,7 +444,7 @@ export async function deleteAcademicYear(id: string) {
         return { success: true }
     } catch (e: any) {
         console.error("Delete AcademicYear Error:", e)
-        return { error: "Gagal menghapus tahun ajaran: " + (e.message || "Unknown error") }
+        return { success: false, error: "Gagal menghapus tahun ajaran: " + (e.message || "Unknown error") }
     }
 }
 
@@ -471,7 +479,7 @@ export async function getSemesterStats(id: string) {
     }
 }
 
-export async function deleteSemester(id: string) {
+export async function deleteSemester(id: string): Promise<ActionResponse> {
     try {
         const rombels = await prisma.rombel.findMany({
             where: { semesterId: id },
@@ -479,7 +487,8 @@ export async function deleteSemester(id: string) {
         })
 
         for (const r of rombels) {
-            await deleteRombel(r.id)
+            const res = await deleteRombel(r.id)
+            if (res.error) return res
         }
 
         // Clean semester-specific data
@@ -503,7 +512,7 @@ export async function deleteSemester(id: string) {
         return { success: true }
     } catch (e: any) {
         console.error("Delete Semester Error:", e)
-        return { error: "Gagal menghapus semester: " + (e.message || "Unknown error") }
+        return { success: false, error: "Gagal menghapus semester: " + (e.message || "Unknown error") }
     }
 }
 
@@ -540,7 +549,7 @@ export async function getClassStats(id: string) {
     }
 }
 
-export async function deleteRombel(id: string) {
+export async function deleteRombel(id: string): Promise<ActionResponse> {
     try {
         // Start a heavy transaction to clean EVERYTHING
         await prisma.$transaction(async (tx) => {
@@ -554,37 +563,87 @@ export async function deleteRombel(id: string) {
             const userIds = students.map(s => s.userId).filter(Boolean) as string[]
 
             if (studentIds.length > 0) {
-                // Delete all student-related data manually since no cascade in schema
+                // Find associated Sale IDs to clean them properly
+                const sales = await tx.sale.findMany({
+                    where: { studentId: { in: studentIds } },
+                    select: { id: true }
+                })
+                const saleIds = sales.map(s => s.id)
+
+                // Find associated Bill IDs
+                const bills = await tx.bill.findMany({
+                    where: { studentId: { in: studentIds } },
+                    select: { id: true }
+                })
+                const billIds = bills.map(b => b.id)
+
+                // 2. Delete child records first to satisfy foreign keys
+                
+                // Transactions point to students, bills, and sales
+                await tx.transaction.deleteMany({ 
+                    where: { 
+                        OR: [
+                            { studentId: { in: studentIds } },
+                            { billId: { in: billIds } },
+                            { saleId: { in: saleIds } }
+                        ] 
+                    } 
+                })
+
+                // Bills point to students and sales
+                await tx.bill.deleteMany({ where: { studentId: { in: studentIds } } })
+
+                // SaleDetails point to sales
+                if (saleIds.length > 0) {
+                    await tx.saledetail.deleteMany({ where: { saleId: { in: saleIds } } })
+                }
+
+                // Sales point to students
+                await tx.sale.deleteMany({ where: { studentId: { in: studentIds } } })
+
+                // Attendance and other academic data
                 await tx.attendance.deleteMany({ where: { studentId: { in: studentIds } } })
                 await tx.lessonattendance.deleteMany({ where: { studentId: { in: studentIds } } })
+                
+                // Exam data
                 await tx.student_answer.deleteMany({ where: { participation: { studentId: { in: studentIds } } } })
                 await tx.exam_participation.deleteMany({ where: { studentId: { in: studentIds } } })
-                await tx.transaction.deleteMany({ where: { studentId: { in: studentIds } } })
-                await tx.bill.deleteMany({ where: { studentId: { in: studentIds } } })
-                await tx.sale.deleteMany({ where: { studentId: { in: studentIds } } })
+                
+                // History and Social
                 await tx.studenthistory.deleteMany({ where: { studentId: { in: studentIds } } })
                 await tx.student_activity_view.deleteMany({ where: { studentId: { in: studentIds } } })
                 await tx.student_activity_like.deleteMany({ where: { userId: { in: userIds } } })
                 await tx.student_activity_comment.deleteMany({ where: { userId: { in: userIds } } })
                 await tx.student_follow.deleteMany({ where: { OR: [{ followerId: { in: studentIds } }, { followingId: { in: studentIds } }] } })
                 
-                // Activities have cascade but better safe
+                // Activities
                 await tx.student_activity.deleteMany({ where: { studentId: { in: studentIds } } })
 
-                // Delete Student records
+                // 3. Delete Student records
                 await tx.student.deleteMany({ where: { id: { in: studentIds } } })
 
-                // Delete User accounts
+                // 4. Delete User accounts
                 if (userIds.length > 0) {
                     await tx.user.deleteMany({ where: { id: { in: userIds } } })
                 }
             }
 
-            // 2. Clean Rombel-specific metadata
+            // 5. Clean Rombel-specific metadata
+            const schedules = await tx.schedule.findMany({ 
+                where: { rombelId: id },
+                select: { id: true }
+            })
+            const scheduleIds = schedules.map(s => s.id)
+
+            if (scheduleIds.length > 0) {
+                await tx.teacher_lesson_attendance.deleteMany({ where: { scheduleId: { in: scheduleIds } } })
+                await tx.lessonattendance.deleteMany({ where: { scheduleId: { in: scheduleIds } } })
+            }
+            
             await tx.schedule.deleteMany({ where: { rombelId: id } })
             await tx.exam_session_rombel.deleteMany({ where: { rombelId: id } })
 
-            // 3. Delete the Rombel itself
+            // 6. Finally delete the Rombel
             await tx.rombel.delete({ where: { id } })
         })
 
@@ -592,15 +651,15 @@ export async function deleteRombel(id: string) {
         revalidatePath("/dashboard/settings")
         return { success: true }
     } catch (e: any) {
-        console.error("Delete Rombel Error:", e)
-        return { error: "Gagal menghapus rombel: " + (e.message || "Unknown error") }
+        return { success: false, error: "Gagal menghapus rombel: " + (e.message || "Unknown error") }
     }
 }
 
 export async function bulkDeleteRombels(ids: string[]) {
     try {
         for (const id of ids) {
-            await deleteRombel(id)
+            const res = await deleteRombel(id)
+            if (res.error) return res
         }
         revalidatePath("/dashboard/master")
         revalidatePath("/dashboard/settings")
