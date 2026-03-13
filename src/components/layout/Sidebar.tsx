@@ -303,7 +303,15 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: UserCog,
                     active: pathname.startsWith("/dashboard/settings/access-control"),
                     permission: "Manajemen Akses"
+                },
+                {
+                    label: "Aktivitas User",
+                    href: "/dashboard/settings/user-activity",
+                    icon: MonitorDot,
+                    active: pathname.startsWith("/dashboard/settings/user-activity"),
+                    permission: "Manajemen Akses" // Reusing this permission for now
                 }
+
             ]
         }
     ]

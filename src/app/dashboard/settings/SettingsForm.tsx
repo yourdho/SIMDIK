@@ -178,9 +178,10 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                                 name="website"
                                 value={formData.website}
                                 onChange={e => setFormData({ ...formData, website: e.target.value })}
-                                placeholder="https://..."
+                                placeholder="https://al-hawari.sch.id"
                                 className="h-11 rounded-xl"
                             />
+                            <p className="text-[10px] text-muted-foreground">Harus menggunakan awalan http:// atau https://</p>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-muted/30">

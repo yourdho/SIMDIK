@@ -3,6 +3,7 @@ import { DashboardShell } from "@/components/layout/DashboardShell"
 import { getSchoolProfile } from "./settings/actions"
 import { getActivePeriod } from "./master/actions"
 import { Metadata } from "next"
+import { ActivityTracker } from "@/components/common/ActivityTracker"
 
 export async function generateMetadata(): Promise<Metadata> {
     const profile = await getSchoolProfile()
@@ -31,6 +32,7 @@ export default async function DashboardLayout({
                 schoolLogo={profile?.logo || undefined}
                 activePeriod={activePeriod}
             >
+                <ActivityTracker />
                 {children}
             </DashboardShell>
         </SidebarProvider>
