@@ -1,5 +1,6 @@
 "use client"
-import { Suspense } from "react"
+import { Suspense, useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Navbar } from "@/components/layout/Navbar"
@@ -18,6 +19,24 @@ export function DashboardShell({
     activePeriod?: { semester: string, academicYear: string } | null
 }) {
     const { isOpen } = useSidebar()
+    const pathname = usePathname()
+    const [isMounted, setIsMounted] = useState(false)
+    
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
+
+    const isScanPage = pathname?.endsWith('/attendance/scan')
+
+    if (isMounted && isScanPage) {
+        return (
+            <div className="flex h-screen w-full bg-slate-950 overflow-hidden relative">
+                <main className="flex-1 overflow-hidden h-full">
+                    {children}
+                </main>
+            </div>
+        )
+    }
 
     return (
         <div className="flex h-screen w-full bg-background overflow-hidden relative">

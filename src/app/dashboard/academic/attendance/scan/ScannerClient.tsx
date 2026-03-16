@@ -33,6 +33,46 @@ export function ScannerClient() {
     const [audioEnabled, setAudioEnabled] = useState(true)
     const inputRef = useRef<HTMLInputElement>(null)
 
+    const [currentTime, setCurrentTime] = useState<Date | null>(null)
+    const [isMounted, setIsMounted] = useState(false)
+    const [isFullscreen, setIsFullscreen] = useState(false)
+    const containerRef = useRef<HTMLDivElement>(null)
+
+    // Handle mounting to prevent hydration errors
+    useEffect(() => {
+        setIsMounted(true)
+        setCurrentTime(new Date())
+        const timer = setInterval(() => setCurrentTime(new Date()), 1000)
+        return () => clearInterval(timer)
+    }, [])
+
+    // Fullscreen listener
+    useEffect(() => {
+        const handleFSChange = () => {
+            setIsFullscreen(!!document.fullscreenElement)
+        }
+        document.addEventListener('fullscreenchange', handleFSChange)
+        return () => document.removeEventListener('fullscreenchange', handleFSChange)
+    }, [])
+
+    const toggleFullscreen = () => {
+        if (!document.fullscreenElement) {
+            containerRef.current?.requestFullscreen().catch(err => {
+                console.error(`Error attempting to enable full-screen mode: ${err.message}`)
+            })
+        } else {
+            document.exitFullscreen()
+        }
+    }
+
+    // Auto-reset last result after 5 seconds to standby
+    useEffect(() => {
+        if (lastResult) {
+            const timer = setTimeout(() => setLastResult(null), 5000)
+            return () => clearTimeout(timer)
+        }
+    }, [lastResult])
+
     // Focus input on mount and keep it focused
     useEffect(() => {
         const interval = setInterval(() => {
@@ -99,7 +139,13 @@ export function ScannerClient() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8 flex flex-col font-sans">
+        <div 
+            ref={containerRef}
+            className={cn(
+                "bg-slate-950 text-white font-sans transition-all duration-500 flex flex-col",
+                isFullscreen ? "fixed inset-0 z-[9999] p-12 overflow-hidden" : "min-h-screen p-4 md:p-8"
+            )}
+        >
             {/* Hidden Input Layer */}
             <form onSubmit={handleScan} className="fixed opacity-0 -z-50">
                 <input
@@ -113,171 +159,217 @@ export function ScannerClient() {
                 <button ref={submitButtonRef} type="submit">Submit</button>
             </form>
 
-            {/* Header */}
-            <div className="flex justify-between items-center mb-8 no-print">
-                <div className="flex items-center gap-4">
-                    <Link href="/dashboard/academic/attendance" className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                        <ArrowLeft className="w-6 h-6" />
-                    </Link>
+            {/* Header / Kiosk Info */}
+            <div className="flex justify-between items-start mb-12 no-print">
+                <div className="flex items-center gap-6">
+                    {!isFullscreen && (
+                        <Link href="/dashboard/academic/attendance" className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5">
+                            <ArrowLeft className="w-6 h-6" />
+                        </Link>
+                    )}
                     <div>
-                        <h1 className="text-2xl md:text-3xl font-black tracking-tight flex items-center gap-3">
-                            <Barcode className="w-8 h-8 text-indigo-400" />
+                        <h1 className={cn(
+                            "font-black tracking-tight flex items-center gap-4 transition-all duration-500",
+                            isFullscreen ? "text-5xl" : "text-3xl"
+                        )}>
+                            <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                                <Barcode className="w-7 h-7 text-white" />
+                            </div>
                             Scanner Absensi
                         </h1>
-                        <p className="text-slate-400 text-sm font-medium">Dekatkan kartu siswa ke area scanner</p>
+                        <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-xs mt-2 ml-1">Sistem Kehadiran Digital</p>
                     </div>
                 </div>
-                <div className="flex flex-col items-end gap-2">
+
+                <div className="flex items-center gap-6">
                     {/* Character Debug View */}
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-4">
                         {scannedText && (
-                            <div className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg animate-pulse flex items-center gap-2">
-                                <span className="text-[10px] font-black text-slate-500 uppercase">Input:</span>
-                                <span className="text-xs font-mono text-indigo-400">{scannedText}</span>
+                            <div className="px-4 py-2 bg-indigo-500/10 border border-indigo-500/20 rounded-xl animate-pulse flex items-center gap-3">
+                                <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-ping" />
+                                <span className="text-xs font-mono text-indigo-400 tracking-widest">{scannedText}</span>
                             </div>
                         )}
-                        <button 
-                            onClick={() => setAudioEnabled(!audioEnabled)}
-                            className={cn(
-                                "p-3 rounded-2xl border transition-all duration-300 flex items-center gap-2 font-bold text-xs uppercase tracking-widest",
-                                audioEnabled 
-                                    ? "bg-indigo-500/20 border-indigo-500/50 text-indigo-300" 
-                                    : "bg-slate-800 border-slate-700 text-slate-500"
-                            )}
-                        >
-                            {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-                            {audioEnabled ? "Suara Aktif" : "Suara Mati"}
-                        </button>
-                    </div>
-                    <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
-                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-xs font-black text-emerald-400 uppercase tracking-widest">Sistem Ready</span>
+                        
+                        <div className="flex gap-2">
+                            <button 
+                                onClick={() => setAudioEnabled(!audioEnabled)}
+                                className={cn(
+                                    "p-4 rounded-2xl border transition-all duration-300 flex items-center gap-3 font-black text-[10px] uppercase tracking-[0.15em]",
+                                    audioEnabled 
+                                        ? "bg-indigo-500/20 border-indigo-500/50 text-indigo-300" 
+                                        : "bg-slate-800 border-slate-700 text-slate-500 shadow-inner"
+                                )}
+                            >
+                                {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                                {audioEnabled ? "Suara Aktif" : "Mute"}
+                            </button>
+
+                            <button 
+                                onClick={toggleFullscreen}
+                                title="Kiosk Mode (Fullscreen)"
+                                className="p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-400 transition-all flex items-center gap-3 font-black text-[10px] uppercase tracking-[0.15em]"
+                            >
+                                <Monitor className="w-4 h-4" />
+                                {isFullscreen ? "Keluar" : "Fillscreen"}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 {/* Scanner Area */}
-                <div className="lg:col-span-12 flex flex-col items-center justify-center space-y-8 py-12">
+                <div className={cn(
+                    "lg:col-span-12 flex flex-col items-center justify-center space-y-12 transition-all duration-700",
+                    isFullscreen ? "py-0" : "py-8"
+                )}>
+                    {/* Standby Digital Clock */}
+                    {isMounted && !lastResult && !isScanning && currentTime && (
+                        <div className="text-center space-y-4 mb-8 animate-in fade-in slide-in-from-top-4 duration-1000">
+                             <h2 className={cn(
+                                "font-black tracking-tighter text-white/90 font-mono",
+                                isFullscreen ? "text-9xl" : "text-7xl"
+                             )}>
+                                {currentTime.toLocaleTimeString('id-ID', { hour12: false, hour: '2-digit', minute: '2-digit' })}
+                                <span className="text-indigo-500 animate-pulse">:</span>
+                                <span className="text-slate-500 text-[0.6em]">{currentTime.toLocaleTimeString('id-ID', { second: '2-digit' })}</span>
+                             </h2>
+                             <p className="text-slate-500 font-black uppercase tracking-[0.4em] text-sm">
+                                {currentTime.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
+                             </p>
+                        </div>
+                    )}
+
                     <div className={cn(
-                        "aspect-[4/3] w-full max-w-md mx-auto rounded-[3rem] border-4 border-dashed relative flex flex-col items-center justify-center transition-all duration-500 overflow-hidden shadow-2xl shadow-indigo-500/10",
-                        lastResult 
-                            ? (lastResult.success ? "border-emerald-500 bg-emerald-950/20 shadow-emerald-500/20" : "border-rose-500 bg-rose-950/20 shadow-rose-500/20")
-                            : "border-indigo-500/30 bg-slate-900 shadow-indigo-500/5 group-hover:border-indigo-500/60"
+                        "transition-all duration-700 relative flex flex-col items-center justify-center",
+                        isFullscreen ? "w-[800px] h-[500px]" : "aspect-[16/9] w-full max-w-2xl"
                     )}>
+                        <div className={cn(
+                            "absolute inset-0 rounded-[3.5rem] border-4 border-dashed transition-all duration-500 overflow-hidden shadow-2xl",
+                            lastResult 
+                                ? (lastResult.success ? "border-emerald-500 bg-emerald-950/20 shadow-emerald-500/40" : "border-rose-500 bg-rose-950/20 shadow-rose-500/40")
+                                : "border-indigo-500/20 bg-slate-900/50 shadow-indigo-500/10"
+                        )}>
                             {/* Scanning Animation */}
-                            <div className="absolute top-0 left-0 w-full h-[2px] bg-indigo-400 shadow-[0_0_15px_#818cf8] animate-[scan_2s_linear_infinite]" />
+                            <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-500 shadow-[0_0_25px_#6366f1] animate-[scan_2.5s_linear_infinite]" />
                             
-                            {lastResult ? (
-                                <div className="text-center space-y-4 animate-in zoom-in duration-300">
-                                    {lastResult.success ? (
-                                        <CheckCircle2 className="w-24 h-24 text-emerald-500 mx-auto" />
-                                    ) : (
-                                        <XCircle className="w-24 h-24 text-rose-500 mx-auto" />
-                                    )}
-                                    <div className="space-y-1">
-                                        <h2 className={cn(
-                                            "text-3xl font-black uppercase tracking-tight",
-                                            lastResult.success ? "text-emerald-400" : "text-rose-400"
-                                        )}>
-                                            {lastResult.success ? "BERHASIL" : "GAGAL"}
-                                        </h2>
-                                        <p className="text-xl font-bold text-white">{lastResult.message}</p>
-                                        {lastResult.studentName && (
-                                            <div className="mt-4 pt-4 border-t border-white/10">
-                                                <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Siswa</p>
-                                                <p className="text-2xl font-black text-indigo-300">{lastResult.studentName}</p>
-                                                <p className="text-sm font-bold text-slate-500">{lastResult.rombel}</p>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center p-12">
+                                {lastResult ? (
+                                    <div className="text-center space-y-8 animate-in zoom-in duration-500">
+                                        {lastResult.success ? (
+                                            <div className="relative">
+                                                <div className="absolute inset-0 bg-emerald-500 blur-3xl opacity-20 animate-pulse" />
+                                                <CheckCircle2 className="w-40 h-40 text-emerald-500 mx-auto relative z-10" />
+                                            </div>
+                                        ) : (
+                                            <div className="relative">
+                                                <div className="absolute inset-0 bg-rose-500 blur-3xl opacity-20 animate-pulse" />
+                                                <XCircle className="w-40 h-40 text-rose-500 mx-auto relative z-10" />
                                             </div>
                                         )}
+                                        <div className="space-y-4">
+                                            <h2 className={cn(
+                                                "text-6xl font-black uppercase tracking-tight",
+                                                lastResult.success ? "text-emerald-400" : "text-rose-400"
+                                            )}>
+                                                {lastResult.success ? "BERHASIL" : "GAGAL"}
+                                            </h2>
+                                            <p className="text-2xl font-bold text-white max-w-lg mx-auto leading-tight">{lastResult.message}</p>
+                                            
+                                            {lastResult.studentName && (
+                                                <div className="mt-8 pt-8 border-t border-white/10 space-y-2">
+                                                    <p className="text-sm font-black text-slate-500 uppercase tracking-[0.3em]">Profil Siswa</p>
+                                                    <p className="text-5xl font-black text-white tracking-tight">{lastResult.studentName}</p>
+                                                    <p className="text-xl font-bold text-indigo-400 opacity-80">{lastResult.rombel}</p>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            ) : (
-                                <div className="text-center space-y-6">
-                                    <div className="relative">
-                                        <Monitor className="w-32 h-32 text-slate-700" />
-                                        <Barcode className="w-16 h-16 text-indigo-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                                ) : (
+                                    <div className="text-center space-y-10">
+                                        <div className="relative">
+                                            <div className="absolute inset-0 bg-indigo-500/10 blur-[100px] rounded-full" />
+                                            <div className="w-32 h-32 bg-slate-800/80 backdrop-blur-md rounded-[2.5rem] border border-white/5 flex items-center justify-center shadow-2xl mx-auto">
+                                                <Barcode className="w-20 h-20 text-indigo-500 animate-pulse" />
+                                            </div>
+                                        </div>
+                                        <div className="space-y-4">
+                                            <h2 className="text-4xl font-black text-slate-200 tracking-tight">Silakan Scan Kartu</h2>
+                                            <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-sm">Dekatkan Barcode/QR Ke Scanner</p>
+                                        </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <p className="text-2xl font-black text-slate-200">Menunggu Scan...</p>
-                                        <p className="text-slate-500 font-medium">Gunakan barcode scanner pada kartu pelajar</p>
-                                    </div>
-                                </div>
-                            )}
+                                )}
+                            </div>
 
                             {isScanning && (
-                                <div className="absolute inset-0 bg-slate-950/80 flex items-center justify-center backdrop-blur-sm">
-                                    <div className="flex flex-col items-center gap-4">
-                                        <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                                        <p className="font-bold text-indigo-400 tracking-widest uppercase">Memproses...</p>
+                                <div className="absolute inset-0 bg-slate-950/90 flex items-center justify-center backdrop-blur-xl z-50">
+                                    <div className="flex flex-col items-center gap-6">
+                                        <div className="w-20 h-20 border-8 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                                        <p className="font-black text-indigo-400 tracking-[0.5em] uppercase text-xl">Memproses...</p>
                                     </div>
                                 </div>
                             )}
                         </div>
+                    </div>
                 </div>
 
-                {/* History Section */}
-                <div className="lg:col-span-12 mt-8">
-                    <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-lg font-black tracking-tight text-slate-300 flex items-center gap-2">
-                            <Clock className="w-5 h-5 text-slate-500" />
-                            Scan Terbaru
-                        </h3>
-                        <span className="px-3 py-1 bg-slate-800 rounded-full text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                            {history.length} Scan Terdeteksi
-                        </span>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                        {history.length > 0 ? (
-                            history.map((item, idx) => (
+                {/* Compact Recent Events (Visible only if not in ultra-standby) */}
+                {!isFullscreen && (
+                    <div className="lg:col-span-12">
+                        <div className="flex items-center justify-between mb-6">
+                            <h3 className="text-sm font-black tracking-[0.2em] text-slate-500 flex items-center gap-3 uppercase">
+                                <Clock className="w-4 h-4" />
+                                Log Aktivitas Terakhir
+                            </h3>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                            {history.slice(0, 5).map((item, idx) => (
                                 <div 
                                     key={idx}
                                     className={cn(
-                                        "p-4 rounded-3xl border animate-in slide-in-from-bottom-2 duration-300 flex flex-col justify-between h-32",
+                                        "p-5 rounded-[2rem] border animate-in slide-in-from-bottom-2 duration-300 flex flex-col justify-between h-40 transition-all",
                                         item.success 
-                                            ? "bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40" 
-                                            : "bg-rose-500/5 border-rose-500/20 hover:border-rose-500/40"
+                                            ? "bg-slate-900 border-emerald-500/20 hover:border-emerald-500/40" 
+                                            : "bg-slate-900 border-rose-500/20 hover:border-rose-500/40"
                                     )}
                                 >
                                     <div className="flex justify-between items-start">
                                         <div className={cn(
-                                            "w-8 h-8 rounded-xl flex items-center justify-center",
-                                            item.success ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"
+                                            "w-10 h-10 rounded-2xl flex items-center justify-center",
+                                            item.success ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                                         )}>
-                                            {item.success ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+                                            {item.success ? <CheckCircle2 className="w-6 h-6" /> : <XCircle className="w-6 h-6" />}
                                         </div>
-                                        <span className="text-[10px] font-bold text-slate-500">
+                                        <span className="text-[10px] font-black text-slate-600 bg-slate-950 px-2 py-1 rounded-lg">
                                             {item.timestamp.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                     </div>
-                                    <div className="mt-2">
+                                    <div className="mt-4">
                                         <p className="text-xs font-black text-white line-clamp-1 uppercase tracking-tight">
-                                            {item.studentName || "Siswa Tidak Dikenal"}
+                                            {item.studentName || "Tidak Dikenal"}
                                         </p>
                                         <p className={cn(
-                                            "text-[10px] font-bold uppercase tracking-widest mt-0.5",
+                                            "text-[10px] font-black uppercase tracking-widest mt-1",
                                             item.success ? "text-emerald-500" : "text-rose-500"
                                         )}>
                                             {item.type || "Error"}
                                         </p>
                                     </div>
                                 </div>
-                            ))
-                        ) : (
-                            <div className="col-span-full py-12 flex flex-col items-center justify-center bg-slate-900/50 border border-slate-800 border-dashed rounded-[2rem]">
-                                <User className="w-12 h-12 text-slate-800 mb-3" />
-                                <p className="text-slate-600 font-bold uppercase tracking-widest text-xs">Belum ada aktivitas scan hari ini</p>
-                            </div>
-                        )}
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
 
             <style jsx global>{`
                 @keyframes scan {
-                    0% { top: 0; }
-                    100% { top: 100%; }
+                    0% { top: 0; opacity: 0; }
+                    10% { opacity: 1; }
+                    90% { opacity: 1; }
+                    100% { top: 100%; opacity: 0; }
                 }
             `}</style>
         </div>
