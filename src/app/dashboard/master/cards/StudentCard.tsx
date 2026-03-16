@@ -34,8 +34,15 @@ export function StudentCard({ student }: { student: any }) {
             {/* Content Body */}
             <div className="absolute top-[10mm] left-0 w-full h-[43.98mm] p-[3mm] flex gap-[3mm]">
                 {/* Photo Area */}
-                <div className="w-[20mm] h-[27mm] bg-gray-100 border border-gray-300 rounded-[1mm] flex items-center justify-center overflow-hidden shrink-0 self-start mt-[2mm]">
-                    <User className="w-[10mm] h-[10mm] text-gray-300" />
+                <div className="w-[20mm] h-[27mm] bg-white border border-gray-200 rounded-[1.5mm] flex items-center justify-center overflow-hidden shrink-0 self-start mt-[1.5mm] shadow-sm">
+                    {student.photo ? (
+                        <img src={student.photo} alt={student.name} className="w-full h-full object-cover" />
+                    ) : (
+                        <div className="flex flex-col items-center gap-1 opacity-20">
+                            <User className="w-[8mm] h-[8mm] text-gray-400" />
+                            <span className="text-[4pt] font-bold text-gray-400">FOTO</span>
+                        </div>
+                    )}
                 </div>
 
                 {/* Details */}

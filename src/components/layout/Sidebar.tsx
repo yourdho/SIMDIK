@@ -103,15 +103,15 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     label: "Absensi KBM",
                     icon: ClipboardList,
                     href: "/dashboard/academic/attendance",
-                    active: pathname.startsWith("/dashboard/academic/attendance"),
+                    active: pathname === "/dashboard/academic/attendance",
                     permission: "Absensi KBM"
                 },
                 {
-                    label: "E-Raport",
-                    icon: GraduationCap,
-                    href: "/dashboard/academic/raport",
-                    active: pathname.startsWith("/dashboard/academic/raport"),
-                    permission: "E-Raport"
+                    label: "Scan Kehadiran",
+                    icon: IdCard,
+                    href: "/dashboard/academic/attendance/scan",
+                    active: pathname.startsWith("/dashboard/academic/attendance/scan"),
+                    permission: "Absensi KBM"
                 },
                 {
                     label: "Kenaikan Kelas",
@@ -280,7 +280,7 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     label: "Master Data",
                     icon: Database,
                     href: "/dashboard/master",
-                    active: pathname.startsWith("/dashboard/master"),
+                    active: pathname === "/dashboard/master" || (pathname.startsWith("/dashboard/master/") && !pathname.includes("/cards")),
                     permission: "Master Data"
                 },
                 {

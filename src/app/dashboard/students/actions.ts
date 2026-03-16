@@ -414,6 +414,16 @@ export async function updateStudent(id: string, data: z.infer<typeof StudentSche
             console.log("Updating user record for ID:", student.userId)
             const studentUsername = data.username && data.username.trim() !== "" ? data.username : data.nis
 
+            // Check if username is taken by another user
+            const existingUserWithUsername = await tx.user.findUnique({
+                where: { username: studentUsername },
+                select: { id: true }
+            })
+
+            if (existingUserWithUsername && existingUserWithUsername.id !== student.userId) {
+                throw new Error("USERNAME_ALREADY_TAKEN")
+            }
+
             const userDataToUpdate: any = {
                 name: data.name,
                 username: studentUsername,
@@ -473,10 +483,23 @@ export async function updateStudent(id: string, data: z.infer<typeof StudentSche
         return { success: true }
     } catch (error: any) {
         console.error("CRITICAL ERROR updating student:", error)
+
+        if (error.message === "USERNAME_ALREADY_TAKEN") {
+            return { error: "Gagal: Username sudah digunakan oleh pengguna lain." }
+        }
+
         // Check for specific Prisma errors
         if (error.code === 'P2002') {
-            const target = error.meta?.target || "field"
-            return { error: `Gagal: Data ${target} sudah digunakan oleh siswa lain.` }
+            const target = error.meta?.target || []
+            const targetString = Array.isArray(target) ? target.join(', ') : String(target)
+            
+            if (targetString.toLowerCase().includes('username')) {
+                return { error: "Gagal: Username sudah digunakan oleh pengguna lain." }
+            }
+            if (targetString.toLowerCase().includes('nis')) {
+                return { error: "Gagal: NIS sudah terdaftar untuk siswa lain." }
+            }
+            return { error: `Gagal: Data ${targetString} sudah digunakan oleh siswa lain.` }
         }
         return { error: `Gagal memperbarui data: ${error.message || "Terdapat kesalahan pada input data"}` }
     }

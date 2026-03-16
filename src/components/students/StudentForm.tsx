@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select"
 import { createStudent, updateStudent } from "@/app/dashboard/students/actions"
 import { StudentSchema } from "@/lib/schemas"
-import { Plus } from "lucide-react"
+import { Plus, User } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -143,8 +143,9 @@ export function StudentForm({
                     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
                         <div className="p-6 overflow-y-auto flex-1 bg-white">
                             <Tabs defaultValue="pribadi" className="w-full">
-                                <TabsList className="grid w-full grid-cols-3 mb-6 rounded-xl h-11 bg-slate-100/50 p-1 border border-slate-200">
+                                <TabsList className="grid w-full grid-cols-4 mb-6 rounded-xl h-11 bg-slate-100/50 p-1 border border-slate-200">
                                     <TabsTrigger value="pribadi" className="rounded-lg font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary">Identitas</TabsTrigger>
+                                    <TabsTrigger value="akses" className="rounded-lg font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary">Akses</TabsTrigger>
                                     <TabsTrigger value="keluarga" className="rounded-lg font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary">Keluarga</TabsTrigger>
                                     <TabsTrigger value="lainnya" className="rounded-lg font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary">Lainnya</TabsTrigger>
                                 </TabsList>
@@ -231,43 +232,7 @@ export function StudentForm({
                                                 )}
                                             />
 
-                                            {/* Credentials Section */}
-                                            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-4 my-2">
-                                                <div className="flex items-center gap-2 mb-2">
-                                                    <div className="h-6 w-6 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                                    </div>
-                                                    <h4 className="text-sm font-black text-slate-700">Akses Pengguna</h4>
-                                                </div>
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    <FormField
-                                                        control={control}
-                                                        name="username"
-                                                        render={({ field }) => (
-                                                            <FormItem>
-                                                                <FormLabel className="font-bold text-xs text-slate-500">Username <span className="text-muted-foreground/50 font-normal">(Opsional)</span></FormLabel>
-                                                                <FormControl>
-                                                                    <Input placeholder="Default: NIS" className="rounded-xl h-11 bg-white" {...field} value={field.value || ""} disabled={isReadOnly} />
-                                                                </FormControl>
-                                                                <FormMessage />
-                                                            </FormItem>
-                                                        )}
-                                                    />
-                                                    <FormField
-                                                        control={control}
-                                                        name="password"
-                                                        render={({ field }) => (
-                                                            <FormItem>
-                                                                <FormLabel className="font-bold text-xs text-slate-500">Password {(student && !isReadOnly) ? 'Baru' : ''} <span className="text-muted-foreground/50 font-normal">(Opsional)</span></FormLabel>
-                                                                <FormControl>
-                                                                    <Input type="password" placeholder={student ? "Biarkan kosong..." : "Default: password123"} className="rounded-xl h-11 bg-white" {...field} value={field.value || ""} disabled={isReadOnly} />
-                                                                </FormControl>
-                                                                <FormMessage />
-                                                            </FormItem>
-                                                        )}
-                                                    />
-                                                </div>
-                                            </div>
+
 
                                             <div className="grid grid-cols-2 gap-4">
                                                 <FormField
@@ -435,6 +400,81 @@ export function StudentForm({
                                     </div>
                                 </TabsContent>
 
+                                <TabsContent value="akses" className="space-y-4 focus-visible:outline-none">
+                                    <div className="flex flex-col md:flex-row gap-6">
+                                        <div className="hidden md:block w-1/3" />
+                                        <div className="flex-1 space-y-4">
+                                            <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-6">
+                                                <div className="flex items-center gap-3 mb-2">
+                                                    <div className="h-10 w-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-100">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-lg font-black text-slate-800">Akses Masuk</h4>
+                                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kredensial Login Siswa</p>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="space-y-4">
+                                                    <FormField
+                                                        control={control}
+                                                        name="username"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel className="font-bold">Username <span className="text-muted-foreground/50 font-normal text-xs">(Gunakan NIS jika kosong)</span></FormLabel>
+                                                                <FormControl>
+                                                                    <div className="relative group/field">
+                                                                        <Input placeholder="Contoh: budi123" className="rounded-xl h-12 bg-white pl-11 shadow-sm border-slate-200 focus-visible:ring-indigo-500" {...field} value={field.value || ""} disabled={isReadOnly} />
+                                                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within/field:text-indigo-500 transition-colors">
+                                                                            <User className="h-4 w-4" />
+                                                                        </div>
+                                                                    </div>
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    
+                                                    {!isReadOnly && (
+                                                        <FormField
+                                                            control={control}
+                                                            name="password"
+                                                            render={({ field }) => (
+                                                                <FormItem>
+                                                                    <FormLabel className="font-bold">Password {(student && !isReadOnly) ? 'Baru' : ''} <span className="text-muted-foreground/50 font-normal text-xs">(Optional)</span></FormLabel>
+                                                                    <FormControl>
+                                                                        <div className="relative group/field">
+                                                                            <Input type="password" placeholder={student ? "Ketikan jika ingin merubah..." : "Default: password123"} className="rounded-xl h-12 bg-white pl-11 shadow-sm border-slate-200 focus-visible:ring-indigo-500" {...field} value={field.value || ""} disabled={isReadOnly} />
+                                                                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within/field:text-indigo-500 transition-colors">
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                                                            </div>
+                                                                        </div>
+                                                                    </FormControl>
+                                                                    <p className="text-[10px] text-muted-foreground italic mt-1.5 px-1">
+                                                                        *Saran: Gunakan kombinasi huruf and angka yang kuat.
+                                                                    </p>
+                                                                    <FormMessage />
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                    )}
+
+                                                    {isReadOnly && (
+                                                        <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 flex gap-3">
+                                                            <div className="h-5 w-5 text-amber-500 mt-0.5">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                                                            </div>
+                                                            <div className="space-y-1">
+                                                                <p className="text-xs font-bold text-amber-900 leading-none">Keamanan Data</p>
+                                                                <p className="text-[11px] text-amber-700 leading-tight">Password tidak ditampilkan untuk alasan keamanan.</p>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </TabsContent>
                                 <TabsContent value="keluarga" className="space-y-4 focus-visible:outline-none">
                                     <div className="flex flex-col md:flex-row gap-6">
                                         <div className="hidden md:block w-1/3" />
