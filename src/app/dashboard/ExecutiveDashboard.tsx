@@ -135,8 +135,8 @@ export function ExecutiveDashboard({ data }: ExecutiveDashboardProps) {
 
                             <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
                                 <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Tren Kehadiran (28 Hari)</p>
-                                <div className="h-20 w-full mt-2">
-                                    <ResponsiveContainer width="100%" height="100%">
+                                <div className="h-20 w-full mt-2 min-w-0">
+                                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                                         <AreaChart data={data.academicTrends || []}>
                                             <defs>
                                                 <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">

@@ -54,8 +54,8 @@ export function AcademicInsights({ data }: { data: any }) {
                     </div>
                 </CardHeader>
                 <CardContent className="p-8">
-                    <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
+                    <div className="h-[300px] w-full min-w-0">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <AreaChart data={data.attendanceTrends} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="colorAttendance" x1="0" y1="0" x2="0" y2="1">
@@ -333,8 +333,8 @@ export function AcademicInsights({ data }: { data: any }) {
                         <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Berdasarkan Tingkatan Kelas</p>
                     </div>
                     
-                    <div className="h-[250px] w-full relative">
-                        <ResponsiveContainer width="100%" height="100%">
+                    <div className="h-[250px] w-full relative min-w-0">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
                                 <Pie
                                     data={data.studentDistribution}
