@@ -19,7 +19,7 @@ app.use(cors());
 app.use(express.json());
 
 const prisma = new PrismaClient();
-const PORT = 3001;
+const PORT = process.env.PORT || 3103;
 const SESSIONS_DIR = path.join(process.cwd(), 'wa_sessions');
 
 // Store active socket connections and QR codes

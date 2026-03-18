@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import fs from 'fs';
 import path from 'path';
 
-const WA_SERVER_URL = "http://127.0.0.1:3001";
+const WA_SERVER_URL = process.env.NEXT_PUBLIC_WA_SERVER_URL || "http://127.0.0.1:3103";
 
 function logToFile(msg: string) {
     const logPath = path.join(process.cwd(), 'wa-debug.txt');
@@ -53,11 +53,14 @@ export async function sendWhatsAppMessage(phone: string, message: string) {
         if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.substring(1);
         if (!cleanPhone.startsWith('62')) cleanPhone = '62' + cleanPhone;
 
+        // Get actual schoolId from env or default to SYSTEM
+        const currentSchoolId = process.env.NEXT_PUBLIC_SCHOOL_ID || 'SYSTEM';
+
         const response = await fetch(`${WA_SERVER_URL}/message/send`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                schoolId: 'SYSTEM',
+                schoolId: currentSchoolId,
                 phone: cleanPhone,
                 message: message
             })
