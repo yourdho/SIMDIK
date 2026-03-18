@@ -10,7 +10,14 @@ import {
     Tooltip
 } from "recharts"
 
+import { useState, useEffect } from "react"
+
 export function DashboardChart({ data }: { data: any[] }) {
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
     if (!data || data.length === 0) {
         return (
             <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
@@ -18,6 +25,8 @@ export function DashboardChart({ data }: { data: any[] }) {
             </div>
         )
     }
+
+    if (!mounted) return <div className="h-[300px] w-full bg-slate-50/50 animate-pulse rounded-2xl" />;
 
     return (
         <div className="h-[300px] w-full min-w-0">

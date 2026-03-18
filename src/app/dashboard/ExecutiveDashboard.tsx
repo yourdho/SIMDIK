@@ -30,8 +30,15 @@ interface ExecutiveDashboardProps {
     data: any
 }
 
+import { useState, useEffect } from "react"
+
 export function ExecutiveDashboard({ data }: ExecutiveDashboardProps) {
-    if (!data) return null
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!data || !mounted) return null
 
     const stats = [
         {

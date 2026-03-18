@@ -29,12 +29,19 @@ import {
     PieChart,
     Pie
 } from 'recharts'
+import { useState, useEffect } from 'react'
 import { cn } from "@/lib/utils"
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
 
 export function AcademicInsights({ data }: { data: any }) {
+    const [mounted, setMounted] = useState(false)
+    useEffect(() => {
+        setMounted(true)
+    }, [])
+
     if (!data) return <div>Gagal memuat insight akademik</div>
+    if (!mounted) return <div className="h-[400px] w-full bg-white animate-pulse rounded-[2.5rem]" />
 
     return (
         <div className="space-y-6 animate-in fade-in duration-700">
