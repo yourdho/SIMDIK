@@ -102,19 +102,20 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     permission: "Jadwal Pelajaran"
                 },
                 {
-                    label: "Absensi KBM",
-                    icon: ClipboardList,
-                    href: "/dashboard/academic/attendance",
-                    active: pathname === "/dashboard/academic/attendance",
-                    permission: "Absensi KBM"
-                },
-                {
                     label: "Scan Kehadiran",
                     icon: IdCard,
                     href: "/dashboard/academic/attendance/scan",
                     active: pathname.startsWith("/dashboard/academic/attendance/scan"),
                     permission: "Absensi KBM"
                 },
+                {
+                    label: "Absensi KBM",
+                    icon: ClipboardList,
+                    href: "/dashboard/academic/attendance",
+                    active: pathname === "/dashboard/academic/attendance",
+                    permission: "Absensi KBM"
+                },
+
                 {
                     label: "Kenaikan Kelas",
                     icon: ArrowUpRight,
@@ -285,13 +286,6 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     permission: "Master Data"
                 },
                 {
-                    label: "Cetak Kartu",
-                    href: "/dashboard/master/cards",
-                    icon: IdCard,
-                    active: pathname.startsWith("/dashboard/master/cards"),
-                    permission: "Cetak Kartu"
-                },
-                {
                     label: "WhatsApp Gateway",
                     href: "/dashboard/settings/whatsapp",
                     icon: MessageSquare,
@@ -299,11 +293,11 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     permission: "Pengaturan"
                 },
                 {
-                    label: "Pengaturan",
-                    href: "/dashboard/settings",
-                    icon: Settings,
-                    active: pathname === "/dashboard/settings",
-                    permission: "Pengaturan"
+                    label: "Cetak Kartu",
+                    href: "/dashboard/master/cards",
+                    icon: IdCard,
+                    active: pathname.startsWith("/dashboard/master/cards"),
+                    permission: "Cetak Kartu"
                 },
                 {
                     label: "Manajemen Akses",
@@ -318,7 +312,14 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: MonitorDot,
                     active: pathname.startsWith("/dashboard/settings/user-activity"),
                     permission: "Manajemen Akses" // Reusing this permission for now
-                }
+                },
+                {
+                    label: "Pengaturan",
+                    href: "/dashboard/settings",
+                    icon: Settings,
+                    active: pathname === "/dashboard/settings",
+                    permission: "Pengaturan"
+                },
 
             ]
         }
