@@ -9,7 +9,7 @@ export async function updateLastActive(path: string) {
     if (!session?.user?.id) return
 
     try {
-        await (prisma.user.update as any)({
+        await prisma.user.updateMany({
             where: { id: session.user.id },
             data: {
                 lastActive: new Date(),

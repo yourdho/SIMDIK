@@ -25,6 +25,23 @@ export async function processBulkPayment({
         orderBy: { dueDate: 'asc' }
     })
 
+    // --- 1.5 Handle Savings Payment Prep ---
+    if (paymentMethod === "DEPOSIT") {
+        const student = await prisma.student.findUnique({
+            where: { id: studentId }
+        })
+        if (!student) return { error: "Siswa tidak ditemukan" }
+        if (student.savingsBalance < amount) {
+            return { error: `Saldo tabungan tidak mencukupi (Saldo: Rp ${student.savingsBalance.toLocaleString('id-ID')})` }
+        }
+
+        // Decrement balance immediately or in transaction (PRISMA TRANSACTION RECOMMENDED)
+        await prisma.student.update({
+            where: { id: studentId },
+            data: { savingsBalance: { decrement: amount } }
+        })
+    }
+
     let remainingAmount = amount
     let paidBillsCount = 0
     let transactionsData: any[] = []
@@ -71,7 +88,7 @@ export async function processBulkPayment({
             studentId,
             amount: payAmount,
             type: 'IN', // Income
-            category: 'BILL_PAYMENT',
+            category: bill.type,
             description: `Pembayaran ${bill.title} (Bulk)`,
             paymentMethod,
             status: 'SUCCESS',

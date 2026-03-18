@@ -24,7 +24,7 @@ import { toast } from "sonner"
 import { processBulkPayment } from "./bulk-actions"
 import { Wallet } from "lucide-react"
 
-export function BulkPayDialog({ student, totalRemaining }: { student: any, totalRemaining: number }) {
+export function BulkPayDialog({ student, totalRemaining, schoolProfile }: { student: any, totalRemaining: number, schoolProfile: any }) {
     const [open, setOpen] = useState(false)
     const [amount, setAmount] = useState<string>("")
     const [method, setMethod] = useState("CASH")
@@ -93,8 +93,10 @@ export function BulkPayDialog({ student, totalRemaining }: { student: any, total
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="CASH">Tunai (Cash)</SelectItem>
-                                <SelectItem value="TRANSFER">Transfer Bank</SelectItem>
+                                {schoolProfile?.enableCash && <SelectItem value="CASH">Tunai (Cash)</SelectItem>}
+                                {schoolProfile?.enableBankTransfer && <SelectItem value="TRANSFER">Transfer Bank</SelectItem>}
+                                {schoolProfile?.enableMidtrans && <SelectItem value="QRIS">QRIS / Online</SelectItem>}
+                                {schoolProfile?.enableSavings && <SelectItem value="DEPOSIT">Saldo Tabungan</SelectItem>}
                             </SelectContent>
                         </Select>
                     </div>

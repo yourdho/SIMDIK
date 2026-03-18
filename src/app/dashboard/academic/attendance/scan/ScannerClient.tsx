@@ -243,7 +243,7 @@ export function ScannerClient() {
 
                     <div className={cn(
                         "transition-all duration-700 relative flex flex-col items-center justify-center",
-                        isFullscreen ? "w-[800px] h-[500px]" : "aspect-[16/9] w-full max-w-2xl"
+                        isFullscreen ? "w-[800px] min-h-[500px]" : "aspect-[16/9] w-full max-w-2xl"
                     )}>
                         <div className={cn(
                             "absolute inset-0 rounded-[3.5rem] border-4 border-dashed transition-all duration-500 overflow-hidden shadow-2xl",
@@ -254,34 +254,34 @@ export function ScannerClient() {
                             {/* Scanning Animation */}
                             <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-500 shadow-[0_0_25px_#6366f1] animate-[scan_2.5s_linear_infinite]" />
                             
-                            <div className="absolute inset-0 flex flex-col items-center justify-center p-12">
+                            <div className="absolute inset-0 flex flex-col items-center justify-center p-8">
                                 {lastResult ? (
-                                    <div className="text-center space-y-8 animate-in zoom-in duration-500">
+                                    <div className="text-center space-y-6 animate-in zoom-in duration-500">
                                         {lastResult.success ? (
                                             <div className="relative">
                                                 <div className="absolute inset-0 bg-emerald-500 blur-3xl opacity-20 animate-pulse" />
-                                                <CheckCircle2 className="w-40 h-40 text-emerald-500 mx-auto relative z-10" />
+                                                <CheckCircle2 className="w-24 h-24 text-emerald-500 mx-auto relative z-10" />
                                             </div>
                                         ) : (
                                             <div className="relative">
                                                 <div className="absolute inset-0 bg-rose-500 blur-3xl opacity-20 animate-pulse" />
-                                                <XCircle className="w-40 h-40 text-rose-500 mx-auto relative z-10" />
+                                                <XCircle className="w-24 h-24 text-rose-500 mx-auto relative z-10" />
                                             </div>
                                         )}
-                                        <div className="space-y-4">
+                                        <div className="space-y-2">
                                             <h2 className={cn(
-                                                "text-6xl font-black uppercase tracking-tight",
+                                                "text-4xl font-black uppercase tracking-tight",
                                                 lastResult.success ? "text-emerald-400" : "text-rose-400"
                                             )}>
                                                 {lastResult.success ? "BERHASIL" : "GAGAL"}
                                             </h2>
-                                            <p className="text-2xl font-bold text-white max-w-lg mx-auto leading-tight">{lastResult.message}</p>
+                                            <p className="text-lg font-bold text-white max-w-md mx-auto leading-tight">{lastResult.message}</p>
                                             
                                             {lastResult.studentName && (
-                                                <div className="mt-8 pt-8 border-t border-white/10 space-y-2">
-                                                    <p className="text-sm font-black text-slate-500 uppercase tracking-[0.3em]">Profil Siswa</p>
-                                                    <p className="text-5xl font-black text-white tracking-tight">{lastResult.studentName}</p>
-                                                    <p className="text-xl font-bold text-indigo-400 opacity-80">{lastResult.rombel}</p>
+                                                <div className="mt-6 pt-6 border-t border-white/10 space-y-1">
+                                                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Profil Siswa</p>
+                                                    <p className="text-3xl font-black text-white tracking-tight">{lastResult.studentName}</p>
+                                                    <p className="text-sm font-bold text-indigo-400 opacity-80">{lastResult.rombel}</p>
                                                 </div>
                                             )}
                                         </div>

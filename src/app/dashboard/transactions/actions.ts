@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { TransactionSchema, TransactionCategorySchema } from "@/lib/schemas"
+import { triggerSavingsNotification } from "@/lib/whatsapp"
 import fs from "fs"
 import path from "path"
 
@@ -34,7 +35,8 @@ export async function getTransactions({
         where.OR = [
             { description: { contains: search } },
             { category: { contains: search } },
-            { student: { name: { contains: search } } }
+            { student: { name: { contains: search } } },
+            { student: { nis: { contains: search } } }
         ]
     }
 
@@ -138,7 +140,7 @@ export async function getTransactions({
 
 export async function createTransaction(data: z.infer<typeof TransactionSchema>) {
     try {
-        await prisma.$transaction(async (tx) => {
+        const result = await prisma.$transaction(async (tx) => {
             const transactionData: any = {
                 amount: data.amount,
                 type: data.type,
@@ -152,7 +154,7 @@ export async function createTransaction(data: z.infer<typeof TransactionSchema>)
                 status: "SUCCESS"
             }
 
-            await (tx as any).transaction.create({
+            const newTrx = await (tx as any).transaction.create({
                 data: transactionData
             })
 
@@ -173,7 +175,15 @@ export async function createTransaction(data: z.infer<typeof TransactionSchema>)
                     }
                 })
             }
+
+            return newTrx
         })
+
+        // Trigger WA Notification
+        if (result.studentId) {
+            triggerSavingsNotification(result.id)
+        }
+
         revalidatePath("/dashboard/transactions")
         revalidatePath("/dashboard/cash/deposit")
         revalidatePath("/mobile-siswa")
@@ -267,6 +277,8 @@ export async function verifyTransaction(id: string) {
                 })
             }
         })
+
+        triggerSavingsNotification(id)
 
         revalidatePath("/dashboard/transactions")
         revalidatePath("/dashboard/cash/deposit")

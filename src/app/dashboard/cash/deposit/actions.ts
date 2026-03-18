@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
 import { revalidatePath } from "next/cache"
+import { triggerSavingsNotification } from "@/lib/whatsapp"
 
 export async function getSavingsTransactions() {
     return await prisma.transaction.findMany({
@@ -55,6 +56,7 @@ export async function createDeposit(data: {
                     }
                 }
             })
+            triggerSavingsNotification(transaction.id)
         }
 
         revalidatePath("/dashboard/cash/deposit")
@@ -107,9 +109,11 @@ export async function createWithdrawal(data: {
             })
         ])
 
+        const tx = result[0]
+        triggerSavingsNotification(tx.id)
         revalidatePath("/dashboard/cash/deposit")
         revalidatePath("/mobile-siswa")
-        return { success: true, transaction: result[0] }
+        return { success: true, transaction: tx }
     } catch (error: any) {
         return { error: error.message }
     }

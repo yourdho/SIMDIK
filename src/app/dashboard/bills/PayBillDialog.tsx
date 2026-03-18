@@ -49,10 +49,11 @@ interface PayBillDialogProps {
             name: string
         }
     }
+    schoolProfile: any
     trigger?: React.ReactNode
 }
 
-export function PayBillDialog({ bill, trigger }: PayBillDialogProps) {
+export function PayBillDialog({ bill, schoolProfile, trigger }: PayBillDialogProps) {
     const [open, setOpen] = useState(false)
     const remaining = bill.amount - bill.paidAmount
 
@@ -146,9 +147,10 @@ export function PayBillDialog({ bill, trigger }: PayBillDialogProps) {
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            <SelectItem value="CASH">Tunai (Cash)</SelectItem>
-                                            <SelectItem value="TRANSFER">Transfer Bank</SelectItem>
-                                            <SelectItem value="QRIS">QRIS</SelectItem>
+                                            {schoolProfile?.enableCash && <SelectItem value="CASH">Tunai (Cash)</SelectItem>}
+                                            {schoolProfile?.enableBankTransfer && <SelectItem value="TRANSFER">Transfer Bank</SelectItem>}
+                                            {schoolProfile?.enableMidtrans && <SelectItem value="QRIS">QRIS / Online</SelectItem>}
+                                            {schoolProfile?.enableSavings && <SelectItem value="DEPOSIT">Saldo Tabungan</SelectItem>}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />

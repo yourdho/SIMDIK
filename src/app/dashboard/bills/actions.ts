@@ -163,12 +163,18 @@ export async function getBills({
     }
 }
 
-export async function generateMonthlySPP(data: { title: string, amount: number, dueDate: Date, rombelId?: string }) {
+export async function getSchoolProfile() {
+    return await prisma.schoolprofile.findFirst()
+}
+
+export async function generateBills(data: { title: string, amount: number, dueDate: Date, rombelId?: string, studentId?: string, type: string }) {
     const where: any = {
         academicyear: { isActive: true }
     }
 
-    if (data.rombelId && data.rombelId !== 'all') {
+    if (data.studentId && data.studentId !== 'all') {
+        where.id = data.studentId
+    } else if (data.rombelId && data.rombelId !== 'all') {
         where.rombelId = data.rombelId
     }
 
@@ -186,7 +192,7 @@ export async function generateMonthlySPP(data: { title: string, amount: number, 
                 semesterId: activeSemester?.id || null,
                 title: data.title,
                 amount: data.amount,
-                type: "SPP",
+                type: data.type,
                 dueDate: data.dueDate,
                 status: "UNPAID"
             }
@@ -257,7 +263,7 @@ export async function payBill(billId: string, amount: number, method: string) {
                     studentId: bill.studentId,
                     amount: amount,
                     type: "IN",
-                    category: bill.type === "SPP" ? "SPP" : "TAGIHAN",
+                    category: bill.type,
                     paymentMethod: method,
                     description: `Pembayaran ${bill.title} via ${method} (${amount < remaining ? 'Angsuran' : 'Lunas'})`,
                     status: "SUCCESS",
@@ -523,4 +529,51 @@ export async function getLatestTransactionIdByBillId(billId: string) {
         select: { id: true }
     })
     return tx?.id
+}
+
+export async function deleteBills(ids: string[]) {
+    try {
+        // Only delete bills that have no transactions
+        const billsWithTransactions = await prisma.transaction.findMany({
+            where: { billId: { in: ids } },
+            select: { billId: true }
+        })
+
+        const billsWithTxIds = new Set(billsWithTransactions.map(t => t.billId))
+        const deletableIds = ids.filter(id => !billsWithTxIds.has(id))
+
+        if (deletableIds.length === 0) {
+            return { error: "Semua tagihan terpilih sudah memiliki riwayat pembayaran dan tidak dapat dihapus." }
+        }
+
+        const count = await prisma.bill.deleteMany({
+            where: { id: { in: deletableIds } }
+        })
+
+        revalidatePath("/dashboard/bills")
+        return { 
+            success: true, 
+            count: count.count, 
+            skipped: ids.length - deletableIds.length 
+        }
+    } catch (e) {
+        console.error("Error bulk deleting bills:", e)
+        return { error: "Gagal menghapus tagihan terpilih" }
+    }
+}
+
+export async function getAllStudents() {
+    return await prisma.student.findMany({
+        where: { academicyear: { isActive: true } },
+        orderBy: { name: 'asc' },
+        select: { 
+            id: true, 
+            name: true, 
+            nis: true,
+            rombelId: true,
+            rombel: {
+                select: { name: true }
+            }
+        }
+    })
 }

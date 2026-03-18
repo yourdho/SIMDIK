@@ -40,6 +40,7 @@
     "node_modules",
     "schoolCash",
     "scratch",
-    "scripts"
+    "scripts",
+    "wa-server.ts"
   ]
 }

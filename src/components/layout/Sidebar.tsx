@@ -38,7 +38,8 @@ import {
     MonitorDot,
     TrendingUp,
     LayoutGrid,
-    History as LucideHistory
+    History as LucideHistory,
+    Lock
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut, useSession } from "next-auth/react"
@@ -80,18 +81,19 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: LayoutDashboard,
                     href: "/dashboard",
                     active: pathname === "/dashboard",
-                },
-                {
-                    label: "Sosial Feed",
-                    icon: MessageSquare,
-                    href: "/dashboard/social",
-                    active: pathname?.startsWith("/dashboard/social"),
                 }
             ]
         },
         {
             groupLabel: "Akademik",
             items: [
+                {
+                    label: "Data Siswa",
+                    href: "/dashboard/students",
+                    icon: Users,
+                    active: pathname === "/dashboard/students" || pathname.startsWith("/dashboard/students/detail"),
+                    permission: "Data Siswa"
+                },
                 {
                     label: "Jadwal Pelajaran",
                     icon: CalendarDays,
@@ -122,84 +124,26 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                 }
             ]
         },
-        {
-            groupLabel: "Ujian & CBT",
-            items: [
-                {
-                    label: "Bank Soal",
-                    icon: LibraryBig,
-                    href: "/dashboard/academic/assessment?tab=packages",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && (!currentTab || currentTab === "packages"),
-                    permission: "Bank Soal"
-                },
-                {
-                    label: "Sesi Ujian",
-                    icon: Timer,
-                    href: "/dashboard/academic/assessment?tab=sessions",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "sessions",
-                    permission: "Sesi Ujian"
-                },
-                {
-                    label: "Monitoring Live",
-                    icon: MonitorDot,
-                    href: "/dashboard/academic/assessment?tab=monitoring",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "monitoring",
-                    permission: "Monitoring Live"
-                },
-                {
-                    label: "Hasil Ujian",
-                    icon: BookCheck,
-                    href: "/dashboard/academic/assessment?tab=results",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "results",
-                    permission: "Hasil Ujian"
-                }
-            ]
-        },
-        {
-            groupLabel: "Kesiswaan",
-            items: [
-                {
-                    label: "Data Siswa",
-                    href: "/dashboard/students",
-                    icon: Users,
-                    active: pathname === "/dashboard/students" || pathname.startsWith("/dashboard/students/detail"),
-                    permission: "Data Siswa"
-                },
-                {
-                    label: "PPDB Online",
-                    href: "/dashboard/ppdb",
-                    icon: UserPlus,
-                    active: pathname.startsWith("/dashboard/ppdb"),
-                    permission: "PPDB Online"
-                },
-                {
-                    label: "Konseling & Catatan",
-                    href: "/dashboard/students/counseling",
-                    icon: ScrollText,
-                    active: pathname.startsWith("/dashboard/students/counseling"),
-                    permission: "Konseling & Catatan"
-                }
-            ]
-        },
-        {
-            groupLabel: "Kepegawaian",
-            items: [
-                {
-                    label: "Data Guru & Staff",
-                    icon: UserCog,
-                    href: "/dashboard/staff",
-                    active: pathname === "/dashboard/staff",
-                    permission: "Data Guru & Staff"
-                },
-                {
-                    label: "Absensi Pegawai",
-                    icon: Briefcase,
-                    href: "/dashboard/staff/attendance",
-                    active: pathname.startsWith("/dashboard/staff/attendance"),
-                    permission: "Absensi Pegawai"
-                }
-            ]
-        },
+        // {
+        //     groupLabel: "Kesiswaan",
+        //     items: [
+
+        //         {
+        //             label: "PPDB Online",
+        //             href: "/dashboard/ppdb",
+        //             icon: UserPlus,
+        //             active: pathname.startsWith("/dashboard/ppdb"),
+        //             permission: "PPDB Online"
+        //         },
+        //         {
+        //             label: "Konseling & Catatan",
+        //             href: "/dashboard/students/counseling",
+        //             icon: ScrollText,
+        //             active: pathname.startsWith("/dashboard/students/counseling"),
+        //             permission: "Konseling & Catatan"
+        //         }
+        //     ]
+        // },
         {
             groupLabel: "Keuangan",
             items: [
@@ -248,6 +192,26 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
             ]
         },
         {
+            groupLabel: "Kepegawaian",
+            items: [
+                {
+                    label: "Data Guru & Staff",
+                    icon: UserCog,
+                    href: "/dashboard/staff",
+                    active: pathname === "/dashboard/staff",
+                    permission: "Data Guru & Staff"
+                },
+                {
+                    label: "Absensi Pegawai",
+                    icon: Briefcase,
+                    href: "/dashboard/staff/attendance",
+                    active: pathname.startsWith("/dashboard/staff/attendance"),
+                    permission: "Absensi Pegawai"
+                }
+            ]
+        },
+
+        {
             groupLabel: "Unit Usaha",
             items: [
                 {
@@ -274,6 +238,43 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
             ]
         },
         {
+            groupLabel: "Ujian & CBT",
+            items: [
+                {
+                    label: "Bank Soal",
+                    icon: LibraryBig,
+                    href: "/dashboard/academic/assessment?tab=packages",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && (!currentTab || currentTab === "packages"),
+                    permission: "Bank Soal",
+                    locked: true
+                },
+                {
+                    label: "Sesi Ujian",
+                    icon: Timer,
+                    href: "/dashboard/academic/assessment?tab=sessions",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "sessions",
+                    permission: "Sesi Ujian",
+                    locked: true
+                },
+                {
+                    label: "Monitoring Live",
+                    icon: MonitorDot,
+                    href: "/dashboard/academic/assessment?tab=monitoring",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "monitoring",
+                    permission: "Monitoring Live",
+                    locked: true
+                },
+                {
+                    label: "Hasil Ujian",
+                    icon: BookCheck,
+                    href: "/dashboard/academic/assessment?tab=results",
+                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "results",
+                    permission: "Hasil Ujian",
+                    locked: true
+                }
+            ]
+        },
+        {
             groupLabel: "Sistem",
             items: [
                 {
@@ -289,6 +290,13 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: IdCard,
                     active: pathname.startsWith("/dashboard/master/cards"),
                     permission: "Cetak Kartu"
+                },
+                {
+                    label: "WhatsApp Gateway",
+                    href: "/dashboard/settings/whatsapp",
+                    icon: MessageSquare,
+                    active: pathname.startsWith("/dashboard/settings/whatsapp"),
+                    permission: "Pengaturan"
                 },
                 {
                     label: "Pengaturan",
@@ -368,27 +376,48 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     if (isMain) {
                         return (
                             <div key={index} className="space-y-1">
-                                {group.items.map(item => (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={onClose}
-                                        className={cn(
-                                            "group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
-                                            item.active
-                                                ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-md"
-                                                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                                        )}
-                                    >
-                                        <item.icon
+                                {group.items.map(item => {
+                                    const content = (
+                                        <>
+                                            <item.icon
+                                                className={cn(
+                                                    "mr-3 h-5 w-5 transition-colors",
+                                                    item.active && !item.locked ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground"
+                                                )}
+                                            />
+                                            <span className="flex-1">{item.label}</span>
+                                            {item.locked && <Lock size={12} className="ml-2 text-amber-500" />}
+                                            {item.locked && <span className="ml-1 text-[8px] font-black bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded uppercase leading-none">PRO</span>}
+                                        </>
+                                    )
+
+                                    if (item.locked) {
+                                        return (
+                                            <div
+                                                key={item.href}
+                                                className="group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 opacity-60 cursor-not-allowed text-sidebar-foreground/40"
+                                            >
+                                                {content}
+                                            </div>
+                                        )
+                                    }
+
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            onClick={onClose}
                                             className={cn(
-                                                "mr-3 h-5 w-5 transition-colors",
-                                                item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground"
+                                                "group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
+                                                item.active
+                                                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-md"
+                                                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                                             )}
-                                        />
-                                        {item.label}
-                                    </Link>
-                                ))}
+                                        >
+                                            {content}
+                                        </Link>
+                                    )
+                                })}
                             </div>
                         )
                     }
@@ -419,22 +448,43 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
 
                             {isExpanded && (
                                 <div className="space-y-1 animate-in slide-in-from-top-1 duration-200">
-                                    {group.items.map((item) => (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            onClick={onClose}
-                                            className={cn(
-                                                "group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200",
-                                                item.active
-                                                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
-                                                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                                            )}
-                                        >
-                                            <item.icon className={cn("mr-3 h-4 w-4", item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/40")} />
-                                            {item.label}
-                                        </Link>
-                                    ))}
+                                    {group.items.map((item) => {
+                                        const content = (
+                                            <>
+                                                <item.icon className={cn("mr-3 h-4 w-4", item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/40")} />
+                                                <span className="flex-1">{item.label}</span>
+                                                {item.locked && <Lock size={12} className="ml-2 text-amber-500" />}
+                                                {item.locked && <span className="ml-1 text-[8px] font-black bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded uppercase leading-none">PRO</span>}
+                                            </>
+                                        );
+
+                                        if (item.locked) {
+                                            return (
+                                                <div
+                                                    key={item.href}
+                                                    className="group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 opacity-60 cursor-not-allowed text-sidebar-foreground/40"
+                                                >
+                                                    {content}
+                                                </div>
+                                            )
+                                        }
+
+                                        return (
+                                            <Link
+                                                key={item.href}
+                                                href={item.href}
+                                                onClick={onClose}
+                                                className={cn(
+                                                    "group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                                                    item.active
+                                                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+                                                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                                                )}
+                                            >
+                                                {content}
+                                            </Link>
+                                        )
+                                    })}
                                 </div>
                             )}
                         </div>

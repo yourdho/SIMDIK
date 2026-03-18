@@ -5,10 +5,47 @@ import { PiggyBank, Wallet, ArrowUpCircle, History } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export default async function DepositPage() {
-    const [deposits, students] = await Promise.all([
+    const [deposits, studentsRaw] = await Promise.all([
         getSavingsTransactions(),
-        prisma.student.findMany({ select: { id: true, name: true, nis: true }, orderBy: { name: 'asc' } })
+        prisma.student.findMany({
+            select: {
+                id: true,
+                name: true,
+                nis: true,
+                savingsBalance: true,
+                rombel: { select: { name: true } },
+                transaction: {
+                    where: { status: 'SUCCESS' },
+                    select: { id: true, type: true, amount: true, paymentMethod: true, category: true, description: true, date: true },
+                    orderBy: { date: 'desc' }
+                }
+            },
+            orderBy: [{ rombel: { name: 'asc' } }, { name: 'asc' }]
+        })
     ])
+
+    const students = studentsRaw.map(s => ({
+        id: s.id,
+        name: s.name,
+        nis: s.nis,
+        rombelName: s.rombel?.name || '-',
+        savingsBalance: s.savingsBalance,
+        // Pure deposits: type IN and paymentMethod is NOT SAVINGS/DEPOSIT/BALANCE (exclude purchases using balance)
+        totalIn: s.transaction
+            .filter(t => 
+                t.type === 'IN' && 
+                !['SAVINGS', 'DEPOSIT', 'BALANCE', 'TABUNGAN'].includes((t.paymentMethod || '').toUpperCase())
+            )
+            .reduce((a, t) => a + t.amount, 0),
+        // Dipakai: withdrawals (OUT) + purchases/payments using balance (paymentMethod SAVINGS/DEPOSIT/BALANCE)
+        totalOut: s.transaction
+            .filter(t => 
+                t.type === 'OUT' || 
+                ['SAVINGS', 'DEPOSIT', 'BALANCE', 'TABUNGAN'].includes((t.paymentMethod || '').toUpperCase())
+            )
+            .reduce((a, t) => a + t.amount, 0),
+        transactions: s.transaction,
+    }))
 
     const totalBalance = await prisma.student.aggregate({
         _sum: {

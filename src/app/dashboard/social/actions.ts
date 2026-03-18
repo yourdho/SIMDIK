@@ -35,7 +35,7 @@ export async function getSocialFeed() {
             include: {
                 student: { include: { rombel: true, user: { select: { name: true, photo: true, bio: true } } } },
                 teacher: { include: { jabatan: true, user: { select: { name: true, photo: true, bio: true } } } },
-                taggedStudents: { include: { user: { select: { name: true, photo: true } } } },
+                student_taggedstudents: { include: { user: { select: { name: true, photo: true } } } },
                 likes: { select: { userId: true } },
                 comments: {
                     include: { user: { select: { id: true, name: true, photo: true } } },
@@ -55,7 +55,7 @@ export async function getSocialFeed() {
             include: {
                 student: { include: { rombel: true } },
                 teacher: { include: { jabatan: true } },
-                taggedStudents: true,
+                student_taggedstudents: true,
                 _count: { select: { views: true } }
             },
             orderBy: { createdAt: 'desc' },

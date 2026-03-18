@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { ProductSchema, SaleSchema } from "@/lib/schemas"
+import { triggerSaleNotification } from "@/lib/whatsapp"
 
 // --- Products ---
 
@@ -161,6 +162,11 @@ export async function createSale(data: z.infer<typeof SaleSchema>) {
 
             return newSale
         })
+
+        // Trigger WA Notification (Outside transaction to avoid blocking)
+        if (sale.studentId) {
+            triggerSaleNotification(sale.id)
+        }
 
         revalidatePath("/dashboard/sales")
         revalidatePath("/dashboard/transactions")

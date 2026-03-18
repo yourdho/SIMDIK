@@ -7,10 +7,12 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { getBills, getBillRecap } from "./actions"
+import { getBills, getBillRecap, getSchoolProfile, getAllStudents } from "./actions"
 import { getRombels, getTeachers } from "../students/actions"
 import { getClasses, getSemesters, getAcademicYears } from "../master/actions"
+import { getTransactionCategories } from "../transactions/actions"
 import { GenerateBillDialog } from "./GenerateBillDialog"
+import { BillsTable } from "./BillsTable"
 import { PayBillDialog } from "./PayBillDialog"
 import { BillDetailDialog } from "./BillDetailDialog"
 import { Metadata } from "next"
@@ -65,11 +67,14 @@ export default async function BillsPage({
     const pageSizeParam = typeof params.pageSize === 'string' ? params.pageSize : '10'
     const pageSize = pageSizeParam === 'all' ? 10000 : parseInt(pageSizeParam)
 
-    const [semesters, academicYears, rombels, teachers] = await Promise.all([
+    const [semesters, academicYears, rombels, teachers, categories, schoolProfile, allStudents] = await Promise.all([
         getSemesters(),
         getAcademicYears(),
         getRombels(),
-        getTeachers()
+        getTeachers(),
+        getTransactionCategories(),
+        getSchoolProfile(),
+        getAllStudents()
     ])
 
     let billsData = { bills: [], total: 0, totalPages: 0, stats: { totalAmount: 0, totalPaid: 0, totalRemaining: 0 } }
@@ -115,7 +120,7 @@ export default async function BillsPage({
                     <div className="flex items-center gap-3">
                         <BillsDateFilter />
                         <ReportActions />
-                        <GenerateBillDialog rombels={rombels} />
+                        <GenerateBillDialog rombels={rombels} categories={categories} students={allStudents} />
                     </div>
                 )}
             </div>
@@ -185,92 +190,16 @@ export default async function BillsPage({
                 </div>
 
                 <TabsContent value="list" className="space-y-4 m-0">
-                    <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden transition-all duration-300">
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
-                                    <TableRow className="hover:bg-transparent border-none">
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Siswa</TableHead>
-                                        {!isStudent && <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Rombel</TableHead>}
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Judul Tagihan</TableHead>
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Jatuh Tempo</TableHead>
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Jumlah</TableHead>
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Sisa</TableHead>
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Status</TableHead>
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {billsData.bills.map((bill: any) => (
-                                        <TableRow key={bill.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
-                                            <TableCell className="py-4 px-6">
-                                                <StudentAvatar name={bill.student.name} nis={bill.student.nis} src={(bill.student as any).photo} />
-                                            </TableCell>
-                                            {!isStudent && (
-                                                <TableCell className="py-4 px-6">
-                                                    <Badge variant="secondary" className="rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100/50 px-2.5 py-0.5 text-[11px] font-bold shadow-sm">
-                                                        {bill.student.rombel.name}
-                                                    </Badge>
-                                                </TableCell>
-                                            )}
-                                            <TableCell className="py-4 px-6 font-bold text-foreground/80">{bill.title}</TableCell>
-                                            <TableCell className="py-4 px-6 text-center">
-                                                <div className="flex flex-col items-center">
-                                                    <span className="text-sm font-bold text-foreground">{format(bill.dueDate, "dd MMM")}</span>
-                                                    <span className="text-[10px] text-muted-foreground uppercase font-medium">{format(bill.dueDate, "yyyy")}</span>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-right font-black text-foreground">
-                                                Rp {bill.amount.toLocaleString("id-ID")}
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-right font-black text-rose-600">
-                                                Rp {(bill.amount - bill.paidAmount).toLocaleString("id-ID")}
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-center">
-                                                <Badge className={cn(
-                                                    "rounded-full border-none px-3 py-1 font-bold text-[10px] uppercase tracking-wider",
-                                                    bill.status === 'PAID'
-                                                        ? "bg-emerald-500/10 text-emerald-600"
-                                                        : bill.status === 'PARTIAL'
-                                                            ? "bg-amber-500/10 text-amber-600"
-                                                            : "bg-rose-500/10 text-rose-600"
-                                                )}>
-                                                    {bill.status === 'PAID' ? 'Lunas' : bill.status === 'PARTIAL' ? 'Sebagian' : 'Belum Bayar'}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-right">
-                                                    <div className="flex items-center justify-end gap-2">
-                                                        {!isStudent && bill.status !== 'PAID' && (
-                                                            <PayBillDialog bill={bill} />
-                                                        )}
-                                                        {isStudent && bill.status === 'UNPAID' && (
-                                                            <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 font-bold px-5 shadow-lg shadow-primary/20">
-                                                                <Link href={`/dashboard/payment/${bill.id}`}>Bayar</Link>
-                                                            </Button>
-                                                        )}
-                                                        <BillDetailDialog bill={bill} />
-                                                        {!isStudent && <BillRowActions bill={bill} />}
-                                                    </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                        {billsData.bills.length === 0 && (
-                            <div className="py-24 text-center">
-                                <div className="flex flex-col items-center gap-3">
-                                    <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
-                                        <Receipt className="h-8 w-8 text-muted-foreground/30" />
-                                    </div>
-                                    <p className="text-lg font-bold text-foreground">Belum ada data tagihan</p>
-                                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">Data tagihan akan muncul setelah operator membangkitkan tagihan untuk siswa.</p>
-                                </div>
-                            </div>
-                        )}
+                    <BillsTable 
+                        bills={billsData.bills} 
+                        isStudent={isStudent} 
+                        schoolProfile={schoolProfile} 
+                        categories={categories} 
+                    />
 
-                        {/* Pagination */}
-                        {totalPages > 1 && (
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden mt-4">
                             <div className="flex flex-col md:flex-row items-center justify-between px-8 py-6 border-t border-primary/5 bg-muted/20 gap-4">
                                 <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
                                     Menampilkan <span className="text-foreground font-bold">{(page - 1) * pageSize + 1} - {Math.min(page * pageSize, total)}</span> dari <span className="text-primary font-bold">{total}</span> data
@@ -324,8 +253,8 @@ export default async function BillsPage({
                                     </Button>
                                 </div>
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </TabsContent>
 
                 <TabsContent value="recap" className="space-y-4 m-0">
@@ -352,7 +281,7 @@ export default async function BillsPage({
                                             <TableCell className="py-4 px-6 text-center">
                                                 <div className="flex flex-col items-center gap-1.5">
                                                     <Badge variant="secondary" className="w-fit rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100/50 px-2.5 py-0.5 text-[11px] font-bold shadow-sm mx-auto">
-                                                        {item.student.rombel.name}
+                                                        {item.student.rombel?.name || '-'}
                                                     </Badge>
                                                     <span className="text-[10px] text-muted-foreground font-medium flex items-center gap-1 justify-center">
                                                         <span className="opacity-70 italic">Wali:</span> {item.student.rombel?.homeroomTeacher?.name || '-'}
@@ -401,7 +330,7 @@ export default async function BillsPage({
                                                 <TableCell className="py-4 px-6 text-center">
                                                     <div className="flex justify-center">
                                                         {item.totalRemaining > 0 ? (
-                                                            <BulkPayDialog student={item.student} totalRemaining={item.totalRemaining} />
+                                                            <BulkPayDialog student={item.student} totalRemaining={item.totalRemaining} schoolProfile={schoolProfile} />
                                                         ) : (
                                                             <div className="h-8 w-8 rounded-full bg-slate-50 flex items-center justify-center">
                                                                 <CheckCircle className="h-4 w-4 text-emerald-400" />
@@ -427,7 +356,7 @@ export default async function BillsPage({
                             </div>
                         )}
 
-                        {/* Pagination */}
+                        {/* Pagination for Recap */}
                         {totalPages > 1 && (
                             <div className="flex flex-col md:flex-row items-center justify-between px-8 py-6 border-t border-primary/5 bg-muted/20 gap-4">
                                 <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">

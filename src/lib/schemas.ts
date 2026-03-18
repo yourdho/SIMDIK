@@ -55,6 +55,7 @@ export const TransactionSchema = z.object({
 export const BillSchema = z.object({
     title: z.string().min(1, "Judul tagihan harus diisi"),
     amount: z.number().min(1, "Jumlah harus lebih dari 0"),
+    type: z.string().min(1, "Kategori harus diisi"),
     dueDate: z.date(),
     status: z.enum(["UNPAID", "PAID", "PARTIAL"]),
 })

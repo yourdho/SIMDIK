@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { toast } from "sonner"
-import { Plus, Trash2, Edit3, Save, MoreVertical, CheckCircle2, FileText, ChevronRight, HelpCircle, Users, Home, ClipboardList, PenTool, LayoutDashboard, X, ChevronLeft, Camera, Settings, Video, Image as ImageIcon, Calendar, BookOpen, Clock, LogOut, CheckCircle, MapPin as MapPinIcon, Scan, LibraryBig, GraduationCap, User, Wallet, ShieldCheck, ToggleLeft, ToggleRight, ArrowRight, Banknote, ChevronDown, Globe, Palmtree, MapPin } from "lucide-react"
+import { Plus, Trash2, Edit3, Save, MoreVertical, CheckCircle2, FileText, ChevronRight, HelpCircle, Users, Home, ClipboardList, PenTool, LayoutDashboard, X, ChevronLeft, Camera, Settings, Video, Image as ImageIcon, Calendar, BookOpen, Clock, LogOut, CheckCircle, MapPin as MapPinIcon, Scan, LibraryBig, GraduationCap, User, Wallet, ShieldCheck, ToggleLeft, ToggleRight, ArrowRight, Banknote, ChevronDown, Globe, Palmtree, MapPin, Lock, Fingerprint } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
 import { format } from "date-fns"
@@ -16,8 +16,7 @@ import { Label } from "@/components/ui/label"
 import { RichTextEditor } from "@/components/RichTextEditor"
 import { MessageSquareText, Award, ClipboardCheck, BookCheck, Wand2, Loader2 } from "lucide-react"
 import "katex/dist/katex.min.css"
-import { SocialFeed } from "../mobile-common/SocialFeed/SocialFeed"
-import { PublicProfileModal } from "../mobile-common/SocialFeed/PublicProfileModal"
+import "katex/dist/katex.min.css"
 
 export default function MobileGuruDashboard({ teacher, user, initialSchoolProfile }: { teacher?: any, user: any, initialSchoolProfile?: any }) {
     const router = useRouter()
@@ -145,12 +144,6 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
         publishProfile: teacher?.publishProfile ?? true,
         publishActivities: teacher?.publishActivities ?? true,
         showPrivateInfo: teacher?.showPrivateInfo ?? false
-    })
-
-    const [publicProfileModal, setPublicProfileModal] = useState({
-        isOpen: false,
-        id: '',
-        type: 'STUDENT' as 'STUDENT' | 'TEACHER'
     })
 
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
@@ -853,7 +846,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                         </div>
                         <div>
                             <h1 className="text-[#0866ff] font-black text-xl tracking-tighter leading-none">
-                                {activeTab === 'social' ? 'SapaTeman' : (schoolProfile?.name || 'Sistem Informasi Sekolah')}
+                                {activeTab === 'absen' ? 'Presensi Harian' : (schoolProfile?.name || 'Sistem Informasi Sekolah')}
                             </h1>
                             <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal Akademik Guru</p>
                         </div>
@@ -881,7 +874,6 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
             <main className={cn(
                 "flex-1 px-5 pt-4",
-                activeTab === 'social' && "px-0",
                 (showQuestionManager || showQuestionModal || showPackageModal || showCamera || selectedLessonForDetail) && "hidden"
             )}>
                 {activeTab === 'home' && (
@@ -1169,22 +1161,34 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Laporan Rekap</p>
                                 </div>
                             </button>
-                            <button onClick={() => setActiveTab('bank_soal')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
-                                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                            <button onClick={() => toast.info("Fitur ini tersedia di versi PRO.")} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 transition-all text-left opacity-60 cursor-not-allowed">
+                                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center relative">
                                     <LibraryBig className="w-5 h-5" />
+                                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center border-2 border-white">
+                                        <Lock size={8} className="text-white" />
+                                    </div>
                                 </div>
-                                <div>
+                                <div className="w-full">
                                     <h4 className="font-black text-slate-800 text-xs">Bank Soal</h4>
-                                    <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Manajemen Soal</p>
+                                    <div className="flex items-center justify-between mt-0.5">
+                                        <p className="text-[9px] text-slate-400 font-bold uppercase">Manajemen Soal</p>
+                                        <span className="text-[7px] font-black bg-amber-500 text-white px-1 rounded">PRO</span>
+                                    </div>
                                 </div>
                             </button>
-                            <button onClick={() => setActiveTab('exam_results')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
-                                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-white transition-all">
+                            <button onClick={() => toast.info("Fitur ini tersedia di versi PRO.")} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 transition-all text-left opacity-60 cursor-not-allowed">
+                                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center relative">
                                     <GraduationCap className="w-5 h-5" />
+                                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center border-2 border-white">
+                                        <Lock size={8} className="text-white" />
+                                    </div>
                                 </div>
-                                <div>
+                                <div className="w-full">
                                     <h4 className="font-black text-slate-800 text-xs">Hasil Ujian</h4>
-                                    <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Nilai Siswa</p>
+                                    <div className="flex items-center justify-between mt-0.5">
+                                        <p className="text-[9px] text-slate-400 font-bold uppercase">Nilai Siswa</p>
+                                        <span className="text-[7px] font-black bg-amber-500 text-white px-1 rounded">PRO</span>
+                                    </div>
                                 </div>
                             </button>
                         </div>
@@ -1912,13 +1916,112 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                     </div>
                 )}
 
-                {activeTab === 'social' && (
-                    <SocialFeed
-                        user={user}
-                        profile={teacher}
-                        type="TEACHER"
-                        setPublicProfileModal={setPublicProfileModal}
-                    />
+                {activeTab === 'absen' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-4 duration-400 pb-32">
+                        <div className="flex items-center gap-2 mb-6 text-slate-900">
+                            <h2 className="text-xl font-black">Presensi Harian</h2>
+                        </div>
+
+                        {/* Attendance UI - Reused from Home */}
+                        <div className={cn("relative group overflow-hidden mb-6", (holiday || schedules.length === 0) && "opacity-80")}>
+                            <div className={`absolute inset-0 transition-all rounded-[2.5rem] ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || schedules.length === 0) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
+                            <div className="relative p-8">
+                                <div className="flex items-center justify-between mb-8 text-white">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/20">
+                                            <Fingerprint className="w-8 h-8 text-white" />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-black text-white text-xl tracking-tight">Status Presensi</h3>
+                                            <p className="text-white/70 text-[10px] font-bold uppercase tracking-widest mt-0.5">Guru & Staff</p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">Waktu</p>
+                                        <p className="text-xl font-black text-white font-mono">{now ? format(now, 'HH:mm') : '--:--'}</p>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {!attendanceToday?.checkIn ? (
+                                        <div className="space-y-4">
+                                            <div className="bg-white/10 rounded-3xl p-6 border border-white/10 text-center">
+                                                <p className="text-white/60 text-xs font-bold leading-relaxed">
+                                                    Silakan lakukan presensi masuk untuk memulai aktifitas hari ini.
+                                                </p>
+                                            </div>
+                                            <Button
+                                                onClick={() => handleDailyCheckIn()}
+                                                disabled={loading || !!holiday || schedules.length === 0}
+                                                className="w-full h-16 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl disabled:opacity-50 text-lg"
+                                            >
+                                                <Scan className="w-6 h-6" />
+                                                {holiday ? "LIBUR SEKOLAH" : schedules.length === 0 ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="bg-white/10 rounded-3xl p-5 border border-white/10 flex flex-col items-center">
+                                                    <p className="text-[10px] font-black text-white/50 uppercase mb-2 tracking-widest">Jam Masuk</p>
+                                                    <p className="text-2xl font-black text-white">{format(new Date(attendanceToday.checkIn), 'HH:mm')}</p>
+                                                </div>
+                                                <div className="bg-white/10 rounded-3xl p-5 border border-white/10 flex flex-col items-center">
+                                                    <p className="text-[10px] font-black text-white/50 uppercase mb-2 tracking-widest">Jam Keluar</p>
+                                                    <p className="text-2xl font-black text-white">{attendanceToday.checkOut ? format(new Date(attendanceToday.checkOut), 'HH:mm') : '--:--'}</p>
+                                                </div>
+                                            </div>
+
+                                            {!attendanceToday.checkOut ? (
+                                                <Button
+                                                    onClick={handleDailyCheckOut}
+                                                    disabled={loading || (() => {
+                                                        if (!now || schedules.length === 0) return true
+                                                        const lastSch = [...schedules].sort((a, b) => b.startTime.localeCompare(a.startTime))[0]
+                                                        const [h, m] = lastSch.startTime.split(':').map(Number)
+                                                        const startMinutes = h * 60 + m
+                                                        const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+                                                            timeZone: 'Asia/Jakarta',
+                                                            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                                                        }).format(now)
+                                                        const [nh, nm] = jakartaTime.split(':').map(Number)
+                                                        const nowMinutes = nh * 60 + nm
+                                                        return nowMinutes < (startMinutes - 5)
+                                                    })()}
+                                                    className="w-full h-16 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl border border-rose-400 shadow-xl disabled:bg-slate-400 disabled:border-slate-500 disabled:opacity-50 text-lg uppercase tracking-widest"
+                                                >
+                                                    Presensi Pulang
+                                                </Button>
+                                            ) : (
+                                                <div className="bg-emerald-500/20 rounded-3xl p-6 border border-emerald-400/30 text-center">
+                                                    <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-3">
+                                                        <CheckCircle className="w-6 h-6" />
+                                                    </div>
+                                                    <p className="text-white font-black text-sm uppercase tracking-widest">Presensi Selesai</p>
+                                                    <p className="text-white/60 text-[10px] font-bold mt-1">Terima kasih atas dedikasi Anda hari ini.</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Quick Tips */}
+                        <div className="bg-indigo-50 rounded-3xl p-6 border border-indigo-100">
+                           <div className="flex gap-4">
+                                <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
+                                    <MapPin className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h4 className="text-indigo-900 font-bold text-sm">Lokasi & Radius</h4>
+                                    <p className="text-indigo-600/70 text-[11px] font-medium leading-relaxed mt-1">
+                                        Pastikan GPS aktif dan Anda berada di dalam lingkungan sekolah untuk dapat melakukan presensi.
+                                    </p>
+                                </div>
+                           </div>
+                        </div>
+                    </div>
                 )}
 
                 {activeTab === 'profile' && (
@@ -2062,13 +2165,6 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                     </div>
                 )}
 
-                <PublicProfileModal
-                    isOpen={publicProfileModal.isOpen}
-                    id={publicProfileModal.id}
-                    type={publicProfileModal.type}
-                    onClose={() => setPublicProfileModal(prev => ({ ...prev, isOpen: false }))}
-                    currentUser={user}
-                />
 
                 <style jsx global>{`
                     .ql-preview {
@@ -2125,8 +2221,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                 {[
                     { id: 'home', icon: LayoutDashboard, label: 'Beranda' },
                     { id: 'academic', icon: BookOpen, label: 'Akademik' },
-                    { id: 'social', icon: Globe, label: 'Social' },
-                    { id: 'attendance_report', icon: ClipboardList, label: 'Absensi' },
+                    { id: 'absen', icon: Fingerprint, label: 'Absensi' },
+                    { id: 'attendance_report', icon: ClipboardList, label: 'Laporan' },
                     { id: 'profile', icon: Settings, label: 'Akun' }
                 ].map((tab) => (
                     <button

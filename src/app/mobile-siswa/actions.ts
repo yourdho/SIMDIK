@@ -1351,6 +1351,78 @@ export async function createMidtransSnapToken(amount: number) {
     }
 }
 
+export async function createMidtransSnapTokenForBill(billId: string) {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
+
+    try {
+        const student = await prisma.student.findUnique({
+            where: { userId: session.user.id },
+            include: { user: true }
+        })
+        if (!student) return { error: "Student not found" }
+
+        const bill = await prisma.bill.findUnique({
+            where: { id: billId }
+        })
+        if (!bill) return { error: "Tagihan tidak ditemukan" }
+        
+        const remaining = bill.amount - bill.paidAmount
+        if (remaining <= 0) return { error: "Tagihan sudah lunas" }
+
+        const schoolProfile = await (prisma.schoolprofile as any).findFirst()
+        if (!schoolProfile?.midtransServerKey) {
+            return { error: "Midtrans not configured by school" }
+        }
+
+        const snap = new Midtrans.Snap({
+            isProduction: false, // Change to true for production
+            serverKey: schoolProfile.midtransServerKey
+        })
+
+        const orderId = `BILL-${Date.now()}-${bill.id.substring(0, 4)}`
+
+        // Create a PENDING transaction first
+        await prisma.transaction.create({
+            data: {
+                billId: bill.id,
+                studentId: student.id,
+                amount: remaining,
+                type: "IN",
+                category: bill.type,
+                paymentMethod: "MIDTRANS",
+                description: `Pembayaran ${bill.title} #${orderId}`,
+                status: "PENDING",
+                date: new Date(),
+                referenceNumber: orderId
+            }
+        })
+
+        const parameter = {
+            transaction_details: {
+                order_id: orderId,
+                gross_amount: remaining
+            },
+            customer_details: {
+                first_name: student.user.name,
+                email: (student.user as any).email || `${student.id}@school.com`
+            },
+            item_details: [{
+                id: bill.id,
+                price: remaining,
+                quantity: 1,
+                name: bill.title
+            }]
+        }
+
+        const transaction = await snap.createTransaction(parameter)
+        return { success: true, token: transaction.token, orderId }
+    } catch (e: any) {
+        console.error("Midtrans Error:", e)
+        return { error: e.message }
+    }
+}
+
 export async function getFollowStats() {
     const session = await auth()
     if (!session?.user) return { followers: [], following: [], followerCount: 0, followingCount: 0 }

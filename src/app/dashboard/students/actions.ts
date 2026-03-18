@@ -527,7 +527,12 @@ export async function getStudentById(id: string) {
                 },
                 academicyear: true,
                 bill: true,
-                sale: true
+                sale: true,
+                transaction: {
+                    orderBy: {
+                        date: 'desc'
+                    }
+                }
             }
         })
 
@@ -544,7 +549,7 @@ export async function getStudentById(id: string) {
                 homeroomTeacher: (student as any).rombel.homeroomTeacher
             } : null,
             bills: (student as any).bill, // Schema has 'bill' relation, but type might expect 'bills'
-            transactions: null // (student as any).transaction // Schema has 'transaction' relation but mapping might be tricky if not included
+            transactions: (student as any).transaction // Include transactions
         }
 
         console.log("Student found:", mappedStudent ? mappedStudent.name : "Not found")
@@ -672,7 +677,7 @@ export async function getRecentActivities(unreadOnly: boolean = false) {
                         jabatan: true
                     }
                 },
-                taggedStudents: true
+                student_taggedstudents: true
             },
             orderBy: { createdAt: 'desc' },
             take: 50
@@ -691,7 +696,7 @@ export async function getRecentActivities(unreadOnly: boolean = false) {
                         jabatan: true
                     }
                 },
-                taggedStudents: true
+                student_taggedstudents: true
             },
             orderBy: { createdAt: 'desc' },
             take: 100

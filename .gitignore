@@ -46,3 +46,6 @@ next-env.d.ts
 /tmp/
 *.log
 .gemini/
+wa_sessions/
+wa-debug.txt
+build_log*.txt

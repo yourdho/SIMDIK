@@ -240,7 +240,7 @@ export async function getRombels() {
     return data.map((r: any) => ({
         ...r,
         class: r.Renamedclass,
-        homeroomTeacher: r.user,
+        homeroomTeacher: r.homeroomTeacher,
         academicYear: r.semester.academicyear, // For convenience
         semester: {
             ...r.semester,

@@ -24,21 +24,31 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import { Loader2, Pencil } from "lucide-react"
 
 interface Bill {
     id: string
     title: string
     amount: number
+    type: string
     dueDate: string | Date
     status?: "UNPAID" | "PAID" | "PARTIAL"
 }
 
 export function BillForm({
     bill,
+    categories = [],
     children
 }: {
     bill: Bill,
+    categories?: any[],
     children?: React.ReactNode
 }) {
     const [open, setOpen] = useState(false)
@@ -49,6 +59,7 @@ export function BillForm({
         defaultValues: {
             title: bill?.title || "",
             amount: Number(bill?.amount) || 0,
+            type: bill?.type || "SPP",
             dueDate: bill?.dueDate ? new Date(bill.dueDate) : new Date(),
             status: bill?.status || "UNPAID",
         }
@@ -60,6 +71,7 @@ export function BillForm({
             form.reset({
                 title: bill.title || "",
                 amount: bill.amount || 0,
+                type: bill.type || "SPP",
                 dueDate: bill.dueDate ? new Date(bill.dueDate) : new Date(),
                 status: bill.status || "UNPAID",
             })
@@ -97,6 +109,30 @@ export function BillForm({
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="type"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Kategori</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger className="rounded-xl">
+                                                <SelectValue placeholder="Pilih Kategori" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent className="rounded-xl">
+                                            <SelectItem value="SPP">SPP</SelectItem>
+                                            <SelectItem value="TAGIHAN">Tagihan Lainnya</SelectItem>
+                                            {categories.filter(c => c.name !== 'SPP').map(c => (
+                                                <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <FormField
                             control={form.control}
                             name="title"

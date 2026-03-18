@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
+import { triggerAttendanceNotification } from "@/lib/whatsapp"
 
 export async function submitAttendanceScan(nis: string) {
     const session = await auth()
@@ -56,6 +57,7 @@ export async function submitAttendanceScan(nis: string) {
                         status: "PRESENT" 
                     }
                 })
+                triggerAttendanceNotification(existingAttendance.id, 'KELUAR')
                 type = "KELUAR"
             } else if (existingAttendance.checkIn && existingAttendance.checkOut) {
                 return {
@@ -69,7 +71,7 @@ export async function submitAttendanceScan(nis: string) {
             }
         } else {
             // New check in
-            await prisma.attendance.create({
+            const newAtt = await prisma.attendance.create({
                 data: {
                     studentId: student.id,
                     date: today,
@@ -77,6 +79,7 @@ export async function submitAttendanceScan(nis: string) {
                     status: "PRESENT"
                 }
             })
+            triggerAttendanceNotification(newAtt.id, 'MASUK')
             type = "MASUK"
         }
 

@@ -14,7 +14,7 @@ import { deleteBill, getLatestTransactionIdByBillId } from "./actions"
 import { toast } from "sonner"
 import { BillForm } from "./BillForm"
 
-export function BillRowActions({ bill }: { bill: any }) {
+export function BillRowActions({ bill, categories }: { bill: any, categories: any[] }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -27,7 +27,7 @@ export function BillRowActions({ bill }: { bill: any }) {
                 <DropdownMenuLabel className="text-[10px] uppercase font-black text-muted-foreground tracking-widest pb-1">Opsi Tagihan</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 
-                <BillForm bill={bill}>
+                <BillForm bill={bill} categories={categories}>
                     <button className="relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full hover:bg-slate-100 text-left">
                         <Pencil className="h-3.5 w-3.5 text-blue-500" />
                         <span>Edit Tagihan</span>

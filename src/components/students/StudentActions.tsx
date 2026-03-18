@@ -89,12 +89,15 @@ export function StudentActions({ student, rombels, academicYears }: StudentActio
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-primary/5" />
 
-                <StudentForm rombels={rombels} academicYears={academicYears} student={student} isReadOnly={true}>
-                    <div className="flex items-center rounded-xl cursor-pointer gap-3 py-2.5 px-3 hover:bg-primary/5 transition-colors group w-full outline-none">
+                <DropdownMenuItem asChild className="rounded-xl cursor-pointer p-0 focus:bg-transparent">
+                    <Link
+                        href={`/dashboard/students/${student.id}`}
+                        className="flex items-center gap-3 py-2.5 px-3 hover:bg-primary/5 transition-colors group w-full rounded-xl"
+                    >
                         <Eye className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
                         <span className="text-sm font-bold">Lihat Detail</span>
-                    </div>
-                </StudentForm>
+                    </Link>
+                </DropdownMenuItem>
 
                 <StudentForm rombels={rombels} academicYears={academicYears} student={student}>
                     <div className="flex items-center rounded-xl cursor-pointer gap-3 py-2.5 px-3 hover:bg-primary/5 transition-colors group w-full outline-none">
