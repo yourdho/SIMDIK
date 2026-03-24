@@ -76,7 +76,7 @@ export function Navbar({
             {/* Logo for mobile only */}
             <div className="md:hidden flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
-                    <img src={logo || "/logo.jpg"} alt="Logo" className="h-full w-full object-contain" />
+                    <img src={logo || "/logo.png"} alt="Logo" className="h-full w-full object-contain" />
                 </div>
                 <div className="flex flex-col">
                     <span className="font-black text-xs tracking-tighter uppercase leading-none">
@@ -88,10 +88,10 @@ export function Navbar({
 
             {/* School Logo & Name - Desktop */}
             <div className="hidden md:flex items-center gap-3 ml-4">
-                <img 
-                    src={logo || "/logo.jpg"} 
-                    alt="Logo" 
-                    className="h-10 w-10 object-contain rounded-md bg-white p-0.5 shadow-sm border border-primary/10" 
+                <img
+                    src={logo || "/logo.png"}
+                    alt="Logo"
+                    className="h-10 w-10 object-contain rounded-md bg-white p-0.5 shadow-sm border border-primary/10"
                 />
                 <div className="flex flex-col">
                     <span className="font-bold text-sm text-foreground leading-tight max-w-[250px] truncate">

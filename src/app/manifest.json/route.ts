@@ -1,0 +1,38 @@
+import { prisma } from "@/lib/prisma"
+import { NextResponse } from "next/server"
+
+export const dynamic = 'force-dynamic'
+
+export async function GET() {
+    const profile = await (prisma as any).schoolprofile.findFirst({
+        orderBy: { updatedAt: 'desc' }
+    })
+
+    const schoolName = profile?.name || "Sistem Informasi Sekolah"
+    const logoUrl = profile?.logo || "/logo.png"
+
+    return NextResponse.json({
+        name: schoolName,
+        short_name: schoolName,
+        description: `Sistem Manajemen Keuangan & Akademik Sekolah ${schoolName}`,
+        start_url: "/",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#6366f1",
+        orientation: "portrait",
+        scope: "/",
+        icons: [
+            {
+                src: logoUrl,
+                sizes: "512x512",
+                type: logoUrl.endsWith(".png") ? "image/png" : "image/jpeg",
+                purpose: "any maskable"
+            },
+            {
+                src: logoUrl,
+                sizes: "192x192",
+                type: logoUrl.endsWith(".png") ? "image/png" : "image/jpeg"
+            }
+        ]
+    })
+}

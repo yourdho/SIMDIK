@@ -30,7 +30,7 @@ export default async function Home() {
                         <div className="p-1 bg-gradient-to-tr from-white/20 to-transparent rounded-[2.5rem] shadow-2xl">
                             <div className="bg-slate-900/80 backdrop-blur-2xl p-5 rounded-[2.3rem] border border-white/10">
                                 <Image
-                                    src={profile?.logo || "/logo.jpg"}
+                                    src={profile?.logo || "/logo.png"}
                                     alt="School Logo"
                                     width={70}
                                     height={70}

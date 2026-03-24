@@ -31,7 +31,9 @@ const ProfileSchema = z.object({
     offDays: z.string().optional().default("0"),
 })
 
-export async function getSchoolProfile() {
+import { cache } from "react"
+
+export const getSchoolProfile = cache(async function getSchoolProfile() {
     try {
         return await (prisma as any).schoolprofile.findFirst({
             orderBy: { updatedAt: 'desc' }
@@ -40,7 +42,7 @@ export async function getSchoolProfile() {
         console.error("Error fetching profile:", e)
         return null
     }
-}
+})
 
 export async function updateSchoolProfile(formData: FormData) {
     const rawData = {

@@ -82,8 +82,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     }>({ isOpen: false, title: '', message: '', onConfirm: () => { } })
 
     useEffect(() => {
-        window.addEventListener('refreshFollowers', () => {})
-        return () => window.removeEventListener('refreshFollowers', () => {})
+        window.addEventListener('refreshFollowers', () => { })
+        return () => window.removeEventListener('refreshFollowers', () => { })
     }, [])
 
     const [isStoryMenuOpen, setIsStoryMenuOpen] = useState(false);
@@ -769,7 +769,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                             <div className="flex justify-between items-center w-full">
                                 <div className="flex items-center gap-2">
                                     <div className="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center overflow-hidden shadow-sm">
-                                        <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="w-7 h-7 object-contain" />
+                                        <img src={schoolProfile?.logo || "/logo.png"} alt="Logo" className="w-7 h-7 object-contain" />
                                     </div>
                                     <h1 className="text-[#0866ff] font-black text-2xl tracking-tighter">SapaTeman</h1>
                                 </div>
@@ -2336,7 +2336,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 </div>
                                             </div>
                                             <button
-                                                onClick={() => {}}
+                                                onClick={() => { }}
                                                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors text-gray-400 hover:bg-gray-200`}
                                             >
                                                 <CheckCircle className="w-5 h-5" />

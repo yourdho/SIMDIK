@@ -95,7 +95,7 @@ export default function LoginPage() {
                 {/* Logo & Header */}
                 <div className="flex flex-col items-center mb-12">
                     <div className="w-28 h-28 rounded-[2.5rem] bg-white border border-slate-100 flex items-center justify-center shadow-2xl shadow-slate-200/50 overflow-hidden p-3 mb-8 transition-all hover:scale-110 hover:rotate-3 duration-500">
-                        <Image src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" width={112} height={112} className="object-contain" />
+                        <Image src={schoolProfile?.logo || "/logo.png"} alt="Logo" width={112} height={112} className="object-contain" />
                     </div>
                     <h1 className="text-4xl font-black text-slate-900 tracking-tighter text-center">
                         {schoolProfile?.name ? `Portal ${schoolProfile.name}` : "Portal SIMDIK"}

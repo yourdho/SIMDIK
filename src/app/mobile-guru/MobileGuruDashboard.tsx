@@ -842,7 +842,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shadow-sm">
-                            <img src={schoolProfile?.logo || "/logo.jpg"} alt="Logo" className="w-7 h-7 object-contain" />
+                            <img src={schoolProfile?.logo || "/logo.png"} alt="Logo" className="w-7 h-7 object-contain" />
                         </div>
                         <div>
                             <h1 className="text-[#0866ff] font-black text-xl tracking-tighter leading-none">
@@ -1026,8 +1026,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         <div
                                             key={sch.id}
                                             className={`rounded-2xl p-4 border relative overflow-hidden group active:scale-[0.98] transition-all shadow-sm ${isActive
-                                                    ? 'bg-emerald-50 border-emerald-200 shadow-emerald-100'
-                                                    : 'bg-white border-slate-100'
+                                                ? 'bg-emerald-50 border-emerald-200 shadow-emerald-100'
+                                                : 'bg-white border-slate-100'
                                                 }`}
                                         >
                                             {/* Active pulse bar on the left */}
@@ -1038,8 +1038,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                             <div className="flex items-center justify-between relative z-10">
                                                 <div className="flex items-center gap-4">
                                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-colors ${isActive
-                                                            ? 'bg-emerald-100 border-emerald-200'
-                                                            : 'bg-slate-50 border-slate-100 group-hover:bg-indigo-50'
+                                                        ? 'bg-emerald-100 border-emerald-200'
+                                                        : 'bg-slate-50 border-slate-100 group-hover:bg-indigo-50'
                                                         }`}>
                                                         <BookOpen className={`w-5 h-5 ${isActive ? 'text-emerald-600' : 'text-slate-400 group-hover:text-indigo-600'}`} />
                                                     </div>
@@ -2009,7 +2009,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
                         {/* Quick Tips */}
                         <div className="bg-indigo-50 rounded-3xl p-6 border border-indigo-100">
-                           <div className="flex gap-4">
+                            <div className="flex gap-4">
                                 <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
                                     <MapPin className="w-5 h-5" />
                                 </div>
@@ -2019,7 +2019,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         Pastikan GPS aktif dan Anda berada di dalam lingkungan sekolah untuk dapat melakukan presensi.
                                     </p>
                                 </div>
-                           </div>
+                            </div>
                         </div>
                     </div>
                 )}
@@ -3002,7 +3002,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
                             <div className="flex flex-col items-center gap-4 pt-4">
                                 <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center overflow-hidden">
-                                    <img src="/logo.jpg" alt="Logo" className="w-6 h-6 object-contain" />
+                                    <img src="/logo.png" alt="Logo" className="w-6 h-6 object-contain" />
                                 </div>
                                 <div className="text-center">
                                     <p className="text-[10px] font-black text-slate-800 uppercase">{schoolProfile?.name || "Sistem Informasi Sekolah"} Guru v2.0</p>

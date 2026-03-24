@@ -5,12 +5,20 @@ import { Toaster } from "sonner"
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt"
 import { DeviceRedirector } from "@/components/DeviceRedirector"
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ 
+    children, 
+    schoolLogo, 
+    schoolName 
+}: { 
+    children: React.ReactNode,
+    schoolLogo?: string,
+    schoolName?: string
+}) {
     return (
         <SessionProvider>
             <DeviceRedirector />
             {children}
-            <PWAInstallPrompt />
+            <PWAInstallPrompt logo={schoolLogo} name={schoolName} />
             <Toaster position="top-center" richColors />
         </SessionProvider>
     )
