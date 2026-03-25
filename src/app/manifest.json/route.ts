@@ -18,20 +18,33 @@ export async function GET() {
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",
-        theme_color: "#6366f1",
+        theme_color: "#13133dff",
         orientation: "portrait",
         scope: "/",
         icons: [
             {
                 src: logoUrl,
                 sizes: "512x512",
-                type: logoUrl.endsWith(".png") ? "image/png" : "image/jpeg",
-                purpose: "any maskable"
+                type: "image/png",
+                purpose: "any"
+            },
+            {
+                src: logoUrl,
+                sizes: "384x384",
+                type: "image/png",
+                purpose: "any"
             },
             {
                 src: logoUrl,
                 sizes: "192x192",
-                type: logoUrl.endsWith(".png") ? "image/png" : "image/jpeg"
+                type: "image/png",
+                purpose: "any"
+            },
+            {
+                src: logoUrl,
+                sizes: "144x144",
+                type: "image/png",
+                purpose: "any"
             }
         ]
     })
