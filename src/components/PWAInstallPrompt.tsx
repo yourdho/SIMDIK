@@ -12,12 +12,15 @@ export function PWAInstallPrompt({ logo, name }: { logo?: string, name?: string 
     const [isVisible, setIsVisible] = useState(false)
 
     useEffect(() => {
+        // Detect if mobile
+        const userAgent = window.navigator.userAgent.toLowerCase()
+        const isDeviceMobile = /android|webos|iphone|ipad|ipod|blackberry|windows phone/i.test(userAgent)
+
         // Detect if already installed
         const isAppStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone
         setIsStandalone(isAppStandalone)
 
         // Detect iOS
-        const userAgent = window.navigator.userAgent.toLowerCase()
         const isApple = /iphone|ipad|ipod/.test(userAgent)
         setIsIOS(isApple)
 
@@ -25,15 +28,16 @@ export function PWAInstallPrompt({ logo, name }: { logo?: string, name?: string 
         const handleBeforeInstallPrompt = (e: any) => {
             e.preventDefault()
             setInstallPrompt(e)
-            if (!isAppStandalone) {
+            // Only show if mobile and not standalone
+            if (isDeviceMobile && !isAppStandalone) {
                 setIsVisible(true)
             }
         }
 
         window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
 
-        // If iOS and not standalone, show prompt after a delay
-        if (isApple && !isAppStandalone) {
+        // If iOS and not standalone AND mobile, show prompt after a delay
+        if (isApple && !isAppStandalone && isDeviceMobile) {
             const timer = setTimeout(() => {
                 setIsVisible(true)
             }, 3000)
@@ -77,8 +81,8 @@ export function PWAInstallPrompt({ logo, name }: { logo?: string, name?: string 
                         <h4 className="font-bold text-slate-900 text-sm">Instal {name || "Sistem Informasi Sekolah"}</h4>
                         <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
                             {isIOS
-                                ? "Klik tombol 'Share' lalu pilih 'Add to Home Screen' untuk memasang di layar HP/Tablet Anda."
-                                : "Pasang di perangkat Anda (HP atau Laptop) untuk akses lebih cepat dan notifikasi langsung."
+                                ? "Klik tombol 'Share' lalu pilih 'Add to Home Screen' untuk memasang di layar HP Anda."
+                                : "Pasang di smartphone Anda untuk akses lebih cepat dan notifikasi langsung."
                             }
                         </p>
                     </div>
