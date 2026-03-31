@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
 import { 
@@ -19,7 +20,8 @@ import {
     XCircle,
     FileText,
     CalendarDays,
-    Trash2
+    Trash2,
+    Barcode
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -158,6 +160,12 @@ export function AttendanceManager() {
                     <p className="text-muted-foreground font-medium mt-1">Kelola dan pantau kehadiran guru serta staff sekolah.</p>
                 </div>
                 <div className="flex items-center gap-3">
+                    <Link href="/dashboard/staff/attendance/scan">
+                        <Button className="h-12 px-6 rounded-2xl font-black uppercase tracking-widest bg-emerald-600 hover:bg-emerald-700 shadow-xl shadow-emerald-100 gap-2 border-none">
+                            <Barcode className="w-5 h-5" />
+                            Scan Kehadiran
+                        </Button>
+                    </Link>
                     <div className="relative">
                         <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                         <Input 

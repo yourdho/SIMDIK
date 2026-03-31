@@ -39,7 +39,8 @@ import {
     TrendingUp,
     LayoutGrid,
     History as LucideHistory,
-    Lock
+    Lock,
+    Activity
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { signOut, useSession } from "next-auth/react"
@@ -320,6 +321,13 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     icon: MonitorDot,
                     active: pathname.startsWith("/dashboard/settings/user-activity"),
                     permission: "Menu Aktivitas User"
+                },
+                {
+                    label: "System Logs",
+                    href: "/dashboard/system/logs",
+                    icon: Activity,
+                    active: pathname.startsWith("/dashboard/system/logs"),
+                    permission: "Menu System Logs"
                 },
                 {
                     label: "Pengaturan",

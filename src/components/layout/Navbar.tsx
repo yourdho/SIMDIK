@@ -17,8 +17,11 @@ import { signOut, useSession } from "next-auth/react"
 import { useSidebar } from "./SidebarContext"
 import { useState, useEffect, Suspense } from "react"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+import { format } from "date-fns"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { NotificationBell } from "./NotificationBell"
 
 export function Navbar({
     logo,
@@ -118,10 +121,7 @@ export function Navbar({
                 )}
 
                 {/* Notifications */}
-                <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary rounded-full">
-                    <Bell className="h-5 w-5" />
-                    <span className="absolute top-2 right-2 flex h-2 w-2 rounded-full bg-red-500 ring-2 ring-background"></span>
-                </Button>
+                <NotificationBell />
 
                 <div className="h-8 w-[1px] bg-border mx-1"></div>
 

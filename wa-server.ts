@@ -150,7 +150,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
         console.log(`[WA-SERVER] Processing ${m.messages.length} notify messages...`);
 
         for (const msg of m.messages) {
-            console.log("[WA-SERVER] ARRIVED MESSAGE:", JSON.stringify(msg, null, 2));
+            // console.log("[WA-SERVER] ARRIVED MESSAGE:", JSON.stringify(msg, null, 2));
             if (msg.key.fromMe) continue;
             const remoteJid = msg.key.remoteJid || '';
             if (remoteJid === 'status@broadcast' || remoteJid.includes('@g.us')) continue;
@@ -169,7 +169,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
             }
 
             // Verbose logging for debugging LID issue
-            console.log("[WA-SERVER] RAW MESSAGE:", JSON.stringify(msg, null, 2));
+            // console.log("[WA-SERVER] RAW MESSAGE:", JSON.stringify(msg, null, 2));
 
             let from = remoteJid.split('@')[0];
             const altJids: string[] = [];
