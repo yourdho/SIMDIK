@@ -209,6 +209,13 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     href: "/dashboard/staff/attendance",
                     active: pathname.startsWith("/dashboard/staff/attendance"),
                     permission: "Menu Absensi Pegawai"
+                },
+                {
+                    label: "Persetujuan Cuti",
+                    icon: CalendarDays,
+                    href: "/dashboard/staff/leaves",
+                    active: pathname === "/dashboard/staff/leaves",
+                    permission: "Menu Persetujuan Cuti"
                 }
             ]
         },

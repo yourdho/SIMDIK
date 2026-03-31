@@ -89,7 +89,7 @@ async function validateLocation(latitude: number, longitude: number) {
 
 export async function checkInTeacher(latitude: number, longitude: number, photoUrl?: string, nipCode?: string) {
     const session = await auth()
-    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+    if (!session?.user || session.user.role === 'SISWA') {
         return { error: "Unauthorized" }
     }
 
@@ -119,6 +119,11 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
     const holiday = await checkHoliday()
     if (holiday) {
         return { error: `Hari ini libur: ${holiday.name}. Absensi dinonaktifkan.` }
+    }
+
+    const leave = await checkLeaveStatus()
+    if (leave) {
+        return { error: `Anda sedang ${leave.type} (Disetujui). Absensi dinonaktifkan.` }
     }
 
 
@@ -222,7 +227,7 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
 
 export async function checkOutTeacher(latitude: number, longitude: number) {
     const session = await auth()
-    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+    if (!session?.user || session.user.role === 'SISWA') {
         return { error: "Unauthorized" }
     }
 
@@ -548,7 +553,7 @@ export async function getStudentsByRombel(rombelId: string) {
 
 export async function getLessonAttendanceDetail(scheduleId: string, rombelId: string, targetDate?: string) {
     const session = await auth()
-    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) return null
+    if (!session?.user || session.user.role === 'SISWA') return null
     const db = prisma as any
 
     const today = targetDate ? new Date(targetDate) : getJakartaDate()
@@ -583,7 +588,7 @@ export async function getLessonAttendanceDetail(scheduleId: string, rombelId: st
 
 export async function markStudentStatus(scheduleId: string, studentId: string, status: string, targetDate?: string) {
     const session = await auth()
-    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+    if (!session?.user || session.user.role === 'SISWA') {
         return { error: "Unauthorized" }
     }
     const db = prisma as any
@@ -984,7 +989,7 @@ export async function deleteQuestionMobile(id: string) {
 
 export async function updateTeacherProfile(data: any) {
     const session = await auth()
-    if (!session?.user || (session.user.role !== 'GURU' && session.user.role !== 'ADMIN')) {
+    if (!session?.user || session.user.role === 'SISWA') {
         return { error: "Unauthorized" }
     }
 
@@ -1222,4 +1227,110 @@ export async function gradeWithGroqMobile(questionText: string, studentAnswer: s
     } catch (error: any) {
         return { success: false, error: error.message };
     }
+}
+export async function getPersonalAttendanceHistory() {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({
+        where: { userId: session.user.id }
+    })
+    if (!teacher) return []
+
+    return await (prisma as any).teacher_attendance.findMany({
+        where: { teacherId: teacher.id },
+        orderBy: { date: 'desc' },
+        take: 30
+    })
+}
+export async function checkLeaveStatus() {
+    const session = await auth()
+    if (!session?.user) return null
+    const today = getJakartaDate()
+    
+    return await (prisma as any).teacher_leave_request.findFirst({
+        where: {
+            teacher: { userId: session.user.id },
+            startDate: { lte: today },
+            endDate: { gte: today },
+            status: 'APPROVED'
+        }
+    })
+}
+
+export async function submitSpecialAttendance(data: { type: 'SAKIT' | 'IJIN', notes?: string, documentUrl: string }) {
+    const session = await auth()
+    if (!session?.user || session.user.role === 'SISWA') return { error: "Unauthorized" }
+
+    const teacher = await prisma.teacher.findUnique({ where: { userId: session.user.id } })
+    if (!teacher) return { error: "Teacher not found" }
+
+    const today = getJakartaDate()
+    
+    // Check if already has attendance
+    const existing = await (prisma as any).teacher_attendance.findUnique({
+        where: { teacherId_date: { teacherId: teacher.id, date: today } }
+    })
+
+    if (existing?.checkIn) return { error: "Anda sudah melakukan absen masuk hari ini" }
+
+    const now = new Date() // Use current time for checkIn as reporting time
+    try {
+        await (prisma as any).teacher_attendance.upsert({
+            where: { teacherId_date: { teacherId: teacher.id, date: today } },
+            update: {
+                status: data.type,
+                notes: data.notes,
+                documentUrl: data.documentUrl,
+                checkIn: now
+            },
+            create: {
+                teacherId: teacher.id,
+                date: today,
+                status: data.type,
+                notes: data.notes,
+                documentUrl: data.documentUrl,
+                checkIn: now
+            }
+        })
+        revalidatePath('/mobile-guru')
+        return { success: true, message: `Berhasil mengajukan ${data.type} hari ini.` }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
+
+export async function submitLeaveRequest(data: { type: string, startDate: string, endDate: string, reason?: string, documentUrl?: string }) {
+    const session = await auth()
+    if (!session?.user || session.user.role === 'SISWA') return { error: "Unauthorized" }
+
+    const teacher = await prisma.teacher.findUnique({ where: { userId: session.user.id } })
+    if (!teacher) return { error: "Teacher not found" }
+
+    try {
+        await (prisma as any).teacher_leave_request.create({
+            data: {
+                teacherId: teacher.id,
+                type: data.type,
+                startDate: new Date(data.startDate),
+                endDate: new Date(data.endDate),
+                reason: data.reason,
+                documentUrl: data.documentUrl,
+                status: 'PENDING'
+            }
+        })
+        revalidatePath('/mobile-guru')
+        return { success: true, message: "Pengajuan cuti berhasil dikirim." }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
+
+export async function getMyLeaveRequests() {
+    const session = await auth()
+    if (!session?.user) return []
+    return await (prisma as any).teacher_leave_request.findMany({
+        where: { teacher: { userId: session.user.id } },
+        orderBy: { createdAt: 'desc' }
+    })
 }

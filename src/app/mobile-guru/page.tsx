@@ -6,8 +6,8 @@ import MobileGuruDashboard from "./MobileGuruDashboard"
 export default async function MobileGuruPage() {
     const session = await auth()
     if (!session?.user) redirect("/login")
-    if (session.user.role !== 'GURU' && session.user.role !== 'ADMIN') {
-        redirect("/")
+    if (session.user.role === 'SISWA') {
+        redirect("/mobile-siswa")
     }
 
     const db = prisma as any;

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
 import { format } from "date-fns"
 import { useRouter } from "next/navigation"
-import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday, getGradingDataMobile, upsertStudentAnswerScoreMobile, gradeWithAIMobile, gradeWithGroqMobile } from "./actions"
+import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday, getGradingDataMobile, upsertStudentAnswerScoreMobile, gradeWithAIMobile, gradeWithGroqMobile, getPersonalAttendanceHistory, checkLeaveStatus, submitSpecialAttendance, submitLeaveRequest, getMyLeaveRequests } from "./actions"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
@@ -24,6 +24,9 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
     const [loading, setLoading] = useState(false)
     const [schoolProfile, setSchoolProfile] = useState<any>(initialSchoolProfile)
     const [holiday, setHoliday] = useState<any>(null)
+
+    const [personalHistory, setPersonalHistory] = useState<any[]>([])
+    const isGuru = user.role === 'GURU' || user.role === 'ADMIN'
 
     useEffect(() => {
         if (!initialSchoolProfile) {
@@ -55,6 +58,21 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
     const [gradingTypeFilter, setGradingTypeFilter] = useState<'PG' | 'ESSAY'>('ESSAY')
     const [resultsStatusFilter, setResultsStatusFilter] = useState<'ALL' | 'PENDING' | 'DONE'>('PENDING')
     const [gradingStatusFilter, setGradingStatusFilter] = useState<'ALL' | 'PENDING' | 'DONE'>('PENDING')
+
+    // New Attendance/Leave States
+    const [specialType, setSpecialType] = useState<'SAKIT' | 'IJIN' | null>(null)
+    const [specialNotes, setSpecialNotes] = useState("")
+    const [specialDoc, setSpecialDoc] = useState<string | null>(null)
+    const [showLeaveModal, setShowLeaveModal] = useState(false)
+    const [leaveRequests, setLeaveRequests] = useState<any[]>([])
+    const [approvedLeave, setApprovedLeave] = useState<any>(null) // Added state
+    const [cameraMode, setCameraMode] = useState<'selfie' | 'doc'>('selfie') // Add cameraMode state
+    const [leaveForm, setLeaveForm] = useState({
+        type: 'CUTI',
+        startDate: format(new Date(), 'yyyy-MM-dd'),
+        endDate: format(new Date(), 'yyyy-MM-dd'),
+        reason: ''
+    })
 
     const fetchGradingData = async (participationId: string) => {
         setExamLoading(true)
@@ -260,14 +278,16 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
     const fetchAttendanceData = async (dateStr?: string) => {
         try {
-            const [att, sch, h] = await Promise.all([
+            const [att, sch, h, l] = await Promise.all([
                 getTeacherAttendanceToday(),
                 getTodaySchedules(dateStr || undefined),
-                checkHoliday()
+                checkHoliday(),
+                checkLeaveStatus()
             ])
             setAttendanceToday(att)
             setSchedules(sch)
             setHoliday(h)
+            setApprovedLeave(l)
         } catch (error) {
             console.error("Error fetching attendance:", error)
         }
@@ -343,6 +363,9 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
             fetchExamSessions()
             setSelectedSessionId("")
             setSelectedSessionResults([])
+        }
+        if (activeTab === 'history') {
+            getPersonalAttendanceHistory().then(setPersonalHistory)
         }
     }, [activeTab, reportSubTab, reportRombelId, reportDate, reportScheduleId])
 
@@ -587,13 +610,14 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
         })
     }
 
-    const startCamera = async () => {
+    const startCamera = async (mode: 'selfie' | 'doc' = 'selfie') => {
         setShowCamera(true)
+        setCameraMode(mode)
         setIsManualNip(false)
         setNipInput("")
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: "user" }
+                video: { facingMode: mode === 'selfie' ? "user" : "environment" }
             })
             if (videoRef.current) {
                 videoRef.current.srcObject = stream
@@ -623,7 +647,13 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
             const ctx = canvas.getContext("2d")
             ctx?.drawImage(video, 0, 0)
             const photo = canvas.toDataURL("image/jpeg")
-            setCapturedPhoto(photo)
+            
+            if (cameraMode === 'doc') {
+                setSpecialDoc(photo)
+                stopCamera()
+            } else {
+                setCapturedPhoto(photo)
+            }
         }
     }
 
@@ -632,7 +662,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
             const res = await fetch(base64)
             const blob = await res.blob()
             const formData = new FormData()
-            formData.append('file', new File([blob], `attendance-${Date.now()}.jpg`, { type: 'image/jpeg' }))
+            formData.append('file', new File([blob], `doc-${Date.now()}.jpg`, { type: 'image/jpeg' }))
 
             const uploadRes = await fetch('/api/upload', { method: 'POST', body: formData })
             const uploadData = await uploadRes.json()
@@ -640,6 +670,53 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
         } catch (error) {
             console.error("Upload error:", error)
             return null
+        }
+    }
+
+    const handleSpecialAttendance = async () => {
+        if (!specialDoc) return toast.error("Dokumen/Surat Dokter wajib diunggah")
+        setLoading(true)
+        try {
+            const docUrl = await uploadPhoto(specialDoc)
+            if (!docUrl) throw new Error("Gagal mengunggah dokumen")
+
+            const res = await submitSpecialAttendance({
+                type: specialType as 'SAKIT' | 'IJIN',
+                notes: specialNotes,
+                documentUrl: docUrl
+            })
+
+            if (res.error) throw new Error(res.error)
+            toast.success(res.message)
+            setSpecialType(null)
+            setSpecialDoc(null)
+            setSpecialNotes("")
+            getTeacherAttendanceToday().then(setAttendanceToday)
+        } catch (e: any) {
+            toast.error(e.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleLeaveRequest = async () => {
+        if (!leaveForm.reason) return toast.error("Alasan cuti wajib diisi")
+        setLoading(true)
+        try {
+            // Document is optional for leave but can be added if needed
+            const res = await submitLeaveRequest({
+                ...leaveForm,
+                documentUrl: specialDoc ? (await uploadPhoto(specialDoc)) || undefined : undefined
+            })
+            if (res.error) throw new Error(res.error)
+            toast.success(res.message)
+            setShowLeaveModal(false)
+            setSpecialDoc(null)
+            getMyLeaveRequests().then(setLeaveRequests)
+        } catch (e: any) {
+            toast.error(e.message)
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -848,7 +925,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             <h1 className="text-[#0866ff] font-black text-xl tracking-tighter leading-none">
                                 {activeTab === 'absen' ? 'Presensi Harian' : (schoolProfile?.name || 'Sistem Informasi Sekolah')}
                             </h1>
-                            <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal Akademik Guru</p>
+                            <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal {isGuru ? 'Akademik Guru' : 'Pegawai Digital'}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -914,76 +991,162 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-3">
-                                        {!attendanceToday?.checkIn ? (
+                                        {(!attendanceToday?.checkIn && attendanceToday?.status !== 'SAKIT' && attendanceToday?.status !== 'IJIN' && !approvedLeave) ? (
                                             <Button
                                                 onClick={() => handleDailyCheckIn()}
-                                                disabled={loading || !!holiday || schedules.length === 0}
+                                                disabled={loading || !!holiday || (isGuru && schedules.length === 0)}
                                                 className="col-span-2 h-12 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-xl flex items-center gap-3 shadow-xl disabled:opacity-50"
                                             >
                                                 <Scan className="w-4 h-4" />
-                                                {holiday ? "LIBUR SEKOLAH" : schedules.length === 0 ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
+                                                {holiday ? "LIBUR SEKOLAH" : (isGuru && schedules.length === 0) ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
                                             </Button>
                                         ) : (
                                             <>
-                                                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
-                                                    <p className="text-[8px] font-black text-white/50 uppercase mb-1">Masuk</p>
-                                                    <p className="text-sm font-black text-white">{format(new Date(attendanceToday.checkIn), 'HH:mm')}</p>
-                                                </div>
-                                                {!attendanceToday.checkOut ? (
-                                                    <Button
-                                                        onClick={handleDailyCheckOut}
-                                                        disabled={loading || (() => {
-                                                            if (!now || schedules.length === 0) return true
-                                                            const lastSch = [...schedules].sort((a, b) => b.startTime.localeCompare(a.startTime))[0]
-                                                            const [h, m] = lastSch.startTime.split(':').map(Number)
-                                                            const startMinutes = h * 60 + m
-
-                                                            const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-                                                                timeZone: 'Asia/Jakarta',
-                                                                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-                                                            }).format(now)
-                                                            const [nh, nm, ns] = jakartaTime.split(':').map(Number)
-                                                            const nowMinutes = nh * 60 + nm
-
-                                                            // Allowed 5 minutes before last lesson starts
-                                                            return nowMinutes < (startMinutes - 5)
-                                                        })()}
-                                                        className="h-full bg-rose-500 hover:bg-rose-600 text-white font-black rounded-xl border border-rose-400 disabled:bg-slate-400 disabled:border-slate-500 disabled:opacity-50"
-                                                    >
-                                                        KELUAR
-                                                    </Button>
-                                                ) : (
-                                                    <div className="bg-white/10 rounded-xl p-3 border border-white/10">
-                                                        <p className="text-[8px] font-black text-white/50 uppercase mb-1">Keluar</p>
-                                                        <p className="text-sm font-black text-white">{format(new Date(attendanceToday.checkOut), 'HH:mm')}</p>
+                                                {approvedLeave ? (
+                                                    <div className="col-span-2 bg-white/20 backdrop-blur-md rounded-xl p-4 border border-white/20 text-center">
+                                                        <Palmtree className="w-5 h-5 text-white mx-auto mb-1" />
+                                                        <p className="text-[10px] font-black text-white uppercase tracking-widest">SEDANG {approvedLeave.type}</p>
+                                                        <p className="text-[8px] text-white/70 font-bold mt-1">Presensi ditangguhkan sementara</p>
                                                     </div>
+                                                ) : attendanceToday?.status === 'SAKIT' || attendanceToday?.status === 'IJIN' ? (
+                                                    <div className="col-span-2 bg-white/20 backdrop-blur-md rounded-xl p-4 border border-white/20 text-center">
+                                                        <div className="flex items-center justify-center gap-2 mb-1">
+                                                            {attendanceToday.status === 'SAKIT' ? <Award className="w-5 h-5 text-rose-300" /> : <FileText className="w-5 h-5 text-amber-300" />}
+                                                            <p className="text-[10px] font-black text-white uppercase tracking-widest">STATUS: {attendanceToday.status}</p>
+                                                        </div>
+                                                        <p className="text-[8px] text-white/70 font-bold">Terdaftar sebagai berhalangan hadir</p>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <div className="bg-white/10 rounded-xl p-3 border border-white/10">
+                                                            <p className="text-[8px] font-black text-white/50 uppercase mb-1">Masuk</p>
+                                                            <p className="text-sm font-black text-white">{attendanceToday.checkIn ? format(new Date(attendanceToday.checkIn), 'HH:mm') : '--:--'}</p>
+                                                        </div>
+                                                        {!attendanceToday.checkOut ? (
+                                                            <Button
+                                                                onClick={handleDailyCheckOut}
+                                                                disabled={loading || (() => {
+                                                                    if (!now) return true
+                                                                    if (isGuru && schedules.length === 0) return true
+                                                                    if (!isGuru) return false 
+                                                                    
+                                                                    const lastSch = [...schedules].sort((a, b) => b.startTime.localeCompare(a.startTime))[0]
+                                                                    if (!lastSch) return true
+                                                                    
+                                                                    const [h, m] = lastSch.startTime.split(':').map(Number)
+                                                                    const startMinutes = h * 60 + m
+
+                                                                    const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+                                                                        timeZone: 'Asia/Jakarta',
+                                                                        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                                                                    }).format(now)
+                                                                    const [nh, nm, ns] = jakartaTime.split(':').map(Number)
+                                                                    const nowMinutes = nh * 60 + nm
+
+                                                                    return nowMinutes < (startMinutes - 5)
+                                                                })()}
+                                                                className="h-full bg-rose-500 hover:bg-rose-600 text-white font-black rounded-xl border border-rose-400 disabled:bg-slate-400 disabled:border-slate-500 disabled:opacity-50"
+                                                            >
+                                                                KELUAR
+                                                            </Button>
+                                                        ) : (
+                                                            <div className="bg-white/10 rounded-xl p-3 border border-white/10">
+                                                                <p className="text-[8px] font-black text-white/50 uppercase mb-1">Keluar</p>
+                                                                <p className="text-sm font-black text-white">{format(new Date(attendanceToday.checkOut), 'HH:mm')}</p>
+                                                            </div>
+                                                        )}
+                                                    </>
                                                 )}
                                             </>
                                         )}
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Special Attendance Buttons */}
+                            {!holiday && (
+                                <div className="col-span-2 grid grid-cols-3 gap-3">
+                                    {/* Sakit & Ijin hidden if already present or have status today */}
+                                    {(!attendanceToday?.checkIn && attendanceToday?.status !== 'SAKIT' && attendanceToday?.status !== 'IJIN' && !approvedLeave) && (
+                                        <>
+                                            <button
+                                                onClick={() => setSpecialType('SAKIT')}
+                                                className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center gap-2 active:scale-95 transition-all"
+                                            >
+                                                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                                    <Award className="w-5 h-5" />
+                                                </div>
+                                                <span className="text-[10px] font-black uppercase text-slate-800">Sakit</span>
+                                            </button>
+                                            <button
+                                                onClick={() => setSpecialType('IJIN')}
+                                                className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center gap-2 active:scale-95 transition-all"
+                                            >
+                                                <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                                    <FileText className="w-5 h-5" />
+                                                </div>
+                                                <span className="text-[10px] font-black uppercase text-slate-800">Ijin</span>
+                                            </button>
+                                        </>
+                                    )}
+
+                                    {/* Cuti is usually allowed even if present today, to plan future dates */}
+                                    {/* But we hide it if they are ALREADY on an approved leave today to avoid confusion */}
+                                    {!approvedLeave && (
+                                        <button
+                                            onClick={() => setShowLeaveModal(true)}
+                                            className={cn(
+                                                "bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center gap-2 active:scale-95 transition-all",
+                                                (attendanceToday?.checkIn || attendanceToday?.status === 'SAKIT' || attendanceToday?.status === 'IJIN') ? "col-span-3" : ""
+                                            )}
+                                        >
+                                            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                                <Palmtree className="w-5 h-5" />
+                                            </div>
+                                            <span className="text-[10px] font-black uppercase text-slate-800">Cuti (Pesan Tanggal)</span>
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Info Card for non-teachers */}
+                            {(!isGuru && !attendanceToday?.checkIn) && (
+                                <div className="col-span-2 bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
+                                    <div className="flex items-start gap-4">
+                                        <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                            <ShieldCheck className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-sm">Status Pegawai</h4>
+                                            <p className="text-xs text-slate-400 font-bold leading-relaxed mt-1">
+                                                Gunakan tombol di atas jika Anda berhalangan hadir hari ini.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
-                        {/* Schedule Section */}
-                        <div className="mb-0">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="font-black text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
-                                    <span className="w-1.5 h-6 bg-indigo-600 rounded-full"></span>
-                                    Jadwal Mengajar
-                                </h3>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="date"
-                                        value={targetDateStr || (now ? format(now, 'yyyy-MM-dd') : '')}
-                                        onChange={(e) => setTargetDateStr(e.target.value)}
-                                        className="text-[10px] font-black uppercase bg-slate-100 text-slate-500 border-none rounded-lg px-2 py-1 outline-none appearance-none"
-                                    />
-                                    <Badge variant="outline" className="rounded-lg border-slate-200 text-slate-500 font-black text-[10px]">
-                                        {schedules.length} Mapel
-                                    </Badge>
+                        {/* Schedule Section - Only for Guru */}
+                        {isGuru && (
+                            <div className="mb-0">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="font-black text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+                                        <span className="w-1.5 h-6 bg-indigo-600 rounded-full"></span>
+                                        Jadwal Mengajar
+                                    </h3>
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="date"
+                                            value={targetDateStr || (now ? format(now, 'yyyy-MM-dd') : '')}
+                                            onChange={(e) => setTargetDateStr(e.target.value)}
+                                            className="text-[10px] font-black uppercase bg-slate-100 text-slate-500 border-none rounded-lg px-2 py-1 outline-none appearance-none"
+                                        />
+                                        <Badge variant="outline" className="rounded-lg border-slate-200 text-slate-500 font-black text-[10px]">
+                                            {schedules.length} Mapel
+                                        </Badge>
+                                    </div>
                                 </div>
-                            </div>
 
                             <div className="space-y-4">
                                 {(schedules.length === 0 && !holiday) && (
@@ -1140,57 +1303,53 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                 })}
                             </div>
                         </div>
+                        )}
 
                         {/* Bottom Features Grid */}
                         <div className="grid grid-cols-2 gap-4 mt-8 pb-32">
-                            <button onClick={() => setActiveTab('academic')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
-                                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
-                                    <Users className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <h4 className="font-black text-slate-800 text-xs">Data Siswa</h4>
-                                    <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Kelas Ajar</p>
-                                </div>
-                            </button>
-                            <button onClick={() => setActiveTab('attendance_report')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
-                                <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all">
-                                    <ClipboardList className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <h4 className="font-black text-slate-800 text-xs">Data Absensi</h4>
-                                    <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Laporan Rekap</p>
-                                </div>
-                            </button>
-                            <button onClick={() => toast.info("Fitur ini tersedia di versi PRO.")} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 transition-all text-left opacity-60 cursor-not-allowed">
-                                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center relative">
-                                    <LibraryBig className="w-5 h-5" />
-                                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center border-2 border-white">
-                                        <Lock size={8} className="text-white" />
-                                    </div>
-                                </div>
-                                <div className="w-full">
-                                    <h4 className="font-black text-slate-800 text-xs">Bank Soal</h4>
-                                    <div className="flex items-center justify-between mt-0.5">
-                                        <p className="text-[9px] text-slate-400 font-bold uppercase">Manajemen Soal</p>
-                                        <span className="text-[7px] font-black bg-amber-500 text-white px-1 rounded">PRO</span>
-                                    </div>
-                                </div>
-                            </button>
-                            <button onClick={() => toast.info("Fitur ini tersedia di versi PRO.")} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 transition-all text-left opacity-60 cursor-not-allowed">
-                                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center relative">
-                                    <GraduationCap className="w-5 h-5" />
-                                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center border-2 border-white">
-                                        <Lock size={8} className="text-white" />
-                                    </div>
-                                </div>
-                                <div className="w-full">
-                                    <h4 className="font-black text-slate-800 text-xs">Hasil Ujian</h4>
-                                    <div className="flex items-center justify-between mt-0.5">
-                                        <p className="text-[9px] text-slate-400 font-bold uppercase">Nilai Siswa</p>
-                                        <span className="text-[7px] font-black bg-amber-500 text-white px-1 rounded">PRO</span>
-                                    </div>
-                                </div>
-                            </button>
+                            {isGuru ? (
+                                <>
+                                    <button onClick={() => setActiveTab('academic')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
+                                        <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                            <Users className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-xs">Data Siswa</h4>
+                                            <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Kelas Ajar</p>
+                                        </div>
+                                    </button>
+                                    <button onClick={() => setActiveTab('attendance_report')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
+                                        <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all">
+                                            <ClipboardList className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-xs">Data Absensi</h4>
+                                            <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Laporan Rekap</p>
+                                        </div>
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <button onClick={() => setActiveTab('history')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
+                                        <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                            <Clock className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-xs">Riwayat Absen</h4>
+                                            <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">30 Hari Terakhir</p>
+                                        </div>
+                                    </button>
+                                    <button onClick={() => setActiveTab('profile')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
+                                        <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                                            <User className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-xs">Profil Saya</h4>
+                                            <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Update Data Diri</p>
+                                        </div>
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>
                 )}
@@ -2024,6 +2183,77 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                     </div>
                 )}
 
+                {activeTab === 'history' && (
+                    <div className="animate-in fade-in slide-in-from-right-4 duration-300 pb-32">
+                        <div className="flex items-center gap-2 mb-6">
+                            <button onClick={() => setActiveTab('home')} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+                                <ChevronLeft className="w-5 h-5" />
+                            </button>
+                            <h2 className="text-xl font-black text-slate-900">Riwayat Absensi</h2>
+                        </div>
+
+                        <div className="space-y-4">
+                            {personalHistory.length === 0 ? (
+                                <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
+                                    <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4">
+                                        <Clock className="w-8 h-8 text-slate-400" />
+                                    </div>
+                                    <p className="text-slate-500 font-black text-sm">Belum ada riwayat absen.</p>
+                                    <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-widest">Data akan muncul setelah Anda absen</p>
+                                </div>
+                            ) : (
+                                personalHistory.map((item) => (
+                                    <div key={item.id} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                                    <Calendar className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <h4 className="font-black text-slate-800 text-sm">{format(new Date(item.date), 'EEEE, d MMM yyyy')}</h4>
+                                                    <Badge className={cn(
+                                                        "text-[8px] font-black uppercase tracking-wider px-2 py-0.5 mt-0.5 border-none",
+                                                        item.status === 'PRESENT' ? "bg-emerald-500 text-white" : "bg-amber-500 text-white"
+                                                    )}>
+                                                        {item.status}
+                                                    </Badge>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest">Ketersediaan</p>
+                                                <p className={cn(
+                                                    "text-xs font-black",
+                                                    (item.checkIn && item.checkOut) ? 'text-emerald-600' : 
+                                                    (item.status === 'SAKIT' || item.status === 'IJIN' || item.status === 'CUTI') ? 'text-slate-500' : 'text-rose-500'
+                                                )}>
+                                                    {(item.checkIn && item.checkOut) ? 'LENGKAP' : 
+                                                     (item.status === 'SAKIT' || item.status === 'IJIN' || item.status === 'CUTI') ? 'SELESAI' : 'BELUM OUT'}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-50">
+                                            <div className="bg-slate-50 p-3 rounded-2xl">
+                                                <p className="text-[8px] font-black text-slate-400 uppercase mb-1">Masuk</p>
+                                                <p className="text-sm font-black text-indigo-600">{item.checkIn ? format(new Date(item.checkIn), 'HH:mm') : '--:--'}</p>
+                                            </div>
+                                            <div className={cn(
+                                                "bg-slate-50 p-3 rounded-2xl",
+                                                (item.status === 'SAKIT' || item.status === 'IJIN' || item.status === 'CUTI') && "opacity-40"
+                                            )}>
+                                                <p className="text-[8px] font-black text-slate-400 uppercase mb-1">Keluar</p>
+                                                <p className="text-sm font-black text-slate-400">
+                                                    {(item.status === 'SAKIT' || item.status === 'IJIN' || item.status === 'CUTI') ? 'N/A' : (item.checkOut ? format(new Date(item.checkOut), 'HH:mm') : '--:--')}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 {activeTab === 'profile' && (
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 pb-32">
                         {/* Profile Header */}
@@ -2220,9 +2450,13 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
             )}>
                 {[
                     { id: 'home', icon: LayoutDashboard, label: 'Beranda' },
-                    { id: 'academic', icon: BookOpen, label: 'Akademik' },
-                    { id: 'absen', icon: Fingerprint, label: 'Absensi' },
-                    { id: 'attendance_report', icon: ClipboardList, label: 'Laporan' },
+                    ...(isGuru ? [
+                        { id: 'academic', icon: BookOpen, label: 'Akademik' },
+                        { id: 'absen', icon: Fingerprint, label: 'Absensi' },
+                        { id: 'attendance_report', icon: ClipboardList, label: 'Laporan' }
+                    ] : [
+                        { id: 'history', icon: Clock, label: 'Riwayat' }
+                    ]),
                     { id: 'profile', icon: Settings, label: 'Akun' }
                 ].map((tab) => (
                     <button
@@ -3026,6 +3260,163 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                         <div className="grid grid-cols-2 gap-4">
                             <Button variant="ghost" onClick={() => setShowLogoutConfirm(false)} className="h-14 rounded-2xl font-black text-slate-400">BATAL</Button>
                             <Button onClick={confirmLogout} className="h-14 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl shadow-lg shadow-rose-100">YA, KELUAR</Button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Special Attendance Modal (Sakit/Ijin) */}
+            {specialType && (
+                <div className="fixed inset-0 z-[700] bg-black/60 backdrop-blur-md flex items-end justify-center">
+                    <div className="bg-white w-full rounded-t-[3rem] p-8 animate-in slide-in-from-bottom duration-300">
+                        <div className="flex items-center justify-between mb-8">
+                            <div>
+                                <h3 className="text-2xl font-black text-slate-900 tracking-tight">Form {specialType === 'SAKIT' ? 'Sakit' : 'Ijin'}</h3>
+                                <p className="text-xs text-slate-400 font-bold uppercase mt-1 tracking-widest">Wajib lampirkan bukti foto</p>
+                            </div>
+                            <button onClick={() => setSpecialType(null)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <div className="space-y-6">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Keterangan / Alasan</label>
+                                <Textarea
+                                    placeholder={`Tuliskan alasan ${specialType.toLowerCase()} Anda...`}
+                                    className="min-h-[100px] bg-slate-50 border-none rounded-3xl p-5 font-bold resize-none"
+                                    value={specialNotes}
+                                    onChange={(e) => setSpecialNotes(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="space-y-4">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Unggah Dokumen / Foto Bukti</label>
+                                <div className="grid grid-cols-1 gap-4">
+                                    {specialDoc ? (
+                                        <div className="relative aspect-video rounded-3xl overflow-hidden border border-slate-100">
+                                            <img src={specialDoc} className="w-full h-full object-cover" alt="Proof" />
+                                            <button 
+                                                onClick={() => setSpecialDoc(null)}
+                                                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex gap-4">
+                                            <button 
+                                                onClick={() => {
+                                                    const input = document.createElement('input')
+                                                    input.type = 'file'
+                                                    input.accept = 'image/*'
+                                                    input.onchange = (e: any) => {
+                                                        const file = e.target.files[0]
+                                                        const reader = new FileReader()
+                                                        reader.onloadend = () => setSpecialDoc(reader.result as string)
+                                                        reader.readAsDataURL(file)
+                                                    }
+                                                    input.click()
+                                                }}
+                                                className="flex-1 h-32 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-2 text-slate-400 active:bg-slate-100 transition-all"
+                                            >
+                                                <ImageIcon className="w-6 h-6" />
+                                                <span className="text-[10px] font-black uppercase">Pilih File</span>
+                                            </button>
+                                            <button 
+                                                onClick={() => startCamera('doc')}
+                                                className="flex-1 h-32 rounded-3xl bg-indigo-50 border-2 border-dashed border-indigo-100 flex flex-col items-center justify-center gap-2 text-indigo-400 active:bg-indigo-100 transition-all"
+                                            >
+                                                <Camera className="w-6 h-6" />
+                                                <span className="text-[10px] font-black uppercase">Ambil Foto Langsung</span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <Button
+                                onClick={handleSpecialAttendance}
+                                disabled={loading || !specialDoc}
+                                className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 uppercase tracking-widest gap-2 flex items-center justify-center mt-4"
+                            >
+                                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                                Kirim Pengajuan
+                            </Button>
+                        </div>
+                        <div className="h-8" />
+                    </div>
+                </div>
+            )}
+
+            {/* Leave Request Modal */}
+            {showLeaveModal && (
+                <div className="fixed inset-0 z-[700] bg-black/60 backdrop-blur-md flex items-end justify-center">
+                    <div className="bg-white w-full rounded-t-[3rem] p-8 animate-in slide-in-from-bottom duration-300 max-h-[90vh] overflow-y-auto no-scrollbar">
+                        <div className="flex items-center justify-between mb-8">
+                            <div>
+                                <h3 className="text-2xl font-black text-slate-900 tracking-tight">Formulir Cuti</h3>
+                                <p className="text-xs text-slate-400 font-bold uppercase mt-1 tracking-widest">Pengajuan Range Tanggal</p>
+                            </div>
+                            <button onClick={() => setShowLeaveModal(false)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <div className="space-y-6">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Tipe Cuti</label>
+                                <select 
+                                    className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none appearance-none"
+                                    value={leaveForm.type}
+                                    onChange={(e) => setLeaveForm(prev => ({ ...prev, type: e.target.value }))}
+                                >
+                                    <option value="CUTI">Cuti Tahunan</option>
+                                    <option value="CUTI_BESAR">Cuti Besar</option>
+                                    <option value="CUTI_HAMIL">Cuti Hamil</option>
+                                    <option value="CUTI_ALASAN_PENTING">Cuti Alasan Penting</option>
+                                </select>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Dari Tanggal</label>
+                                    <input 
+                                        type="date"
+                                        className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none"
+                                        value={leaveForm.startDate}
+                                        onChange={(e) => setLeaveForm(prev => ({ ...prev, startDate: e.target.value }))}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Sampai Tanggal</label>
+                                    <input 
+                                        type="date"
+                                        className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-800 outline-none"
+                                        value={leaveForm.endDate}
+                                        onChange={(e) => setLeaveForm(prev => ({ ...prev, endDate: e.target.value }))}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider ml-1">Alasan / Detail</label>
+                                <Textarea
+                                    placeholder="Tuliskan detail alasan cuti Anda..."
+                                    className="min-h-[100px] bg-slate-50 border-none rounded-3xl p-5 font-bold resize-none"
+                                    value={leaveForm.reason}
+                                    onChange={(e) => setLeaveForm(prev => ({ ...prev, reason: e.target.value }))}
+                                />
+                            </div>
+
+                            <Button
+                                onClick={handleLeaveRequest}
+                                disabled={loading || !leaveForm.reason}
+                                className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 uppercase tracking-widest gap-2 flex items-center justify-center mt-4"
+                            >
+                                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                                Kirim Pengajuan Cuti
+                            </Button>
                         </div>
                     </div>
                 </div>

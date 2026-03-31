@@ -16,7 +16,10 @@ import {
     Filter,
     CheckCircle2,
     AlertCircle,
-    XCircle
+    XCircle,
+    FileText,
+    CalendarDays,
+    Trash2
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -43,9 +46,13 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
+    DialogDescription,
+    DialogFooter
 } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
-import { getTeacherAttendance, updateAttendanceStatus } from "./actions"
+import { getTeacherAttendance, updateAttendanceStatus, deleteAttendance, createQuickLeave } from "./actions"
 
 export function AttendanceManager() {
     const [selectedDate, setSelectedDate] = useState(format(new Date(), "yyyy-MM-dd"))
@@ -53,6 +60,9 @@ export function AttendanceManager() {
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedDetail, setSelectedDetail] = useState<any>(null)
+    const [quickLeaveStaff, setQuickLeaveStaff] = useState<{id: string, name: string} | null>(null)
+    const [leaveForm, setLeaveForm] = useState({ startDate: format(new Date(), 'yyyy-MM-dd'), endDate: format(new Date(), 'yyyy-MM-dd'), reason: '', type: 'CUTI' })
+    const [isSavingLeave, setIsSavingLeave] = useState(false)
     const [statsData, setStatsData] = useState<any>({ total: 0, totalScheduled: 0, presentScheduled: 0, attendancePercentage: 0 })
 
     const fetchAttendance = async () => {
@@ -83,6 +93,45 @@ export function AttendanceManager() {
             }
         } catch (error) {
             toast.error("Terjadi kesalahan sistem")
+        }
+    }
+
+    const handleDelete = async (teacherId: string) => {
+        if (!confirm("Hapus data absen hari ini? Pegawai harus absen ulang.")) return
+        
+        try {
+            const res = await deleteAttendance(teacherId, selectedDate)
+            if (res.success) {
+                toast.success("Absensi berhasil direset")
+                fetchAttendance()
+            } else {
+                toast.error(res.error || "Gagal mereset absensi")
+            }
+        } catch (error) {
+            toast.error("Terjadi kesalahan sistem")
+        }
+    }
+
+    const handleQuickLeaveSubmit = async () => {
+        if (!quickLeaveStaff) return
+        
+        setIsSavingLeave(true)
+        try {
+            const res = await createQuickLeave({
+                teacherId: quickLeaveStaff.id,
+                ...leaveForm
+            })
+            if (res.success) {
+                toast.success(`Cuti ${quickLeaveStaff.name} berhasil didaftarkan`)
+                setQuickLeaveStaff(null)
+                fetchAttendance()
+            } else {
+                toast.error(res.error || "Gagal mendaftarkan cuti")
+            }
+        } catch (error) {
+            toast.error("Terjadi kesalahan sistem")
+        } finally {
+            setIsSavingLeave(false)
         }
     }
 
@@ -249,6 +298,9 @@ export function AttendanceManager() {
                                                 <Badge className={`rounded-xl px-3 py-1 font-black text-[10px] tracking-widest uppercase border-none ${
                                                     item.attendance.status === 'PRESENT' ? 'bg-emerald-100 text-emerald-700' :
                                                     item.attendance.status === 'LATE' ? 'bg-amber-100 text-amber-700' :
+                                                    item.attendance.status === 'SAKIT' ? 'bg-rose-100 text-rose-700' :
+                                                    item.attendance.status === 'IJIN' ? 'bg-blue-100 text-blue-700' :
+                                                    item.attendance.status === 'CUTI' ? 'bg-slate-100 text-slate-700' :
                                                     'bg-rose-100 text-rose-700'
                                                 }`}>
                                                     {item.attendance.status}
@@ -299,15 +351,21 @@ export function AttendanceManager() {
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end" className="rounded-2xl border-primary/5 shadow-xl p-2 w-[180px]">
                                                         <DropdownMenuLabel className="font-black text-[10px] uppercase tracking-widest text-muted-foreground px-3 py-2">Ubah Status</DropdownMenuLabel>
-                                                        <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'PRESENT')} className="rounded-xl font-bold cursor-pointer focus:bg-emerald-50 focus:text-emerald-700 gap-2 px-3 py-2 text-sm">
-                                                            <UserCheck className="w-4 h-4" /> Hadir / Masuk
+                                                        <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'SAKIT')} className="rounded-xl font-bold cursor-pointer focus:bg-rose-50 focus:text-rose-700 gap-2 px-3 py-2 text-sm">
+                                                            <AlertCircle className="w-4 h-4" /> Sakit
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'ABSENT')} className="rounded-xl font-bold cursor-pointer focus:bg-rose-50 focus:text-rose-700 gap-2 px-3 py-2 text-sm">
-                                                            <UserX className="w-4 h-4" /> Alpha
+                                                        <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'IJIN')} className="rounded-xl font-bold cursor-pointer focus:bg-blue-50 focus:text-blue-700 gap-2 px-3 py-2 text-sm">
+                                                            <FileText className="w-4 h-4" /> Izin
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => {
+                                                            setQuickLeaveStaff({ id: item.id, name: item.name })
+                                                            setLeaveForm(prev => ({ ...prev, startDate: selectedDate, endDate: selectedDate }))
+                                                        }} className="rounded-xl font-bold cursor-pointer focus:bg-slate-50 focus:text-slate-700 gap-2 px-3 py-2 text-sm">
+                                                            <CalendarIcon className="w-4 h-4" /> Cuti / Izin Bertajuk
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator className="my-1 bg-primary/5" />
-                                                        <DropdownMenuItem className="rounded-xl font-bold cursor-pointer text-xs px-3 py-2 opacity-50">
-                                                            Izin (Segera Hadir)
+                                                        <DropdownMenuItem onClick={() => handleDelete(item.id)} className="rounded-xl font-bold cursor-pointer text-rose-600 focus:bg-rose-50 focus:text-rose-700 gap-2 px-3 py-2 text-sm">
+                                                            <Trash2 className="w-4 h-4" /> Hapus / Reset Absen
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
@@ -337,6 +395,9 @@ export function AttendanceManager() {
                                     <Badge className={`rounded-xl px-3 py-1 font-black text-xs tracking-widest uppercase border-none ${
                                         selectedDetail.status === 'PRESENT' ? 'bg-emerald-500 text-white' :
                                         selectedDetail.status === 'LATE' ? 'bg-amber-500 text-white' :
+                                        selectedDetail.status === 'SAKIT' ? 'bg-rose-500 text-white' :
+                                        selectedDetail.status === 'IJIN' ? 'bg-blue-500 text-white' :
+                                        selectedDetail.status === 'CUTI' ? 'bg-slate-500 text-white' :
                                         'bg-rose-500 text-white'
                                     }`}>
                                         {selectedDetail.status}
@@ -394,6 +455,74 @@ export function AttendanceManager() {
                             </Button>
                         </div>
                     )}
+                </DialogContent>
+            </Dialog>
+            {/* Quick Leave Dialog */}
+            <Dialog open={!!quickLeaveStaff} onOpenChange={() => setQuickLeaveStaff(null)}>
+                <DialogContent className="sm:max-w-md rounded-[2.5rem]">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl font-black">Input Cuti / Izin</DialogTitle>
+                        <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
+                            {quickLeaveStaff?.name} - Tentukan rentang tanggal ketidakhadiran.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-5 py-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Tgl Mulai</Label>
+                                <Input 
+                                    type="date" 
+                                    className="rounded-2xl h-12 bg-slate-50 border-none font-bold"
+                                    value={leaveForm.startDate}
+                                    onChange={(e) => setLeaveForm(prev => ({ ...prev, startDate: e.target.value }))}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Tgl Selesai</Label>
+                                <Input 
+                                    type="date" 
+                                    className="rounded-2xl h-12 bg-slate-50 border-none font-bold"
+                                    value={leaveForm.endDate}
+                                    onChange={(e) => setLeaveForm(prev => ({ ...prev, endDate: e.target.value }))}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Jenis Ketidakhadiran</Label>
+                            <select 
+                                className="w-full h-12 rounded-2xl bg-slate-50 border-none font-bold px-4 text-sm outline-none"
+                                value={leaveForm.type}
+                                onChange={(e) => setLeaveForm(prev => ({ ...prev, type: e.target.value }))}
+                            >
+                                <option value="CUTI">CUTI TAHUNAN</option>
+                                <option value="IJIN">IZIN / PERMOHONAN</option>
+                                <option value="SAKIT">SAKIT (IJIN)</option>
+                            </select>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Alasan / Keterangan</Label>
+                            <Textarea 
+                                placeholder="Tuliskan keterangan di sini..."
+                                className="rounded-2xl min-h-[100px] bg-slate-50 border-none font-medium text-sm p-4"
+                                value={leaveForm.reason}
+                                onChange={(e) => setLeaveForm(prev => ({ ...prev, reason: e.target.value }))}
+                            />
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button 
+                            onClick={handleQuickLeaveSubmit}
+                            disabled={isSavingLeave}
+                            className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-100 gap-3"
+                        >
+                            {isSavingLeave ? <RefreshCw className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                            Simpan Data Cuti
+                        </Button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </div>

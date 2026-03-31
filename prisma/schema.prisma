@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../src/generated/client"
 }
 
 datasource db {
@@ -687,6 +688,7 @@ model teacher {
   jabatan                   jabatan?                    @relation(fields: [jabatanId], references: [id])
   attendance                teacher_attendance[]
   teacher_lesson_attendance teacher_lesson_attendance[]
+  leave_requests            teacher_leave_request[]
 
   @@index([jabatanId], map: "teacher_jabatanId_fkey")
 }
@@ -697,10 +699,11 @@ model teacher_attendance {
   date        DateTime  @db.Date
   checkIn     DateTime?
   checkOut    DateTime?
-  status      String    @default("PRESENT")
+  status      String    @default("PRESENT") // PRESENT, LATE, SICK, EXCUSED, LEAVE, ABSENT
   locationLat Float?
   locationLng Float?
   photoUrl    String?
+  documentUrl String?   @db.Text
   notes       String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -708,6 +711,23 @@ model teacher_attendance {
 
   @@unique([teacherId, date])
   @@index([teacherId])
+}
+
+model teacher_leave_request {
+  id          String   @id @default(cuid())
+  teacherId   String
+  type        String   // SAKIT, IJIN, CUTI
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  reason      String?  @db.Text
+  documentUrl String?  @db.Text
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  teacher     teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([teacherId])
+  @@index([startDate, endDate])
 }
 
 model teacher_lesson_attendance {

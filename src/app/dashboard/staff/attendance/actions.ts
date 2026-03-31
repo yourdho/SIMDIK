@@ -4,8 +4,17 @@ import { prisma } from "@/lib/prisma"
 import { startOfDay, endOfDay } from "date-fns"
 import { revalidatePath } from "next/cache"
 
+// Function to get date string in Jakarta timezone and return as UTC Midnight Date
+function getJakartaDateIso(dateInput?: string) {
+    if (dateInput) {
+        return new Date(dateInput + 'T00:00:00.000Z')
+    }
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    return new Date(todayStr + 'T00:00:00.000Z')
+}
+
 export async function getTeacherAttendance(date: string) {
-    const selectedDate = startOfDay(new Date(date))
+    const selectedDate = getJakartaDateIso(date)
     const dayOfWeek = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay() // 1=Mon...7=Sun
     
     // Get all teachers
@@ -26,6 +35,15 @@ export async function getTeacherAttendance(date: string) {
         }
     })
 
+    // Get leaves for the selected date
+    const leaves = await (prisma as any).teacher_leave_request.findMany({
+        where: {
+            status: 'APPROVED',
+            startDate: { lte: selectedDate },
+            endDate: { gte: selectedDate }
+        }
+    })
+
     // Get schedules for this day to see who *should* be teaching
     const scheduledTeacherIds = await prisma.schedule.findMany({
         where: { dayOfWeek },
@@ -36,11 +54,23 @@ export async function getTeacherAttendance(date: string) {
     // Combine data
     const list = teachers.map(teacher => {
         const attendance = attendanceRecords.find((a: any) => a.teacherId === teacher.id)
+        const leave = leaves.find((l: any) => l.teacherId === teacher.id)
         const isScheduled = scheduledTeacherIds.includes(teacher.id)
+        
+        let finalAttendance = attendance || null
+        if (!finalAttendance && leave) {
+            finalAttendance = {
+                status: leave.type,
+                notes: leave.reason,
+                checkIn: null,
+                checkOut: null
+            }
+        }
+
         return {
             ...teacher,
             isScheduled,
-            attendance: attendance || null
+            attendance: finalAttendance
         }
     })
 
@@ -61,7 +91,7 @@ export async function getTeacherAttendance(date: string) {
 }
 
 export async function updateAttendanceStatus(teacherId: string, date: string, status: string) {
-    const selectedDate = startOfDay(new Date(date))
+    const selectedDate = getJakartaDateIso(date)
     
     try {
         const existing = await (prisma as any).teacher_attendance.findFirst({
@@ -71,7 +101,10 @@ export async function updateAttendanceStatus(teacherId: string, date: string, st
         if (existing) {
             await (prisma as any).teacher_attendance.update({
                 where: { id: existing.id },
-                data: { status }
+                data: { 
+                    status,
+                    checkIn: (status === 'PRESENT' || status === 'SAKIT' || status === 'IJIN') ? (existing.checkIn || new Date()) : existing.checkIn
+                }
             })
         } else {
             await (prisma as any).teacher_attendance.create({
@@ -79,11 +112,47 @@ export async function updateAttendanceStatus(teacherId: string, date: string, st
                     teacherId,
                     date: selectedDate,
                     status,
-                    checkIn: status === 'PRESENT' ? new Date() : null
+                    checkIn: (status === 'PRESENT' || status === 'SAKIT' || status === 'IJIN') ? new Date() : null
                 }
             })
         }
+        revalidatePath('/dashboard/staff/attendance')
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: error.message }
+    }
+}
 
+export async function createQuickLeave(data: { teacherId: string, startDate: string, endDate: string, reason: string, type: string }) {
+    try {
+        await (prisma as any).teacher_leave_request.create({
+            data: {
+                teacherId: data.teacherId,
+                startDate: new Date(data.startDate + 'T00:00:00.000Z'),
+                endDate: new Date(data.endDate + 'T00:00:00.000Z'),
+                reason: data.reason,
+                type: data.type,
+                status: 'APPROVED'
+            }
+        })
+        revalidatePath('/dashboard/staff/attendance')
+        revalidatePath('/dashboard/staff/leaves')
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: error.message }
+    }
+}
+
+export async function deleteAttendance(teacherId: string, date: string) {
+    const selectedDate = getJakartaDateIso(date)
+    
+    try {
+        await (prisma as any).teacher_attendance.deleteMany({
+            where: {
+                teacherId,
+                date: selectedDate
+            }
+        })
         revalidatePath('/dashboard/staff/attendance')
         return { success: true }
     } catch (error: any) {
