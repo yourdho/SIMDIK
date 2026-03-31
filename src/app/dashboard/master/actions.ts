@@ -261,12 +261,6 @@ export async function createRombel(data: z.infer<typeof RombelSchema>) {
 
 export async function getTeachers() {
     return await prisma.teacher.findMany({
-        select: {
-            id: true,
-            name: true,
-            nip: true,
-            userId: true
-        },
         orderBy: { name: 'asc' }
     })
 }

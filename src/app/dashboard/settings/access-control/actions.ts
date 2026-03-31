@@ -272,3 +272,49 @@ export async function forceResetUser(userId: string) {
         return { error: "Gagal melakukan reset user" }
     }
 }
+export async function initMenuPermissions() {
+    const menuPermissions = [
+        { name: "Menu Dashboard", description: "Akses ke halaman Dashboard utama" },
+        { name: "Menu Data Siswa", description: "Akses ke manajemen data siswa" },
+        { name: "Menu Jadwal Pelajaran", description: "Akses ke pengaturan jadwal pelajaran" },
+        { name: "Menu Scan Kehadiran", description: "Akses ke fitur scan kehadiran siswa/guru" },
+        { name: "Menu Absensi KBM", description: "Akses ke rekap absensi kegiatan belajar mengajar" },
+        { name: "Menu Kenaikan Kelas", description: "Akses ke fitur kenaikan dan kelulusan siswa" },
+        { name: "Menu Tagihan & SPP", description: "Akses ke manajemen tagihan dan pembayaran SPP" },
+        { name: "Menu Transaksi", description: "Akses ke riwayat transaksi keuangan" },
+        { name: "Menu Pembayaran Hutang", description: "Akses ke manajemen pembayaran hutang/piutang" },
+        { name: "Menu Kas & Dana BOS", description: "Akses ke manajemen kas sekolah dan dana BOS" },
+        { name: "Menu Dompet Siswa", description: "Akses ke manajemen tabungan/deposit siswa" },
+        { name: "Menu Laporan Keuangan", description: "Akses ke laporan keuangan sekolah" },
+        { name: "Menu Data Guru & Staff", description: "Akses ke manajemen data kepegawaian" },
+        { name: "Menu Absensi Pegawai", description: "Akses ke rekap absensi pegawai" },
+        { name: "Menu Kantin / Toko", description: "Akses ke Point of Sale (POS) kantin/toko" },
+        { name: "Menu Data Barang", description: "Akses ke manajemen master data barang" },
+        { name: "Menu Persediaan Barang", description: "Akses ke manajemen stok/persediaan barang" },
+        { name: "Menu Bank Soal", description: "Akses ke manajemen bank soal ujian" },
+        { name: "Menu Sesi Ujian", description: "Akses ke pengaturan sesi ujian CBT" },
+        { name: "Menu Monitoring Live", description: "Akses ke fitur monitoring ujian secara real-time" },
+        { name: "Menu Hasil Ujian", description: "Akses ke rekap hasil dan nilai ujian" },
+        { name: "Menu Master Data", description: "Akses ke pengaturan master data sistem lainnya" },
+        { name: "Menu WhatsApp Gateway", description: "Akses ke pengaturan WhatsApp API / Gateway" },
+        { name: "Menu Cetak Kartu", description: "Akses ke fitur cetak kartu tanda pengenal" },
+        { name: "Menu Manajemen Akses", description: "Akses ke pengaturan Role, User, dan Permission" },
+        { name: "Menu Aktivitas User", description: "Akses ke log aktivitas user di sistem" },
+        { name: "Menu Pengaturan", description: "Akses ke pengaturan umum sistem" },
+    ]
+
+    try {
+        for (const perm of menuPermissions) {
+            await prisma.permission.upsert({
+                where: { name: perm.name },
+                update: { description: perm.description },
+                create: { name: perm.name, description: perm.description }
+            })
+        }
+        revalidatePath("/dashboard/settings/access-control")
+        return { success: true }
+    } catch (error) {
+        console.error(error)
+        return { error: "Gagal menginisialisasi menu permissions" }
+    }
+}

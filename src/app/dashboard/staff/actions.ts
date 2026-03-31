@@ -134,6 +134,7 @@ export async function createStaff(data: z.infer<typeof UserSchema>) {
         })
 
         revalidatePath("/dashboard/staff")
+        revalidatePath("/dashboard/master")
         return { success: true }
     } catch (error: any) {
         console.error("Error creating staff:", error)
@@ -212,6 +213,7 @@ export async function updateStaff(id: string, data: z.infer<typeof UserSchema>) 
         })
 
         revalidatePath("/dashboard/staff")
+        revalidatePath("/dashboard/master")
         return { success: true }
     } catch (error: any) {
         console.error("Error updating staff:", error)
@@ -242,6 +244,7 @@ export async function deleteStaff(id: string) {
         })
 
         revalidatePath("/dashboard/staff")
+        revalidatePath("/dashboard/master")
         return { success: true }
     } catch (error: any) {
         console.error("Error deleting staff:", error)

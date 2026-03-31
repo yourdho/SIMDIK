@@ -36,6 +36,7 @@ import { RoleForm } from "./RoleForm"
 import { PermissionForm } from "./PermissionForm"
 import { RolePermissionManager } from "./RolePermissionManager"
 import { UserTable } from "./UserTable"
+import { SyncMenuButton } from "./SyncMenuButton"
 
 export const metadata: Metadata = {
     title: "Manajemen Akses",
@@ -62,6 +63,9 @@ export default async function AccessControlPage() {
                     <p className="text-sm text-slate-500 font-medium ml-1">
                         Kelola pengguna, peran, dan izin akses sistem secara terpusat.
                     </p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <SyncMenuButton />
                 </div>
             </div>
 

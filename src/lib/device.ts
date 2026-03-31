@@ -11,7 +11,17 @@ export async function getDeviceId(): Promise<string> {
 
     if (!deviceId) {
         // 2. Generate a new UUID if not exists
-        deviceId = crypto.randomUUID();
+        // crypto.randomUUID() might be unavailable in non-secure contexts (e.g., HTTP on IP)
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+            deviceId = crypto.randomUUID();
+        } else {
+            // Fallback: simple v4 UUID generator
+            deviceId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
         localStorage.setItem('school_cash_device_id', deviceId);
     }
 
