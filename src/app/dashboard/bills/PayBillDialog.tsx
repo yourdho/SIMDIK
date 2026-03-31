@@ -150,7 +150,7 @@ export function PayBillDialog({ bill, schoolProfile, trigger }: PayBillDialogPro
                                             {schoolProfile?.enableCash && <SelectItem value="CASH">Tunai (Cash)</SelectItem>}
                                             {schoolProfile?.enableBankTransfer && <SelectItem value="TRANSFER">Transfer Bank</SelectItem>}
                                             {schoolProfile?.enableMidtrans && <SelectItem value="QRIS">QRIS / Online</SelectItem>}
-                                            {schoolProfile?.enableSavings && <SelectItem value="DEPOSIT">Saldo Tabungan</SelectItem>}
+                                            {schoolProfile?.enableSavings && <SelectItem value="DEPOSIT">Saldo Dompet Siswa</SelectItem>}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />

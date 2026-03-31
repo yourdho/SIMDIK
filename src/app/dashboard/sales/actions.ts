@@ -134,7 +134,7 @@ export async function createSale(data: z.infer<typeof SaleSchema>) {
                     type: "IN",
                     category: "Kantin",
                     categoryId: category.id,
-                    description: data.paymentMethod === "SAVINGS" ? `Belanja Kantin via Tabungan` : `Penjualan Item: ${customerDisplay}`,
+                    description: data.paymentMethod === "SAVINGS" ? `Belanja Kantin via Dompet Siswa` : `Penjualan Item: ${customerDisplay}`,
                     paymentMethod: data.paymentMethod,
                     studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
                     saleId: newSale.id,
@@ -151,7 +151,7 @@ export async function createSale(data: z.infer<typeof SaleSchema>) {
 
                 if (!studentData) throw new Error("Siswa tidak ditemukan")
                 if (studentData.savingsBalance < totalAmount) {
-                    throw new Error(`Saldo tabungan tidak mencukupi (Saldo: Rp ${studentData.savingsBalance.toLocaleString()})`)
+                    throw new Error(`Saldo dompet siswa tidak mencukupi (Saldo: Rp ${studentData.savingsBalance.toLocaleString()})`)
                 }
 
                 await tx.student.update({
@@ -310,7 +310,7 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
                 })
                 if (!sData) throw new Error("Siswa tidak ditemukan")
                 if (sData.savingsBalance < totalAmount) {
-                    throw new Error(`Saldo tabungan tidak mencukupi (Saldo: Rp ${sData.savingsBalance.toLocaleString()})`)
+                    throw new Error(`Saldo dompet siswa tidak mencukupi (Saldo: Rp ${sData.savingsBalance.toLocaleString()})`)
                 }
 
                 await tx.student.update({
@@ -338,7 +338,7 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
                     amount: totalAmount,
                     category: "Kantin",
                     categoryId: category.id,
-                    description: data.paymentMethod === "SAVINGS" ? `Belanja Kantin via Tabungan` : `Penjualan Item: ${customerDisplay}`,
+                    description: data.paymentMethod === "SAVINGS" ? `Belanja Kantin via Dompet Siswa` : `Penjualan Item: ${customerDisplay}`,
                     paymentMethod: data.paymentMethod,
                     studentId: data.studentId === "null" || !data.studentId ? null : data.studentId,
                 }

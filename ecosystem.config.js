@@ -1,22 +1,24 @@
 module.exports = {
   apps: [
     {
-      name: 'cahaya-qolbu-web',
+      name: 'simdik-web',
       script: 'npm',
       args: 'start',
       env: {
         NODE_ENV: 'production',
-        PORT: 3102
+        PORT: 3201
       }
     },
     {
-      name: 'cahaya-qolbu-whatsapp',
-      script: 'npx',
-      args: 'tsx wa-server.ts',
+      name: 'simdik-wa',
+      script: './node_modules/tsx/dist/cli.mjs',
+      args: 'wa-server.ts',
+      interpreter: 'node',
       watch: false,
+      ignore_watch: ['wa_sessions', 'node_modules', '.git'],
       env: {
         NODE_ENV: 'production',
-        PORT: 3103
+        PORT: 3202
       }
     }
   ]

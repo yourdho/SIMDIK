@@ -65,7 +65,7 @@ export default async function DepositPage() {
 
     const stats = [
         {
-            title: "Total Tabungan Siswa",
+            title: "Total Dompet Siswa",
             value: `Rp ${ (totalBalance._sum.savingsBalance || 0).toLocaleString("id-ID")}`,
             icon: Wallet,
             color: "text-primary",
@@ -79,7 +79,7 @@ export default async function DepositPage() {
             bg: "bg-emerald-50"
         },
         {
-            title: "Deposit Pending",
+            title: "Antrian Dompet",
             value: pendingDepositsCount.toString(),
             icon: History,
             color: "text-amber-600",
@@ -94,10 +94,10 @@ export default async function DepositPage() {
                 <div>
                     <h1 className="text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
                         <PiggyBank className="h-9 w-9 text-primary" />
-                        Tabungan & Deposit Siswa
+                        Dompet Siswa
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1 font-medium">
-                        Kelola saldo tabungan dan verifikasi setoran siswa.
+                        Kelola saldo dompet dan verifikasi setoran siswa.
                     </p>
                 </div>
             </div>

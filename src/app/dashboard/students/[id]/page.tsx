@@ -23,7 +23,7 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
 
     // Stats for savings
     // Jumlah Setoran: type IN, bukan bayar pakai saldo (SAVINGS/DEPOSIT payment)
-    // Total In: hanya deposit murni (yang menambah saldo tabungan)
+    // Total In: hanya deposit murni (yang menambah saldo dompet siswa)
     const totalIn = transactions
         .filter((t: any) => 
             t.type === "IN" && 
@@ -132,13 +132,13 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="bg-blue-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20">
                             <Wallet className="absolute -bottom-6 -right-6 h-32 w-32 text-white/10" />
-                            <p className="text-white/80 font-bold mb-2 uppercase tracking-widest text-xs">Saldo Tabungan</p>
+                            <p className="text-white/80 font-bold mb-2 uppercase tracking-widest text-xs">Saldo Dompet Siswa</p>
                             <h4 className="text-4xl font-black mb-4">{formatRp(student.savingsBalance)}</h4>
                             <Link
                                 href="/dashboard/cash/deposit"
                                 className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl font-black text-xs uppercase transition-all"
                             >
-                                <PiggyBank className="h-4 w-4" /> Kelola Tabungan
+                                <PiggyBank className="h-4 w-4" /> Kelola Dompet Siswa
                             </Link>
                         </div>
                         <div className="bg-slate-900 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-slate-900/20">
@@ -190,7 +190,7 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
                                 <div className="p-2 rounded-xl bg-orange-100 text-orange-600">
                                     <Wallet className="h-5 w-5" />
                                 </div>
-                                Riwayat Transaksi Tabungan
+                                Riwayat Transaksi Dompet Siswa
                                 <Badge className="bg-primary/10 text-primary border-none font-black text-xs">
                                     {transactions.length} total
                                 </Badge>

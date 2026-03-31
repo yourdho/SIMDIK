@@ -27,7 +27,7 @@ export function StudentDesktopDashboard({ data }: StudentDesktopDashboardProps) 
 
     const stats = [
         {
-            title: "Saldo Tabungan",
+            title: "Saldo Dompet",
             value: `Rp ${data.financials.savingsBalance.toLocaleString('id-ID')}`,
             icon: PiggyBank,
             color: "text-emerald-600",
@@ -171,7 +171,7 @@ export function StudentDesktopDashboard({ data }: StudentDesktopDashboardProps) 
                         <Wallet size={32} />
                     </div>
                     <div>
-                        <h4 className="text-xl font-black text-slate-900">Saldo Tabungan Anda</h4>
+                        <h4 className="text-xl font-black text-slate-900">Saldo Dompet Siswa</h4>
                         <div className="flex items-center gap-2 text-emerald-600 mt-1">
                             <CheckCircle2 size={16} />
                             <p className="text-sm font-black uppercase tracking-widest">Tervalidasi Sistem</p>

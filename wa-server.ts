@@ -19,7 +19,7 @@ app.use(cors());
 app.use(express.json());
 
 const prisma = new PrismaClient();
-const PORT = process.env.PORT || 3103;
+const PORT = process.env.PORT || 3202;
 const SESSIONS_DIR = path.join(process.cwd(), 'wa_sessions');
 
 // Store active socket connections and QR codes
@@ -183,19 +183,19 @@ async function startSession(schoolId: string = 'SYSTEM') {
                         } else if (typeof val === 'object') {
                             findJid(val);
                         }
-                    } catch(e) {}
+                    } catch (e) { }
                 }
             };
             findJid(msg);
 
             try {
                 // Fix: Baileys sometimes uses LID (1997...) as primary ID. Look for real number in alternative fields.
-                const altJid = (msg as any).recipientJidAlt || 
-                               (msg as any).key?.recipientJidAlt || 
-                               (msg as any).JidAlt || 
-                               (msg as any).message?.extendedTextMessage?.contextInfo?.participant ||
-                               altJids[0];
-                
+                const altJid = (msg as any).recipientJidAlt ||
+                    (msg as any).key?.recipientJidAlt ||
+                    (msg as any).JidAlt ||
+                    (msg as any).message?.extendedTextMessage?.contextInfo?.participant ||
+                    altJids[0];
+
                 if (from.startsWith('1997') && altJid && typeof altJid === 'string') {
                     from = altJid.split('@')[0];
                 }
@@ -227,7 +227,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
 app.get('/session/qr/:schoolId', async (req: Request, res: Response) => {
     const { schoolId } = req.params;
     const sock = sessions.get(schoolId);
-    
+
     if (sock?.user) {
         return res.json({ success: false, error: 'Already Connected' });
     }
@@ -248,7 +248,7 @@ app.get('/session/qr/:schoolId', async (req: Request, res: Response) => {
 // 2. Check Status
 app.get('/session/status/:schoolId', async (req: Request, res: Response) => {
     const { schoolId } = req.params;
-    if (schoolId === 'system-check') return res.json({ isRunning: true }); 
+    if (schoolId === 'system-check') return res.json({ isRunning: true });
 
     const sock = sessions.get(schoolId);
 
@@ -324,7 +324,7 @@ app.post('/session/logout/:schoolId', async (req: Request, res: Response) => {
 
 app.listen(PORT, async () => {
     console.log(`WA Server running on port ${PORT}`);
-    
+
     // Check DB Connection
     try {
         const msgCount = await prisma.wa_message.count();
@@ -332,7 +332,7 @@ app.listen(PORT, async () => {
     } catch (err) {
         console.error("[DB-CHECK] Failed to connect to DB:", err);
     }
-    
+
     // Auto-restore connected sessions
     try {
         const school = await prisma.schoolprofile.findFirst({
@@ -341,7 +341,7 @@ app.listen(PORT, async () => {
 
         if (school) {
             console.log(`[WA-SERVER] Detected connected school in DB. Restoration started...`);
-            startSession('SYSTEM'); 
+            startSession('SYSTEM');
         }
     } catch (err) {
         console.error("[WA-SERVER] Startup restoration error:", err);

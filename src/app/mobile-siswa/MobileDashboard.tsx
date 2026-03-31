@@ -462,7 +462,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 return toast.error(`Saldo tidak mencukupi. Saldo: ${formatRupiah(balance)}`)
             }
 
-            if (!confirm(`Bayar tagihan "${bill.title}" sebesar ${formatRupiah(remaining)} menggunakan saldo deposit?`)) return
+            if (!confirm(`Bayar tagihan "${bill.title}" sebesar ${formatRupiah(remaining)} menggunakan saldo dompet siswa?`)) return
         }
 
         setLoading(true)
@@ -743,14 +743,14 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
             const res = await requestDeposit(amount, selectedPaymentMethod)
             if (res.success) {
-                toast.success("Permintaan deposit berhasil dikirim. Tunggu verifikasi admin.")
+                toast.success("Permintaan dompet siswa berhasil dikirim. Tunggu verifikasi admin.")
                 setIsDepositModalOpen(false)
                 setDepositAmount("")
                 setSelectedPaymentMethod(null)
                 // Refresh data
                 getFinancialData().then(setFinanceData)
             } else {
-                toast.error(res.error || "Gagal memproses deposit")
+                toast.error(res.error || "Gagal memproses transaksi")
             }
         } catch (e) {
             toast.error("Terjadi kesalahan sistem")
@@ -871,7 +871,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <div className="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
                                         <Wallet className="w-4 h-4" />
                                     </div>
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300/70">Tabungan</span>
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300/70">Dompet</span>
                                 </div>
                                 <p className="text-white font-black text-sm truncate">{formatRupiah((financeData as any)?.savingsBalance || student.savingsBalance || 0)}</p>
                             </div>
@@ -896,11 +896,11 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Jadwal<br />Pelajaran</span>
                                 </button>
 
-                                <button onClick={() => handleMenuClick('Tabungan', 'savings')} className="flex flex-col items-center gap-2 group">
+                                <button onClick={() => handleMenuClick('Dompet Siswa', 'savings')} className="flex flex-col items-center gap-2 group">
                                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-emerald-300 group-active:scale-95 transition-all">
                                         <PiggyBank className="w-6 h-6 drop-shadow-md" />
                                     </div>
-                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Tabungan</span>
+                                    <span className="text-[10px] font-bold text-white/70 text-center leading-tight">Dompet<br />Siswa</span>
                                 </button>
 
                                 <button onClick={() => handleMenuClick('Keuangan', 'finance')} className="flex flex-col items-center gap-2 group">
@@ -1212,19 +1212,19 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 {activeTab === 'savings' && (
                     <div className="space-y-6 pb-24">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-white font-black text-xl">Tabungan</h2>
+                            <h2 className="text-white font-black text-xl">Dompet Siswa</h2>
                             <Button
                                 onClick={() => setIsDepositModalOpen(true)}
                                 className="rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold h-10 px-5 shadow-lg shadow-emerald-500/20 gap-2 border border-emerald-400"
                             >
-                                <Plus className="w-4 h-4" /> Tambah Tabungan
+                                <Plus className="w-4 h-4" /> Top Up Dompet
                             </Button>
                         </div>
 
                         {/* Balance Card */}
                         <div className="bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 rounded-[2.5rem] p-7 shadow-2xl shadow-emerald-950/20 relative overflow-hidden border border-white/20">
                             <div className="relative z-10 flex flex-col gap-1">
-                                <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.2em] mb-1">Saldo Tabungan</p>
+                                <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.2em] mb-1">Saldo Dompet Siswa</p>
                                 <h3 className="text-4xl font-black text-white tracking-tighter shadow-sm">{formatRupiah((financeData as any)?.savingsBalance || 0)}</h3>
                                 <div className="mt-6 flex items-center gap-3 bg-white/10 w-fit px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
                                     <div className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></div>
@@ -1249,7 +1249,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/5">
                                             <PiggyBank className="w-8 h-8 text-white/20" />
                                         </div>
-                                        <p className="text-white/40 text-sm font-bold">Belum ada riwayat tabungan.</p>
+                                        <p className="text-white/40 text-sm font-bold">Belum ada riwayat dompet.</p>
                                         <p className="text-[10px] text-white/20 uppercase tracking-widest mt-1">Mulai menabung untuk masa depan</p>
                                     </div>
                                 )}
@@ -1264,7 +1264,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Tabungan" : "Penarikan Tabungan")}</p>
+                                                        <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Dompet" : "Penarikan Dompet")}</p>
                                                     </div>
                                                     <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
                                                         <Clock className="w-3 h-3" /> {format(new Date(tx.date), "dd MMM yyyy, HH:mm", { locale: id })}
@@ -1310,14 +1310,14 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 className={`flex-1 py-2 rounded-xl text-sm font-bold transition-all ${financeView === 'deposit' ? 'bg-white/20 text-white shadow-sm' : 'text-white/50 hover:text-white/80'}`}
                                 onClick={() => setFinanceView('deposit')}
                             >
-                                Tabungan
+                                Dompet Siswa
                             </button>
                         </div>
 
                         {/* Balance Card */}
                         <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 shadow-lg shadow-emerald-500/20 relative overflow-hidden">
                             <div className="relative z-10">
-                                <p className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-1">Total Tabungan Anda</p>
+                                <p className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-1">Total Saldo Dompet</p>
                                 <h3 className="text-3xl font-black text-white">{formatRupiah((financeData as any)?.savingsBalance || 0)}</h3>
                             </div>
                             <Wallet className="absolute -bottom-6 -right-6 h-32 w-32 text-white/10 rotate-12" />
@@ -1409,7 +1409,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                         {financeView === 'deposit' && (
                             <div className="space-y-3 mt-4">
                                 {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category) || t.paymentMethod === 'SAVINGS' || t.paymentMethod === 'DEPOSIT').length === 0 && (
-                                    <p className="text-center py-8 text-white/50 text-sm font-bold">Belum ada riwayat tabungan.</p>
+                                    <p className="text-center py-8 text-white/50 text-sm font-bold">Belum ada riwayat dompet siswa.</p>
                                 )}
                                 {financeData?.transactions.filter(t => ["DEPOSIT", "WITHDRAWAL"].includes(t.category) || t.paymentMethod === 'SAVINGS' || t.paymentMethod === 'DEPOSIT').map(tx => {
                                     const isIncrement = tx.category === 'DEPOSIT' && tx.type === 'IN';
@@ -1421,7 +1421,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                     {isIncrement ? <PiggyBank className="w-6 h-6" /> : <Wallet className="w-6 h-6" />}
                                                 </div>
                                                 <div>
-                                                    <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Tabungan" : "Penarikan Tabungan")}</p>
+                                                    <p className="font-black text-sm text-white">{tx.description || (tx.category === 'DEPOSIT' ? "Setoran Dompet" : "Penarikan Dompet")}</p>
                                                     <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest mt-1">{format(new Date(tx.date), "dd MMM yyyy", { locale: id })}</p>
                                                 </div>
                                             </div>
@@ -1900,7 +1900,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <CreditCard className="w-6 h-6 drop-shadow-md" />
                                 </div>
                                 <div className="flex-1">
-                                    <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-0.5">Saldo Tabungan</p>
+                                    <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-0.5">Saldo Dompet Siswa</p>
                                     <p className="font-black text-xl text-white">{formatRupiah(student.savingsBalance)}</p>
                                 </div>
                             </div>
@@ -1997,7 +1997,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                     <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'savings' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('savings')}>
                         <PiggyBank className={`${activeTab === 'savings' ? 'fill-emerald-500 stroke-emerald-300 drop-shadow-lg h-6 w-6' : 'h-[22px] w-[22px]'}`} />
-                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'savings' ? 'hidden' : 'inline-block'}`}>Tabungan</span>
+                        <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === 'savings' ? 'hidden' : 'inline-block'}`}>Dompet</span>
                     </Button>
 
                     <Button variant="ghost" className={`rounded-full flex-1 h-12 p-0 flex flex-col items-center justify-center gap-1 transition-all ${activeTab === 'profile' ? 'text-white' : 'text-slate-500 hover:bg-white/5 hover:text-white/70'}`} onClick={() => setActiveTab('profile')}>
@@ -2633,8 +2633,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 <Plus className="w-8 h-8" />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-black text-white">Tambah Tabungan</h3>
-                                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mt-1">Isi detail tabungan Anda</p>
+                                <h3 className="text-2xl font-black text-white">Tambah Saldo Dompet</h3>
+                                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mt-1">Isi detail dompet Anda</p>
                             </div>
                         </div>
 
@@ -2755,7 +2755,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                 {isProcessingDeposit ? (
                                     <><RefreshCcw className="w-6 h-6 animate-spin" /> Memproses...</>
                                 ) : (
-                                    "Kirim Permintaan Tabungan"
+                                    "Kirim Permintaan Dompet"
                                 )}
                             </Button>
                         </div>
@@ -2888,7 +2888,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             <PiggyBank className="w-6 h-6" />
                                         </div>
                                         <div className="flex-1">
-                                            <p className="font-black text-white text-sm">Saldo Tabungan</p>
+                                            <p className="font-black text-white text-sm">Saldo Dompet Siswa</p>
                                             <p className="text-[10px] text-white/50 font-medium">Saldo: {formatRupiah(student?.savingsBalance || 0)}</p>
                                         </div>
                                         <div className="w-6 h-6 rounded-full border border-white/20 flex items-center justify-center text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity">

@@ -434,7 +434,7 @@ export async function buyProduct(items: { productId: string, quantity: number }[
     // Handle Payment
     if (paymentMethod === 'DEPOSIT') {
         if ((student as any).savingsBalance < totalAmount) {
-            return { error: `Saldo deposit tidak mencukupi (Saldo: Rp ${((student as any).savingsBalance || 0).toLocaleString("id-ID")})` }
+            return { error: `Saldo dompet siswa tidak mencukupi (Saldo: Rp ${((student as any).savingsBalance || 0).toLocaleString("id-ID")})` }
         }
 
         await prisma.$transaction([
@@ -449,14 +449,14 @@ export async function buyProduct(items: { productId: string, quantity: number }[
                     amount: totalAmount,
                     type: 'IN',
                     category: 'PENJUALAN_TOKO',
-                    description: `Pembelian Mobile via Deposit #${sale.id.substring(0, 8)}`,
+                    description: `Pembelian Mobile via Dompet #${sale.id.substring(0, 8)}`,
                     paymentMethod: 'DEPOSIT',
                     status: 'SUCCESS'
                 }
             })
         ])
         revalidatePath('/mobile-siswa')
-        return { success: true, message: "Pembelian berhasil menggunakan saldo deposit!" }
+        return { success: true, message: "Pembelian berhasil menggunakan saldo dompet siswa!" }
     } else if (paymentMethod === 'INSTALLMENT') {
         // Create Bill
         await prisma.bill.create({
@@ -1282,7 +1282,7 @@ export async function requestDeposit(amount: number, paymentMethod: string) {
                 type: "IN",
                 category: "DEPOSIT",
                 paymentMethod: paymentMethod,
-                description: `Setoran Tabungan via ${paymentMethod} (Mobile)`,
+                description: `Setoran Dompet via ${paymentMethod} (Mobile)`,
                 status: "PENDING",
                 date: new Date()
             }
@@ -1326,7 +1326,7 @@ export async function createMidtransSnapToken(amount: number) {
                 type: "IN",
                 category: "DEPOSIT",
                 paymentMethod: "MIDTRANS",
-                description: `Setoran Tabungan Online #${orderId}`,
+                description: `Setoran Dompet Online #${orderId}`,
                 status: "PENDING",
                 date: new Date()
             }

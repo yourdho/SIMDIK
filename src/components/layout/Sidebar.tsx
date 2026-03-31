@@ -177,7 +177,7 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
                     permission: "Kas & Dana BOS"
                 },
                 {
-                    label: "Tabungan & Deposit",
+                    label: "Dompet Siswa",
                     icon: Receipt,
                     href: "/dashboard/cash/deposit",
                     active: pathname.startsWith("/dashboard/cash/deposit"),

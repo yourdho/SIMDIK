@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import fs from 'fs';
 import path from 'path';
 
-const WA_SERVER_URL = process.env.NEXT_PUBLIC_WA_SERVER_URL || "http://127.0.0.1:3103";
+const WA_SERVER_URL = process.env.NEXT_PUBLIC_WA_SERVER_URL || "http://127.0.0.1:3202";
 
 function logToFile(msg: string) {
     const logPath = path.join(process.cwd(), 'wa-debug.txt');

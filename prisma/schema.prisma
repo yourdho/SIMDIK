@@ -306,8 +306,8 @@ model schoolprofile {
   midtransClientKey  String?
   midtransServerKey  String?
   offDays            String?  @default("0")
-  waStatus           String   @default("disconnected")
   waNumber           String?
+  waStatus           String   @default("disconnected")
 }
 
 model semester {
@@ -795,20 +795,20 @@ model holiday {
 }
 
 model wa_message {
-  id         String   @id @default(cuid())
-  direction  String   @default("OUTGOING") // INCOMING | OUTGOING
-  from       String
-  to         String
-  content    String   @db.Text
-  status     String   @default("SENT") // RECEIVED | SENT | FAILED
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  direction String   @default("OUTGOING")
+  from      String
+  to        String
+  content   String   @db.Text
+  status    String   @default("SENT")
+  createdAt DateTime @default(now())
 }
 
 model wa_template {
-  id         String   @id @default(cuid())
-  name       String   @unique // e.g., 'Notifikasi Absensi'
-  slug       String   @unique // e.g., 'attendance_notification'
-  content    String   @db.Text
-  isActive   Boolean  @default(true)
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  content   String   @db.Text
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
 }

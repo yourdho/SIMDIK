@@ -47,7 +47,7 @@ export function BulkPayDialog({ student, totalRemaining, schoolProfile }: { stud
 
             if (result.success) {
                 toast.success(`Berhasil! ${result.paidBillsCount} tagihan dibayar.`, {
-                    description: result.savingsDeposit > 0 ? `Rp ${result.savingsDeposit.toLocaleString('id-ID')} masuk ke tabungan.` : undefined
+                    description: result.savingsDeposit > 0 ? `Rp ${result.savingsDeposit.toLocaleString('id-ID')} masuk ke dompet siswa.` : undefined
                 })
                 setOpen(false)
                 setAmount("")
@@ -96,7 +96,7 @@ export function BulkPayDialog({ student, totalRemaining, schoolProfile }: { stud
                                 {schoolProfile?.enableCash && <SelectItem value="CASH">Tunai (Cash)</SelectItem>}
                                 {schoolProfile?.enableBankTransfer && <SelectItem value="TRANSFER">Transfer Bank</SelectItem>}
                                 {schoolProfile?.enableMidtrans && <SelectItem value="QRIS">QRIS / Online</SelectItem>}
-                                {schoolProfile?.enableSavings && <SelectItem value="DEPOSIT">Saldo Tabungan</SelectItem>}
+                                {schoolProfile?.enableSavings && <SelectItem value="DEPOSIT">Saldo Dompet Siswa</SelectItem>}
                             </SelectContent>
                         </Select>
                     </div>
@@ -112,7 +112,7 @@ export function BulkPayDialog({ student, totalRemaining, schoolProfile }: { stud
                         />
                         {showSavings && (
                             <p className="text-xs text-emerald-600 font-medium">
-                                + Rp {estimatedSavings.toLocaleString('id-ID')} akan masuk ke Tabungan Siswa
+                                + Rp {estimatedSavings.toLocaleString('id-ID')} akan masuk ke Dompet Siswa
                             </p>
                         )}
                     </div>

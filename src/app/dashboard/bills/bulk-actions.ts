@@ -32,7 +32,7 @@ export async function processBulkPayment({
         })
         if (!student) return { error: "Siswa tidak ditemukan" }
         if (student.savingsBalance < amount) {
-            return { error: `Saldo tabungan tidak mencukupi (Saldo: Rp ${student.savingsBalance.toLocaleString('id-ID')})` }
+            return { error: `Saldo dompet siswa tidak mencukupi (Saldo: Rp ${student.savingsBalance.toLocaleString('id-ID')})` }
         }
 
         // Decrement balance immediately or in transaction (PRISMA TRANSACTION RECOMMENDED)
@@ -118,7 +118,7 @@ export async function processBulkPayment({
             amount: savingsDeposit,
             type: 'IN',
             category: 'SAVINGS_DEPOSIT',
-            description: `Sisa pembayaran masuk tabungan`,
+            description: `Sisa pembayaran masuk dompet siswa`,
             paymentMethod,
             status: 'SUCCESS',
             verifiedBy: operatorName,

@@ -43,7 +43,7 @@ interface SaleFormProps {
 // ─── Payment method config ──────────────────────────────────────────
 const PAYMENT_METHODS = [
     { value: "CASH", label: "Tunai", icon: Banknote, color: "emerald" },
-    { value: "SAVINGS", label: "Tabungan", icon: Wallet, color: "orange" },
+    { value: "SAVINGS", label: "Dompet", icon: Wallet, color: "orange" },
     { value: "TRANSFER", label: "Transfer", icon: CreditCard, color: "blue" },
     { value: "E-WALLET", label: "E-Wallet", icon: Wallet, color: "purple" },
 ]
@@ -342,7 +342,7 @@ export function SaleForm({ students, products, settings, sale, onSuccess, onOpen
         
         if (paymentMethod === "SAVINGS") {
             if (isGeneral || !selectedStudentId) {
-                toast.error("Metode pembayaran Tabungan hanya untuk Siswa!");
+                toast.error("Metode pembayaran Dompet Siswa hanya untuk Siswa!");
                 return;
             }
             if (selectedStudent && selectedStudent.savingsBalance < total) {
@@ -767,7 +767,7 @@ export function SaleForm({ students, products, settings, sale, onSuccess, onOpen
                                                     <div className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">NIS: {selectedStudent.nis} &bull; {selectedStudent.rombel?.name}</div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Saldo Tabungan</div>
+                                                    <div className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Saldo Dompet Siswa</div>
                                                     <div className="text-sm font-black text-emerald-700">Rp {fmt(selectedStudent.savingsBalance || 0)}</div>
                                                 </div>
                                             </div>

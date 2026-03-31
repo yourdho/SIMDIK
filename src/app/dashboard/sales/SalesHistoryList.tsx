@@ -237,7 +237,7 @@ export function SalesHistoryList({ initialData, students, products }: SalesHisto
 
     const paymentLabel: Record<string, string> = {
         CASH: "Tunai",
-        SAVINGS: "Tabungan",
+        SAVINGS: "Dompet Siswa",
         TRANSFER: "Transfer",
         "E-WALLET": "E-Wallet",
     }
@@ -323,7 +323,7 @@ export function SalesHistoryList({ initialData, students, products }: SalesHisto
                                 <SelectContent>
                                     <SelectItem value="all">Semua Metode</SelectItem>
                                     <SelectItem value="CASH">Tunai</SelectItem>
-                                    <SelectItem value="SAVINGS">Tabungan</SelectItem>
+                                    <SelectItem value="SAVINGS">Dompet Siswa</SelectItem>
                                     <SelectItem value="TRANSFER">Transfer</SelectItem>
                                     <SelectItem value="E-WALLET">E-Wallet</SelectItem>
                                 </SelectContent>

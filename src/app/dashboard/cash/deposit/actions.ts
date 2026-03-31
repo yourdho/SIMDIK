@@ -40,7 +40,7 @@ export async function createDeposit(data: {
                 type: "IN",
                 category: "DEPOSIT",
                 paymentMethod: data.paymentMethod,
-                description: data.description || "Setoran Tabungan",
+                description: data.description || "Setoran Dompet",
                 status: data.paymentMethod === "CASH" ? "SUCCESS" : "PENDING",
                 date: new Date()
             }
@@ -94,7 +94,7 @@ export async function createWithdrawal(data: {
                     type: "OUT",
                     category: "WITHDRAWAL",
                     paymentMethod: "CASH",
-                    description: data.description || "Pengambilan Tabungan",
+                    description: data.description || "Pengambilan Dompet",
                     status: "SUCCESS",
                     date: new Date()
                 }

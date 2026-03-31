@@ -266,7 +266,7 @@ export default async function BillsPage({
                                         <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Profil Siswa</TableHead>
                                         <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Rombel & Walikelas</TableHead>
                                         <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Tanggungan</TableHead>
-                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Total Tabungan</TableHead>
+                                        <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right">Saldo Dompet</TableHead>
                                         <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-right text-rose-500 font-black">Sisa Tagihan</TableHead>
                                         <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Status</TableHead>
                                         {!isStudent && <TableHead className="py-5 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Aksi</TableHead>}

@@ -124,8 +124,8 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
         }
         try {
             const res = await createDeposit(data)
-            if (res.success) { toast.success("Deposit berhasil dicatat"); setOpen(false) }
-            else toast.error(res.error || "Gagal mencatat deposit")
+            if (res.success) { toast.success("Dompet Siswa berhasil dicatat"); setOpen(false) }
+            else toast.error(res.error || "Gagal mencatat dompet siswa")
         } catch { toast.error("Terjadi kesalahan sistem") }
         finally { setLoading(false) }
     }
@@ -141,7 +141,7 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
         }
         try {
             const res = await createWithdrawal(data)
-            if (res.success) { toast.success("Pengambilan tabungan berhasil dicatat"); setOpenWithdraw(false) }
+            if (res.success) { toast.success("Pengambilan dompet siswa berhasil dicatat"); setOpenWithdraw(false) }
             else toast.error(res.error || "Gagal mencatat pengambilan")
         } catch { toast.error("Terjadi kesalahan sistem") }
         finally { setLoading(false) }
@@ -243,13 +243,13 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                     }}>
                         <DialogTrigger asChild>
                             <Button className="rounded-2xl h-11 px-6 font-bold gap-2 bg-emerald-600 hover:bg-emerald-700">
-                                <Plus className="h-5 w-5" /> Deposit
+                                <Plus className="h-5 w-5" /> Isi Dompet
                             </Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px] rounded-[2rem]">
                             <DialogHeader>
-                                <DialogTitle className="text-2xl font-black">Input Deposit Baru</DialogTitle>
-                                <DialogDescription>Masukkan detail setoran tabungan siswa secara manual.</DialogDescription>
+                                <DialogTitle className="text-2xl font-black">Input Dompet Baru</DialogTitle>
+                                <DialogDescription>Masukkan detail setoran dompet siswa secara manual.</DialogDescription>
                             </DialogHeader>
                             <form onSubmit={handleCreateDeposit} className="space-y-5 py-4">
                                 <div className="space-y-2"><Label>Pilih Siswa</Label><StudentSelectForm /></div>
@@ -269,10 +269,10 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Keterangan (Opsional)</Label>
-                                    <Input name="description" placeholder="Cth: Tabungan Mingguan" className="rounded-xl h-11" />
+                                    <Input name="description" placeholder="Cth: Dompet Mingguan" className="rounded-xl h-11" />
                                 </div>
                                 <button type="submit" disabled={loading} className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-colors">
-                                    {loading ? "Memproses..." : "Simpan Deposit"}
+                                    {loading ? "Memproses..." : "Simpan Dompet"}
                                 </button>
                             </form>
                         </DialogContent>
@@ -285,13 +285,13 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                     }}>
                         <DialogTrigger asChild>
                             <Button variant="outline" className="rounded-2xl h-11 px-6 font-bold gap-2 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700">
-                                <MinusCircle className="h-5 w-5" /> Tarik Saldo
+                                <MinusCircle className="h-5 w-5" /> Tarik Dompet
                             </Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px] rounded-[2rem]">
                             <DialogHeader>
-                                <DialogTitle className="text-2xl font-black text-rose-600">Ambil Tabungan</DialogTitle>
-                                <DialogDescription>Catat pengambilan uang tabungan oleh siswa. Saldo akan otomatis berkurang.</DialogDescription>
+                                <DialogTitle className="text-2xl font-black text-rose-600">Ambil Dompet Siswa</DialogTitle>
+                                <DialogDescription>Catat pengambilan uang dompet oleh siswa. Saldo akan otomatis berkurang.</DialogDescription>
                             </DialogHeader>
                             <form onSubmit={handleCreateWithdrawal} className="space-y-5 py-4">
                                 <div className="space-y-2"><Label>Pilih Siswa</Label><StudentSelectForm /></div>
@@ -304,7 +304,7 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                     <Input name="description" placeholder="Cth: Uang saku tambahan" className="rounded-xl h-11" />
                                 </div>
                                 <button type="submit" disabled={loading} className="w-full h-12 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-colors">
-                                    {loading ? "Memproses..." : "Potong Saldo (Ambil)"}
+                                    {loading ? "Memproses..." : "Potong Dompet (Ambil)"}
                                 </button>
                             </form>
                         </DialogContent>
@@ -348,7 +348,9 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <div className={`w-1.5 h-1.5 rounded-full ${isIncrement ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                                                    <span className="text-[10px] font-black tracking-widest uppercase text-muted-foreground">{d.category}</span>
+                                                    <span className="text-[10px] font-black tracking-widest uppercase text-muted-foreground">
+                                                        {d.category === "DEPOSIT" || d.category === "TABUNGAN" ? "DOMPET SISWA" : d.category}
+                                                    </span>
                                                 </div>
                                                 <p className="text-xs font-semibold text-slate-500 line-clamp-1">{d.description || "-"}</p>
                                             </div>
@@ -379,7 +381,7 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                 )
                             })}
                             {filteredDeposits.length === 0 && (
-                                <TableRow><TableCell colSpan={6} className="py-20 text-center text-muted-foreground italic">Tidak ada data deposit ditemukan.</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={6} className="py-20 text-center text-muted-foreground italic">Tidak ada data dompet ditemukan.</TableCell></TableRow>
                             )}
                         </TableBody>
                     </Table>
@@ -485,13 +487,15 @@ export function DepositManager({ deposits, students }: { deposits: any[], studen
                                                                                 }
                                                                             </div>
                                                                             <div className="flex-1 min-w-0">
-                                                                                <p className="text-xs font-black text-foreground truncate">{tx.description || tx.category}</p>
+                                                                                <p className="text-xs font-black text-foreground truncate">
+                                                                                    {tx.description || (tx.category === "DEPOSIT" || tx.category === "TABUNGAN" ? "Dompet Siswa" : tx.category)}
+                                                                                </p>
                                                                                 <div className="flex items-center gap-2 mt-0.5">
                                                                                     <span className="text-[10px] text-muted-foreground">
                                                                                         {format(new Date(tx.date), "dd MMM yyyy", { locale: localeId })}
                                                                                     </span>
                                                                                     <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-muted/50 text-muted-foreground">
-                                                                                        {isKantin ? 'Kantin/Toko' : tx.category}
+                                                                                        {isKantin ? 'Kantin/Toko' : (tx.category === "DEPOSIT" || tx.category === "TABUNGAN" ? "DOMPET SISWA" : tx.category)}
                                                                                     </span>
                                                                                     <span className="text-[9px] font-medium text-muted-foreground">{tx.paymentMethod}</span>
                                                                                 </div>

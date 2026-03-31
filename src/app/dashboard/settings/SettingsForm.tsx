@@ -295,7 +295,7 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                 <div className="pt-8 border-t border-muted/30">
                     <h2 className="text-xl font-bold mb-8 flex items-center gap-2">
                         <Wallet className="w-6 h-6 text-primary" />
-                        Metode Pembayaran (Deposit)
+                        Metode Pembayaran (Dompet Siswa)
                     </h2>
 
                     <div className="space-y-8">
@@ -308,7 +308,7 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-sm">Online Payment (Midtrans)</h3>
-                                        <p className="text-[10px] text-muted-foreground">Otomatis verifikasi deposit siswa via Gateway.</p>
+                                        <p className="text-[10px] text-muted-foreground">Otomatis verifikasi dompet siswa via Gateway.</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -437,8 +437,8 @@ export function SettingsForm({ initialData }: { initialData: any }) {
                                             <Wallet className="w-5 h-5 text-orange-600" />
                                         </div>
                                         <div>
-                                            <h3 className="font-bold text-sm">Setor Tabungan</h3>
-                                            <p className="text-[10px] text-muted-foreground">Memotong saldo tabungan siswa.</p>
+                                            <h3 className="font-bold text-sm">Gunakan Dompet</h3>
+                                            <p className="text-[10px] text-muted-foreground">Memotong saldo dompet siswa.</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
