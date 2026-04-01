@@ -105,8 +105,10 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                                     <label htmlFor={perm.id} className="text-xs font-black uppercase tracking-tight text-slate-800 cursor-pointer block truncate pr-2">
                                         {perm.name.replace('Menu ', '')}
                                     </label>
-                                    <p className="text-[10px] text-slate-500 font-medium leading-[1.4]">
-                                        {perm.description || "Tidak ada rincian akses."}
+                                    <p className="text-[10px] text-slate-500 font-medium leading-[1.4] first-letter:uppercase">
+                                        {perm.description
+                                            ? perm.description.replace(/^Akses ke (halaman |menu |fitur |manajemen |rekap |pengaturan )?/i, '').replace(/^Akses /i, '')
+                                            : "Tidak ada rincian akses."}
                                     </p>
                                 </div>
                             </div>
