@@ -235,7 +235,7 @@ export async function getRombels() {
             homeroomTeacher: true,
             major: true
         },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { name: 'asc' }
     })
     return data.map((r: any) => ({
         ...r,

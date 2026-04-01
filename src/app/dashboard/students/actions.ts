@@ -175,7 +175,8 @@ export async function getRombels() {
             Renamedclass: true,
             semester: true,
             homeroomTeacher: true
-        }
+        },
+        orderBy: { name: 'asc' }
     })
 
     return rombels.map((r: any) => ({
@@ -189,7 +190,8 @@ export async function getSemesters() {
     const semesters = await prisma.semester.findMany({
         include: {
             academicyear: true
-        }
+        },
+        orderBy: { name: 'asc' }
     })
     return semesters.map((s: any) => ({
         ...s,
@@ -198,7 +200,9 @@ export async function getSemesters() {
 }
 
 export async function getAcademicYears() {
-    return await prisma.academicyear.findMany()
+    return await prisma.academicyear.findMany({
+        orderBy: { name: 'desc' }
+    })
 }
 
 export async function createStudent(data: z.infer<typeof StudentSchema>) {
