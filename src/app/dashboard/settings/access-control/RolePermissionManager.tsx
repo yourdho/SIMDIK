@@ -51,7 +51,7 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                     Atur Izin
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[700px] w-[95vw] h-[85vh] sm:h-[600px] rounded-[2rem] p-0 overflow-hidden flex flex-col border-none shadow-2xl">
+            <DialogContent className="sm:max-w-[700px] w-[95vw] max-h-[75vh] rounded-[2rem] p-0 overflow-hidden flex flex-col border-none shadow-2xl">
                 {/* STICKY HEADER */}
                 <div className="px-8 pt-8 pb-4 border-b border-primary/5 bg-white shrink-0">
                     <DialogHeader className="space-y-1">
@@ -61,7 +61,7 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                 </div>
                 
                 {/* SCROLLABLE BODY */}
-                <div className="flex-1 overflow-y-auto px-8 py-6 custom-scrollbar bg-slate-50/30">
+                <div className="flex-1 overflow-y-auto px-8 py-6 custom-scrollbar bg-slate-50/30 min-h-0">
                     {/* Select All / Deselect All */}
                     <div className="flex items-center justify-between mb-5 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
                         <span className="text-xs font-bold text-primary uppercase tracking-widest pl-2">
