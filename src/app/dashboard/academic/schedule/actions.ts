@@ -22,8 +22,51 @@ export async function getSchedules(rombelId?: string) {
     })
 }
 
+async function checkScheduleOverlap(data: ScheduleInput, excludeId?: string) {
+    // 1. Check Rombel Overlap
+    const rombelConflict = await prisma.schedule.findFirst({
+        where: {
+            id: excludeId ? { not: excludeId } : undefined,
+            rombelId: data.rombelId,
+            dayOfWeek: data.dayOfWeek,
+            startTime: { lt: data.endTime },
+            endTime: { gt: data.startTime }
+        },
+        include: { subject: true }
+    });
+
+    if (rombelConflict) {
+        return `Kelas sudah memiliki jadwal ${rombelConflict.subject.name} pada waktu tersebut (${rombelConflict.startTime} - ${rombelConflict.endTime})`;
+    }
+
+    // 2. Check Teacher Overlap
+    if (data.teacherId) {
+        const teacherConflict = await prisma.schedule.findFirst({
+            where: {
+                id: excludeId ? { not: excludeId } : undefined,
+                teacherId: data.teacherId,
+                dayOfWeek: data.dayOfWeek,
+                startTime: { lt: data.endTime },
+                endTime: { gt: data.startTime }
+            },
+            include: { rombel: true }
+        });
+
+        if (teacherConflict) {
+            return `Pengajar sudah ada jadwal di kelas ${teacherConflict.rombel.name} pada waktu tersebut (${teacherConflict.startTime} - ${teacherConflict.endTime})`;
+        }
+    }
+
+    return null;
+}
+
 export async function createSchedule(data: ScheduleInput) {
     try {
+        const conflictError = await checkScheduleOverlap(data);
+        if (conflictError) {
+            return { success: false, error: conflictError };
+        }
+
         await prisma.schedule.create({
             data: {
                 rombelId: data.rombelId,
@@ -43,6 +86,11 @@ export async function createSchedule(data: ScheduleInput) {
 
 export async function updateSchedule(id: string, data: ScheduleInput) {
     try {
+        const conflictError = await checkScheduleOverlap(data, id);
+        if (conflictError) {
+            return { success: false, error: conflictError };
+        }
+
         await prisma.schedule.update({
             where: { id },
             data: {
