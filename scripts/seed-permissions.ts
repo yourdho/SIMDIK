@@ -3,45 +3,36 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 const permissionsList = [
-    // Akademik
-    { name: 'Jadwal Pelajaran', description: 'Akses menu Jadwal Pelajaran' },
-    { name: 'Absensi KBM', description: 'Akses menu Absensi KBM' },
-    { name: 'E-Raport', description: 'Akses menu E-Raport' },
-    { name: 'Kenaikan Kelas', description: 'Akses menu Kenaikan Kelas' },
-
-    // Ujian & CBT
-    { name: 'Bank Soal', description: 'Akses menu Bank Soal' },
-    { name: 'Sesi Ujian', description: 'Akses menu Sesi Ujian' },
-    { name: 'Monitoring Live', description: 'Akses menu Monitoring Live' },
-    { name: 'Hasil Ujian', description: 'Akses menu Hasil Ujian' },
-
-    // Kesiswaan
-    { name: 'Data Siswa', description: 'Akses menu Data Siswa' },
-    { name: 'PPDB Online', description: 'Akses menu PPDB Online' },
-    { name: 'Konseling & Catatan', description: 'Akses menu Konseling & Catatan' },
-
-    // Kepegawaian
-    { name: 'Data Guru & Staff', description: 'Akses menu Data Guru & Staff' },
-    { name: 'Absensi Pegawai', description: 'Akses menu Absensi Pegawai' },
-
-    // Keuangan
-    { name: 'Tagihan & SPP', description: 'Akses menu Tagihan & SPP' },
-    { name: 'Transaksi', description: 'Akses menu Transaksi' },
-    { name: 'Pembayaran Hutang', description: 'Akses menu Pembayaran Hutang' },
-    { name: 'Kas & Dana BOS', description: 'Akses menu Kas & Dana BOS' },
-    { name: 'Tabungan & Deposit', description: 'Akses menu Tabungan & Deposit' },
-    { name: 'Laporan Keuangan', description: 'Akses menu Laporan Keuangan' },
-
-    // Unit Usaha
-    { name: 'Kantin / Toko', description: 'Akses menu Kantin / Toko' },
-    { name: 'Data Barang', description: 'Akses menu Data Barang' },
-    { name: 'Persediaan Barang', description: 'Akses menu Persediaan Barang' },
-
-    // Sistem
-    { name: 'Master Data', description: 'Akses menu Master Data' },
-    { name: 'Cetak Kartu', description: 'Akses menu Cetak Kartu' },
-    { name: 'Pengaturan', description: 'Akses menu Pengaturan' },
-    { name: 'Manajemen Akses', description: 'Akses menu Manajemen Akses' },
+    { name: "Menu Dashboard", description: "Akses ke halaman Dashboard utama" },
+    { name: "Menu Data Siswa", description: "Akses ke manajemen data siswa" },
+    { name: "Menu Jadwal Pelajaran", description: "Akses ke pengaturan jadwal pelajaran" },
+    { name: "Menu Scan Kehadiran", description: "Akses ke fitur scan kehadiran siswa/guru" },
+    { name: "Menu Absensi KBM", description: "Akses ke rekap absensi kegiatan belajar mengajar" },
+    { name: "Menu Kenaikan Kelas", description: "Akses ke fitur kenaikan dan kelulusan siswa" },
+    { name: "Menu Tagihan & SPP", description: "Akses ke manajemen tagihan dan pembayaran SPP" },
+    { name: "Menu Transaksi", description: "Akses ke riwayat transaksi keuangan" },
+    { name: "Menu Pembayaran Hutang", description: "Akses ke manajemen pembayaran hutang/piutang" },
+    { name: "Menu Kas & Dana BOS", description: "Akses ke manajemen kas sekolah dan dana BOS" },
+    { name: "Menu Dompet Siswa", description: "Akses ke manajemen tabungan/deposit utama siswa" },
+    { name: "Menu Tabungan Siswa", description: "Akses ke manajemen dan mutasi tabungan murni siswa" },
+    { name: "Menu Laporan Keuangan", description: "Akses ke laporan keuangan rinci sekolah" },
+    { name: "Menu Data Guru & Staff", description: "Akses ke manajemen data kepegawaian" },
+    { name: "Menu Absensi Pegawai", description: "Akses ke rekap absensi pegawai" },
+    { name: "Menu Persetujuan Cuti", description: "Akses ke halaman validasi dan persetujuan pengajuan cuti pegawai" },
+    { name: "Menu Kantin / Toko", description: "Akses ke Point of Sale (POS) kantin/toko" },
+    { name: "Menu Persediaan Barang", description: "Akses ke manajemen stok/persediaan barang" },
+    { name: "Menu Bank Soal", description: "Akses ke manajemen bank soal ujian" },
+    { name: "Menu Sesi Ujian", description: "Akses ke pengaturan sesi ujian CBT" },
+    { name: "Menu Monitoring Live", description: "Akses ke fitur monitoring ujian secara real-time" },
+    { name: "Menu Hasil Ujian", description: "Akses ke rekap hasil dan nilai ujian" },
+    { name: "Menu Master Data", description: "Akses ke pengaturan master data sistem (kelas, pelajaran, dll)" },
+    { name: "Menu Cetak Kartu", description: "Akses ke fitur cetak kartu tanda pengenal sekolah" },
+    { name: "Menu WhatsApp Gateway", description: "Akses ke pengaturan WhatsApp API / Server Gateway" },
+    { name: "Menu Manajemen Akses", description: "Akses ke pengaturan Role, User, dan Hak Akses System" },
+    { name: "Menu Aktivitas User", description: "Akses ke pemantauan log aktivitas/interaksi user" },
+    { name: "Menu System Logs", description: "Akses ke log Error/Peringatan teknis di dalam sistem" },
+    { name: "Menu Notifikasi HP", description: "Akses ke log aktifitas Push Notification web (PWA)" },
+    { name: "Menu Pengaturan", description: "Akses ke pengaturan profil sekolah umum" },
 ]
 
 async function main() {
@@ -102,16 +93,16 @@ async function main() {
     const keuanganRole = await prisma.role.findFirst({ where: { name: 'KEUANGAN' } })
     if (keuanganRole) {
         const selectedNames = [
-            'Tagihan & SPP', 
-            'Transaksi', 
-            'Pembayaran Hutang', 
-            'Kas & Dana BOS', 
-            'Tabungan & Deposit', 
-            'Laporan Keuangan',
-            'Data Siswa',
-            'Kantin / Toko',
-            'Data Barang',
-            'Persediaan Barang'
+            'Menu Tagihan & SPP', 
+            'Menu Transaksi', 
+            'Menu Pembayaran Hutang', 
+            'Menu Kas & Dana BOS', 
+            'Menu Dompet Siswa', 
+            'Menu Tabungan Siswa', 
+            'Menu Laporan Keuangan',
+            'Menu Data Siswa',
+            'Menu Kantin / Toko',
+            'Menu Persediaan Barang'
         ]
         const perms = await prisma.permission.findMany({
             where: { name: { in: selectedNames } }
