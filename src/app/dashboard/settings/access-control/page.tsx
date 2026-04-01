@@ -42,6 +42,8 @@ export const metadata: Metadata = {
     title: "Manajemen Akses",
 }
 
+export const dynamic = 'force-dynamic'
+
 export default async function AccessControlPage() {
     const [users, roles, permissions] = await Promise.all([
         getUsers(),
