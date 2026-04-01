@@ -165,7 +165,25 @@ export async function createTransaction(data: z.infer<typeof TransactionSchema>)
                              category.startsWith("TABUNGAN") || 
                              category.startsWith("SIMPANAN")
 
-            if (isDeposit && transactionData.studentId) {
+            if (category === "PURE_SAVINGS" && transactionData.studentId) {
+                await tx.student.update({
+                    where: { id: transactionData.studentId },
+                    data: {
+                        pureSavingsBalance: {
+                            increment: data.amount
+                        }
+                    }
+                })
+                await (tx as any).pure_savings_transaction.create({
+                    data: {
+                        studentId: transactionData.studentId,
+                        amount: data.amount,
+                        type: "DEPOSIT",
+                        description: data.description || "Setoran Tabungan Murni (Mobile)",
+                        date: new Date()
+                    }
+                })
+            } else if (isDeposit && transactionData.studentId) {
                 await tx.student.update({
                     where: { id: transactionData.studentId },
                     data: {
@@ -266,7 +284,26 @@ export async function verifyTransaction(id: string) {
                              category.startsWith("TABUNGAN") || 
                              category.startsWith("SIMPANAN")
 
-            if (isDeposit && transaction.studentId) {
+            if (category === "PURE_SAVINGS" && transaction.studentId) {
+                const isWithdrawal = transaction.type === "OUT"
+                await tx.student.update({
+                    where: { id: transaction.studentId },
+                    data: {
+                        pureSavingsBalance: {
+                            increment: isWithdrawal ? -transaction.amount : transaction.amount
+                        }
+                    }
+                })
+                await (tx as any).pure_savings_transaction.create({
+                    data: {
+                        studentId: transaction.studentId,
+                        amount: transaction.amount,
+                        type: isWithdrawal ? "WITHDRAWAL" : "DEPOSIT",
+                        description: transaction.description || `${isWithdrawal ? 'Penarikan' : 'Setoran'} Tabungan Murni (Mobile - Verified)`,
+                        date: new Date()
+                    }
+                })
+            } else if (isDeposit && transaction.studentId) {
                 await tx.student.update({
                     where: { id: transaction.studentId },
                     data: {
@@ -275,6 +312,24 @@ export async function verifyTransaction(id: string) {
                         }
                     }
                 })
+            }
+
+            // 3. If Bill Payment, update bill status and paidAmount
+            if (transaction.billId) {
+                const bill = await tx.bill.findUnique({
+                    where: { id: transaction.billId }
+                })
+                if (bill) {
+                    const newPaidAmount = bill.paidAmount + transaction.amount
+                    const newStatus = newPaidAmount >= bill.amount ? "PAID" : "PARTIAL"
+                    await tx.bill.update({
+                        where: { id: bill.id },
+                        data: {
+                            paidAmount: { increment: transaction.amount },
+                            status: newStatus
+                        }
+                    })
+                }
             }
         })
 

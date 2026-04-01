@@ -5,43 +5,14 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
-    LayoutDashboard,
-    Users,
-    CreditCard,
-    Building,
-    FileText,
-    Settings,
-    LogOut,
-    Wallet,
-    ShoppingBag,
-    BarChart3,
     X,
-    IdCard,
     ChevronDown,
     ChevronRight,
-    BookOpen,
-    CalendarDays,
-    ClipboardList,
-    GraduationCap,
-    UserPlus,
-    UserCog,
-    ScrollText,
-    BookCheck,
-    Briefcase,
-    Receipt,
-    Database,
-    School,
-    ArrowUpRight,
-    MessageSquare,
-    LibraryBig,
-    Timer,
-    MonitorDot,
-    TrendingUp,
-    LayoutGrid,
-    History as LucideHistory,
-    Lock,
-    Activity
+    LogOut,
+    Lock
 } from "lucide-react"
+import { getMenuGroups } from "@/config/menu"
+import { MenuGroup, MenuItem } from "@/config/menu"
 import { Button } from "@/components/ui/button"
 import { signOut, useSession } from "next-auth/react"
 import Image from "next/image"
@@ -73,296 +44,24 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
         )
     }
 
-    const allGroups = [
-        {
-            groupLabel: "Main",
-            items: [
-                {
-                    label: "Dashboard",
-                    icon: LayoutDashboard,
-                    href: "/dashboard",
-                    active: pathname === "/dashboard",
-                    permission: "Menu Dashboard"
-                }
-            ]
-        },
-        {
-            groupLabel: "Akademik",
-            items: [
-                {
-                    label: "Data Siswa",
-                    href: "/dashboard/students",
-                    icon: Users,
-                    active: pathname === "/dashboard/students" || pathname.startsWith("/dashboard/students/detail"),
-                    permission: "Menu Data Siswa"
-                },
-                {
-                    label: "Jadwal Pelajaran",
-                    icon: CalendarDays,
-                    href: "/dashboard/academic/schedule",
-                    active: pathname.startsWith("/dashboard/academic/schedule"),
-                    permission: "Menu Jadwal Pelajaran"
-                },
-                {
-                    label: "Scan Kehadiran",
-                    icon: IdCard,
-                    href: "/dashboard/academic/attendance/scan",
-                    active: pathname.startsWith("/dashboard/academic/attendance/scan"),
-                    permission: "Menu Scan Kehadiran"
-                },
-                {
-                    label: "Absensi KBM",
-                    icon: ClipboardList,
-                    href: "/dashboard/academic/attendance",
-                    active: pathname === "/dashboard/academic/attendance",
-                    permission: "Menu Absensi KBM"
-                },
-
-                {
-                    label: "Kenaikan Kelas",
-                    icon: ArrowUpRight,
-                    href: "/dashboard/academic/promotion",
-                    active: pathname.startsWith("/dashboard/academic/promotion"),
-                    permission: "Menu Kenaikan Kelas"
-                }
-            ]
-        },
-        // {
-        //     groupLabel: "Kesiswaan",
-        //     items: [
-
-        //         {
-        //             label: "PPDB Online",
-        //             href: "/dashboard/ppdb",
-        //             icon: UserPlus,
-        //             active: pathname.startsWith("/dashboard/ppdb"),
-        //             permission: "PPDB Online"
-        //         },
-        //         {
-        //             label: "Konseling & Catatan",
-        //             href: "/dashboard/students/counseling",
-        //             icon: ScrollText,
-        //             active: pathname.startsWith("/dashboard/students/counseling"),
-        //             permission: "Konseling & Catatan"
-        //         }
-        //     ]
-        // },
-        {
-            groupLabel: "Keuangan",
-            items: [
-                {
-                    label: "Tagihan & SPP",
-                    icon: FileText,
-                    href: "/dashboard/bills",
-                    active: pathname.startsWith("/dashboard/bills"),
-                    permission: "Menu Tagihan & SPP"
-                },
-                {
-                    label: "Transaksi",
-                    icon: CreditCard,
-                    href: "/dashboard/transactions",
-                    active: pathname === "/dashboard/transactions",
-                    permission: "Menu Transaksi"
-                },
-                {
-                    label: "Pembayaran Hutang",
-                    icon: LucideHistory,
-                    href: "/dashboard/transactions/debts",
-                    active: pathname.startsWith("/dashboard/transactions/debts"),
-                    permission: "Menu Pembayaran Hutang"
-                },
-                {
-                    label: "Kas & Dana BOS",
-                    icon: Wallet,
-                    href: "/dashboard/cash",
-                    active: pathname.startsWith("/dashboard/cash") && !pathname.includes("/deposit"),
-                    permission: "Menu Kas & Dana BOS"
-                },
-                {
-                    label: "Dompet Siswa",
-                    icon: Receipt,
-                    href: "/dashboard/cash/deposit",
-                    active: pathname.startsWith("/dashboard/cash/deposit"),
-                    permission: "Menu Dompet Siswa"
-                },
-                {
-                    label: "Laporan Keuangan",
-                    icon: BarChart3,
-                    href: "/dashboard/reports",
-                    active: pathname.startsWith("/dashboard/reports"),
-                    permission: "Menu Laporan Keuangan"
-                }
-            ]
-        },
-        {
-            groupLabel: "Kepegawaian",
-            items: [
-                {
-                    label: "Data Guru & Staff",
-                    icon: UserCog,
-                    href: "/dashboard/staff",
-                    active: pathname === "/dashboard/staff",
-                    permission: "Menu Data Guru & Staff"
-                },
-                {
-                    label: "Absensi Pegawai",
-                    icon: Briefcase,
-                    href: "/dashboard/staff/attendance",
-                    active: pathname.startsWith("/dashboard/staff/attendance"),
-                    permission: "Menu Absensi Pegawai"
-                },
-                {
-                    label: "Persetujuan Cuti",
-                    icon: CalendarDays,
-                    href: "/dashboard/staff/leaves",
-                    active: pathname === "/dashboard/staff/leaves",
-                    permission: "Menu Persetujuan Cuti"
-                }
-            ]
-        },
-
-        {
-            groupLabel: "Unit Usaha",
-            items: [
-                {
-                    label: "Kantin / Toko",
-                    icon: ShoppingBag,
-                    href: "/dashboard/sales",
-                    active: pathname.startsWith("/dashboard/sales"),
-                    permission: "Menu Kantin / Toko"
-                },
-                {
-                    label: "Data Barang",
-                    icon: Database,
-                    href: "/dashboard/inventory?tab=products",
-                    active: pathname.startsWith("/dashboard/inventory") && currentTab === "products",
-                    permission: "Menu Data Barang"
-                },
-                {
-                    label: "Persediaan Barang",
-                    icon: LayoutGrid,
-                    href: "/dashboard/inventory",
-                    active: pathname.startsWith("/dashboard/inventory") && !currentTab,
-                    permission: "Menu Persediaan Barang"
-                }
-            ]
-        },
-        {
-            groupLabel: "Ujian & CBT",
-            items: [
-                {
-                    label: "Bank Soal",
-                    icon: LibraryBig,
-                    href: "/dashboard/academic/assessment?tab=packages",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && (!currentTab || currentTab === "packages"),
-                    permission: "Menu Bank Soal",
-                    locked: true
-                },
-                {
-                    label: "Sesi Ujian",
-                    icon: Timer,
-                    href: "/dashboard/academic/assessment?tab=sessions",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "sessions",
-                    permission: "Menu Sesi Ujian",
-                    locked: true
-                },
-                {
-                    label: "Monitoring Live",
-                    icon: MonitorDot,
-                    href: "/dashboard/academic/assessment?tab=monitoring",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "monitoring",
-                    permission: "Menu Monitoring Live",
-                    locked: true
-                },
-                {
-                    label: "Hasil Ujian",
-                    icon: BookCheck,
-                    href: "/dashboard/academic/assessment?tab=results",
-                    active: pathname.startsWith("/dashboard/academic/assessment") && currentTab === "results",
-                    permission: "Menu Hasil Ujian",
-                    locked: true
-                }
-            ]
-        },
-        {
-            groupLabel: "Sistem",
-            items: [
-                {
-                    label: "Master Data",
-                    icon: Database,
-                    href: "/dashboard/master",
-                    active: pathname === "/dashboard/master" || (pathname.startsWith("/dashboard/master/") && !pathname.includes("/cards")),
-                    permission: "Menu Master Data"
-                },
-                {
-                    label: "WhatsApp Gateway",
-                    href: "/dashboard/settings/whatsapp",
-                    icon: MessageSquare,
-                    active: pathname.startsWith("/dashboard/settings/whatsapp"),
-                    permission: "Menu WhatsApp Gateway"
-                },
-                {
-                    label: "Cetak Kartu",
-                    href: "/dashboard/master/cards",
-                    icon: IdCard,
-                    active: pathname.startsWith("/dashboard/master/cards"),
-                    permission: "Menu Cetak Kartu"
-                },
-                {
-                    label: "Manajemen Akses",
-                    href: "/dashboard/settings/access-control",
-                    icon: UserCog,
-                    active: pathname.startsWith("/dashboard/settings/access-control"),
-                    permission: "Menu Manajemen Akses"
-                },
-                {
-                    label: "Aktivitas User",
-                    href: "/dashboard/settings/user-activity",
-                    icon: MonitorDot,
-                    active: pathname.startsWith("/dashboard/settings/user-activity"),
-                    permission: "Menu Aktivitas User"
-                },
-                {
-                    label: "System Logs",
-                    href: "/dashboard/system/logs",
-                    icon: Activity,
-                    active: pathname.startsWith("/dashboard/system/logs"),
-                    permission: "Menu System Logs"
-                },
-                {
-                    label: "Pengaturan",
-                    href: "/dashboard/settings",
-                    icon: Settings,
-                    active: pathname === "/dashboard/settings",
-                    permission: "Menu Pengaturan"
-                },
-
-            ]
-        }
-    ]
-
-    // User permissions from session (populated at login from role.permissions)
+    const menuGroupsRaw: MenuGroup[] = getMenuGroups(pathname || "", searchParams)
     const userPermissions: string[] = (session?.user as any)?.permissions ?? []
     const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN'
 
-    // Helper: check if user has permission for a menu item
     const hasPermission = (perm?: string) => {
         if (!perm) return true
         if (isSuperAdmin) return true
         return userPermissions.includes(perm)
     }
 
-    // Filter based on role + permissions
-    // SISWA: fixed view (mobile redirect anyway)
-    // All other roles (termasuk GURU): berbasis permission yang di-assign via Manajemen Akses
     const menuGroups = userRole === 'SISWA'
-        ? allGroups.filter(g => ["Main", "Akademik"].includes(g.groupLabel))
-        : allGroups
-            .map(group => ({
+        ? menuGroupsRaw.filter((g: MenuGroup) => ["Main", "Akademik"].includes(g.groupLabel))
+        : menuGroupsRaw
+            .map((group: MenuGroup) => ({
                 ...group,
-                items: (group.items as any[]).filter(item => hasPermission(item.permission))
+                items: group.items.filter((item: MenuItem) => hasPermission(item.permission))
             }))
-            .filter(group => group.items.length > 0)
+            .filter((group: MenuGroup) => group.items.length > 0)
 
     return (
         <div className={cn("relative flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>

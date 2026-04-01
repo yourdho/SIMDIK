@@ -203,7 +203,7 @@ export async function generateBills(data: { title: string, amount: number, dueDa
     return { success: true, count: students.length }
 }
 
-export async function payBill(billId: string, amount: number, method: string) {
+export async function payBill(billId: string, amount: number, method: string, proofImage: string | null = null) {
     const session = await auth()
     if (!session) return { error: "Unauthorized" }
 
@@ -239,24 +239,40 @@ export async function payBill(billId: string, amount: number, method: string) {
     try {
         await prisma.$transaction(async (tx) => {
             // If paying with Deposit, check and update balance first
-            if (method === "DEPOSIT") {
+            // If paying with Deposit or Pure Savings, check and update balance first
+            if (method === "DEPOSIT" || method === "PURE_SAVINGS") {
                 const student = await tx.student.findUnique({
                     where: { id: bill.studentId }
                 })
                 if (!student) throw new Error("Profil siswa tidak ditemukan")
-                if (student.savingsBalance < amount) {
-                    throw new Error(`Saldo deposit tidak mencukupi (Saldo: Rp ${student.savingsBalance.toLocaleString("id-ID")})`)
+                
+                const currentBalance = method === "DEPOSIT" ? student.savingsBalance : student.pureSavingsBalance
+                if (currentBalance < amount) {
+                    throw new Error(`Saldo ${method === "DEPOSIT" ? "dompet" : "tabungan"} tidak mencukupi (Saldo: Rp ${currentBalance.toLocaleString("id-ID")})`)
                 }
 
                 await tx.student.update({
                     where: { id: student.id },
                     data: {
-                        savingsBalance: { decrement: amount }
+                        [method === "DEPOSIT" ? "savingsBalance" : "pureSavingsBalance"]: { decrement: amount }
                     }
                 })
+
+                // If PURE_SAVINGS, record it in its own history
+                if (method === "PURE_SAVINGS") {
+                    await (tx as any).pure_savings_transaction.create({
+                        data: {
+                            studentId: student.id,
+                            amount: amount,
+                            type: "WITHDRAWAL",
+                            description: `Bayar Tagihan: ${bill.title}`,
+                            date: new Date()
+                        }
+                    })
+                }
             }
 
-            // 1. Create Transaction
+            // 1. Create Transaction (Pending Approval)
             await (tx as any).transaction.create({
                 data: {
                     billId: bill.id,
@@ -266,17 +282,8 @@ export async function payBill(billId: string, amount: number, method: string) {
                     category: bill.type,
                     paymentMethod: method,
                     description: `Pembayaran ${bill.title} via ${method} (${amount < remaining ? 'Angsuran' : 'Lunas'})`,
-                    status: "SUCCESS",
-                    verifiedBy: session.user?.id || (method === "DEPOSIT" ? "SYSTEM" : undefined)
-                }
-            })
-
-            // 2. Update Bill
-            await tx.bill.update({
-                where: { id: billId },
-                data: {
-                    paidAmount: { increment: amount },
-                    status: newStatus
+                    status: "PENDING",
+                    proofImage: proofImage
                 }
             })
         })
@@ -284,7 +291,7 @@ export async function payBill(billId: string, amount: number, method: string) {
         revalidatePath("/dashboard/bills")
         revalidatePath("/dashboard/transactions")
         revalidatePath("/mobile-siswa")
-        return { success: true }
+        return { success: true, message: "Pembayaran telah diajukan dan menunggu verifikasi admin." }
     } catch (error: any) {
         console.error("Payment error:", error)
         return { error: error.message || "Gagal memproses pembayaran" }

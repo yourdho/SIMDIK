@@ -40,12 +40,7 @@ export function QuickStatus({ status, onRefresh }: any) {
         
         if (status.status === 'disconnected') {
             loadQR();
-            interval = setInterval(loadQR, 5000);
         }
-
-        return () => {
-            if (interval) clearInterval(interval);
-        };
     }, [status.status]);
 
     return (

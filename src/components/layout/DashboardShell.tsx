@@ -54,7 +54,9 @@ export function DashboardShell({
             </aside>
 
             <div className="flex flex-1 flex-col h-full min-w-0 transition-all duration-300">
-                <Navbar schoolName={schoolName} logo={schoolLogo} activePeriod={activePeriod} />
+                <Suspense fallback={<div className="h-16 w-full border-b bg-background animate-pulse" />}>
+                    <Navbar schoolName={schoolName} logo={schoolLogo} activePeriod={activePeriod} />
+                </Suspense>
                 <main className="flex-1 overflow-x-hidden overflow-y-auto bg-background/50 custom-scrollbar">
                     <div className="mx-auto h-full w-full animate-in fade-in slide-in-from-bottom-3 duration-500">
                         <div className="p-4 md:p-6 w-full h-full">

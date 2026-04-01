@@ -10,6 +10,7 @@ import Link from "next/link"
 import { StudentAvatar } from "@/components/students/StudentAvatar"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
+import { cn } from "@/lib/utils"
 
 export default async function StudentDetailPage(props: { params: Promise<{ id: string }> }) {
     const params = await props.params;
@@ -20,10 +21,9 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
     }
 
     const transactions: any[] = student.transactions || []
+    const pureTransactions: any[] = student.pureSavingsTransactions || []
 
-    // Stats for savings
-    // Jumlah Setoran: type IN, bukan bayar pakai saldo (SAVINGS/DEPOSIT payment)
-    // Total In: hanya deposit murni (yang menambah saldo dompet siswa)
+    // Stats for wallet
     const totalIn = transactions
         .filter((t: any) => 
             t.type === "IN" && 
@@ -32,7 +32,6 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
         )
         .reduce((acc: number, t: any) => acc + t.amount, 0)
 
-    // Dipakai: penarikan (OUT) + belanja kantin/toko/pembayaran tagihan pakai saldo (paymentMethod SAVINGS/DEPOSIT/BALANCE)
     const totalOut = transactions
         .filter((t: any) => 
             t.status === "SUCCESS" && 
@@ -40,16 +39,16 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
         )
         .reduce((acc: number, t: any) => acc + t.amount, 0)
 
-    const pendingCount = transactions.filter((t: any) => t.status === "PENDING").length
+    // Stats for pure savings
+    const totalPureIn = pureTransactions
+        .filter((t: any) => t.type === "DEPOSIT")
+        .reduce((acc: number, t: any) => acc + t.amount, 0)
 
-    const formatRp = (val: number) => `Rp ${val.toLocaleString("id-ID")}`
+    const totalPureOut = pureTransactions
+        .filter((t: any) => t.type === "WITHDRAWAL")
+        .reduce((acc: number, t: any) => acc + t.amount, 0)
 
-    const categoryColor: Record<string, string> = {
-        DEPOSIT: "bg-emerald-50 text-emerald-700 border-emerald-100",
-        WITHDRAWAL: "bg-rose-50 text-rose-700 border-rose-100",
-        SPP: "bg-blue-50 text-blue-700 border-blue-100",
-        TABUNGAN: "bg-indigo-50 text-indigo-700 border-indigo-100",
-    }
+    const formatRp = (val: number) => `Rp ${(val || 0).toLocaleString("id-ID")}`
 
     return (
         <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto pb-20">
@@ -138,127 +137,104 @@ export default async function StudentDetailPage(props: { params: Promise<{ id: s
                                 href="/dashboard/cash/deposit"
                                 className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl font-black text-xs uppercase transition-all"
                             >
-                                <PiggyBank className="h-4 w-4" /> Kelola Dompet Siswa
+                                <CreditCard className="h-4 w-4" /> Kelola Dompet
                             </Link>
                         </div>
-                        <div className="bg-slate-900 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-slate-900/20">
-                            <div className="absolute top-0 right-0 p-8">
-                                <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center">
-                                    <Clock className="h-6 w-6 text-white/60" />
-                                </div>
-                            </div>
-                            <p className="text-white/60 font-bold mb-2 uppercase tracking-widest text-xs">Informasi Akademik</p>
-                            <h4 className="text-2xl font-black mb-2">{student.rombel?.name || "Belum ada Rombel"}</h4>
-                            <p className="text-white/40 font-bold text-sm mb-6">{student.academicYear?.name || "Tahun Ajaran -"}</p>
-                            <div className="flex items-center gap-3">
-                                <span className="text-xs font-black px-3 py-1 bg-white/10 rounded-full text-white/80">
-                                    {student.rombel?.semester?.name || "Semester -"}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Savings Stats */}
-                    <div className="grid grid-cols-3 gap-4">
-                        <div className="bg-white rounded-3xl p-5 border border-primary/5 shadow-sm flex flex-col gap-2">
-                            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 w-fit">
-                                <ArrowUpCircle className="h-5 w-5" />
-                            </div>
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Masuk</p>
-                            <p className="font-black text-base text-emerald-700">{formatRp(totalIn)}</p>
-                        </div>
-                        <div className="bg-white rounded-3xl p-5 border border-primary/5 shadow-sm flex flex-col gap-2">
-                            <div className="p-2 rounded-xl bg-rose-50 text-rose-600 w-fit">
-                                <ArrowDownCircle className="h-5 w-5" />
-                            </div>
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Keluar</p>
-                            <p className="font-black text-base text-rose-700">{formatRp(totalOut)}</p>
-                        </div>
-                        <div className="bg-white rounded-3xl p-5 border border-primary/5 shadow-sm flex flex-col gap-2">
-                            <div className="p-2 rounded-xl bg-amber-50 text-amber-600 w-fit">
-                                <History className="h-5 w-5" />
-                            </div>
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Menunggu</p>
-                            <p className="font-black text-base text-amber-700">{pendingCount} Transaksi</p>
-                        </div>
-                    </div>
-
-                    {/* Transactions Table */}
-                    <div className="bg-white rounded-3xl shadow-xl shadow-primary/5 border border-primary/5 overflow-hidden">
-                        <div className="p-6 border-b border-muted/30 flex items-center justify-between">
-                            <h3 className="text-lg font-black flex items-center gap-3">
-                                <div className="p-2 rounded-xl bg-orange-100 text-orange-600">
-                                    <Wallet className="h-5 w-5" />
-                                </div>
-                                Riwayat Transaksi Dompet Siswa
-                                <Badge className="bg-primary/10 text-primary border-none font-black text-xs">
-                                    {transactions.length} total
-                                </Badge>
-                            </h3>
+                        <div className="bg-indigo-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-indigo-500/20">
+                            <PiggyBank className="absolute -bottom-6 -right-6 h-32 w-32 text-white/10" />
+                            <p className="text-white/80 font-bold mb-2 uppercase tracking-widest text-xs">Saldo Tabungan Siswa</p>
+                            <h4 className="text-4xl font-black mb-4">{formatRp(student.pureSavingsBalance)}</h4>
                             <Link
-                                href={`/dashboard/transactions?search=${student.nis}`}
-                                className="text-xs font-black text-primary hover:underline uppercase tracking-widest flex items-center gap-1"
+                                href="/dashboard/cash/savings"
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl font-black text-xs uppercase transition-all"
                             >
-                                <Search className="h-3 w-3" /> Lihat di Transaksi
+                                <ArrowUpCircle className="h-4 w-4" /> Kelola Tabungan
                             </Link>
                         </div>
+                    </div>
 
-                        {transactions.length === 0 ? (
-                            <div className="p-8 flex flex-col items-center justify-center py-16 text-center">
-                                <div className="h-20 w-20 rounded-3xl bg-muted/30 flex items-center justify-center mb-4">
-                                    <BookOpen className="h-8 w-8 text-muted-foreground/30" />
+                    {/* Transaction History Section */}
+                    <div className="bg-white rounded-3xl shadow-xl shadow-primary/5 border border-primary/5 overflow-hidden p-8">
+                        <div className="flex items-center justify-between mb-8">
+                            <h3 className="text-xl font-black flex items-center gap-3">
+                                <div className="p-2 rounded-xl bg-orange-100 text-orange-600">
+                                    <History className="h-5 w-5" />
                                 </div>
-                                <h4 className="font-black text-muted-foreground">Belum ada transaksi</h4>
-                                <p className="text-sm text-muted-foreground/60 font-medium">Siswa ini belum memiliki riwayat transaksi apapun.</p>
-                            </div>
-                        ) : (
-                            <div className="divide-y divide-muted/20 max-h-[500px] overflow-y-auto">
-                                {transactions.map((tx: any) => {
-                                    const isKantin = tx.paymentMethod === 'SAVINGS' || tx.paymentMethod === 'DEPOSIT'
-                                    const isIn = tx.type === "IN" && !isKantin
-                                    const isSuccess = tx.status === "SUCCESS"
-                                    const catColor = categoryColor[tx.category?.toUpperCase()] || "bg-gray-50 text-gray-600 border-gray-100"
+                                Riwayat Keuangan
+                            </h3>
+                        </div>
 
-                                    return (
-                                        <div key={tx.id} className="flex items-center gap-4 px-6 py-4 hover:bg-muted/10 transition-colors">
-                                            <div className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                                                isKantin ? 'bg-orange-50 text-orange-500' :
-                                                isIn ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                                            }`}>
-                                                {isKantin
-                                                    ? <ShoppingCart className="h-5 w-5" />
-                                                    : isIn
-                                                        ? <ArrowUpCircle className="h-5 w-5" />
-                                                        : <ArrowDownCircle className="h-5 w-5" />
-                                                }
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-black text-sm text-foreground truncate">{tx.description || tx.category}</p>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                    <span className="text-[10px] text-muted-foreground font-medium">
-                                                        {format(new Date(tx.date), "dd MMM yyyy, HH:mm", { locale: localeId })}
-                                                    </span>
-                                                    <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${catColor}`}>
-                                                        {isKantin ? 'Kantin/Toko' : tx.category}
-                                                    </span>
-                                                    <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${tx.paymentMethod === 'CASH' ? 'bg-slate-100 text-slate-600' : tx.paymentMethod === 'SAVINGS' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>
-                                                        {tx.paymentMethod}
-                                                    </span>
+                        <div className="space-y-8">
+                            {/* Wallet History */}
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <h4 className="text-sm font-black uppercase tracking-widest text-primary">1. Dompet Siswa</h4>
+                                    <div className="flex gap-2 text-[10px] font-bold">
+                                        <div className="px-2 py-1 bg-emerald-50 text-emerald-600 rounded-md">Masuk: {formatRp(totalIn)}</div>
+                                        <div className="px-2 py-1 bg-rose-50 text-rose-600 rounded-md">Keluar: {formatRp(totalOut)}</div>
+                                    </div>
+                                </div>
+                                <div className="divide-y divide-muted/20 bg-slate-50/50 rounded-2xl overflow-hidden px-4">
+                                    {transactions.length === 0 ? (
+                                        <div className="py-8 text-center text-xs text-muted-foreground font-bold uppercase italic tracking-widest">Belum ada transaksi dompet.</div>
+                                    ) : (
+                                        transactions.slice(0, 5).map((tx: any) => {
+                                            const ik = tx.paymentMethod === 'SAVINGS' || tx.paymentMethod === 'DEPOSIT'
+                                            const isIN = tx.type === "IN" && !ik
+                                            return (
+                                                <div key={tx.id} className="flex items-center gap-4 py-4">
+                                                    <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${ik ? 'bg-orange-50 text-orange-500' : isIN ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                                                        {ik ? <ShoppingCart className="h-5 w-5" /> : isIN ? <ArrowUpCircle className="h-5 w-5" /> : <ArrowDownCircle className="h-5 w-5" />}
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="font-bold text-sm text-foreground truncate">{tx.description || tx.category}</p>
+                                                        <p className="text-[10px] text-muted-foreground font-medium uppercase">{format(new Date(tx.date), "dd MMM yyyy, HH:mm", { locale: localeId })}</p>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <p className={cn("font-black text-sm", isIN ? "text-emerald-600" : "text-rose-600")}>
+                                                            {isIN ? "+" : "-"} {formatRp(tx.amount)}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Savings History */}
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <h4 className="text-sm font-black uppercase tracking-widest text-indigo-600">2. Tabungan</h4>
+                                    <div className="flex gap-2 text-[10px] font-bold">
+                                        <div className="px-2 py-1 bg-emerald-50 text-emerald-600 rounded-md">Total In: {formatRp(totalPureIn)}</div>
+                                        <div className="px-2 py-1 bg-rose-50 text-rose-600 rounded-md">Total Out: {formatRp(totalPureOut)}</div>
+                                    </div>
+                                </div>
+                                <div className="divide-y divide-muted/20 bg-indigo-50/20 rounded-2xl overflow-hidden px-4">
+                                    {pureTransactions.length === 0 ? (
+                                        <div className="py-8 text-center text-xs text-muted-foreground font-bold uppercase italic tracking-widest">Belum ada transaksi tabungan.</div>
+                                    ) : (
+                                        pureTransactions.slice(0, 5).map((tx: any) => (
+                                            <div key={tx.id} className="flex items-center gap-4 py-4">
+                                                <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${tx.type === "DEPOSIT" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
+                                                    {tx.type === "DEPOSIT" ? <ArrowUpCircle className="h-5 w-5" /> : <ArrowDownCircle className="h-5 w-5" />}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="font-bold text-sm text-foreground truncate">{tx.description || "Transaksi Tabungan"}</p>
+                                                    <p className="text-[10px] text-muted-foreground font-medium uppercase">{format(new Date(tx.date || tx.createdAt), "dd MMM yyyy, HH:mm", { locale: localeId })}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className={cn("font-black text-sm", tx.type === "DEPOSIT" ? "text-emerald-600" : "text-rose-600")}>
+                                                        {tx.type === "DEPOSIT" ? "+" : "-"} {formatRp(tx.amount)}
+                                                    </p>
                                                 </div>
                                             </div>
-                                            <div className="text-right shrink-0">
-                                                <p className={`font-black text-base ${isKantin ? 'text-orange-600' : isIn ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                                    {isIn ? '+' : '-'} {formatRp(tx.amount)}
-                                                </p>
-                                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isSuccess ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
-                                                    {isSuccess ? '✓ Sukses' : '⏳ Pending'}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    )
-                                })}
+                                        ))
+                                    )}
+                                </div>
                             </div>
-                        )}
+                        </div>
                     </div>
                 </div>
             </div>

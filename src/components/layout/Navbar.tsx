@@ -20,8 +20,9 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { NotificationBell } from "./NotificationBell"
+import { getMenuGroups } from "@/config/menu"
 
 export function Navbar({
     logo,
@@ -37,11 +38,16 @@ export function Navbar({
     const { toggle } = useSidebar()
     const [isMounted, setIsMounted] = useState(false)
     const pathname = usePathname()
+    const searchParams = useSearchParams()
     const isSocialPage = pathname?.includes('/social')
 
     useEffect(() => {
         setIsMounted(true)
     }, [])
+
+    const menuGroups = getMenuGroups(pathname || "", searchParams)
+    const activeItem = menuGroups.flatMap(g => g.items).find(item => item.active)
+    const activeLabel = isSocialPage ? "SapaTeman" : (activeItem?.label || "Dashboard")
 
     return (
         <header className="sticky top-0 z-40 flex h-16 w-full items-center border-b bg-background/80 backdrop-blur-md px-4 md:px-6">
@@ -76,33 +82,27 @@ export function Navbar({
                 <span className="sr-only">Toggle Sidebar</span>
             </Button>
 
-            {/* Logo for mobile only */}
-            <div className="md:hidden flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
-                    <img src={logo || "/logo.png"} alt="Logo" className="h-full w-full object-contain" />
-                </div>
-                <div className="flex flex-col">
-                    <span className="font-black text-xs tracking-tighter uppercase leading-none">
-                        {isSocialPage ? "SapaTeman" : (schoolName || "SIMDIK")}
-                    </span>
-                    <span className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase leading-none mt-0.5">SEKOLAH</span>
-                </div>
-            </div>
-
-            {/* School Logo & Name - Desktop */}
-            <div className="hidden md:flex items-center gap-3 ml-4">
-                <img
-                    src={logo || "/logo.png"}
-                    alt="Logo"
-                    className="h-10 w-10 object-contain rounded-md bg-white p-0.5 shadow-sm border border-primary/10"
-                />
-                <div className="flex flex-col">
-                    <span className="font-bold text-sm text-foreground leading-tight max-w-[250px] truncate">
-                        {isSocialPage ? "SapaTeman" : (schoolName || "SIMDIK")}
-                    </span>
-                    <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none mt-1">
-                        {session?.user?.role === 'ADMIN' ? 'Administrator' : `Portal ${session?.user?.role || 'User'}`}
-                    </span>
+            {/* Active Menu Breadcrumb */}
+            <div className="flex items-center gap-3 ml-2 md:ml-4">
+                <div className="flex items-center gap-2 text-sm md:text-base font-medium">
+                    {activeItem && (
+                        <>
+                            <span className="text-muted-foreground/60 hidden sm:inline">
+                                {menuGroups.find(g => g.items.some(i => i.href === activeItem.href))?.groupLabel}
+                            </span>
+                            <span className="text-muted-foreground/40 hidden sm:inline">/</span>
+                            <h1 className="font-extrabold text-foreground tracking-tight flex items-center gap-2">
+                                {activeItem.icon && <activeItem.icon className="h-4 w-4 text-primary hidden md:block" />}
+                                {activeLabel}
+                            </h1>
+                        </>
+                    )}
+                    {!activeItem && !isSocialPage && (
+                        <h1 className="font-extrabold text-foreground tracking-tight">Dashboard</h1>
+                    )}
+                    {isSocialPage && (
+                        <h1 className="font-extrabold text-foreground tracking-tight">SapaTeman</h1>
+                    )}
                 </div>
             </div>
 

@@ -61,7 +61,7 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
         year
     })
 
-    const { students } = await getStudents({})
+    const { students } = await getStudents({ pageSize: 2000 })
     const categories = await getTransactionCategories()
 
     return (
@@ -136,7 +136,7 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
             </div>
 
             {/* Filters */}
-            <Tabs defaultValue="history" className="w-full">
+            <Tabs defaultValue="history" className="w-full" dir="ltr">
                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-primary/5 flex items-center mb-8">
                     <TabsList className="bg-transparent gap-2 h-auto p-0 border-none">
                         <TabsTrigger 

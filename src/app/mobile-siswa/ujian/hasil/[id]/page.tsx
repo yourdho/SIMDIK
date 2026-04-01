@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation'
 import { getUjianStudent, getAvailableSessions } from '../../actions'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
-import { AutoRefresh } from '@/components/AutoRefresh'
 
 export default async function HasilPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -59,8 +58,12 @@ export default async function HasilPage({ params }: { params: Promise<{ id: stri
 
     return (
         <div className="min-h-screen flex flex-col items-center justify-start p-5 pt-10 pb-20">
-            <AutoRefresh interval={3000} />
             <div className="w-full max-w-sm">
+                <div className="flex justify-end mb-2">
+                    <Link href={`/mobile-siswa/ujian/hasil/${id}`} className="text-white/30 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1 hover:text-white transition-colors">
+                        Refresh Skor ↻
+                    </Link>
+                </div>
                 {/* Result card */}
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-7 text-center mb-5 shadow-2xl relative overflow-hidden">
                     {/* Decorative Background */}

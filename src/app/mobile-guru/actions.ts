@@ -495,6 +495,42 @@ export async function checkInKBM(scheduleId: string, latitude: number, longitude
 
     revalidatePath('/mobile-guru')
     revalidatePath('/dashboard/staff/attendance')
+
+    // PWA Push Notification Trigger
+    try {
+        const sch = await prisma.schedule.findUnique({
+            where: { id: scheduleId },
+            include: { 
+                subject: true, 
+                rombel: true,
+                teacher: true
+            }
+        });
+
+        if (sch) {
+            const students = await prisma.student.findMany({
+                where: { rombelId: sch.rombelId },
+                include: { user: { select: { pushSubscription: true } } }
+            });
+
+            const { sendPushNotification } = require("@/lib/push-notification");
+            
+            for (const s of students) {
+                if (s.user?.pushSubscription) {
+                    await sendPushNotification(
+                        s.user.pushSubscription,
+                        `Guru Masuk: ${sch.subject?.name}`,
+                        `${sch.teacher?.name || 'Guru'} sudah masuk di kelas ${sch.rombel?.name}. Segera lakukan absensi mandiri!`,
+                        sch.teacher?.photo || undefined,
+                        '/mobile-siswa'
+                    );
+                }
+            }
+        }
+    } catch (pushErr) {
+        console.error("Failed to send push notifications:", pushErr);
+    }
+
     return { success: true, message: "Berhasil absen KBM" }
 }
 

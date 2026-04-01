@@ -47,7 +47,7 @@ import {
     DialogDescription,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
-import { getLeaveRequests, updateLeaveStatus } from "./actions"
+import { getLeaveRequests, updateLeaveStatus, deleteLeaveRequest } from "./actions"
 import { cn } from "@/lib/utils"
 
 export function LeaveManager() {
@@ -84,6 +84,19 @@ export function LeaveManager() {
                 return `Berhasil ${actionLabel} pengajuan`
             },
             error: "Terjadi kesalahan sistem"
+        })
+    }
+
+    const handleCancel = async (requestId: string) => {
+        if (!confirm("Apakah Anda yakin ingin membatalkan (menghapus) pengajuan ini?")) return
+
+        toast.promise(deleteLeaveRequest(requestId), {
+            loading: "Membatalkan pengajuan...",
+            success: () => {
+                fetchRequests()
+                return "Berhasil membatalkan pengajuan"
+            },
+            error: "Gagal membatalkan pengajuan"
         })
     }
 
@@ -278,8 +291,18 @@ export function LeaveManager() {
                                                     </Button>
                                                 </div>
                                             ) : (
-                                                <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest italic opacity-50 px-4">
-                                                    Sudah Diproses
+                                                <div className="flex items-center justify-end gap-3 px-4">
+                                                    <div className="text-[9px] font-black text-slate-300 uppercase tracking-widest italic opacity-50">
+                                                        Sudah Diproses
+                                                    </div>
+                                                    <Button 
+                                                        onClick={() => handleCancel(req.id)}
+                                                        variant="ghost"
+                                                        className="text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl h-9 px-4 font-black text-[10px] uppercase transition-all gap-2"
+                                                    >
+                                                        <XCircle className="w-3.5 h-3.5" />
+                                                        Batalkan
+                                                    </Button>
                                                 </div>
                                             )}
                                         </TableCell>

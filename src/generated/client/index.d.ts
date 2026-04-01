@@ -119,6 +119,11 @@ export type semester = $Result.DefaultSelection<Prisma.$semesterPayload>
  */
 export type student = $Result.DefaultSelection<Prisma.$studentPayload>
 /**
+ * Model pure_savings_transaction
+ * 
+ */
+export type pure_savings_transaction = $Result.DefaultSelection<Prisma.$pure_savings_transactionPayload>
+/**
  * Model student_activity
  * 
  */
@@ -581,6 +586,16 @@ export class PrismaClient<
     * ```
     */
   get student(): Prisma.studentDelegate<ExtArgs>;
+
+  /**
+   * `prisma.pure_savings_transaction`: Exposes CRUD operations for the **pure_savings_transaction** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Pure_savings_transactions
+    * const pure_savings_transactions = await prisma.pure_savings_transaction.findMany()
+    * ```
+    */
+  get pure_savings_transaction(): Prisma.pure_savings_transactionDelegate<ExtArgs>;
 
   /**
    * `prisma.student_activity`: Exposes CRUD operations for the **student_activity** model.
@@ -1303,6 +1318,7 @@ export namespace Prisma {
     schoolprofile: 'schoolprofile',
     semester: 'semester',
     student: 'student',
+    pure_savings_transaction: 'pure_savings_transaction',
     student_activity: 'student_activity',
     student_activity_view: 'student_activity_view',
     student_activity_like: 'student_activity_like',
@@ -1344,7 +1360,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "class" | "academicyear" | "attendance" | "bill" | "bosfund" | "feedefinition" | "lessonattendance" | "major" | "permission" | "product" | "purchasedetail" | "purchasetransaction" | "role" | "rombel" | "sale" | "saledetail" | "schedule" | "schoollevel" | "schoolprofile" | "semester" | "student" | "student_activity" | "student_activity_view" | "student_activity_like" | "student_activity_comment" | "studenthistory" | "subject" | "exam_package" | "question" | "exam_session" | "exam_session_rombel" | "exam_participation" | "student_answer" | "supplier" | "transaction" | "transactioncategory" | "jabatan" | "teacher" | "teacher_attendance" | "teacher_leave_request" | "teacher_lesson_attendance" | "user" | "user_follow" | "student_follow" | "holiday" | "wa_message" | "wa_template"
+      modelProps: "class" | "academicyear" | "attendance" | "bill" | "bosfund" | "feedefinition" | "lessonattendance" | "major" | "permission" | "product" | "purchasedetail" | "purchasetransaction" | "role" | "rombel" | "sale" | "saledetail" | "schedule" | "schoollevel" | "schoolprofile" | "semester" | "student" | "pure_savings_transaction" | "student_activity" | "student_activity_view" | "student_activity_like" | "student_activity_comment" | "studenthistory" | "subject" | "exam_package" | "question" | "exam_session" | "exam_session_rombel" | "exam_participation" | "student_answer" | "supplier" | "transaction" | "transactioncategory" | "jabatan" | "teacher" | "teacher_attendance" | "teacher_leave_request" | "teacher_lesson_attendance" | "user" | "user_follow" | "student_follow" | "holiday" | "wa_message" | "wa_template"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2731,6 +2747,72 @@ export namespace Prisma {
           count: {
             args: Prisma.studentCountArgs<ExtArgs>
             result: $Utils.Optional<StudentCountAggregateOutputType> | number
+          }
+        }
+      }
+      pure_savings_transaction: {
+        payload: Prisma.$pure_savings_transactionPayload<ExtArgs>
+        fields: Prisma.pure_savings_transactionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.pure_savings_transactionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.pure_savings_transactionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>
+          }
+          findFirst: {
+            args: Prisma.pure_savings_transactionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.pure_savings_transactionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>
+          }
+          findMany: {
+            args: Prisma.pure_savings_transactionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>[]
+          }
+          create: {
+            args: Prisma.pure_savings_transactionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>
+          }
+          createMany: {
+            args: Prisma.pure_savings_transactionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.pure_savings_transactionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>
+          }
+          update: {
+            args: Prisma.pure_savings_transactionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>
+          }
+          deleteMany: {
+            args: Prisma.pure_savings_transactionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.pure_savings_transactionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.pure_savings_transactionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$pure_savings_transactionPayload>
+          }
+          aggregate: {
+            args: Prisma.Pure_savings_transactionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePure_savings_transaction>
+          }
+          groupBy: {
+            args: Prisma.pure_savings_transactionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<Pure_savings_transactionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.pure_savings_transactionCountArgs<ExtArgs>
+            result: $Utils.Optional<Pure_savings_transactionCountAggregateOutputType> | number
           }
         }
       }
@@ -5178,6 +5260,7 @@ export namespace Prisma {
     followers: number
     studenthistory: number
     transaction: number
+    pure_savings_transaction: number
     student_activity_taggedstudents: number
   }
 
@@ -5193,6 +5276,7 @@ export namespace Prisma {
     followers?: boolean | StudentCountOutputTypeCountFollowersArgs
     studenthistory?: boolean | StudentCountOutputTypeCountStudenthistoryArgs
     transaction?: boolean | StudentCountOutputTypeCountTransactionArgs
+    pure_savings_transaction?: boolean | StudentCountOutputTypeCountPure_savings_transactionArgs
     student_activity_taggedstudents?: boolean | StudentCountOutputTypeCountStudent_activity_taggedstudentsArgs
   }
 
@@ -5282,6 +5366,13 @@ export namespace Prisma {
    */
   export type StudentCountOutputTypeCountTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: transactionWhereInput
+  }
+
+  /**
+   * StudentCountOutputType without action
+   */
+  export type StudentCountOutputTypeCountPure_savings_transactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: pure_savings_transactionWhereInput
   }
 
   /**
@@ -25364,10 +25455,12 @@ export namespace Prisma {
 
   export type StudentAvgAggregateOutputType = {
     savingsBalance: number | null
+    pureSavingsBalance: number | null
   }
 
   export type StudentSumAggregateOutputType = {
     savingsBalance: number | null
+    pureSavingsBalance: number | null
   }
 
   export type StudentMinAggregateOutputType = {
@@ -25398,6 +25491,7 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     savingsBalance: number | null
+    pureSavingsBalance: number | null
     bio: string | null
     coverPhoto: string | null
     publishActivities: boolean | null
@@ -25433,6 +25527,7 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     savingsBalance: number | null
+    pureSavingsBalance: number | null
     bio: string | null
     coverPhoto: string | null
     publishActivities: boolean | null
@@ -25468,6 +25563,7 @@ export namespace Prisma {
     createdAt: number
     updatedAt: number
     savingsBalance: number
+    pureSavingsBalance: number
     bio: number
     coverPhoto: number
     publishActivities: number
@@ -25479,10 +25575,12 @@ export namespace Prisma {
 
   export type StudentAvgAggregateInputType = {
     savingsBalance?: true
+    pureSavingsBalance?: true
   }
 
   export type StudentSumAggregateInputType = {
     savingsBalance?: true
+    pureSavingsBalance?: true
   }
 
   export type StudentMinAggregateInputType = {
@@ -25513,6 +25611,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     savingsBalance?: true
+    pureSavingsBalance?: true
     bio?: true
     coverPhoto?: true
     publishActivities?: true
@@ -25548,6 +25647,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     savingsBalance?: true
+    pureSavingsBalance?: true
     bio?: true
     coverPhoto?: true
     publishActivities?: true
@@ -25583,6 +25683,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     savingsBalance?: true
+    pureSavingsBalance?: true
     bio?: true
     coverPhoto?: true
     publishActivities?: true
@@ -25705,6 +25806,7 @@ export namespace Prisma {
     createdAt: Date
     updatedAt: Date
     savingsBalance: number
+    pureSavingsBalance: number
     bio: string | null
     coverPhoto: string | null
     publishActivities: boolean
@@ -25759,6 +25861,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     savingsBalance?: boolean
+    pureSavingsBalance?: boolean
     bio?: boolean
     coverPhoto?: boolean
     publishActivities?: boolean
@@ -25778,6 +25881,7 @@ export namespace Prisma {
     followers?: boolean | student$followersArgs<ExtArgs>
     studenthistory?: boolean | student$studenthistoryArgs<ExtArgs>
     transaction?: boolean | student$transactionArgs<ExtArgs>
+    pure_savings_transaction?: boolean | student$pure_savings_transactionArgs<ExtArgs>
     student_activity_taggedstudents?: boolean | student$student_activity_taggedstudentsArgs<ExtArgs>
     _count?: boolean | StudentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["student"]>
@@ -25811,6 +25915,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     savingsBalance?: boolean
+    pureSavingsBalance?: boolean
     bio?: boolean
     coverPhoto?: boolean
     publishActivities?: boolean
@@ -25833,6 +25938,7 @@ export namespace Prisma {
     followers?: boolean | student$followersArgs<ExtArgs>
     studenthistory?: boolean | student$studenthistoryArgs<ExtArgs>
     transaction?: boolean | student$transactionArgs<ExtArgs>
+    pure_savings_transaction?: boolean | student$pure_savings_transactionArgs<ExtArgs>
     student_activity_taggedstudents?: boolean | student$student_activity_taggedstudentsArgs<ExtArgs>
     _count?: boolean | StudentCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -25854,6 +25960,7 @@ export namespace Prisma {
       followers: Prisma.$student_followPayload<ExtArgs>[]
       studenthistory: Prisma.$studenthistoryPayload<ExtArgs>[]
       transaction: Prisma.$transactionPayload<ExtArgs>[]
+      pure_savings_transaction: Prisma.$pure_savings_transactionPayload<ExtArgs>[]
       student_activity_taggedstudents: Prisma.$student_activityPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -25884,6 +25991,7 @@ export namespace Prisma {
       createdAt: Date
       updatedAt: Date
       savingsBalance: number
+      pureSavingsBalance: number
       bio: string | null
       coverPhoto: string | null
       publishActivities: boolean
@@ -26243,6 +26351,7 @@ export namespace Prisma {
     followers<T extends student$followersArgs<ExtArgs> = {}>(args?: Subset<T, student$followersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$student_followPayload<ExtArgs>, T, "findMany"> | Null>
     studenthistory<T extends student$studenthistoryArgs<ExtArgs> = {}>(args?: Subset<T, student$studenthistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$studenthistoryPayload<ExtArgs>, T, "findMany"> | Null>
     transaction<T extends student$transactionArgs<ExtArgs> = {}>(args?: Subset<T, student$transactionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$transactionPayload<ExtArgs>, T, "findMany"> | Null>
+    pure_savings_transaction<T extends student$pure_savings_transactionArgs<ExtArgs> = {}>(args?: Subset<T, student$pure_savings_transactionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findMany"> | Null>
     student_activity_taggedstudents<T extends student$student_activity_taggedstudentsArgs<ExtArgs> = {}>(args?: Subset<T, student$student_activity_taggedstudentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$student_activityPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -26300,6 +26409,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"student", 'DateTime'>
     readonly updatedAt: FieldRef<"student", 'DateTime'>
     readonly savingsBalance: FieldRef<"student", 'Float'>
+    readonly pureSavingsBalance: FieldRef<"student", 'Float'>
     readonly bio: FieldRef<"student", 'String'>
     readonly coverPhoto: FieldRef<"student", 'String'>
     readonly publishActivities: FieldRef<"student", 'Boolean'>
@@ -26824,6 +26934,26 @@ export namespace Prisma {
   }
 
   /**
+   * student.pure_savings_transaction
+   */
+  export type student$pure_savings_transactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    where?: pure_savings_transactionWhereInput
+    orderBy?: pure_savings_transactionOrderByWithRelationInput | pure_savings_transactionOrderByWithRelationInput[]
+    cursor?: pure_savings_transactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: Pure_savings_transactionScalarFieldEnum | Pure_savings_transactionScalarFieldEnum[]
+  }
+
+  /**
    * student.student_activity_taggedstudents
    */
   export type student$student_activity_taggedstudentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -26855,6 +26985,963 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: studentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model pure_savings_transaction
+   */
+
+  export type AggregatePure_savings_transaction = {
+    _count: Pure_savings_transactionCountAggregateOutputType | null
+    _avg: Pure_savings_transactionAvgAggregateOutputType | null
+    _sum: Pure_savings_transactionSumAggregateOutputType | null
+    _min: Pure_savings_transactionMinAggregateOutputType | null
+    _max: Pure_savings_transactionMaxAggregateOutputType | null
+  }
+
+  export type Pure_savings_transactionAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type Pure_savings_transactionSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type Pure_savings_transactionMinAggregateOutputType = {
+    id: string | null
+    studentId: string | null
+    amount: number | null
+    type: string | null
+    description: string | null
+    date: Date | null
+    referenceNumber: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type Pure_savings_transactionMaxAggregateOutputType = {
+    id: string | null
+    studentId: string | null
+    amount: number | null
+    type: string | null
+    description: string | null
+    date: Date | null
+    referenceNumber: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type Pure_savings_transactionCountAggregateOutputType = {
+    id: number
+    studentId: number
+    amount: number
+    type: number
+    description: number
+    date: number
+    referenceNumber: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type Pure_savings_transactionAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type Pure_savings_transactionSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type Pure_savings_transactionMinAggregateInputType = {
+    id?: true
+    studentId?: true
+    amount?: true
+    type?: true
+    description?: true
+    date?: true
+    referenceNumber?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type Pure_savings_transactionMaxAggregateInputType = {
+    id?: true
+    studentId?: true
+    amount?: true
+    type?: true
+    description?: true
+    date?: true
+    referenceNumber?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type Pure_savings_transactionCountAggregateInputType = {
+    id?: true
+    studentId?: true
+    amount?: true
+    type?: true
+    description?: true
+    date?: true
+    referenceNumber?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type Pure_savings_transactionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which pure_savings_transaction to aggregate.
+     */
+    where?: pure_savings_transactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of pure_savings_transactions to fetch.
+     */
+    orderBy?: pure_savings_transactionOrderByWithRelationInput | pure_savings_transactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: pure_savings_transactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` pure_savings_transactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` pure_savings_transactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned pure_savings_transactions
+    **/
+    _count?: true | Pure_savings_transactionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: Pure_savings_transactionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: Pure_savings_transactionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: Pure_savings_transactionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: Pure_savings_transactionMaxAggregateInputType
+  }
+
+  export type GetPure_savings_transactionAggregateType<T extends Pure_savings_transactionAggregateArgs> = {
+        [P in keyof T & keyof AggregatePure_savings_transaction]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePure_savings_transaction[P]>
+      : GetScalarType<T[P], AggregatePure_savings_transaction[P]>
+  }
+
+
+
+
+  export type pure_savings_transactionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: pure_savings_transactionWhereInput
+    orderBy?: pure_savings_transactionOrderByWithAggregationInput | pure_savings_transactionOrderByWithAggregationInput[]
+    by: Pure_savings_transactionScalarFieldEnum[] | Pure_savings_transactionScalarFieldEnum
+    having?: pure_savings_transactionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: Pure_savings_transactionCountAggregateInputType | true
+    _avg?: Pure_savings_transactionAvgAggregateInputType
+    _sum?: Pure_savings_transactionSumAggregateInputType
+    _min?: Pure_savings_transactionMinAggregateInputType
+    _max?: Pure_savings_transactionMaxAggregateInputType
+  }
+
+  export type Pure_savings_transactionGroupByOutputType = {
+    id: string
+    studentId: string
+    amount: number
+    type: string
+    description: string | null
+    date: Date
+    referenceNumber: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: Pure_savings_transactionCountAggregateOutputType | null
+    _avg: Pure_savings_transactionAvgAggregateOutputType | null
+    _sum: Pure_savings_transactionSumAggregateOutputType | null
+    _min: Pure_savings_transactionMinAggregateOutputType | null
+    _max: Pure_savings_transactionMaxAggregateOutputType | null
+  }
+
+  type GetPure_savings_transactionGroupByPayload<T extends pure_savings_transactionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<Pure_savings_transactionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof Pure_savings_transactionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], Pure_savings_transactionGroupByOutputType[P]>
+            : GetScalarType<T[P], Pure_savings_transactionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type pure_savings_transactionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    studentId?: boolean
+    amount?: boolean
+    type?: boolean
+    description?: boolean
+    date?: boolean
+    referenceNumber?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    student?: boolean | studentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["pure_savings_transaction"]>
+
+
+  export type pure_savings_transactionSelectScalar = {
+    id?: boolean
+    studentId?: boolean
+    amount?: boolean
+    type?: boolean
+    description?: boolean
+    date?: boolean
+    referenceNumber?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type pure_savings_transactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    student?: boolean | studentDefaultArgs<ExtArgs>
+  }
+
+  export type $pure_savings_transactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "pure_savings_transaction"
+    objects: {
+      student: Prisma.$studentPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      studentId: string
+      amount: number
+      type: string
+      description: string | null
+      date: Date
+      referenceNumber: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["pure_savings_transaction"]>
+    composites: {}
+  }
+
+  type pure_savings_transactionGetPayload<S extends boolean | null | undefined | pure_savings_transactionDefaultArgs> = $Result.GetResult<Prisma.$pure_savings_transactionPayload, S>
+
+  type pure_savings_transactionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<pure_savings_transactionFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: Pure_savings_transactionCountAggregateInputType | true
+    }
+
+  export interface pure_savings_transactionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['pure_savings_transaction'], meta: { name: 'pure_savings_transaction' } }
+    /**
+     * Find zero or one Pure_savings_transaction that matches the filter.
+     * @param {pure_savings_transactionFindUniqueArgs} args - Arguments to find a Pure_savings_transaction
+     * @example
+     * // Get one Pure_savings_transaction
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends pure_savings_transactionFindUniqueArgs>(args: SelectSubset<T, pure_savings_transactionFindUniqueArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one Pure_savings_transaction that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {pure_savings_transactionFindUniqueOrThrowArgs} args - Arguments to find a Pure_savings_transaction
+     * @example
+     * // Get one Pure_savings_transaction
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends pure_savings_transactionFindUniqueOrThrowArgs>(args: SelectSubset<T, pure_savings_transactionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first Pure_savings_transaction that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {pure_savings_transactionFindFirstArgs} args - Arguments to find a Pure_savings_transaction
+     * @example
+     * // Get one Pure_savings_transaction
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends pure_savings_transactionFindFirstArgs>(args?: SelectSubset<T, pure_savings_transactionFindFirstArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first Pure_savings_transaction that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {pure_savings_transactionFindFirstOrThrowArgs} args - Arguments to find a Pure_savings_transaction
+     * @example
+     * // Get one Pure_savings_transaction
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends pure_savings_transactionFindFirstOrThrowArgs>(args?: SelectSubset<T, pure_savings_transactionFindFirstOrThrowArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more Pure_savings_transactions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {pure_savings_transactionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Pure_savings_transactions
+     * const pure_savings_transactions = await prisma.pure_savings_transaction.findMany()
+     * 
+     * // Get first 10 Pure_savings_transactions
+     * const pure_savings_transactions = await prisma.pure_savings_transaction.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const pure_savings_transactionWithIdOnly = await prisma.pure_savings_transaction.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends pure_savings_transactionFindManyArgs>(args?: SelectSubset<T, pure_savings_transactionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a Pure_savings_transaction.
+     * @param {pure_savings_transactionCreateArgs} args - Arguments to create a Pure_savings_transaction.
+     * @example
+     * // Create one Pure_savings_transaction
+     * const Pure_savings_transaction = await prisma.pure_savings_transaction.create({
+     *   data: {
+     *     // ... data to create a Pure_savings_transaction
+     *   }
+     * })
+     * 
+     */
+    create<T extends pure_savings_transactionCreateArgs>(args: SelectSubset<T, pure_savings_transactionCreateArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many Pure_savings_transactions.
+     * @param {pure_savings_transactionCreateManyArgs} args - Arguments to create many Pure_savings_transactions.
+     * @example
+     * // Create many Pure_savings_transactions
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends pure_savings_transactionCreateManyArgs>(args?: SelectSubset<T, pure_savings_transactionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a Pure_savings_transaction.
+     * @param {pure_savings_transactionDeleteArgs} args - Arguments to delete one Pure_savings_transaction.
+     * @example
+     * // Delete one Pure_savings_transaction
+     * const Pure_savings_transaction = await prisma.pure_savings_transaction.delete({
+     *   where: {
+     *     // ... filter to delete one Pure_savings_transaction
+     *   }
+     * })
+     * 
+     */
+    delete<T extends pure_savings_transactionDeleteArgs>(args: SelectSubset<T, pure_savings_transactionDeleteArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one Pure_savings_transaction.
+     * @param {pure_savings_transactionUpdateArgs} args - Arguments to update one Pure_savings_transaction.
+     * @example
+     * // Update one Pure_savings_transaction
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends pure_savings_transactionUpdateArgs>(args: SelectSubset<T, pure_savings_transactionUpdateArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more Pure_savings_transactions.
+     * @param {pure_savings_transactionDeleteManyArgs} args - Arguments to filter Pure_savings_transactions to delete.
+     * @example
+     * // Delete a few Pure_savings_transactions
+     * const { count } = await prisma.pure_savings_transaction.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends pure_savings_transactionDeleteManyArgs>(args?: SelectSubset<T, pure_savings_transactionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Pure_savings_transactions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {pure_savings_transactionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Pure_savings_transactions
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends pure_savings_transactionUpdateManyArgs>(args: SelectSubset<T, pure_savings_transactionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one Pure_savings_transaction.
+     * @param {pure_savings_transactionUpsertArgs} args - Arguments to update or create a Pure_savings_transaction.
+     * @example
+     * // Update or create a Pure_savings_transaction
+     * const pure_savings_transaction = await prisma.pure_savings_transaction.upsert({
+     *   create: {
+     *     // ... data to create a Pure_savings_transaction
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Pure_savings_transaction we want to update
+     *   }
+     * })
+     */
+    upsert<T extends pure_savings_transactionUpsertArgs>(args: SelectSubset<T, pure_savings_transactionUpsertArgs<ExtArgs>>): Prisma__pure_savings_transactionClient<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of Pure_savings_transactions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {pure_savings_transactionCountArgs} args - Arguments to filter Pure_savings_transactions to count.
+     * @example
+     * // Count the number of Pure_savings_transactions
+     * const count = await prisma.pure_savings_transaction.count({
+     *   where: {
+     *     // ... the filter for the Pure_savings_transactions we want to count
+     *   }
+     * })
+    **/
+    count<T extends pure_savings_transactionCountArgs>(
+      args?: Subset<T, pure_savings_transactionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], Pure_savings_transactionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Pure_savings_transaction.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {Pure_savings_transactionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends Pure_savings_transactionAggregateArgs>(args: Subset<T, Pure_savings_transactionAggregateArgs>): Prisma.PrismaPromise<GetPure_savings_transactionAggregateType<T>>
+
+    /**
+     * Group by Pure_savings_transaction.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {pure_savings_transactionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends pure_savings_transactionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: pure_savings_transactionGroupByArgs['orderBy'] }
+        : { orderBy?: pure_savings_transactionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, pure_savings_transactionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPure_savings_transactionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the pure_savings_transaction model
+   */
+  readonly fields: pure_savings_transactionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for pure_savings_transaction.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__pure_savings_transactionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    student<T extends studentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, studentDefaultArgs<ExtArgs>>): Prisma__studentClient<$Result.GetResult<Prisma.$studentPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the pure_savings_transaction model
+   */ 
+  interface pure_savings_transactionFieldRefs {
+    readonly id: FieldRef<"pure_savings_transaction", 'String'>
+    readonly studentId: FieldRef<"pure_savings_transaction", 'String'>
+    readonly amount: FieldRef<"pure_savings_transaction", 'Float'>
+    readonly type: FieldRef<"pure_savings_transaction", 'String'>
+    readonly description: FieldRef<"pure_savings_transaction", 'String'>
+    readonly date: FieldRef<"pure_savings_transaction", 'DateTime'>
+    readonly referenceNumber: FieldRef<"pure_savings_transaction", 'String'>
+    readonly createdAt: FieldRef<"pure_savings_transaction", 'DateTime'>
+    readonly updatedAt: FieldRef<"pure_savings_transaction", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * pure_savings_transaction findUnique
+   */
+  export type pure_savings_transactionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * Filter, which pure_savings_transaction to fetch.
+     */
+    where: pure_savings_transactionWhereUniqueInput
+  }
+
+  /**
+   * pure_savings_transaction findUniqueOrThrow
+   */
+  export type pure_savings_transactionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * Filter, which pure_savings_transaction to fetch.
+     */
+    where: pure_savings_transactionWhereUniqueInput
+  }
+
+  /**
+   * pure_savings_transaction findFirst
+   */
+  export type pure_savings_transactionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * Filter, which pure_savings_transaction to fetch.
+     */
+    where?: pure_savings_transactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of pure_savings_transactions to fetch.
+     */
+    orderBy?: pure_savings_transactionOrderByWithRelationInput | pure_savings_transactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for pure_savings_transactions.
+     */
+    cursor?: pure_savings_transactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` pure_savings_transactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` pure_savings_transactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of pure_savings_transactions.
+     */
+    distinct?: Pure_savings_transactionScalarFieldEnum | Pure_savings_transactionScalarFieldEnum[]
+  }
+
+  /**
+   * pure_savings_transaction findFirstOrThrow
+   */
+  export type pure_savings_transactionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * Filter, which pure_savings_transaction to fetch.
+     */
+    where?: pure_savings_transactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of pure_savings_transactions to fetch.
+     */
+    orderBy?: pure_savings_transactionOrderByWithRelationInput | pure_savings_transactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for pure_savings_transactions.
+     */
+    cursor?: pure_savings_transactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` pure_savings_transactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` pure_savings_transactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of pure_savings_transactions.
+     */
+    distinct?: Pure_savings_transactionScalarFieldEnum | Pure_savings_transactionScalarFieldEnum[]
+  }
+
+  /**
+   * pure_savings_transaction findMany
+   */
+  export type pure_savings_transactionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * Filter, which pure_savings_transactions to fetch.
+     */
+    where?: pure_savings_transactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of pure_savings_transactions to fetch.
+     */
+    orderBy?: pure_savings_transactionOrderByWithRelationInput | pure_savings_transactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing pure_savings_transactions.
+     */
+    cursor?: pure_savings_transactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` pure_savings_transactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` pure_savings_transactions.
+     */
+    skip?: number
+    distinct?: Pure_savings_transactionScalarFieldEnum | Pure_savings_transactionScalarFieldEnum[]
+  }
+
+  /**
+   * pure_savings_transaction create
+   */
+  export type pure_savings_transactionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a pure_savings_transaction.
+     */
+    data: XOR<pure_savings_transactionCreateInput, pure_savings_transactionUncheckedCreateInput>
+  }
+
+  /**
+   * pure_savings_transaction createMany
+   */
+  export type pure_savings_transactionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many pure_savings_transactions.
+     */
+    data: pure_savings_transactionCreateManyInput | pure_savings_transactionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * pure_savings_transaction update
+   */
+  export type pure_savings_transactionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a pure_savings_transaction.
+     */
+    data: XOR<pure_savings_transactionUpdateInput, pure_savings_transactionUncheckedUpdateInput>
+    /**
+     * Choose, which pure_savings_transaction to update.
+     */
+    where: pure_savings_transactionWhereUniqueInput
+  }
+
+  /**
+   * pure_savings_transaction updateMany
+   */
+  export type pure_savings_transactionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update pure_savings_transactions.
+     */
+    data: XOR<pure_savings_transactionUpdateManyMutationInput, pure_savings_transactionUncheckedUpdateManyInput>
+    /**
+     * Filter which pure_savings_transactions to update
+     */
+    where?: pure_savings_transactionWhereInput
+  }
+
+  /**
+   * pure_savings_transaction upsert
+   */
+  export type pure_savings_transactionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the pure_savings_transaction to update in case it exists.
+     */
+    where: pure_savings_transactionWhereUniqueInput
+    /**
+     * In case the pure_savings_transaction found by the `where` argument doesn't exist, create a new pure_savings_transaction with this data.
+     */
+    create: XOR<pure_savings_transactionCreateInput, pure_savings_transactionUncheckedCreateInput>
+    /**
+     * In case the pure_savings_transaction was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<pure_savings_transactionUpdateInput, pure_savings_transactionUncheckedUpdateInput>
+  }
+
+  /**
+   * pure_savings_transaction delete
+   */
+  export type pure_savings_transactionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
+    /**
+     * Filter which pure_savings_transaction to delete.
+     */
+    where: pure_savings_transactionWhereUniqueInput
+  }
+
+  /**
+   * pure_savings_transaction deleteMany
+   */
+  export type pure_savings_transactionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which pure_savings_transactions to delete
+     */
+    where?: pure_savings_transactionWhereInput
+  }
+
+  /**
+   * pure_savings_transaction without action
+   */
+  export type pure_savings_transactionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pure_savings_transaction
+     */
+    select?: pure_savings_transactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pure_savings_transactionInclude<ExtArgs> | null
   }
 
 
@@ -46655,6 +47742,7 @@ export namespace Prisma {
     sessionToken: string | null
     isActive: boolean | null
     deviceId: string | null
+    pushSubscription: string | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -46673,6 +47761,7 @@ export namespace Prisma {
     sessionToken: string | null
     isActive: boolean | null
     deviceId: string | null
+    pushSubscription: string | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -46691,6 +47780,7 @@ export namespace Prisma {
     sessionToken: number
     isActive: number
     deviceId: number
+    pushSubscription: number
     _all: number
   }
 
@@ -46711,6 +47801,7 @@ export namespace Prisma {
     sessionToken?: true
     isActive?: true
     deviceId?: true
+    pushSubscription?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -46729,6 +47820,7 @@ export namespace Prisma {
     sessionToken?: true
     isActive?: true
     deviceId?: true
+    pushSubscription?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -46747,6 +47839,7 @@ export namespace Prisma {
     sessionToken?: true
     isActive?: true
     deviceId?: true
+    pushSubscription?: true
     _all?: true
   }
 
@@ -46838,6 +47931,7 @@ export namespace Prisma {
     sessionToken: string | null
     isActive: boolean
     deviceId: string | null
+    pushSubscription: string | null
     _count: UserCountAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
@@ -46873,6 +47967,7 @@ export namespace Prisma {
     sessionToken?: boolean
     isActive?: boolean
     deviceId?: boolean
+    pushSubscription?: boolean
     student?: boolean | user$studentArgs<ExtArgs>
     activityComments?: boolean | user$activityCommentsArgs<ExtArgs>
     activityLikes?: boolean | user$activityLikesArgs<ExtArgs>
@@ -46900,6 +47995,7 @@ export namespace Prisma {
     sessionToken?: boolean
     isActive?: boolean
     deviceId?: boolean
+    pushSubscription?: boolean
   }
 
   export type userInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -46940,6 +48036,7 @@ export namespace Prisma {
       sessionToken: string | null
       isActive: boolean
       deviceId: string | null
+      pushSubscription: string | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -47331,6 +48428,7 @@ export namespace Prisma {
     readonly sessionToken: FieldRef<"user", 'String'>
     readonly isActive: FieldRef<"user", 'Boolean'>
     readonly deviceId: FieldRef<"user", 'String'>
+    readonly pushSubscription: FieldRef<"user", 'String'>
   }
     
 
@@ -52354,6 +53452,7 @@ export namespace Prisma {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     savingsBalance: 'savingsBalance',
+    pureSavingsBalance: 'pureSavingsBalance',
     bio: 'bio',
     coverPhoto: 'coverPhoto',
     publishActivities: 'publishActivities',
@@ -52362,6 +53461,21 @@ export namespace Prisma {
   };
 
   export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeof StudentScalarFieldEnum]
+
+
+  export const Pure_savings_transactionScalarFieldEnum: {
+    id: 'id',
+    studentId: 'studentId',
+    amount: 'amount',
+    type: 'type',
+    description: 'description',
+    date: 'date',
+    referenceNumber: 'referenceNumber',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type Pure_savings_transactionScalarFieldEnum = (typeof Pure_savings_transactionScalarFieldEnum)[keyof typeof Pure_savings_transactionScalarFieldEnum]
 
 
   export const Student_activityScalarFieldEnum: {
@@ -52690,7 +53804,8 @@ export namespace Prisma {
     lastAction: 'lastAction',
     sessionToken: 'sessionToken',
     isActive: 'isActive',
-    deviceId: 'deviceId'
+    deviceId: 'deviceId',
+    pushSubscription: 'pushSubscription'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -54399,6 +55514,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"student"> | Date | string
     updatedAt?: DateTimeFilter<"student"> | Date | string
     savingsBalance?: FloatFilter<"student"> | number
+    pureSavingsBalance?: FloatFilter<"student"> | number
     bio?: StringNullableFilter<"student"> | string | null
     coverPhoto?: StringNullableFilter<"student"> | string | null
     publishActivities?: BoolFilter<"student"> | boolean
@@ -54418,6 +55534,7 @@ export namespace Prisma {
     followers?: Student_followListRelationFilter
     studenthistory?: StudenthistoryListRelationFilter
     transaction?: TransactionListRelationFilter
+    pure_savings_transaction?: Pure_savings_transactionListRelationFilter
     student_activity_taggedstudents?: Student_activityListRelationFilter
   }
 
@@ -54449,6 +55566,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
     bio?: SortOrderInput | SortOrder
     coverPhoto?: SortOrderInput | SortOrder
     publishActivities?: SortOrder
@@ -54468,6 +55586,7 @@ export namespace Prisma {
     followers?: student_followOrderByRelationAggregateInput
     studenthistory?: studenthistoryOrderByRelationAggregateInput
     transaction?: transactionOrderByRelationAggregateInput
+    pure_savings_transaction?: pure_savings_transactionOrderByRelationAggregateInput
     student_activity_taggedstudents?: student_activityOrderByRelationAggregateInput
   }
 
@@ -54502,6 +55621,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"student"> | Date | string
     updatedAt?: DateTimeFilter<"student"> | Date | string
     savingsBalance?: FloatFilter<"student"> | number
+    pureSavingsBalance?: FloatFilter<"student"> | number
     bio?: StringNullableFilter<"student"> | string | null
     coverPhoto?: StringNullableFilter<"student"> | string | null
     publishActivities?: BoolFilter<"student"> | boolean
@@ -54521,6 +55641,7 @@ export namespace Prisma {
     followers?: Student_followListRelationFilter
     studenthistory?: StudenthistoryListRelationFilter
     transaction?: TransactionListRelationFilter
+    pure_savings_transaction?: Pure_savings_transactionListRelationFilter
     student_activity_taggedstudents?: Student_activityListRelationFilter
   }, "id" | "nis" | "userId">
 
@@ -54552,6 +55673,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
     bio?: SortOrderInput | SortOrder
     coverPhoto?: SortOrderInput | SortOrder
     publishActivities?: SortOrder
@@ -54595,11 +55717,89 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"student"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"student"> | Date | string
     savingsBalance?: FloatWithAggregatesFilter<"student"> | number
+    pureSavingsBalance?: FloatWithAggregatesFilter<"student"> | number
     bio?: StringNullableWithAggregatesFilter<"student"> | string | null
     coverPhoto?: StringNullableWithAggregatesFilter<"student"> | string | null
     publishActivities?: BoolWithAggregatesFilter<"student"> | boolean
     publishProfile?: BoolWithAggregatesFilter<"student"> | boolean
     showFamily?: BoolWithAggregatesFilter<"student"> | boolean
+  }
+
+  export type pure_savings_transactionWhereInput = {
+    AND?: pure_savings_transactionWhereInput | pure_savings_transactionWhereInput[]
+    OR?: pure_savings_transactionWhereInput[]
+    NOT?: pure_savings_transactionWhereInput | pure_savings_transactionWhereInput[]
+    id?: StringFilter<"pure_savings_transaction"> | string
+    studentId?: StringFilter<"pure_savings_transaction"> | string
+    amount?: FloatFilter<"pure_savings_transaction"> | number
+    type?: StringFilter<"pure_savings_transaction"> | string
+    description?: StringNullableFilter<"pure_savings_transaction"> | string | null
+    date?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    referenceNumber?: StringNullableFilter<"pure_savings_transaction"> | string | null
+    createdAt?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    updatedAt?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    student?: XOR<StudentRelationFilter, studentWhereInput>
+  }
+
+  export type pure_savings_transactionOrderByWithRelationInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    type?: SortOrder
+    description?: SortOrderInput | SortOrder
+    date?: SortOrder
+    referenceNumber?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    student?: studentOrderByWithRelationInput
+  }
+
+  export type pure_savings_transactionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: pure_savings_transactionWhereInput | pure_savings_transactionWhereInput[]
+    OR?: pure_savings_transactionWhereInput[]
+    NOT?: pure_savings_transactionWhereInput | pure_savings_transactionWhereInput[]
+    studentId?: StringFilter<"pure_savings_transaction"> | string
+    amount?: FloatFilter<"pure_savings_transaction"> | number
+    type?: StringFilter<"pure_savings_transaction"> | string
+    description?: StringNullableFilter<"pure_savings_transaction"> | string | null
+    date?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    referenceNumber?: StringNullableFilter<"pure_savings_transaction"> | string | null
+    createdAt?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    updatedAt?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    student?: XOR<StudentRelationFilter, studentWhereInput>
+  }, "id">
+
+  export type pure_savings_transactionOrderByWithAggregationInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    type?: SortOrder
+    description?: SortOrderInput | SortOrder
+    date?: SortOrder
+    referenceNumber?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: pure_savings_transactionCountOrderByAggregateInput
+    _avg?: pure_savings_transactionAvgOrderByAggregateInput
+    _max?: pure_savings_transactionMaxOrderByAggregateInput
+    _min?: pure_savings_transactionMinOrderByAggregateInput
+    _sum?: pure_savings_transactionSumOrderByAggregateInput
+  }
+
+  export type pure_savings_transactionScalarWhereWithAggregatesInput = {
+    AND?: pure_savings_transactionScalarWhereWithAggregatesInput | pure_savings_transactionScalarWhereWithAggregatesInput[]
+    OR?: pure_savings_transactionScalarWhereWithAggregatesInput[]
+    NOT?: pure_savings_transactionScalarWhereWithAggregatesInput | pure_savings_transactionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"pure_savings_transaction"> | string
+    studentId?: StringWithAggregatesFilter<"pure_savings_transaction"> | string
+    amount?: FloatWithAggregatesFilter<"pure_savings_transaction"> | number
+    type?: StringWithAggregatesFilter<"pure_savings_transaction"> | string
+    description?: StringNullableWithAggregatesFilter<"pure_savings_transaction"> | string | null
+    date?: DateTimeWithAggregatesFilter<"pure_savings_transaction"> | Date | string
+    referenceNumber?: StringNullableWithAggregatesFilter<"pure_savings_transaction"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"pure_savings_transaction"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"pure_savings_transaction"> | Date | string
   }
 
   export type student_activityWhereInput = {
@@ -56325,6 +57525,7 @@ export namespace Prisma {
     sessionToken?: StringNullableFilter<"user"> | string | null
     isActive?: BoolFilter<"user"> | boolean
     deviceId?: StringNullableFilter<"user"> | string | null
+    pushSubscription?: StringNullableFilter<"user"> | string | null
     student?: XOR<StudentNullableRelationFilter, studentWhereInput> | null
     activityComments?: Student_activity_commentListRelationFilter
     activityLikes?: Student_activity_likeListRelationFilter
@@ -56350,6 +57551,7 @@ export namespace Prisma {
     sessionToken?: SortOrderInput | SortOrder
     isActive?: SortOrder
     deviceId?: SortOrderInput | SortOrder
+    pushSubscription?: SortOrderInput | SortOrder
     student?: studentOrderByWithRelationInput
     activityComments?: student_activity_commentOrderByRelationAggregateInput
     activityLikes?: student_activity_likeOrderByRelationAggregateInput
@@ -56378,6 +57580,7 @@ export namespace Prisma {
     lastAction?: StringNullableFilter<"user"> | string | null
     isActive?: BoolFilter<"user"> | boolean
     deviceId?: StringNullableFilter<"user"> | string | null
+    pushSubscription?: StringNullableFilter<"user"> | string | null
     student?: XOR<StudentNullableRelationFilter, studentWhereInput> | null
     activityComments?: Student_activity_commentListRelationFilter
     activityLikes?: Student_activity_likeListRelationFilter
@@ -56403,6 +57606,7 @@ export namespace Prisma {
     sessionToken?: SortOrderInput | SortOrder
     isActive?: SortOrder
     deviceId?: SortOrderInput | SortOrder
+    pushSubscription?: SortOrderInput | SortOrder
     _count?: userCountOrderByAggregateInput
     _max?: userMaxOrderByAggregateInput
     _min?: userMinOrderByAggregateInput
@@ -56427,6 +57631,7 @@ export namespace Prisma {
     sessionToken?: StringNullableWithAggregatesFilter<"user"> | string | null
     isActive?: BoolWithAggregatesFilter<"user"> | boolean
     deviceId?: StringNullableWithAggregatesFilter<"user"> | string | null
+    pushSubscription?: StringNullableWithAggregatesFilter<"user"> | string | null
   }
 
   export type user_followWhereInput = {
@@ -58407,6 +59612,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -58426,6 +59632,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -58457,6 +59664,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -58473,6 +59681,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -58501,6 +59710,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -58520,6 +59730,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -58551,6 +59762,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -58567,6 +59779,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -58598,6 +59811,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -58630,6 +59844,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -58665,11 +59880,95 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
     publishProfile?: BoolFieldUpdateOperationsInput | boolean
     showFamily?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type pure_savings_transactionCreateInput = {
+    id?: string
+    amount: number
+    type: string
+    description?: string | null
+    date?: Date | string
+    referenceNumber?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    student: studentCreateNestedOneWithoutPure_savings_transactionInput
+  }
+
+  export type pure_savings_transactionUncheckedCreateInput = {
+    id?: string
+    studentId: string
+    amount: number
+    type: string
+    description?: string | null
+    date?: Date | string
+    referenceNumber?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type pure_savings_transactionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    student?: studentUpdateOneRequiredWithoutPure_savings_transactionNestedInput
+  }
+
+  export type pure_savings_transactionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type pure_savings_transactionCreateManyInput = {
+    id?: string
+    studentId: string
+    amount: number
+    type: string
+    description?: string | null
+    date?: Date | string
+    referenceNumber?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type pure_savings_transactionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type pure_savings_transactionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type student_activityCreateInput = {
@@ -60507,6 +61806,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
@@ -60532,6 +61832,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
@@ -60555,6 +61856,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
@@ -60580,6 +61882,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
@@ -60604,6 +61907,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
   }
 
   export type userUpdateManyMutationInput = {
@@ -60621,6 +61925,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type userUncheckedUpdateManyInput = {
@@ -60639,6 +61944,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type user_followCreateInput = {
@@ -62262,6 +63568,12 @@ export namespace Prisma {
     none?: student_followWhereInput
   }
 
+  export type Pure_savings_transactionListRelationFilter = {
+    every?: pure_savings_transactionWhereInput
+    some?: pure_savings_transactionWhereInput
+    none?: pure_savings_transactionWhereInput
+  }
+
   export type attendanceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -62283,6 +63595,10 @@ export namespace Prisma {
   }
 
   export type student_followOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type pure_savings_transactionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -62314,6 +63630,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
     bio?: SortOrder
     coverPhoto?: SortOrder
     publishActivities?: SortOrder
@@ -62323,6 +63640,7 @@ export namespace Prisma {
 
   export type studentAvgOrderByAggregateInput = {
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
   }
 
   export type studentMaxOrderByAggregateInput = {
@@ -62353,6 +63671,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
     bio?: SortOrder
     coverPhoto?: SortOrder
     publishActivities?: SortOrder
@@ -62388,6 +63707,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
     bio?: SortOrder
     coverPhoto?: SortOrder
     publishActivities?: SortOrder
@@ -62397,6 +63717,51 @@ export namespace Prisma {
 
   export type studentSumOrderByAggregateInput = {
     savingsBalance?: SortOrder
+    pureSavingsBalance?: SortOrder
+  }
+
+  export type pure_savings_transactionCountOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    type?: SortOrder
+    description?: SortOrder
+    date?: SortOrder
+    referenceNumber?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type pure_savings_transactionAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type pure_savings_transactionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    type?: SortOrder
+    description?: SortOrder
+    date?: SortOrder
+    referenceNumber?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type pure_savings_transactionMinOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    type?: SortOrder
+    description?: SortOrder
+    date?: SortOrder
+    referenceNumber?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type pure_savings_transactionSumOrderByAggregateInput = {
+    amount?: SortOrder
   }
 
   export type Student_activity_commentListRelationFilter = {
@@ -63461,6 +64826,7 @@ export namespace Prisma {
     sessionToken?: SortOrder
     isActive?: SortOrder
     deviceId?: SortOrder
+    pushSubscription?: SortOrder
   }
 
   export type userMaxOrderByAggregateInput = {
@@ -63479,6 +64845,7 @@ export namespace Prisma {
     sessionToken?: SortOrder
     isActive?: SortOrder
     deviceId?: SortOrder
+    pushSubscription?: SortOrder
   }
 
   export type userMinOrderByAggregateInput = {
@@ -63497,6 +64864,7 @@ export namespace Prisma {
     sessionToken?: SortOrder
     isActive?: SortOrder
     deviceId?: SortOrder
+    pushSubscription?: SortOrder
   }
 
   export type user_followFollowerIdFollowingIdCompoundUniqueInput = {
@@ -65419,6 +66787,13 @@ export namespace Prisma {
     connect?: transactionWhereUniqueInput | transactionWhereUniqueInput[]
   }
 
+  export type pure_savings_transactionCreateNestedManyWithoutStudentInput = {
+    create?: XOR<pure_savings_transactionCreateWithoutStudentInput, pure_savings_transactionUncheckedCreateWithoutStudentInput> | pure_savings_transactionCreateWithoutStudentInput[] | pure_savings_transactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: pure_savings_transactionCreateOrConnectWithoutStudentInput | pure_savings_transactionCreateOrConnectWithoutStudentInput[]
+    createMany?: pure_savings_transactionCreateManyStudentInputEnvelope
+    connect?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+  }
+
   export type student_activityCreateNestedManyWithoutStudent_taggedstudentsInput = {
     create?: XOR<student_activityCreateWithoutStudent_taggedstudentsInput, student_activityUncheckedCreateWithoutStudent_taggedstudentsInput> | student_activityCreateWithoutStudent_taggedstudentsInput[] | student_activityUncheckedCreateWithoutStudent_taggedstudentsInput[]
     connectOrCreate?: student_activityCreateOrConnectWithoutStudent_taggedstudentsInput | student_activityCreateOrConnectWithoutStudent_taggedstudentsInput[]
@@ -65500,6 +66875,13 @@ export namespace Prisma {
     connectOrCreate?: transactionCreateOrConnectWithoutStudentInput | transactionCreateOrConnectWithoutStudentInput[]
     createMany?: transactionCreateManyStudentInputEnvelope
     connect?: transactionWhereUniqueInput | transactionWhereUniqueInput[]
+  }
+
+  export type pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput = {
+    create?: XOR<pure_savings_transactionCreateWithoutStudentInput, pure_savings_transactionUncheckedCreateWithoutStudentInput> | pure_savings_transactionCreateWithoutStudentInput[] | pure_savings_transactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: pure_savings_transactionCreateOrConnectWithoutStudentInput | pure_savings_transactionCreateOrConnectWithoutStudentInput[]
+    createMany?: pure_savings_transactionCreateManyStudentInputEnvelope
+    connect?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
   }
 
   export type student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput = {
@@ -65686,6 +67068,20 @@ export namespace Prisma {
     deleteMany?: transactionScalarWhereInput | transactionScalarWhereInput[]
   }
 
+  export type pure_savings_transactionUpdateManyWithoutStudentNestedInput = {
+    create?: XOR<pure_savings_transactionCreateWithoutStudentInput, pure_savings_transactionUncheckedCreateWithoutStudentInput> | pure_savings_transactionCreateWithoutStudentInput[] | pure_savings_transactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: pure_savings_transactionCreateOrConnectWithoutStudentInput | pure_savings_transactionCreateOrConnectWithoutStudentInput[]
+    upsert?: pure_savings_transactionUpsertWithWhereUniqueWithoutStudentInput | pure_savings_transactionUpsertWithWhereUniqueWithoutStudentInput[]
+    createMany?: pure_savings_transactionCreateManyStudentInputEnvelope
+    set?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    disconnect?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    delete?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    connect?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    update?: pure_savings_transactionUpdateWithWhereUniqueWithoutStudentInput | pure_savings_transactionUpdateWithWhereUniqueWithoutStudentInput[]
+    updateMany?: pure_savings_transactionUpdateManyWithWhereWithoutStudentInput | pure_savings_transactionUpdateManyWithWhereWithoutStudentInput[]
+    deleteMany?: pure_savings_transactionScalarWhereInput | pure_savings_transactionScalarWhereInput[]
+  }
+
   export type student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput = {
     create?: XOR<student_activityCreateWithoutStudent_taggedstudentsInput, student_activityUncheckedCreateWithoutStudent_taggedstudentsInput> | student_activityCreateWithoutStudent_taggedstudentsInput[] | student_activityUncheckedCreateWithoutStudent_taggedstudentsInput[]
     connectOrCreate?: student_activityCreateOrConnectWithoutStudent_taggedstudentsInput | student_activityCreateOrConnectWithoutStudent_taggedstudentsInput[]
@@ -65853,6 +67249,20 @@ export namespace Prisma {
     deleteMany?: transactionScalarWhereInput | transactionScalarWhereInput[]
   }
 
+  export type pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput = {
+    create?: XOR<pure_savings_transactionCreateWithoutStudentInput, pure_savings_transactionUncheckedCreateWithoutStudentInput> | pure_savings_transactionCreateWithoutStudentInput[] | pure_savings_transactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: pure_savings_transactionCreateOrConnectWithoutStudentInput | pure_savings_transactionCreateOrConnectWithoutStudentInput[]
+    upsert?: pure_savings_transactionUpsertWithWhereUniqueWithoutStudentInput | pure_savings_transactionUpsertWithWhereUniqueWithoutStudentInput[]
+    createMany?: pure_savings_transactionCreateManyStudentInputEnvelope
+    set?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    disconnect?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    delete?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    connect?: pure_savings_transactionWhereUniqueInput | pure_savings_transactionWhereUniqueInput[]
+    update?: pure_savings_transactionUpdateWithWhereUniqueWithoutStudentInput | pure_savings_transactionUpdateWithWhereUniqueWithoutStudentInput[]
+    updateMany?: pure_savings_transactionUpdateManyWithWhereWithoutStudentInput | pure_savings_transactionUpdateManyWithWhereWithoutStudentInput[]
+    deleteMany?: pure_savings_transactionScalarWhereInput | pure_savings_transactionScalarWhereInput[]
+  }
+
   export type student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput = {
     create?: XOR<student_activityCreateWithoutStudent_taggedstudentsInput, student_activityUncheckedCreateWithoutStudent_taggedstudentsInput> | student_activityCreateWithoutStudent_taggedstudentsInput[] | student_activityUncheckedCreateWithoutStudent_taggedstudentsInput[]
     connectOrCreate?: student_activityCreateOrConnectWithoutStudent_taggedstudentsInput | student_activityCreateOrConnectWithoutStudent_taggedstudentsInput[]
@@ -65864,6 +67274,20 @@ export namespace Prisma {
     update?: student_activityUpdateWithWhereUniqueWithoutStudent_taggedstudentsInput | student_activityUpdateWithWhereUniqueWithoutStudent_taggedstudentsInput[]
     updateMany?: student_activityUpdateManyWithWhereWithoutStudent_taggedstudentsInput | student_activityUpdateManyWithWhereWithoutStudent_taggedstudentsInput[]
     deleteMany?: student_activityScalarWhereInput | student_activityScalarWhereInput[]
+  }
+
+  export type studentCreateNestedOneWithoutPure_savings_transactionInput = {
+    create?: XOR<studentCreateWithoutPure_savings_transactionInput, studentUncheckedCreateWithoutPure_savings_transactionInput>
+    connectOrCreate?: studentCreateOrConnectWithoutPure_savings_transactionInput
+    connect?: studentWhereUniqueInput
+  }
+
+  export type studentUpdateOneRequiredWithoutPure_savings_transactionNestedInput = {
+    create?: XOR<studentCreateWithoutPure_savings_transactionInput, studentUncheckedCreateWithoutPure_savings_transactionInput>
+    connectOrCreate?: studentCreateOrConnectWithoutPure_savings_transactionInput
+    upsert?: studentUpsertWithoutPure_savings_transactionInput
+    connect?: studentWhereUniqueInput
+    update?: XOR<XOR<studentUpdateToOneWithWhereWithoutPure_savings_transactionInput, studentUpdateWithoutPure_savings_transactionInput>, studentUncheckedUpdateWithoutPure_savings_transactionInput>
   }
 
   export type studentCreateNestedOneWithoutActivitiesInput = {
@@ -68277,6 +69701,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -68295,6 +69720,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -68325,6 +69751,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -68341,6 +69768,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -68558,6 +69986,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"student"> | Date | string
     updatedAt?: DateTimeFilter<"student"> | Date | string
     savingsBalance?: FloatFilter<"student"> | number
+    pureSavingsBalance?: FloatFilter<"student"> | number
     bio?: StringNullableFilter<"student"> | string | null
     coverPhoto?: StringNullableFilter<"student"> | string | null
     publishActivities?: BoolFilter<"student"> | boolean
@@ -68620,6 +70049,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -68638,6 +70068,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -68669,6 +70100,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -68684,6 +70116,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -68728,6 +70161,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -68746,6 +70180,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -68777,6 +70212,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -68792,6 +70228,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -68880,6 +70317,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -68898,6 +70336,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -68929,6 +70368,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -68944,6 +70384,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -69110,6 +70551,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -69128,6 +70570,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -69159,6 +70602,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -69174,6 +70618,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -69448,6 +70893,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -69466,6 +70912,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -69497,6 +70944,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -69512,6 +70960,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -69593,6 +71042,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -69611,6 +71061,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -69642,6 +71093,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -69657,6 +71109,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -70212,6 +71665,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
@@ -70235,6 +71689,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
@@ -70309,6 +71764,7 @@ export namespace Prisma {
     sessionToken?: StringNullableFilter<"user"> | string | null
     isActive?: BoolFilter<"user"> | boolean
     deviceId?: StringNullableFilter<"user"> | string | null
+    pushSubscription?: StringNullableFilter<"user"> | string | null
   }
 
   export type permissionUpsertWithWhereUniqueWithoutRoleInput = {
@@ -70555,6 +72011,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -70573,6 +72030,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -70603,6 +72061,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -70619,6 +72078,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -70973,6 +72433,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -70991,6 +72452,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -71022,6 +72484,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -71037,6 +72500,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -71185,6 +72649,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -71203,6 +72668,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -71234,6 +72700,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -71249,6 +72716,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -72584,6 +74052,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
     teacher?: teacherCreateNestedOneWithoutUserInput
@@ -72608,6 +74077,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
@@ -72805,6 +74275,38 @@ export namespace Prisma {
 
   export type transactionCreateManyStudentInputEnvelope = {
     data: transactionCreateManyStudentInput | transactionCreateManyStudentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type pure_savings_transactionCreateWithoutStudentInput = {
+    id?: string
+    amount: number
+    type: string
+    description?: string | null
+    date?: Date | string
+    referenceNumber?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type pure_savings_transactionUncheckedCreateWithoutStudentInput = {
+    id?: string
+    amount: number
+    type: string
+    description?: string | null
+    date?: Date | string
+    referenceNumber?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type pure_savings_transactionCreateOrConnectWithoutStudentInput = {
+    where: pure_savings_transactionWhereUniqueInput
+    create: XOR<pure_savings_transactionCreateWithoutStudentInput, pure_savings_transactionUncheckedCreateWithoutStudentInput>
+  }
+
+  export type pure_savings_transactionCreateManyStudentInputEnvelope = {
+    data: pure_savings_transactionCreateManyStudentInput | pure_savings_transactionCreateManyStudentInput[]
     skipDuplicates?: boolean
   }
 
@@ -73079,6 +74581,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
     teacher?: teacherUpdateOneWithoutUserNestedInput
@@ -73103,6 +74606,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
@@ -73243,6 +74747,37 @@ export namespace Prisma {
     data: XOR<transactionUpdateManyMutationInput, transactionUncheckedUpdateManyWithoutStudentInput>
   }
 
+  export type pure_savings_transactionUpsertWithWhereUniqueWithoutStudentInput = {
+    where: pure_savings_transactionWhereUniqueInput
+    update: XOR<pure_savings_transactionUpdateWithoutStudentInput, pure_savings_transactionUncheckedUpdateWithoutStudentInput>
+    create: XOR<pure_savings_transactionCreateWithoutStudentInput, pure_savings_transactionUncheckedCreateWithoutStudentInput>
+  }
+
+  export type pure_savings_transactionUpdateWithWhereUniqueWithoutStudentInput = {
+    where: pure_savings_transactionWhereUniqueInput
+    data: XOR<pure_savings_transactionUpdateWithoutStudentInput, pure_savings_transactionUncheckedUpdateWithoutStudentInput>
+  }
+
+  export type pure_savings_transactionUpdateManyWithWhereWithoutStudentInput = {
+    where: pure_savings_transactionScalarWhereInput
+    data: XOR<pure_savings_transactionUpdateManyMutationInput, pure_savings_transactionUncheckedUpdateManyWithoutStudentInput>
+  }
+
+  export type pure_savings_transactionScalarWhereInput = {
+    AND?: pure_savings_transactionScalarWhereInput | pure_savings_transactionScalarWhereInput[]
+    OR?: pure_savings_transactionScalarWhereInput[]
+    NOT?: pure_savings_transactionScalarWhereInput | pure_savings_transactionScalarWhereInput[]
+    id?: StringFilter<"pure_savings_transaction"> | string
+    studentId?: StringFilter<"pure_savings_transaction"> | string
+    amount?: FloatFilter<"pure_savings_transaction"> | number
+    type?: StringFilter<"pure_savings_transaction"> | string
+    description?: StringNullableFilter<"pure_savings_transaction"> | string | null
+    date?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    referenceNumber?: StringNullableFilter<"pure_savings_transaction"> | string | null
+    createdAt?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+    updatedAt?: DateTimeFilter<"pure_savings_transaction"> | Date | string
+  }
+
   export type student_activityUpsertWithWhereUniqueWithoutStudent_taggedstudentsInput = {
     where: student_activityWhereUniqueInput
     update: XOR<student_activityUpdateWithoutStudent_taggedstudentsInput, student_activityUncheckedUpdateWithoutStudent_taggedstudentsInput>
@@ -73257,6 +74792,214 @@ export namespace Prisma {
   export type student_activityUpdateManyWithWhereWithoutStudent_taggedstudentsInput = {
     where: student_activityScalarWhereInput
     data: XOR<student_activityUpdateManyMutationInput, student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsInput>
+  }
+
+  export type studentCreateWithoutPure_savings_transactionInput = {
+    id?: string
+    nis: string
+    nisn?: string | null
+    name: string
+    gender?: string | null
+    pob?: string | null
+    dob?: Date | string | null
+    religion?: string | null
+    nationality?: string | null
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    fatherName?: string | null
+    motherName?: string | null
+    guardianName?: string | null
+    parentJob?: string | null
+    parentPhone?: string | null
+    parentAddress?: string | null
+    bloodType?: string | null
+    healthHistory?: string | null
+    photo?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    savingsBalance?: number
+    pureSavingsBalance?: number
+    bio?: string | null
+    coverPhoto?: string | null
+    publishActivities?: boolean
+    publishProfile?: boolean
+    showFamily?: boolean
+    attendance?: attendanceCreateNestedManyWithoutStudentInput
+    bill?: billCreateNestedManyWithoutStudentInput
+    exam_participation?: exam_participationCreateNestedManyWithoutStudentInput
+    lessonattendance?: lessonattendanceCreateNestedManyWithoutStudentInput
+    sale?: saleCreateNestedManyWithoutStudentInput
+    academicyear: academicyearCreateNestedOneWithoutStudentInput
+    rombel: rombelCreateNestedOneWithoutStudentInput
+    user: userCreateNestedOneWithoutStudentInput
+    activities?: student_activityCreateNestedManyWithoutStudentInput
+    activityViews?: student_activity_viewCreateNestedManyWithoutStudentInput
+    following?: student_followCreateNestedManyWithoutFollowerInput
+    followers?: student_followCreateNestedManyWithoutFollowingInput
+    studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
+    transaction?: transactionCreateNestedManyWithoutStudentInput
+    student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+  }
+
+  export type studentUncheckedCreateWithoutPure_savings_transactionInput = {
+    id?: string
+    nis: string
+    nisn?: string | null
+    name: string
+    gender?: string | null
+    pob?: string | null
+    dob?: Date | string | null
+    religion?: string | null
+    nationality?: string | null
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    fatherName?: string | null
+    motherName?: string | null
+    guardianName?: string | null
+    parentJob?: string | null
+    parentPhone?: string | null
+    parentAddress?: string | null
+    bloodType?: string | null
+    healthHistory?: string | null
+    photo?: string | null
+    rombelId: string
+    academicYearId: string
+    userId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    savingsBalance?: number
+    pureSavingsBalance?: number
+    bio?: string | null
+    coverPhoto?: string | null
+    publishActivities?: boolean
+    publishProfile?: boolean
+    showFamily?: boolean
+    attendance?: attendanceUncheckedCreateNestedManyWithoutStudentInput
+    bill?: billUncheckedCreateNestedManyWithoutStudentInput
+    exam_participation?: exam_participationUncheckedCreateNestedManyWithoutStudentInput
+    lessonattendance?: lessonattendanceUncheckedCreateNestedManyWithoutStudentInput
+    sale?: saleUncheckedCreateNestedManyWithoutStudentInput
+    activities?: student_activityUncheckedCreateNestedManyWithoutStudentInput
+    activityViews?: student_activity_viewUncheckedCreateNestedManyWithoutStudentInput
+    following?: student_followUncheckedCreateNestedManyWithoutFollowerInput
+    followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
+    studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
+    transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+  }
+
+  export type studentCreateOrConnectWithoutPure_savings_transactionInput = {
+    where: studentWhereUniqueInput
+    create: XOR<studentCreateWithoutPure_savings_transactionInput, studentUncheckedCreateWithoutPure_savings_transactionInput>
+  }
+
+  export type studentUpsertWithoutPure_savings_transactionInput = {
+    update: XOR<studentUpdateWithoutPure_savings_transactionInput, studentUncheckedUpdateWithoutPure_savings_transactionInput>
+    create: XOR<studentCreateWithoutPure_savings_transactionInput, studentUncheckedCreateWithoutPure_savings_transactionInput>
+    where?: studentWhereInput
+  }
+
+  export type studentUpdateToOneWithWhereWithoutPure_savings_transactionInput = {
+    where?: studentWhereInput
+    data: XOR<studentUpdateWithoutPure_savings_transactionInput, studentUncheckedUpdateWithoutPure_savings_transactionInput>
+  }
+
+  export type studentUpdateWithoutPure_savings_transactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nis?: StringFieldUpdateOperationsInput | string
+    nisn?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    pob?: NullableStringFieldUpdateOperationsInput | string | null
+    dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    religion?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    fatherName?: NullableStringFieldUpdateOperationsInput | string | null
+    motherName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianName?: NullableStringFieldUpdateOperationsInput | string | null
+    parentJob?: NullableStringFieldUpdateOperationsInput | string | null
+    parentPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    parentAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bloodType?: NullableStringFieldUpdateOperationsInput | string | null
+    healthHistory?: NullableStringFieldUpdateOperationsInput | string | null
+    photo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    publishActivities?: BoolFieldUpdateOperationsInput | boolean
+    publishProfile?: BoolFieldUpdateOperationsInput | boolean
+    showFamily?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: attendanceUpdateManyWithoutStudentNestedInput
+    bill?: billUpdateManyWithoutStudentNestedInput
+    exam_participation?: exam_participationUpdateManyWithoutStudentNestedInput
+    lessonattendance?: lessonattendanceUpdateManyWithoutStudentNestedInput
+    sale?: saleUpdateManyWithoutStudentNestedInput
+    academicyear?: academicyearUpdateOneRequiredWithoutStudentNestedInput
+    rombel?: rombelUpdateOneRequiredWithoutStudentNestedInput
+    user?: userUpdateOneRequiredWithoutStudentNestedInput
+    activities?: student_activityUpdateManyWithoutStudentNestedInput
+    activityViews?: student_activity_viewUpdateManyWithoutStudentNestedInput
+    following?: student_followUpdateManyWithoutFollowerNestedInput
+    followers?: student_followUpdateManyWithoutFollowingNestedInput
+    studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
+    transaction?: transactionUpdateManyWithoutStudentNestedInput
+    student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+  }
+
+  export type studentUncheckedUpdateWithoutPure_savings_transactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nis?: StringFieldUpdateOperationsInput | string
+    nisn?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    pob?: NullableStringFieldUpdateOperationsInput | string | null
+    dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    religion?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    fatherName?: NullableStringFieldUpdateOperationsInput | string | null
+    motherName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianName?: NullableStringFieldUpdateOperationsInput | string | null
+    parentJob?: NullableStringFieldUpdateOperationsInput | string | null
+    parentPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    parentAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bloodType?: NullableStringFieldUpdateOperationsInput | string | null
+    healthHistory?: NullableStringFieldUpdateOperationsInput | string | null
+    photo?: NullableStringFieldUpdateOperationsInput | string | null
+    rombelId?: StringFieldUpdateOperationsInput | string
+    academicYearId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    publishActivities?: BoolFieldUpdateOperationsInput | boolean
+    publishProfile?: BoolFieldUpdateOperationsInput | boolean
+    showFamily?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: attendanceUncheckedUpdateManyWithoutStudentNestedInput
+    bill?: billUncheckedUpdateManyWithoutStudentNestedInput
+    exam_participation?: exam_participationUncheckedUpdateManyWithoutStudentNestedInput
+    lessonattendance?: lessonattendanceUncheckedUpdateManyWithoutStudentNestedInput
+    sale?: saleUncheckedUpdateManyWithoutStudentNestedInput
+    activities?: student_activityUncheckedUpdateManyWithoutStudentNestedInput
+    activityViews?: student_activity_viewUncheckedUpdateManyWithoutStudentNestedInput
+    following?: student_followUncheckedUpdateManyWithoutFollowerNestedInput
+    followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
+    studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
+    transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
   export type studentCreateWithoutActivitiesInput = {
@@ -73284,6 +75027,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -73302,6 +75046,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -73333,6 +75078,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -73348,6 +75094,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -73510,6 +75257,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -73529,6 +75277,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutStudent_activity_taggedstudentsInput = {
@@ -73559,6 +75308,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -73575,6 +75325,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutStudent_activity_taggedstudentsInput = {
@@ -73618,6 +75369,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -73636,6 +75388,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -73667,6 +75420,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -73682,6 +75436,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -73903,6 +75658,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -73921,6 +75677,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -73952,6 +75709,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -73967,6 +75725,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -74058,6 +75817,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -74076,6 +75836,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -74107,6 +75868,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -74122,6 +75884,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -74181,6 +75944,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     teacher?: teacherCreateNestedOneWithoutUserInput
@@ -74205,6 +75969,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
@@ -74290,6 +76055,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     teacher?: teacherUpdateOneWithoutUserNestedInput
@@ -74314,6 +76080,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
@@ -74377,6 +76144,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
     teacher?: teacherCreateNestedOneWithoutUserInput
@@ -74401,6 +76169,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
@@ -74486,6 +76255,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
     teacher?: teacherUpdateOneWithoutUserNestedInput
@@ -74510,6 +76280,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
@@ -74602,6 +76373,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -74620,6 +76392,7 @@ export namespace Prisma {
     following?: student_followCreateNestedManyWithoutFollowerInput
     followers?: student_followCreateNestedManyWithoutFollowingInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -74651,6 +76424,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -74666,6 +76440,7 @@ export namespace Prisma {
     following?: student_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -74782,6 +76557,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -74800,6 +76576,7 @@ export namespace Prisma {
     following?: student_followUpdateManyWithoutFollowerNestedInput
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -74831,6 +76608,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -74846,6 +76624,7 @@ export namespace Prisma {
     following?: student_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -76377,6 +78156,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -76395,6 +78175,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -76426,6 +78207,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -76441,6 +78223,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -76566,6 +78349,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -76584,6 +78368,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -76615,6 +78400,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -76630,6 +78416,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -76997,6 +78784,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -77015,6 +78803,7 @@ export namespace Prisma {
     following?: student_followCreateNestedManyWithoutFollowerInput
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -77046,6 +78835,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -77061,6 +78851,7 @@ export namespace Prisma {
     following?: student_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -77237,6 +79028,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -77255,6 +79047,7 @@ export namespace Prisma {
     following?: student_followUpdateManyWithoutFollowerNestedInput
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -77286,6 +79079,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -77301,6 +79095,7 @@ export namespace Prisma {
     following?: student_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -77779,6 +79574,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
@@ -77803,6 +79599,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
@@ -78064,6 +79861,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
@@ -78088,6 +79886,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
@@ -78676,6 +80475,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -78694,6 +80494,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -78724,6 +80525,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -78740,6 +80542,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -78956,6 +80759,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -78974,6 +80778,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -79004,6 +80809,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -79020,6 +80826,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -79209,6 +81016,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
@@ -79233,6 +81041,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
@@ -79260,6 +81069,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
@@ -79284,6 +81094,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
     student?: studentUncheckedCreateNestedOneWithoutUserInput
     activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
@@ -79322,6 +81133,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
@@ -79346,6 +81158,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
@@ -79379,6 +81192,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
@@ -79403,6 +81217,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
@@ -79435,6 +81250,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -79453,6 +81269,7 @@ export namespace Prisma {
     followers?: student_followCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -79484,6 +81301,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -79499,6 +81317,7 @@ export namespace Prisma {
     followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -79532,6 +81351,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -79550,6 +81370,7 @@ export namespace Prisma {
     following?: student_followCreateNestedManyWithoutFollowerInput
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -79581,6 +81402,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -79596,6 +81418,7 @@ export namespace Prisma {
     following?: student_followUncheckedCreateNestedManyWithoutFollowerInput
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
   }
 
@@ -79640,6 +81463,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -79658,6 +81482,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -79689,6 +81514,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -79704,6 +81530,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -79743,6 +81570,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -79761,6 +81589,7 @@ export namespace Prisma {
     following?: student_followUpdateManyWithoutFollowerNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -79792,6 +81621,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -79807,6 +81637,7 @@ export namespace Prisma {
     following?: student_followUncheckedUpdateManyWithoutFollowerNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -79932,6 +81763,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -80127,6 +81959,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -80145,6 +81978,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -80175,6 +82009,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -80191,6 +82026,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -80221,6 +82057,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -80524,6 +82361,7 @@ export namespace Prisma {
     sessionToken?: string | null
     isActive?: boolean
     deviceId?: string | null
+    pushSubscription?: string | null
   }
 
   export type userUpdateWithoutRoleInput = {
@@ -80541,6 +82379,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
@@ -80564,6 +82403,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
     student?: studentUncheckedUpdateOneWithoutUserNestedInput
     activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
@@ -80587,6 +82427,7 @@ export namespace Prisma {
     sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type permissionUpdateWithoutRoleInput = {
@@ -80656,6 +82497,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsBalance?: number
+    pureSavingsBalance?: number
     bio?: string | null
     coverPhoto?: string | null
     publishActivities?: boolean
@@ -80750,6 +82592,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -80768,6 +82611,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -80798,6 +82642,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -80814,6 +82659,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
   }
 
@@ -80844,6 +82690,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -81589,6 +83436,17 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type pure_savings_transactionCreateManyStudentInput = {
+    id?: string
+    amount: number
+    type: string
+    description?: string | null
+    date?: Date | string
+    referenceNumber?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type attendanceUpdateWithoutStudentInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -81975,6 +83833,39 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type pure_savings_transactionUpdateWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type pure_savings_transactionUncheckedUpdateWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type pure_savings_transactionUncheckedUpdateManyWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type student_activityUpdateWithoutStudent_taggedstudentsInput = {
     id?: StringFieldUpdateOperationsInput | string
     photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82127,6 +84018,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -82146,6 +84038,7 @@ export namespace Prisma {
     followers?: student_followUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutStudent_activity_taggedstudentsInput = {
@@ -82176,6 +84069,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -82192,6 +84086,7 @@ export namespace Prisma {
     followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateManyWithoutStudent_activity_taggedstudentsInput = {
@@ -82222,6 +84117,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
     bio?: NullableStringFieldUpdateOperationsInput | string | null
     coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
     publishActivities?: BoolFieldUpdateOperationsInput | boolean
@@ -83708,6 +85604,10 @@ export namespace Prisma {
      * @deprecated Use studentDefaultArgs instead
      */
     export type studentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = studentDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use pure_savings_transactionDefaultArgs instead
+     */
+    export type pure_savings_transactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = pure_savings_transactionDefaultArgs<ExtArgs>
     /**
      * @deprecated Use student_activityDefaultArgs instead
      */

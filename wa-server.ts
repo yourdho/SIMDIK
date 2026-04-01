@@ -50,7 +50,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
         retryCounts.set(schoolId, 0);
     }
 
-    console.log(`[WA-SERVER] Starting session for school: ${schoolId} (Attempt ${retries + 1})`);
+    // console.log(`[WA-SERVER] Starting session for school: ${schoolId} (Attempt ${retries + 1})`);
 
     const sessionDir = path.join(SESSIONS_DIR, schoolId);
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
@@ -75,7 +75,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
-            console.log(`[WA-SERVER] QR Received for ${schoolId}`);
+            // console.log(`[WA-SERVER] QR Received for ${schoolId}`);
             try {
                 const qrDataURL = await QRCode.toDataURL(qr);
                 qrCodes.set(schoolId, qrDataURL);
@@ -90,13 +90,13 @@ async function startSession(schoolId: string = 'SYSTEM') {
             const errorMsg = lastError?.message || "Unknown Error";
             const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
 
-            console.log(`[WA-SERVER] Connection closed for ${schoolId}. Code: ${statusCode} (${errorMsg}). Reconnect: ${shouldReconnect}`);
+            // console.log(`[WA-SERVER] Connection closed for ${schoolId}. Code: ${statusCode} (${errorMsg}). Reconnect: ${shouldReconnect}`);
 
             // Clear active socket mapping
             sessions.delete(schoolId);
 
             if (!shouldReconnect) {
-                console.log(`[WA-SERVER] Session invalid/logged out. Cleaning up data for ${schoolId}`);
+                // console.log(`[WA-SERVER] Session invalid/logged out. Cleaning up data for ${schoolId}`);
                 qrCodes.delete(schoolId);
                 retryCounts.set(schoolId, 0);
 
@@ -147,7 +147,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
     sock.ev.on('messages.upsert', async (m) => {
         // console.log(`[WA-SERVER] Upsert event received: ${m.type}, count: ${m.messages.length}`);
         if (m.type !== 'notify') return;
-        console.log(`[WA-SERVER] Processing ${m.messages.length} notify messages...`);
+        // console.log(`[WA-SERVER] Processing ${m.messages.length} notify messages...`);
 
         for (const msg of m.messages) {
             // console.log("[WA-SERVER] ARRIVED MESSAGE:", JSON.stringify(msg, null, 2));
@@ -155,7 +155,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
             const remoteJid = msg.key.remoteJid || '';
             if (remoteJid === 'status@broadcast' || remoteJid.includes('@g.us')) continue;
 
-            console.log(`[WA-SERVER] Received message from ${remoteJid}`);
+            // console.log(`[WA-SERVER] Received message from ${remoteJid}`);
 
             const content = msg.message?.conversation ||
                 msg.message?.extendedTextMessage?.text ||
@@ -164,7 +164,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
                 null;
 
             if (!content) {
-                console.log(`[WA-SERVER] Message from ${remoteJid} has no supported text content.`);
+                // console.log(`[WA-SERVER] Message from ${remoteJid} has no supported text content.`);
                 continue;
             }
 
@@ -203,7 +203,7 @@ async function startSession(schoolId: string = 'SYSTEM') {
                 console.error("[WA-SERVER] Error extracting real phone number:", err);
             }
 
-            console.log(`[WA-SERVER] Incoming from ${from}: ${content}`);
+            // console.log(`[WA-SERVER] Incoming from ${from}: ${content}`);
 
             try {
                 const to = sock.user?.id.split(':')[0] || 'Unknown';
@@ -265,7 +265,7 @@ app.get('/session/status/:schoolId', async (req: Request, res: Response) => {
 // 3. Send Message
 app.post('/message/send', async (req: Request, res: Response) => {
     const { schoolId, phone, message } = req.body;
-    console.log(`[WA-SERVER] Sending message to ${phone}`);
+    // console.log(`[WA-SERVER] Sending message to ${phone}`);
 
     const sid = schoolId || 'SYSTEM';
     const sock = sessions.get(sid);
@@ -328,7 +328,7 @@ app.listen(PORT, async () => {
     // Check DB Connection
     try {
         const msgCount = await prisma.wa_message.count();
-        console.log(`[DB-CHECK] Found ${msgCount} existing messages in wa_message table.`);
+        // console.log(`[DB-CHECK] Found ${msgCount} existing messages in wa_message table.`);
     } catch (err) {
         console.error("[DB-CHECK] Failed to connect to DB:", err);
     }
@@ -340,7 +340,7 @@ app.listen(PORT, async () => {
         });
 
         if (school) {
-            console.log(`[WA-SERVER] Detected connected school in DB. Restoration started...`);
+            // console.log(`[WA-SERVER] Detected connected school in DB. Restoration started...`);
             startSession('SYSTEM');
         }
     } catch (err) {

@@ -50,8 +50,6 @@ export default function UserActivityClient({ initialData }: { initialData: any[]
     // Auto-refresh every 30 seconds
     useEffect(() => {
         setMounted(true)
-        const interval = setInterval(refreshData, 30000)
-        return () => clearInterval(interval)
     }, [])
 
     const filtered = activities.filter(a => {

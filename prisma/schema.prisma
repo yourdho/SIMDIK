@@ -355,6 +355,7 @@ model student {
   createdAt                       DateTime                @default(now())
   updatedAt                       DateTime                @updatedAt
   savingsBalance                  Float                   @default(0)
+  pureSavingsBalance              Float                   @default(0)
   bio                             String?                 @db.LongText
   coverPhoto                      String?                 @db.VarChar(255)
   publishActivities               Boolean                 @default(true)
@@ -374,10 +375,26 @@ model student {
   followers                       student_follow[]        @relation("studentFollowing")
   studenthistory                  studenthistory[]
   transaction                     transaction[]
+  pure_savings_transaction        pure_savings_transaction[]
   student_activity_taggedstudents student_activity[]      @relation("taggedstudents")
 
   @@index([academicYearId], map: "Student_academicYearId_fkey")
   @@index([rombelId], map: "Student_rombelId_fkey")
+}
+
+model pure_savings_transaction {
+  id              String   @id @default(cuid())
+  studentId       String
+  amount          Float
+  type            String   // DEPOSIT, WITHDRAWAL
+  description     String?
+  date            DateTime @default(now())
+  referenceNumber String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  student         student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
 }
 
 model student_activity {
@@ -767,6 +784,7 @@ model user {
   sessionToken     String?                    @unique
   isActive         Boolean                    @default(true)
   deviceId         String?
+  pushSubscription String?                    @db.LongText
   student          student?
   activityComments student_activity_comment[]
   activityLikes    student_activity_like[]

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getBosFunds, getCashSummary } from "./actions"
 import { getAcademicYears } from "../master/actions"
 import { BosFundForm } from "./BosFundForm"
@@ -76,7 +77,9 @@ export default async function CashPage({
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <TransactionDateFilter />
+                    <Suspense fallback={<div className="h-10 w-32 animate-pulse bg-muted rounded-xl" />}>
+                        <TransactionDateFilter />
+                    </Suspense>
                     <BosFundForm academicYears={academicYears} />
                 </div>
             </div>

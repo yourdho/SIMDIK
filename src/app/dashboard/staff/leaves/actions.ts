@@ -34,3 +34,17 @@ export async function updateLeaveStatus(requestId: string, status: 'APPROVED' | 
         return { error: error.message }
     }
 }
+
+export async function deleteLeaveRequest(requestId: string) {
+    try {
+        await (prisma as any).teacher_leave_request.delete({
+            where: { id: requestId }
+        })
+        
+        revalidatePath('/dashboard/staff/leaves')
+        revalidatePath('/mobile-guru')
+        return { success: true }
+    } catch (error: any) {
+        return { error: error.message }
+    }
+}

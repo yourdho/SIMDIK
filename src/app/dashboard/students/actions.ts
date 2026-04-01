@@ -532,6 +532,11 @@ export async function getStudentById(id: string) {
                     orderBy: {
                         date: 'desc'
                     }
+                },
+                pure_savings_transaction: {
+                    orderBy: {
+                        date: 'desc'
+                    }
                 }
             }
         })
@@ -549,7 +554,8 @@ export async function getStudentById(id: string) {
                 homeroomTeacher: (student as any).rombel.homeroomTeacher
             } : null,
             bills: (student as any).bill, // Schema has 'bill' relation, but type might expect 'bills'
-            transactions: (student as any).transaction // Include transactions
+            transactions: (student as any).transaction, // Include transactions
+            pureSavingsTransactions: (student as any).pure_savings_transaction
         }
 
         console.log("Student found:", mappedStudent ? mappedStudent.name : "Not found")

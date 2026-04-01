@@ -69,28 +69,12 @@ export function WhatsAppClient({ initialTemplates, initialStatus, initialLogs }:
         }
     };
 
-    // Real-time auto refresh (Status & Logs) - Only runs when in WA Menu
+    // Real-time auto refresh removed to reduce server load.
+    // Use the "Refresh" button for manual updates.
     useEffect(() => {
-        const interval = setInterval(async () => {
-            try {
-                // Parallel fetch for efficiency
-                const [newStatus, newLogs] = await Promise.all([
-                    fetchWAStatus(),
-                    getMessageLogs()
-                ]);
-                
-                setStatus(newStatus);
-                setLogs(newLogs);
-
-                // Stop polling if we just got connected (optional, but status will keep syncing)
-            } catch (err) {
-                console.error("Auto-sync failed", err);
-            }
-        }, 5000); // 5 seconds polling
-
+        console.log("[WA-MENU] Mounted");
         return () => {
-            console.log("[WA-MENU] Cleaning up real-time refresh");
-            clearInterval(interval);
+            console.log("[WA-MENU] Unmounted");
         };
     }, []);
 

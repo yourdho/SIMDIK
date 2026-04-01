@@ -99,15 +99,7 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
 
     useEffect(() => {
         setMounted(true)
-        // Auto-refresh the page data every 5 seconds to keep monitoring live
-        // ONLY if the tab is actually visible/focused
-        const interval = setInterval(() => {
-            if (!document.hidden) {
-                router.refresh()
-            }
-        }, 5000)
-        return () => clearInterval(interval)
-    }, [router])
+    }, [])
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -374,6 +366,14 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                         <Button
                             variant="ghost"
                             size="sm"
+                            onClick={() => router.refresh()}
+                            className="rounded-xl gap-2 font-bold hover:bg-primary/10 h-9"
+                        >
+                            <RotateCcw size={16} /> Refresh Data
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={handlePermitAllLate}
                             className="rounded-xl gap-2 font-bold hover:bg-amber-50 hover:text-amber-600 h-9"
                         >
@@ -464,7 +464,14 @@ export default function MonitoringClient({ sessionData }: { sessionData: any }) 
                 <CardHeader className="bg-white p-8 border-b border-primary/5">
                     <div className="flex justify-between items-center mb-4">
                         <CardTitle className="text-xl font-black">Pantauan Real-time Siswa</CardTitle>
-                        <Badge variant="outline" className="rounded-full px-4 py-1 animate-pulse border-red-200 text-red-600 bg-red-50">Polling Aktif</Badge>
+                        <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => router.refresh()}
+                            className="rounded-full h-8 px-4 border-slate-200 hover:bg-slate-50 gap-2 font-bold text-[10px] uppercase tracking-widest"
+                        >
+                            <RotateCcw size={12} /> Refresh
+                        </Button>
                     </div>
                     <div className="flex flex-wrap gap-4 items-center">
                         <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-2xl border border-indigo-100">

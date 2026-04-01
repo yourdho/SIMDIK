@@ -52,13 +52,20 @@ export function TransactionForm({
 
     const [uploading, setUploading] = useState(false)
 
+    // Helper to find category ID by name
+    const findCategoryIdByName = (name: string) => {
+        if (!name) return "";
+        const found = categories.find(c => c.name.toUpperCase() === name.toUpperCase());
+        return found ? found.id : "";
+    };
+
     const form = useForm<z.infer<typeof TransactionSchema>>({
         resolver: zodResolver(TransactionSchema) as any,
         defaultValues: {
             type: initialData?.type || "IN",
             amount: initialData?.amount || 0,
             category: initialData?.category || "",
-            categoryId: initialData?.categoryId || "",
+            categoryId: initialData?.categoryId || findCategoryIdByName(initialData?.category),
             description: initialData?.description || "",
             paymentMethod: initialData?.paymentMethod || "CASH",
             studentId: initialData?.studentId || "null",
@@ -74,7 +81,7 @@ export function TransactionForm({
                 type: initialData.type,
                 amount: initialData.amount,
                 category: initialData.category,
-                categoryId: initialData.categoryId || "",
+                categoryId: initialData.categoryId || findCategoryIdByName(initialData.category),
                 description: initialData.description || "",
                 paymentMethod: initialData.paymentMethod,
                 studentId: initialData.studentId || "null",

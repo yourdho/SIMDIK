@@ -375,11 +375,24 @@ exports.Prisma.StudentScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   savingsBalance: 'savingsBalance',
+  pureSavingsBalance: 'pureSavingsBalance',
   bio: 'bio',
   coverPhoto: 'coverPhoto',
   publishActivities: 'publishActivities',
   publishProfile: 'publishProfile',
   showFamily: 'showFamily'
+};
+
+exports.Prisma.Pure_savings_transactionScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  amount: 'amount',
+  type: 'type',
+  description: 'description',
+  date: 'date',
+  referenceNumber: 'referenceNumber',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.Student_activityScalarFieldEnum = {
@@ -648,7 +661,8 @@ exports.Prisma.UserScalarFieldEnum = {
   lastAction: 'lastAction',
   sessionToken: 'sessionToken',
   isActive: 'isActive',
-  deviceId: 'deviceId'
+  deviceId: 'deviceId',
+  pushSubscription: 'pushSubscription'
 };
 
 exports.Prisma.User_followScalarFieldEnum = {
@@ -725,6 +739,7 @@ exports.Prisma.ModelName = {
   schoolprofile: 'schoolprofile',
   semester: 'semester',
   student: 'student',
+  pure_savings_transaction: 'pure_savings_transaction',
   student_activity: 'student_activity',
   student_activity_view: 'student_activity_view',
   student_activity_like: 'student_activity_like',

@@ -374,7 +374,19 @@ export async function getFinancialData() {
         take: 50
     })
 
-    return { bills, transactions, savingsBalance: (student as any).savingsBalance || 0 }
+    const pureSavingsTransactions = await prisma.pure_savings_transaction.findMany({
+        where: { studentId: student.id },
+        orderBy: { date: 'desc' },
+        take: 20
+    })
+
+    return { 
+        bills, 
+        transactions, 
+        savingsBalance: (student as any).savingsBalance || 0,
+        pureSavingsBalance: (student as any).pureSavingsBalance || 0,
+        pureSavingsTransactions
+    }
 }
 
 export async function getProducts() {
@@ -449,14 +461,14 @@ export async function buyProduct(items: { productId: string, quantity: number }[
                     amount: totalAmount,
                     type: 'IN',
                     category: 'PENJUALAN_TOKO',
-                    description: `Pembelian Mobile via Dompet #${sale.id.substring(0, 8)}`,
+                    description: `Proses Pembelian Mobile via Dompet #${sale.id.substring(0, 8)}`,
                     paymentMethod: 'DEPOSIT',
-                    status: 'SUCCESS'
+                    status: 'PENDING'
                 }
             })
         ])
         revalidatePath('/mobile-siswa')
-        return { success: true, message: "Pembelian berhasil menggunakan saldo dompet siswa!" }
+        return { success: true, message: "Pembelian diajukan menggunakan dompet siswa! Tunggu verifikasi admin." }
     } else if (paymentMethod === 'INSTALLMENT') {
         // Create Bill
         await prisma.bill.create({
@@ -480,17 +492,17 @@ export async function buyProduct(items: { productId: string, quantity: number }[
                 amount: totalAmount,
                 type: 'IN',
                 category: 'PENJUALAN_TOKO',
-                description: `Pembelian Mobile #${sale.id.substring(0, 8)}`,
+                description: `Proses Pembelian Mobile #${sale.id.substring(0, 8)}`,
                 paymentMethod: paymentMethod,
-                status: 'SUCCESS'
+                status: 'PENDING'
             }
         })
         revalidatePath('/mobile-siswa')
-        return { success: true, message: "Pembelian berhasil!" }
+        return { success: true, message: "Pembelian diajukan! Tunggu verifikasi admin." }
     }
 }
 
-export async function getTodaySchedule() {
+export async function getTodaySchedule(dayOfWeekOverride?: number) {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return []
 
@@ -500,11 +512,14 @@ export async function getTodaySchedule() {
     })
     if (!student) return []
 
-    // Use Jakarta date for dayOfWeek
-    const now = new Date()
-    const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
-    const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
-    const dayOfWeek = dayMap[jakartaDayStr]
+    // Use Jakarta date for dayOfWeek if not overridden
+    let dayOfWeek = dayOfWeekOverride;
+    if (!dayOfWeek) {
+        const now = new Date()
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
+        dayOfWeek = dayMap[jakartaDayStr]
+    }
 
     const schedulesData = await prisma.schedule.findMany({
         where: {
@@ -662,7 +677,7 @@ export async function getLastScheduleTime() {
     return lastSchedule?.endTime || "15:00" // Default to 15:00 if no schedule
 }
 
-export async function getAttendanceHistory() {
+export async function getAttendanceHistory(date?: string) {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { daily: [], lessons: [] }
 
@@ -671,21 +686,41 @@ export async function getAttendanceHistory() {
     })
     if (!student) return { daily: [], lessons: [] }
 
+    let dateQuery: any = {}
+    if (date) {
+        const selectedDate = new Date(date)
+        const startDate = new Date(selectedDate.setHours(0, 0, 0, 0))
+        const endDate = new Date(selectedDate.setHours(23, 59, 59, 999))
+        dateQuery = {
+            gte: startDate,
+            lte: endDate
+        }
+    }
+
     const daily = await prisma.attendance.findMany({
-        where: { studentId: student.id },
+        where: { 
+            studentId: student.id,
+            ...(date ? { date: dateQuery } : {})
+        },
         orderBy: { date: 'desc' },
-        take: 30
+        take: date ? 50 : 30
     })
 
     const lessons = await prisma.lessonattendance.findMany({
-        where: { studentId: student.id },
+        where: { 
+            studentId: student.id,
+            ...(date ? { date: dateQuery } : {})
+        },
         include: {
             schedule: {
-                include: { subject: true }
+                include: { 
+                    subject: true,
+                    teacher: true
+                }
             }
         },
         orderBy: { date: 'desc' },
-        take: 50
+        take: date ? 100 : 50
     })
 
     return { daily, lessons }
@@ -1263,7 +1298,7 @@ export async function getPaymentSettings() {
     })
 }
 
-export async function requestDeposit(amount: number, paymentMethod: string) {
+export async function requestDeposit(amount: number, paymentMethod: string, category: string = "DEPOSIT", proofImage: string | null = null) {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
 
@@ -1272,6 +1307,27 @@ export async function requestDeposit(amount: number, paymentMethod: string) {
             where: { userId: session.user.id }
         })
         if (!student) return { error: "Student not found" }
+        
+        // Save image if provided as base64
+        let proofImageUrl = proofImage
+        if (proofImage && proofImage.startsWith('data:image')) {
+            try {
+                const matches = proofImage.match(/^data:image\/([a-zA-Z0-9]+);base64,(.+)$/)
+                if (matches && matches.length === 3) {
+                    const ext = matches[1]
+                    const data = matches[2]
+                    const buffer = Buffer.from(data, 'base64')
+                    const filename = `proof-${Date.now()}.${ext}`
+                    const dir = path.join(process.cwd(), 'public', 'uploads', 'proofs')
+                    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+                    const filepath = path.join(dir, filename)
+                    await fs.promises.writeFile(filepath, buffer)
+                    proofImageUrl = `/uploads/proofs/${filename}`
+                }
+            } catch (e) {
+                console.error("Error saving proof image:", e)
+            }
+        }
 
         // Create transaction
         // For student requests, CASH and TRANSFER are always PENDING until verified by admin.
@@ -1280,10 +1336,11 @@ export async function requestDeposit(amount: number, paymentMethod: string) {
                 studentId: student.id,
                 amount: amount,
                 type: "IN",
-                category: "DEPOSIT",
+                category: category,
                 paymentMethod: paymentMethod,
-                description: `Setoran Dompet via ${paymentMethod} (Mobile)`,
+                description: `Setoran ${category === 'PURE_SAVINGS' ? 'Tabungan Murni' : 'Dompet'} via ${paymentMethod} (Mobile)`,
                 status: "PENDING",
+                proofImage: proofImageUrl,
                 date: new Date()
             }
         })
@@ -1295,7 +1352,42 @@ export async function requestDeposit(amount: number, paymentMethod: string) {
     }
 }
 
-export async function createMidtransSnapToken(amount: number) {
+export async function requestWithdrawal(amount: number, description: string = "") {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
+
+    try {
+        const student = await prisma.student.findUnique({
+            where: { userId: session.user.id }
+        })
+        if (!student) return { error: "Student not found" }
+
+        if (student.pureSavingsBalance < amount) {
+            return { error: `Saldo tabungan murni tidak mencukupi (Saldo: Rp ${student.pureSavingsBalance.toLocaleString("id-ID")})` }
+        }
+
+        const transaction = await (prisma as any).transaction.create({
+            data: {
+                studentId: student.id,
+                amount: amount,
+                type: "OUT",
+                category: "PURE_SAVINGS",
+                paymentMethod: "CASH",
+                description: description || "Pengajuan Penarikan Tabungan Murni (Mobile)",
+                status: "PENDING",
+                date: new Date()
+            }
+        })
+
+        revalidatePath('/mobile-siswa')
+        return { success: true, transaction }
+    } catch (e: any) {
+        console.error("Withdrawal request error:", e)
+        return { error: "Gagal mengirim permintaan penarikan" }
+    }
+}
+
+export async function createMidtransSnapToken(amount: number, category: string = "DEPOSIT") {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
 
@@ -1324,9 +1416,9 @@ export async function createMidtransSnapToken(amount: number) {
                 studentId: student.id,
                 amount: amount,
                 type: "IN",
-                category: "DEPOSIT",
+                category: category,
                 paymentMethod: "MIDTRANS",
-                description: `Setoran Dompet Online #${orderId}`,
+                description: `Setoran ${category === 'PURE_SAVINGS' ? 'Tabungan Murni' : 'Dompet'} Online #${orderId}`,
                 status: "PENDING",
                 date: new Date()
             }
@@ -1351,9 +1443,11 @@ export async function createMidtransSnapToken(amount: number) {
     }
 }
 
-export async function createMidtransSnapTokenForBill(billId: string) {
+export async function createMidtransSnapTokenForBill(billId: string, amount: number) {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
+
+    if (amount <= 0) return { error: "Jumlah pembayaran tidak valid" }
 
     try {
         const student = await prisma.student.findUnique({
@@ -1369,6 +1463,7 @@ export async function createMidtransSnapTokenForBill(billId: string) {
         
         const remaining = bill.amount - bill.paidAmount
         if (remaining <= 0) return { error: "Tagihan sudah lunas" }
+        if (amount > remaining) return { error: `Jumlah melebihi sisa tagihan (${remaining})` }
 
         const schoolProfile = await (prisma.schoolprofile as any).findFirst()
         if (!schoolProfile?.midtransServerKey) {
@@ -1387,11 +1482,11 @@ export async function createMidtransSnapTokenForBill(billId: string) {
             data: {
                 billId: bill.id,
                 studentId: student.id,
-                amount: remaining,
+                amount: amount,
                 type: "IN",
                 category: bill.type,
                 paymentMethod: "MIDTRANS",
-                description: `Pembayaran ${bill.title} #${orderId}`,
+                description: `Pembayaran ${bill.title} #${orderId} (Angsuran)`,
                 status: "PENDING",
                 date: new Date(),
                 referenceNumber: orderId
@@ -1401,7 +1496,7 @@ export async function createMidtransSnapTokenForBill(billId: string) {
         const parameter = {
             transaction_details: {
                 order_id: orderId,
-                gross_amount: remaining
+                gross_amount: amount
             },
             customer_details: {
                 first_name: student.user.name,
@@ -1409,7 +1504,7 @@ export async function createMidtransSnapTokenForBill(billId: string) {
             },
             item_details: [{
                 id: bill.id,
-                price: remaining,
+                price: amount,
                 quantity: 1,
                 name: bill.title
             }]
@@ -1512,8 +1607,29 @@ export async function getSchoolProfile() {
     }
 }
 
-export async function payBillAction(billId: string, amount: number, method: string) {
-    return await payBill(billId, amount, method)
+export async function payBillAction(billId: string, amount: number, method: string, proofImage: string | null = null) {
+    // Save image if provided as base64
+    let proofImageUrl = proofImage
+    if (proofImage && proofImage.startsWith('data:image')) {
+        try {
+            const matches = proofImage.match(/^data:image\/([a-zA-Z0-9]+);base64,(.+)$/)
+            if (matches && matches.length === 3) {
+                const ext = matches[1]
+                const data = matches[2]
+                const buffer = Buffer.from(data, 'base64')
+                const filename = `proof-${Date.now()}.${ext}`
+                const dir = path.join(process.cwd(), 'public', 'uploads', 'proofs')
+                if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+                const filepath = path.join(dir, filename)
+                await fs.promises.writeFile(filepath, buffer)
+                proofImageUrl = `/uploads/proofs/${filename}`
+            }
+        } catch (e) {
+            console.error("Error saving proof image:", e)
+        }
+    }
+
+    return await payBill(billId, amount, method, proofImageUrl)
 }
 
 export async function getStudentAcademicInsights() {
@@ -1722,7 +1838,11 @@ export async function getStudentAcademicInsights() {
                 attendanceCount: (studentAttendance[student.id]?.present || 0) + (studentAttendance[student.id]?.late || 0),
                 scoreRank: myScoreRank || 0,
                 attendanceRank: myAttendanceRank || 0,
-                totalGradeStudents: levelStudents.length
+                totalGradeStudents: levelStudents.length,
+                attendancePercentage: studentAttendance[student.id] 
+                    ? Math.round(((studentAttendance[student.id].present + studentAttendance[student.id].late) / 
+                        Math.max(1, studentAttendance[student.id].present + studentAttendance[student.id].late + studentAttendance[student.id].absent)) * 100)
+                    : 100
             },
             studentInfo: {
                 id: student.id,
@@ -1818,5 +1938,151 @@ export async function getStudentGrades() {
     } catch (error) {
         console.error("Error fetching student grades:", error)
         return null
+    }
+}
+
+export async function searchStudents(query: string) {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return []
+
+    try {
+        const students = await prisma.student.findMany({
+            where: {
+                OR: [
+                    { name: { contains: query } },
+                    { nis: { contains: query } }
+                ],
+                userId: { not: session.user.id }
+            },
+            include: { rombel: true },
+            take: 10
+        })
+
+        return students
+    } catch (e) {
+        return []
+    }
+}
+
+export async function transferBalance(amount: number, targetType: 'FRIEND' | 'SELF_SAVINGS', targetStudentId?: string) {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
+
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id: session.user.id },
+            include: { student: true }
+        })
+
+        const student = user?.student
+        if (!student) return { error: "Student not found" }
+
+        const currentBalance = (student as any).savingsBalance || 0
+        if (currentBalance < amount) {
+            return { error: `Saldo dompet tidak mencukupi (Saldo: Rp ${currentBalance.toLocaleString("id-ID")})` }
+        }
+
+        if (targetType === 'SELF_SAVINGS') {
+            await prisma.$transaction([
+                // Decrement wallet
+                prisma.student.update({
+                    where: { id: student.id },
+                    data: { savingsBalance: { decrement: amount } }
+                }),
+                // Increment pure savings
+                prisma.student.update({
+                    where: { id: student.id },
+                    data: { pureSavingsBalance: { increment: amount } }
+                }),
+                // Record transactions
+                prisma.transaction.create({
+                    data: {
+                        studentId: student.id,
+                        amount: amount,
+                        type: 'OUT',
+                        category: 'LAINNYA',
+                        description: 'Simpan ke Tabungan Murni',
+                        status: 'SUCCESS',
+                        date: new Date(),
+                        paymentMethod: 'DEPOSIT'
+                    }
+                }),
+                (prisma as any).pure_savings_transaction.create({
+                    data: {
+                        studentId: student.id,
+                        amount: amount,
+                        type: 'DEPOSIT',
+                        description: 'Transfer dari Dompet Utama',
+                        date: new Date()
+                    }
+                })
+            ])
+            revalidatePath('/mobile-siswa')
+            revalidatePath('/dashboard/cash/savings')
+            return { success: true, message: "Berhasil memindahkan saldo ke tabungan sendiri" }
+        } else {
+            if (!targetStudentId) return { error: "Target siswa belum dipilih" }
+            const targetStudent = await prisma.student.findUnique({ where: { id: targetStudentId } })
+            if (!targetStudent) return { error: "Siswa penerima tidak ditemukan" }
+
+            await prisma.$transaction([
+                // Decrement sender wallet
+                prisma.student.update({
+                    where: { id: student.id },
+                    data: { savingsBalance: { decrement: amount } }
+                }),
+                // Increment receiver pure savings
+                prisma.student.update({
+                    where: { id: targetStudentId },
+                    data: { pureSavingsBalance: { increment: amount } }
+                }),
+                // Record sender wallet transaction
+                prisma.transaction.create({
+                    data: {
+                        studentId: student.id,
+                        amount: amount,
+                        type: 'OUT',
+                        category: 'LAINNYA',
+                        description: `Transfer (Tabungan) kepada ${targetStudent.name}`,
+                        status: 'SUCCESS',
+                        date: new Date(),
+                        paymentMethod: 'DEPOSIT'
+                    }
+                }),
+                // Record receiver pure savings transaction
+                prisma.pure_savings_transaction.create({
+                    data: {
+                        studentId: targetStudentId,
+                        amount: amount,
+                        type: 'DEPOSIT',
+                        description: `Terima transfer dari ${student.name}`,
+                        date: new Date()
+                    }
+                })
+            ])
+            revalidatePath('/mobile-siswa')
+            revalidatePath('/dashboard/cash/savings')
+            return { success: true, message: `Transfer kepada ${targetStudent.name} berhasil terkirim ke Tabungan` }
+        }
+    } catch (e: any) {
+        console.error("Transfer error:", e)
+        return { error: "Terjadi kesalahan sistem saat memproses transfer" }
+    }
+}
+
+export async function savePushSubscription(subscription: string) {
+    const session = await auth()
+    if (!session?.user) return { success: false }
+
+    try {
+        // Use Raw query to bypass stale client field lock issues in Windows environment
+        await prisma.$executeRawUnsafe(
+            `UPDATE user SET pushSubscription = ? WHERE id = ?`,
+            subscription, session.user.id
+        )
+        return { success: true }
+    } catch (error) {
+        console.error("Save Sub Raw Error:", error)
+        return { success: false }
     }
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { MobileDashboard } from "./MobileDashboard"
 import { getStudentData, getTodayAttendance, getSchoolProfile } from "./actions"
 import { getAvailableSessions } from "./ujian/actions"
+import { Suspense } from "react"
 
 export default async function MobilePage() {
     const session = await auth()
@@ -39,12 +40,14 @@ export default async function MobilePage() {
 
     return (
         <main className="min-h-screen pb-20">
-            <MobileDashboard
-                student={student}
-                initialAttendance={attendance}
-                user={session.user}
-                initialSchoolProfile={schoolProfile}
-            />
+            <Suspense fallback={<div className="min-h-screen bg-indigo-950 flex items-center justify-center text-white font-black uppercase tracking-widest">Memuat Dashboard...</div>}>
+                <MobileDashboard
+                    student={student}
+                    initialAttendance={attendance}
+                    user={session.user}
+                    initialSchoolProfile={schoolProfile}
+                />
+            </Suspense>
         </main>
     )
 }
