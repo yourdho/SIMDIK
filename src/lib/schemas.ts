@@ -31,7 +31,7 @@ export const StudentSchema = z.object({
     motherName: z.string().optional().nullable(),
     guardianName: z.string().optional().nullable(),
     parentJob: z.string().optional().nullable(),
-    parentPhone: z.string().optional().nullable(),
+    parentPhone: z.string().min(8, "Nomor WhatsApp WAJIB diisi untuk koneksi Gateway"),
     parentAddress: z.string().optional().nullable(),
 
     // Tambahan

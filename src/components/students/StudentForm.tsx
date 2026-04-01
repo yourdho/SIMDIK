@@ -538,13 +538,13 @@ export function StudentForm({
                                                     control={control}
                                                     name="parentPhone"
                                                     render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormLabel className="font-bold">Nomor Telepon Orang Tua</FormLabel>
-                                                            <FormControl>
-                                                                <Input placeholder="0812345678" className="rounded-xl h-11" {...field} value={field.value || ""} disabled={isReadOnly} />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
+                                                    <FormItem>
+                                                        <FormLabel className="font-bold">Nomor WhatsApp Orang Tua <span className="text-red-500">*</span></FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="WA: 0812345678" className="rounded-xl h-11" {...field} value={field.value || ""} disabled={isReadOnly} />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
                                                     )}
                                                 />
                                             </div>
