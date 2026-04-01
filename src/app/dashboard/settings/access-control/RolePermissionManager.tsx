@@ -51,16 +51,20 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                     Atur Izin
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px] rounded-[2rem] p-8 max-h-[80vh] flex flex-col">
-                <DialogHeader className="space-y-3 pb-4">
-                    <DialogTitle className="text-2xl font-black">Atur Izin: {role.name}</DialogTitle>
-                    <DialogDescription className="text-slate-500 font-medium">Pilih kunci akses mana saja yang boleh diakses oleh peran ini.</DialogDescription>
-                </DialogHeader>
+            <DialogContent className="sm:max-w-[700px] rounded-[2rem] p-0 max-h-[85vh] overflow-hidden flex flex-col border-none shadow-2xl">
+                {/* STICKY HEADER */}
+                <div className="px-8 pt-8 pb-4 border-b border-primary/5 bg-white shrink-0">
+                    <DialogHeader className="space-y-1">
+                        <DialogTitle className="text-2xl font-black text-slate-900 tracking-tight">Atur Izin: {role.name}</DialogTitle>
+                        <DialogDescription className="text-sm text-slate-500 font-medium">Pilih konfigurasi akses mana saja yang boleh diakses oleh profil sistem ini.</DialogDescription>
+                    </DialogHeader>
+                </div>
                 
-                <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                {/* SCROLLABLE BODY */}
+                <div className="flex-1 overflow-y-auto px-8 py-6 custom-scrollbar bg-slate-50/30">
                     {/* Select All / Deselect All */}
-                    <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                    <div className="flex items-center justify-between mb-5 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                        <span className="text-xs font-bold text-primary uppercase tracking-widest pl-2">
                             {selectedIds.length} dari {permissions.length} dipilih
                         </span>
                         <div className="flex gap-2">
@@ -68,7 +72,7 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="rounded-xl text-xs font-bold border-slate-200 h-8 px-3"
+                                className="rounded-xl text-xs font-bold border-slate-200 hover:bg-primary hover:border-primary hover:text-primary-foreground h-9 px-4 transition-colors"
                                 onClick={() => setSelectedIds(permissions.map(p => p.id))}
                             >
                                 Pilih Semua
@@ -77,31 +81,32 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="rounded-xl text-xs font-bold text-slate-500 h-8 px-3"
+                                className="rounded-xl text-xs font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 h-9 px-4 transition-colors"
                                 onClick={() => setSelectedIds([])}
                             >
                                 Hapus Semua
                             </Button>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-8">
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-4">
                         {permissions.map((perm) => (
                             <div 
                                 key={perm.id} 
-                                className={`flex items-start space-x-3 space-y-0 rounded-2xl border p-4 transition-all cursor-pointer hover:bg-slate-50 ${selectedIds.includes(perm.id) ? 'border-primary/30 bg-primary/5' : 'border-slate-100'}`}
+                                className={`flex items-start space-x-3 space-y-0 rounded-[1.25rem] border p-4 transition-all cursor-pointer hover:shadow-sm ${selectedIds.includes(perm.id) ? 'border-primary/40 bg-primary/5 shadow-sm' : 'border-slate-200/60 bg-white hover:border-slate-300'}`}
                                 onClick={() => togglePermission(perm.id)}
                             >
                                 <Checkbox 
                                     id={perm.id} 
                                     checked={selectedIds.includes(perm.id)}
-                                    className="mt-1 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                    className="mt-1 flex-shrink-0 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                                 />
-                                <div className="space-y-1 leading-none">
-                                    <label htmlFor={perm.id} className="text-xs font-black uppercase tracking-tight text-slate-800 cursor-pointer">
-                                        {perm.name}
+                                <div className="space-y-1.5 leading-none">
+                                    <label htmlFor={perm.id} className="text-xs font-black uppercase tracking-tight text-slate-800 cursor-pointer block truncate pr-2">
+                                        {perm.name.replace('Menu ', '')}
                                     </label>
-                                    <p className="text-[10px] text-slate-500 font-medium leading-tight">
-                                        {perm.description || "Tidak ada deskripsi."}
+                                    <p className="text-[10px] text-slate-500 font-medium leading-[1.4]">
+                                        {perm.description || "Tidak ada rincian akses."}
                                     </p>
                                 </div>
                             </div>
@@ -109,8 +114,9 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                     </div>
                 </div>
 
-                <div className="pt-6 border-t border-slate-100 flex justify-end gap-3">
-                    <Button variant="outline" onClick={() => setOpen(false)} className="rounded-xl px-6 font-bold border-slate-200">Batal</Button>
+                {/* STICKY FOOTER */}
+                <div className="px-8 py-5 border-t border-slate-100 bg-white flex justify-end gap-3 shrink-0">
+                    <Button variant="outline" onClick={() => setOpen(false)} className="rounded-xl px-6 font-bold border-slate-200 hover:bg-slate-50">Batal</Button>
                     <Button onClick={handleSave} disabled={loading} className="rounded-xl px-8 font-black shadow-lg shadow-primary/20">
                         {loading ? "Menyimpan..." : "Simpan Perubahan"}
                     </Button>
