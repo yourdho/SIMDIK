@@ -179,12 +179,6 @@ export const allGroups: MenuGroup[] = [
                 permission: "Menu Kantin / Toko"
             },
             {
-                label: "Data Barang",
-                icon: Database,
-                href: "/dashboard/inventory?tab=products",
-                permission: "Menu Data Barang"
-            },
-            {
                 label: "Persediaan Barang",
                 icon: LayoutGrid,
                 href: "/dashboard/inventory",
@@ -295,14 +289,9 @@ export function getMenuGroups(pathname: string, searchParams?: URLSearchParams |
             } else if (item.href.includes("?tab=")) {
                 const [path, query] = item.href.split("?")
                 const tab = query.split("=")[1]
-                
-                if (path === "/dashboard/inventory" && tab === "products") {
-                    active = pathname.startsWith(path) && (currentTab === tab || !currentTab)
-                } else {
-                    active = pathname.startsWith(path) && currentTab === tab
-                }
+                active = pathname.startsWith(path) && currentTab === tab
             } else if (item.href === "/dashboard/inventory") {
-                active = pathname.startsWith("/dashboard/inventory") && currentTab !== "products" && currentTab != null
+                active = pathname.startsWith("/dashboard/inventory")
             } else {
                 active = pathname.startsWith(item.href)
             }
