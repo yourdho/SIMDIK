@@ -40,30 +40,32 @@ export default async function SalesPage({
                         Kelola penjualan seragam, alat tulis, dan inventaris sekolah lainnya.
                     </p>
                 </div>
+                <div className="flex items-center gap-4 bg-white px-5 py-3 rounded-2xl shadow-sm border border-primary/5">
+                    <TrendingUp className="text-primary" size={20} />
+                    <div>
+                        <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Pendapatan Hari Ini</p>
+                        <p className="text-lg font-black text-foreground">
+                            Rp {salesData.sales.reduce((acc: number, s: any) => acc + s.totalAmount, 0).toLocaleString('id-ID')}
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <Tabs defaultValue="pos" className="w-full">
-                <div className="flex items-center justify-between mb-6 bg-white p-2 rounded-2xl shadow-sm border border-primary/5">
-                    <TabsList className="bg-transparent gap-2 h-auto p-0 flex-wrap">
-                        <TabsTrigger
-                            value="pos"
-                            className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
-                        >
-                            <ShoppingBag size={18} /> Transaksi Baru
-                        </TabsTrigger>
-                        <TabsTrigger
-                            value="list"
-                            className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
-                        >
-                            <ClipboardList size={18} /> Riwayat Penjualan
-                        </TabsTrigger>
-                    </TabsList>
-
-                    <div className="px-4 hidden lg:flex items-center gap-2 text-primary font-bold">
-                        <TrendingUp size={18} />
-                        <span className="text-sm">Rp {salesData.sales.reduce((acc: number, s: any) => acc + s.totalAmount, 0).toLocaleString()} (Hari Ini)</span>
-                    </div>
-                </div>
+                <TabsList className="flex items-center w-fit mb-6 bg-white p-2 rounded-2xl shadow-sm border border-primary/5 gap-2 h-auto">
+                    <TabsTrigger
+                        value="pos"
+                        className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
+                    >
+                        <ShoppingBag size={18} /> Transaksi Baru
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="list"
+                        className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
+                    >
+                        <ClipboardList size={18} /> Riwayat Penjualan
+                    </TabsTrigger>
+                </TabsList>
 
                 <TabsContent value="pos" className="mt-0 focus-visible:ring-0">
                     <SaleForm students={studentsData.students} products={products} />
