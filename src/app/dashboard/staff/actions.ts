@@ -251,3 +251,60 @@ export async function deleteStaff(id: string) {
         return { error: error.message || "Gagal menghapus data" }
     }
 }
+
+// ==========================================
+// MASTER JABATAN CRUD
+// ==========================================
+
+export async function createJabatan(name: string) {
+    try {
+        const db = prisma as any;
+        const Jabatan = db.jabatan || db.Jabatan;
+        await Jabatan.create({ data: { name: name.trim() } })
+        revalidatePath("/dashboard/staff")
+        return { success: true }
+    } catch (error: any) {
+        if (error.code === 'P2002') return { error: "Nama jabatan ini sudah ada" }
+        return { error: "Gagal membuat jabatan" }
+    }
+}
+
+export async function updateJabatan(id: string, name: string) {
+    try {
+        const db = prisma as any;
+        const Jabatan = db.jabatan || db.Jabatan;
+        await Jabatan.update({
+            where: { id },
+            data: { name: name.trim() }
+        })
+        revalidatePath("/dashboard/staff")
+        return { success: true }
+    } catch (error: any) {
+        if (error.code === 'P2002') return { error: "Nama jabatan ini sudah ada" }
+        return { error: "Gagal memperbarui jabatan" }
+    }
+}
+
+export async function deleteJabatan(id: string) {
+    try {
+        const db = prisma as any;
+        const Jabatan = db.jabatan || db.Jabatan;
+        
+        // Cek apakah dipakai oleh staff
+        const jabatan = await Jabatan.findUnique({
+            where: { id },
+            include: { teachers: true }
+        })
+
+        if (!jabatan) return { error: "Jabatan tidak ditemukan" }
+        if (jabatan.teachers.length > 0) {
+            return { error: `Tidak bisa menghapus: Jabatan ini sedang dipakai oleh ${jabatan.teachers.length} pegawai.` }
+        }
+
+        await Jabatan.delete({ where: { id } })
+        revalidatePath("/dashboard/staff")
+        return { success: true }
+    } catch (error: any) {
+        return { error: "Gagal menghapus jabatan" }
+    }
+}
