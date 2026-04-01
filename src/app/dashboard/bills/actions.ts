@@ -5,6 +5,7 @@ import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
 import { GenerateBillSchema, BillSchema } from "@/lib/schemas"
+import { triggerBillDueNotification } from "@/lib/whatsapp"
 
 export async function getBills({
     page = 1,
@@ -613,4 +614,17 @@ export async function getAllStudents() {
             }
         }
     })
+}
+
+export async function sendBillNotificationWA(billId: string) {
+    try {
+        const res = await triggerBillDueNotification(billId)
+        if (res?.success) {
+            return { success: true }
+        }
+        return { error: res?.error || "Gagal mengirim notifikasi" }
+    } catch (err) {
+        console.error("WA Action Error:", err)
+        return { error: "Terjadi kesalahan sistem" }
+    }
 }

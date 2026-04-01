@@ -338,3 +338,49 @@ export async function triggerExamResultNotification(participationId: string) {
         console.error("WA Trigger Exam Result Error:", err);
     }
 }
+
+// 8. Trigger Bill Due Notification
+export async function triggerBillDueNotification(billId: string) {
+    try {
+        const bl = await prisma.bill.findUnique({
+            where: { id: billId },
+            include: {
+                student: {
+                    select: {
+                        name: true,
+                        parentPhone: true,
+                        phone: true,
+                    }
+                }
+            }
+        });
+
+        if (!bl || !bl.student) return;
+
+        // Collect all target numbers
+        const phones = [bl.student.parentPhone, bl.student.phone].filter(Boolean) as string[];
+        if (phones.length === 0) return;
+
+        const template = await prisma.wa_template.findUnique({
+            where: { slug: 'bill_due_notification' }
+        });
+
+        if (!template || !template.isActive) return;
+
+        const content = template.content
+            .replace(/{{nama}}/g, bl.student.name)
+            .replace(/{{tagihan}}/g, bl.title)
+            .replace(/{{jumlah}}/g, bl.amount.toLocaleString('id-ID'))
+            .replace(/{{tgl}}/g, bl.dueDate ? new Date(bl.dueDate).toLocaleDateString('id-ID') : '-');
+
+        // Send to available numbers
+        for (const phone of phones) {
+            await sendWhatsAppMessage(phone, content);
+        }
+
+        return { success: true };
+    } catch (err) {
+        console.error("WA Trigger Bill Due Error:", err);
+        return { success: false, error: "System Error" };
+    }
+}

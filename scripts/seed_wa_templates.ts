@@ -28,6 +28,11 @@ async function main() {
             name: 'Notifikasi Hasil Ujian',
             slug: 'exam_result_notification',
             content: '*Sistem Informasi Akademik*\n\nHasil ujian telah tersedia:\nNama: *{{nama}}*\nMata Pelajaran: *{{mapel}}*\nNilai: *{{nilai}}*\n\nSilakan cek di aplikasi mobile siswa. Terima kasih.'
+        },
+        {
+            name: 'Notifikasi Tagihan Jatuh Tempo',
+            slug: 'bill_due_notification',
+            content: '*Sistem Tagihan Sekolah*\n\nYth Wali Siswa,\nKami informasikan tagihan siswa berikut:\nNama: *{{nama}}*\nTagihan: *{{tagihan}}*\nJumlah: *{{jumlah}}*\nJatuh Tempo: *{{tgl}}*\n\nMohon segera lakukan pembayaran. Terima kasih.'
         }
     ];
 

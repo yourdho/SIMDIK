@@ -18,13 +18,16 @@ import { StudentAvatar } from "@/components/students/StudentAvatar"
 import { PayBillDialog } from "./PayBillDialog"
 import { BillDetailDialog } from "./BillDetailDialog"
 import { BillRowActions } from "./BillRowActions"
-import { Trash2, Receipt, CheckCircle } from "lucide-react"
-import { deleteBills } from "./actions"
+import { Trash2, Receipt, CheckCircle, MessageSquare, Loader2 } from "lucide-react"
+import { deleteBills, sendBillNotificationWA } from "./actions"
 import { toast } from "sonner"
 import Link from "next/link"
 
 export function BillsTable({ bills, isStudent, schoolProfile, categories }: { bills: any[], isStudent: boolean, schoolProfile: any, categories: any[] }) {
     const [selectedIds, setSelectedIds] = useState<string[]>([])
+    const [progressWA, setProgressWA] = useState<{current: number, total: number} | null>(null)
+    const [countdownWA, setCountdownWA] = useState<number>(0)
+    const [sendingWA, setSendingWA] = useState<string | null>(null)
 
     const toggleSelectAll = (checked: boolean) => {
         if (checked) {
@@ -55,6 +58,65 @@ export function BillsTable({ bills, isStudent, schoolProfile, categories }: { bi
         }
     }
 
+    const handleSendWA = async (id: string) => {
+        setSendingWA(id)
+        try {
+            const res = await sendBillNotificationWA(id)
+            if (res.success) {
+                toast.success("Notifikasi WA berhasil dikirim")
+            } else {
+                toast.error(res.error || "Gagal mengirim WA")
+            }
+        } catch (err) {
+            toast.error("Terjadi kesalahan")
+        } finally {
+            setSendingWA(null)
+        }
+    }
+
+    const handleBulkSendWA = async () => {
+        if (selectedIds.length === 0) return
+        if (!confirm(`Kirim notifikasi WA ke ${selectedIds.length} tagihan terpilih?\n\nSistem akan menjeda 10-20 detik tiap pesan agar aman dari blokir WA.\nHarap jangan tutup halaman ini selama proses berlangsung.`)) return
+
+        setSendingWA('bulk')
+        setProgressWA({ current: 0, total: selectedIds.length })
+        
+        let successCount = 0
+        let failCount = 0
+        
+        try {
+            for (let i = 0; i < selectedIds.length; i++) {
+                const id = selectedIds[i]
+                setProgressWA({ current: i + 1, total: selectedIds.length })
+                
+                const res = await sendBillNotificationWA(id)
+                if (res.success) successCount++
+                else failCount++
+                
+                // If not last message, wait for random delay between 10-20 seconds
+                if (i < selectedIds.length - 1) {
+                    const delaySeconds = Math.floor(Math.random() * 11) + 10 // 10-20s
+                    setCountdownWA(delaySeconds)
+                    
+                    for (let s = delaySeconds; s > 0; s--) {
+                        setCountdownWA(s)
+                        await new Promise(r => setTimeout(r, 1000))
+                    }
+                    setCountdownWA(0)
+                }
+            }
+            toast.success(`Broadcasting selesai: ${successCount} Terkirim. ${failCount > 0 ? `${failCount} Gagal.` : ''}`)
+            setSelectedIds([])
+        } catch (err) {
+            console.error("WA Bulk Error:", err)
+            toast.error("Terjadi kesalahan saat pengiriman bulk")
+        } finally {
+            setSendingWA(null)
+            setProgressWA(null)
+            setCountdownWA(0)
+        }
+    }
+
     return (
         <div className="space-y-4">
             {!isStudent && selectedIds.length > 0 && (
@@ -67,14 +129,40 @@ export function BillsTable({ bills, isStudent, schoolProfile, categories }: { bi
                             {selectedIds.length} tagihan dipilih
                         </p>
                     </div>
-                    <Button 
-                        variant="destructive" 
-                        size="sm" 
-                        className="rounded-full px-5 font-bold shadow-lg shadow-destructive/20"
-                        onClick={handleBulkDelete}
-                    >
-                        <Trash2 className="mr-2 h-4 w-4" /> Hapus Terpilih
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="rounded-full px-5 font-bold border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 min-w-[160px] h-9 shadow-sm"
+                            onClick={handleBulkSendWA}
+                            disabled={sendingWA === 'bulk'}
+                        >
+                            {sendingWA === 'bulk' ? (
+                                <div className="flex items-center gap-2">
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    <span className="text-[11px] font-black">{progressWA?.current}/{progressWA?.total} SENT</span>
+                                    {countdownWA > 0 && (
+                                        <div className="flex items-center gap-1 ml-1 pl-2 border-l border-emerald-200">
+                                            <span className="text-[10px] text-amber-500 font-black animate-pulse">Wait: {countdownWA}s</span>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-2">
+                                    <MessageSquare className="h-4 w-4" />
+                                    <span>Kirim WA Terpilih</span>
+                                </div>
+                            )}
+                        </Button>
+                        <Button 
+                            variant="destructive" 
+                            size="sm" 
+                            className="rounded-full px-5 font-bold shadow-lg shadow-destructive/20 h-9"
+                            onClick={handleBulkDelete}
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" /> Hapus Terpilih
+                        </Button>
+                    </div>
                 </div>
             )}
 
@@ -151,6 +239,18 @@ export function BillsTable({ bills, isStudent, schoolProfile, categories }: { bi
                                     </TableCell>
                                     <TableCell className="py-4 px-6 text-right">
                                         <div className="flex items-center justify-end gap-2">
+                                            {!isStudent && bill.status !== 'PAID' && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="icon"
+                                                    className="h-9 w-9 rounded-full border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 shadow-sm transition-all"
+                                                    onClick={() => handleSendWA(bill.id)}
+                                                    title="Kirim Notifikasi WA"
+                                                    disabled={sendingWA === bill.id}
+                                                >
+                                                    {sendingWA === bill.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />}
+                                                </Button>
+                                            )}
                                             {!isStudent && bill.status !== 'PAID' && (
                                                 <PayBillDialog bill={bill} schoolProfile={schoolProfile} />
                                             )}
