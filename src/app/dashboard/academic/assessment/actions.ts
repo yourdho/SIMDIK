@@ -900,6 +900,17 @@ export async function calculateParticipationScore(participationId: string) {
     return finalScore;
 }
 
+export async function publishExamResult(participationId: string) {
+    try {
+        await calculateParticipationScore(participationId);
+        const { triggerExamResultNotification } = await import("@/lib/whatsapp");
+        await triggerExamResultNotification(participationId);
+        return { success: true };
+    } catch (e: any) {
+        return { success: false, error: e.message };
+    }
+}
+
 export async function forceFinishExam(participationId: string) {
     try {
         const participation = await prisma.exam_participation.findUnique({

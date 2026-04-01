@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 const WA_SERVER_URL = process.env.NEXT_PUBLIC_WA_SERVER_URL || "http://127.0.0.1:3202";
+const SID = process.env.NEXT_PUBLIC_SCHOOL_ID || "SYSTEM";
 
 function logToFile(msg: string) {
     const logPath = path.join(process.cwd(), 'wa-debug.txt');
@@ -13,7 +14,7 @@ function logToFile(msg: string) {
 // 1. Get WhatsApp QR Code Session
 export async function getWhatsAppQRCode() {
     try {
-        const res = await fetch(`${WA_SERVER_URL}/session/qr/SYSTEM`);
+        const res = await fetch(`${WA_SERVER_URL}/session/qr/${SID}`);
         return await res.json();
     } catch (err) {
         console.error("WA getQRCode Error:", err);
@@ -24,7 +25,7 @@ export async function getWhatsAppQRCode() {
 // 2. Check WhatsApp Status
 export async function checkWhatsAppStatus() {
     try {
-        const res = await fetch(`${WA_SERVER_URL}/session/status/SYSTEM`, { cache: 'no-store' });
+        const res = await fetch(`${WA_SERVER_URL}/session/status/${SID}`, { cache: 'no-store' });
         const data = await res.json();
         return { ...data, success: true };
     } catch (err) {
@@ -35,7 +36,7 @@ export async function checkWhatsAppStatus() {
 // 3. Disconnect WhatsApp Session
 export async function disconnectWhatsApp() {
     try {
-        const res = await fetch(`${WA_SERVER_URL}/session/logout/SYSTEM`, {
+        const res = await fetch(`${WA_SERVER_URL}/session/logout/${SID}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' }
         });
@@ -232,5 +233,108 @@ export async function triggerSavingsNotification(transactionId: string) {
         return { success: true };
     } catch (err) {
         console.error("WA Trigger Savings Error:", err);
+    }
+}
+
+// 8. Trigger Bill Payment Notification
+export async function triggerBillPaymentNotification(studentId: string, paidAmount: number) {
+    try {
+        const student = await prisma.student.findUnique({
+            where: { id: studentId },
+            select: {
+                name: true,
+                parentPhone: true,
+                phone: true,
+                bill: {
+                    where: { status: { not: 'PAID' } },
+                    select: { amount: true, paidAmount: true }
+                }
+            }
+        });
+
+        if (!student) return;
+
+        // Collect all target numbers
+        const phones = [student.parentPhone, student.phone].filter(Boolean) as string[];
+        if (phones.length === 0) return;
+
+        const template = await prisma.wa_template.findUnique({
+            where: { slug: 'bill_payment_notification' }
+        });
+
+        if (!template || !template.isActive) return;
+
+        // Total remaining calculation
+        const totalRemaining = student.bill.reduce((acc, b) => acc + (b.amount - b.paidAmount), 0);
+        
+        const paidFmt = "Rp " + new Intl.NumberFormat('id-ID').format(paidAmount);
+        const remainingFmt = "Rp " + new Intl.NumberFormat('id-ID').format(totalRemaining);
+        const date = new Date().toLocaleDateString('id-ID');
+
+        const content = template.content
+            .replace(/{{nama}}/g, student.name)
+            .replace(/{{jumlah}}/g, paidFmt)
+            .replace(/{{sisa}}/g, remainingFmt)
+            .replace(/{{tgl}}/g, date);
+
+        // Send to available numbers
+        for (const phone of phones) {
+            await sendWhatsAppMessage(phone, content);
+        }
+        
+        return { success: true };
+    } catch (err) {
+        console.error("WA Trigger Bill Error:", err);
+    }
+}
+
+// 9. Trigger Exam Result Notification
+export async function triggerExamResultNotification(participationId: string) {
+    try {
+        const part = await prisma.exam_participation.findUnique({
+            where: { id: participationId },
+            include: {
+                student: {
+                    select: {
+                        name: true,
+                        parentPhone: true,
+                        phone: true,
+                    }
+                },
+                session: {
+                    include: {
+                        package: {
+                            include: { subject: true }
+                        }
+                    }
+                }
+            }
+        });
+
+        if (!part || !part.student || !part.score) return;
+
+        // Collect all target numbers
+        const phones = [part.student.parentPhone, part.student.phone].filter(Boolean) as string[];
+        if (phones.length === 0) return;
+
+        const template = await prisma.wa_template.findUnique({
+            where: { slug: 'exam_result_notification' }
+        });
+
+        if (!template || !template.isActive) return;
+
+        const content = template.content
+            .replace(/{{nama}}/g, part.student.name)
+            .replace(/{{mapel}}/g, part.session.package.subject.name)
+            .replace(/{{nilai}}/g, part.score.toString());
+
+        // Send to available numbers
+        for (const phone of phones) {
+            await sendWhatsAppMessage(phone, content);
+        }
+        
+        return { success: true };
+    } catch (err) {
+        console.error("WA Trigger Exam Result Error:", err);
     }
 }

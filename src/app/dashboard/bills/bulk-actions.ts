@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
+import { triggerBillPaymentNotification } from "@/lib/whatsapp"
 
 export async function processBulkPayment({
     studentId,
@@ -131,6 +132,11 @@ export async function processBulkPayment({
         await prisma.transaction.createMany({
             data: transactionsData
         })
+    }
+
+    // 5. Trigger WhatsApp Notification
+    if (amount > 0) {
+        await triggerBillPaymentNotification(studentId, amount);
     }
 
     revalidatePath("/dashboard/bills")

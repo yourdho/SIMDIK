@@ -18,6 +18,16 @@ async function main() {
             name: 'Notifikasi Tabungan',
             slug: 'savings_notification',
             content: '*Sistem Tabungan Sekolah*\n\nInformasi Transaksi Tabungan:\nNama: *{{nama}}*\nTipe Transaksi: *{{tipe}}*\nJumlah: *{{jumlah}}*\nHari/Tgl: {{tgl}}\nSaldo Sisa: *{{saldo}}*\n\nTerima kasih telah menabung.'
+        },
+        {
+            name: 'Notifikasi Pembayaran Tagihan',
+            slug: 'bill_payment_notification',
+            content: '*Sistem Pembayaran Sekolah*\n\nTerima kasih, pembayaran telah diterima:\nNama: *{{nama}}*\nJumlah: *{{jumlah}}*\nHari/Tgl: {{tgl}}\nSisa Tagihan: *{{sisa}}*\n\nTerima kasih.'
+        },
+        {
+            name: 'Notifikasi Hasil Ujian',
+            slug: 'exam_result_notification',
+            content: '*Sistem Informasi Akademik*\n\nHasil ujian telah tersedia:\nNama: *{{nama}}*\nMata Pelajaran: *{{mapel}}*\nNilai: *{{nilai}}*\n\nSilakan cek di aplikasi mobile siswa. Terima kasih.'
         }
     ];
 

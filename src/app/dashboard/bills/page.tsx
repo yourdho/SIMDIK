@@ -64,6 +64,7 @@ export default async function BillsPage({
     const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
     const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
     const period = typeof params.period === 'string' ? params.period : undefined
+    const dueFilter = typeof params.dueFilter === 'string' ? params.dueFilter : undefined
     const pageSizeParam = typeof params.pageSize === 'string' ? params.pageSize : '10'
     const pageSize = pageSizeParam === 'all' ? 10000 : parseInt(pageSizeParam)
 
@@ -81,11 +82,11 @@ export default async function BillsPage({
     let recapData = { recap: [], total: 0, totalPages: 0, stats: { totalAmount: 0, totalPaid: 0, totalRemaining: 0 } }
 
     if (tab === 'recap') {
-        const result = await getBillRecap({ page, pageSize, search, month, year, classId, semesterId, academicYearId, period, rombelId, teacherId })
+        const result = await getBillRecap({ page, pageSize, search, month, year, classId, semesterId, academicYearId, period, rombelId, teacherId, dueFilter })
         // @ts-ignore
         recapData = result
     } else {
-        const result = await getBills({ page, pageSize, search, status, month, year, classId, semesterId, academicYearId, period, rombelId, teacherId })
+        const result = await getBills({ page, pageSize, search, status, month, year, classId, semesterId, academicYearId, period, rombelId, teacherId, dueFilter })
         // @ts-ignore
         billsData = result
     }

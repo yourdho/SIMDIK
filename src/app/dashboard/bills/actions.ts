@@ -20,7 +20,8 @@ export async function getBills({
     teacherId,
     period,
     startDate,
-    endDate
+    endDate,
+    dueFilter
 }: {
     page?: number,
     pageSize?: number,
@@ -35,7 +36,8 @@ export async function getBills({
     teacherId?: string,
     period?: string,
     startDate?: Date,
-    endDate?: Date
+    endDate?: Date,
+    dueFilter?: string
 } = {}) {
     const session = await auth()
     const skip = (page - 1) * pageSize
@@ -107,6 +109,32 @@ export async function getBills({
         where.dueDate = {
             gte: sDate,
             lte: eDate
+        }
+    }
+
+    // Due Filter (Jatuh Tempo)
+    if (dueFilter && dueFilter !== 'all') {
+        const now = new Date()
+        if (dueFilter === 'overdue') {
+            where.dueDate = { ...where.dueDate, lt: now }
+            where.status = { not: 'PAID' }
+        } else if (dueFilter === 'today') {
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0)
+            const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59)
+            where.dueDate = { ...where.dueDate, gte: startOfDay, lte: endOfDay }
+        } else if (dueFilter === 'this_week') {
+            const dayOfWeek = now.getDay()
+            const startOfWeek = new Date(now)
+            startOfWeek.setDate(now.getDate() - dayOfWeek)
+            startOfWeek.setHours(0, 0, 0, 0)
+            const endOfWeek = new Date(startOfWeek)
+            endOfWeek.setDate(startOfWeek.getDate() + 6)
+            endOfWeek.setHours(23, 59, 59, 999)
+            where.dueDate = { ...where.dueDate, gte: startOfWeek, lte: endOfWeek }
+        } else if (dueFilter === 'this_month') {
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+            const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
+            where.dueDate = { ...where.dueDate, gte: startOfMonth, lte: endOfMonth }
         }
     }
 
@@ -327,7 +355,8 @@ export async function getBillRecap({
     teacherId,
     period,
     startDate,
-    endDate
+    endDate,
+    dueFilter
 }: {
     page?: number,
     pageSize?: number,
@@ -341,7 +370,8 @@ export async function getBillRecap({
     teacherId?: string,
     period?: string,
     startDate?: Date,
-    endDate?: Date
+    endDate?: Date,
+    dueFilter?: string
 } = {}) {
     const skip = (page - 1) * pageSize
     const where: any = {}

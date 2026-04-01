@@ -115,6 +115,23 @@ export async function createStaff(data: z.infer<typeof UserSchema>) {
 
         const db = prisma as any;
         const Teacher = db.teacher || db.Teacher;
+
+        // Check NIP uniqueness if provided
+        if (data.nip) {
+            const existingNip = await Teacher.findFirst({
+                where: { nip: data.nip.trim() }
+            });
+            if (existingNip) return { error: "NIP sudah digunakan oleh staf lain" };
+        }
+
+        // Check NIK uniqueness if provided
+        if (data.nik) {
+            const existingNik = await Teacher.findFirst({
+                where: { nik: data.nik.trim() }
+            });
+            if (existingNik) return { error: "NIK sudah digunakan oleh staf lain" };
+        }
+
         await Teacher.create({
             data: {
                 name: data.name,
@@ -190,6 +207,22 @@ export async function updateStaff(id: string, data: z.infer<typeof UserSchema>) 
             } else {
                 // Case: userMode is "none"
                 userId = null;
+            }
+
+            // Check NIP uniqueness if provided
+            if (data.nip) {
+                const existingNip = await TeacherTx.findFirst({
+                    where: { nip: data.nip.trim(), NOT: { id } }
+                });
+                if (existingNip) throw new Error("NIP sudah digunakan oleh staf lain");
+            }
+
+            // Check NIK uniqueness if provided
+            if (data.nik) {
+                const existingNik = await TeacherTx.findFirst({
+                    where: { nik: data.nik.trim(), NOT: { id } }
+                });
+                if (existingNik) throw new Error("NIK sudah digunakan oleh staf lain");
             }
 
             await TeacherTx.update({

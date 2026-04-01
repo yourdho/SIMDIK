@@ -21,7 +21,7 @@ import {
     PanelLeftOpen,
     Menu
 } from "lucide-react"
-import { upsertStudentAnswerScore, gradeWithAI, gradeBulkWithAI, gradeWithGroq, gradeBulkWithGroq, bulkGradeParticipations } from "../../actions"
+import { upsertStudentAnswerScore, gradeWithAI, gradeBulkWithAI, gradeWithGroq, gradeBulkWithGroq, bulkGradeParticipations, publishExamResult } from "../../actions"
 import { toast } from "sonner"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -487,9 +487,23 @@ export function GradingClient({ initialParticipation, siblings }: { initialParti
                                     <p className="text-[9px] font-bold opacity-70 uppercase tracking-widest truncate">NIS: {current.student?.nis} • {current.student?.rombel?.name}</p>
                                 </div>
                             </div>
-                            <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-xl p-2 px-6 text-center shrink-0 relative z-10">
+                            <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-xl p-2 px-6 text-center shrink-0 relative z-10 flex flex-col items-center gap-1 group/score">
                                 <span className="block text-[8px] uppercase font-black opacity-60">Total Skor</span>
                                 <div className="text-xl font-black">{current.score?.toFixed(1) || '0.0'}</div>
+                                <Button 
+                                    size="sm" 
+                                    variant="ghost" 
+                                    className="h-6 w-full mt-1 bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-100 border-none rounded-lg text-[8px] font-black uppercase flex gap-1 items-center justify-center p-0"
+                                    onClick={async () => {
+                                        toast.promise(publishExamResult(current.id), {
+                                            loading: 'Mengirim WA...',
+                                            success: 'Berhasil terkirim!',
+                                            error: 'Gagal mengirim'
+                                        })
+                                    }}
+                                >
+                                    <MessageSquareText size={10} /> Kirim Hasil
+                                </Button>
                             </div>
                         </div>
                     </div>

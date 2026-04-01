@@ -33,28 +33,55 @@ if (!fs.existsSync(SESSIONS_DIR)) {
 }
 
 // Function to start a session for the school
-async function startSession(schoolId: string = 'SYSTEM') {
+const DEFAULT_SID = process.env.NEXT_PUBLIC_SCHOOL_ID || 'SYSTEM';
+
+async function startSession(schoolId: string = DEFAULT_SID) {
     // If session already exists and is connected, don't recreate
     if (sessions.get(schoolId)) return;
 
     // Track retries
     const retries = retryCounts.get(schoolId) || 0;
-    retryCounts.set(schoolId, retries + 1);
+    const newRetryCount = retries + 1;
+    retryCounts.set(schoolId, newRetryCount);
 
-    if (retries > 5) {
+    if (newRetryCount > 8) {
         console.warn(`[WA-SERVER] Too many retries for ${schoolId}. Cleaning session folder for fresh start.`);
         const sessionDir = path.join(SESSIONS_DIR, schoolId);
         if (fs.existsSync(sessionDir)) {
             try { fs.rmSync(sessionDir, { recursive: true, force: true }); } catch (err) { }
         }
+        
+        // Reset DB Status
+        try {
+            const school = await prisma.schoolprofile.findFirst();
+            if (school) {
+                await prisma.schoolprofile.update({
+                    where: { id: school.id },
+                    data: { waStatus: 'disconnected', waNumber: null }
+                });
+            }
+        } catch (err) { }
+
         retryCounts.set(schoolId, 0);
+        // Hard stop: wait 60 seconds before restarting to avoid hammering
+        console.warn(`[WA-SERVER] Cooling down for 60s before restarting ${schoolId}...`);
+        setTimeout(() => startSession(schoolId), 60000);
+        return;
     }
 
-    // console.log(`[WA-SERVER] Starting session for school: ${schoolId} (Attempt ${retries + 1})`);
+    console.log(`[WA-SERVER] Starting session for school: ${schoolId} (Attempt ${newRetryCount})`);
 
     const sessionDir = path.join(SESSIONS_DIR, schoolId);
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
-    const { version } = await fetchLatestBaileysVersion();
+    
+    // Try to get WA version, fallback to safe known version on failure
+    let version: any = [2, 3000, 1015901307];
+    try {
+        const versionData = await fetchLatestBaileysVersion();
+        version = versionData.version;
+    } catch (err) {
+        console.warn(`[WA-SERVER] Could not fetch latest WA version, using fallback.`);
+    }
 
     const sock = makeWASocket({
         version,
@@ -85,12 +112,9 @@ async function startSession(schoolId: string = 'SYSTEM') {
         }
 
         if (connection === 'close') {
-            const lastError = (lastDisconnect?.error as Boom);
-            const statusCode = lastError?.output?.statusCode;
-            const errorMsg = lastError?.message || "Unknown Error";
+            const statusCode = (lastDisconnect?.error as Boom)?.output?.statusCode;
+            console.log(`[WA-SERVER] Connection closed for ${schoolId}. Code: ${statusCode}, Reason: ${lastDisconnect?.error?.message}`);
             const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-
-            // console.log(`[WA-SERVER] Connection closed for ${schoolId}. Code: ${statusCode} (${errorMsg}). Reconnect: ${shouldReconnect}`);
 
             // Clear active socket mapping
             sessions.delete(schoolId);
@@ -116,11 +140,14 @@ async function startSession(schoolId: string = 'SYSTEM') {
                 } catch (err) { console.error("DB Update Error (disconnect):", err); }
 
             } else {
+                // Exponential backoff: delay grows per retry attempt to prevent hammering
+                const backoffMs = Math.min(5000 * newRetryCount, 30000);
+                console.log(`[WA-SERVER] Reconnecting ${schoolId} in ${backoffMs / 1000}s (attempt ${newRetryCount})...`);
                 setTimeout(() => {
                     if (!sessions.has(schoolId)) {
                         startSession(schoolId);
                     }
-                }, 5000);
+                }, backoffMs);
             }
         } else if (connection === 'open') {
             console.log(`[WA-SERVER] Connection SUCCESS! Opened for ${schoolId}`);
@@ -226,18 +253,19 @@ async function startSession(schoolId: string = 'SYSTEM') {
 // 1. Init Session / Get QR
 app.get('/session/qr/:schoolId', async (req: Request, res: Response) => {
     const { schoolId } = req.params;
-    const sock = sessions.get(schoolId);
+    const sid = schoolId === 'SYSTEM' ? DEFAULT_SID : (schoolId as string);
+    const sock = sessions.get(sid);
 
     if (sock?.user) {
         return res.json({ success: false, error: 'Already Connected' });
     }
 
     if (!sock) {
-        await startSession(schoolId as string);
+        await startSession(sid as string);
         await new Promise(r => setTimeout(r, 2000));
     }
 
-    const qr = qrCodes.get(schoolId);
+    const qr = qrCodes.get(sid);
     if (qr) {
         res.json({ success: true, qrCode: qr, status: 'scanning' });
     } else {
@@ -248,9 +276,10 @@ app.get('/session/qr/:schoolId', async (req: Request, res: Response) => {
 // 2. Check Status
 app.get('/session/status/:schoolId', async (req: Request, res: Response) => {
     const { schoolId } = req.params;
-    if (schoolId === 'system-check') return res.json({ isRunning: true });
+    const sid = schoolId === 'SYSTEM' ? DEFAULT_SID : (schoolId as string);
+    if (sid === 'system-check') return res.json({ isRunning: true });
 
-    const sock = sessions.get(schoolId);
+    const sock = sessions.get(sid);
 
     if (sock?.user) {
         res.json({
@@ -267,7 +296,7 @@ app.post('/message/send', async (req: Request, res: Response) => {
     const { schoolId, phone, message } = req.body;
     // console.log(`[WA-SERVER] Sending message to ${phone}`);
 
-    const sid = schoolId || 'SYSTEM';
+    const sid = (schoolId === 'SYSTEM' || !schoolId) ? DEFAULT_SID : schoolId;
     const sock = sessions.get(sid);
     if (!sock) {
         return res.status(400).json({ success: false, error: 'Session not active' });
@@ -301,16 +330,17 @@ app.post('/message/send', async (req: Request, res: Response) => {
 // 4. Logout
 app.post('/session/logout/:schoolId', async (req: Request, res: Response) => {
     const { schoolId } = req.params;
-    const sock = sessions.get(schoolId);
+    const sid = schoolId === 'SYSTEM' ? DEFAULT_SID : (schoolId as string);
+    const sock = sessions.get(sid);
 
     try {
         if (sock) {
             await sock.logout();
-            sessions.delete(schoolId);
-            qrCodes.delete(schoolId);
+            sessions.delete(sid);
+            qrCodes.delete(sid);
         }
 
-        const sessionDir = path.join(SESSIONS_DIR, schoolId as string);
+        const sessionDir = path.join(SESSIONS_DIR, sid);
         if (fs.existsSync(sessionDir)) {
             fs.rmSync(sessionDir, { recursive: true, force: true });
         }
@@ -340,8 +370,7 @@ app.listen(PORT, async () => {
         });
 
         if (school) {
-            // console.log(`[WA-SERVER] Detected connected school in DB. Restoration started...`);
-            startSession('SYSTEM');
+            startSession(DEFAULT_SID);
         }
     } catch (err) {
         console.error("[WA-SERVER] Startup restoration error:", err);

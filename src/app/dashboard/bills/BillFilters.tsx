@@ -81,6 +81,26 @@ export function BillFilters({ rombels, semesters, teachers, isStudent }: BillFil
                             </Select>
                         </div>
 
+                        {/* Jatuh Tempo */}
+                        <div className="space-y-1.5 w-full lg:w-auto">
+                            <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Jatuh Tempo</label>
+                            <Select
+                                value={searchParams.get("dueFilter") || "all"}
+                                onValueChange={(v) => updateUrl({ dueFilter: v })}
+                            >
+                                <SelectTrigger className="w-full lg:w-[150px] h-11 lg:h-10 rounded-xl border-border/50 bg-white hover:border-primary/30 transition-colors shadow-none">
+                                    <SelectValue placeholder="Semua" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl shadow-xl">
+                                    <SelectItem value="all">Semua</SelectItem>
+                                    <SelectItem value="overdue">Sudah Lewat</SelectItem>
+                                    <SelectItem value="today">Hari Ini</SelectItem>
+                                    <SelectItem value="this_week">Minggu Ini</SelectItem>
+                                    <SelectItem value="this_month">Bulan Ini</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
                         {/* Semester */}
                         <div className="space-y-1.5 w-full lg:w-auto">
                             <label className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground ml-1">Semester</label>
