@@ -51,7 +51,7 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                     Atur Izin
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[700px] rounded-[2rem] p-0 max-h-[85vh] overflow-hidden flex flex-col border-none shadow-2xl">
+            <DialogContent className="sm:max-w-[700px] rounded-[2rem] p-0 max-h-[70vh] overflow-hidden flex flex-col border-none shadow-2xl">
                 {/* STICKY HEADER */}
                 <div className="px-8 pt-8 pb-4 border-b border-primary/5 bg-white shrink-0">
                     <DialogHeader className="space-y-1">
