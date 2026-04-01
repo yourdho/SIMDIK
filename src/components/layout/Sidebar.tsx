@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -31,16 +31,29 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
     const currentTab = searchParams.get("tab")
     const userRole = session?.user?.role
 
-    // Keep track of expanded sections - default all open for visibility or select ones
-    const [expandedSections, setExpandedSections] = useState<string[]>([
-        "Akademik", "Keuangan", "Kesiswaan", "Sistem"
-    ])
+    // Auto-expand only the group that contains the active menu item
+    const [expandedSections, setExpandedSections] = useState<string[]>(() => {
+        const menuGroups = getMenuGroups(pathname || "", searchParams)
+        const activeGroup = menuGroups.find(g => g.items.some(i => i.active))
+        return activeGroup && activeGroup.groupLabel !== "Main" ? [activeGroup.groupLabel] : []
+    })
+
+    // Sync expanded section when URL changes
+    useEffect(() => {
+        const menuGroups = getMenuGroups(pathname || "", searchParams)
+        const activeGroup = menuGroups.find(g => g.items.some(i => i.active))
+        if (activeGroup && activeGroup.groupLabel !== "Main") {
+            setExpandedSections([activeGroup.groupLabel])
+        } else {
+            setExpandedSections([])
+        }
+    }, [pathname, searchParams])
 
     const toggleSection = (label: string) => {
         setExpandedSections(prev =>
             prev.includes(label)
                 ? prev.filter(g => g !== label)
-                : [...prev, label]
+                : [label] // Auto-close other sections when one is manually opened (true accordion)
         )
     }
 
