@@ -219,6 +219,7 @@ exports.Prisma.PermissionScalarFieldEnum = {
 exports.Prisma.ProductScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  sku: 'sku',
   category: 'category',
   price: 'price',
   stock: 'stock',

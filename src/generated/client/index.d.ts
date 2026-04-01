@@ -14487,6 +14487,7 @@ export namespace Prisma {
   export type ProductMinAggregateOutputType = {
     id: string | null
     name: string | null
+    sku: string | null
     category: string | null
     price: number | null
     stock: number | null
@@ -14497,6 +14498,7 @@ export namespace Prisma {
   export type ProductMaxAggregateOutputType = {
     id: string | null
     name: string | null
+    sku: string | null
     category: string | null
     price: number | null
     stock: number | null
@@ -14507,6 +14509,7 @@ export namespace Prisma {
   export type ProductCountAggregateOutputType = {
     id: number
     name: number
+    sku: number
     category: number
     price: number
     stock: number
@@ -14529,6 +14532,7 @@ export namespace Prisma {
   export type ProductMinAggregateInputType = {
     id?: true
     name?: true
+    sku?: true
     category?: true
     price?: true
     stock?: true
@@ -14539,6 +14543,7 @@ export namespace Prisma {
   export type ProductMaxAggregateInputType = {
     id?: true
     name?: true
+    sku?: true
     category?: true
     price?: true
     stock?: true
@@ -14549,6 +14554,7 @@ export namespace Prisma {
   export type ProductCountAggregateInputType = {
     id?: true
     name?: true
+    sku?: true
     category?: true
     price?: true
     stock?: true
@@ -14646,6 +14652,7 @@ export namespace Prisma {
   export type ProductGroupByOutputType = {
     id: string
     name: string
+    sku: string | null
     category: string
     price: number
     stock: number
@@ -14675,6 +14682,7 @@ export namespace Prisma {
   export type productSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    sku?: boolean
     category?: boolean
     price?: boolean
     stock?: boolean
@@ -14689,6 +14697,7 @@ export namespace Prisma {
   export type productSelectScalar = {
     id?: boolean
     name?: boolean
+    sku?: boolean
     category?: boolean
     price?: boolean
     stock?: boolean
@@ -14711,6 +14720,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       name: string
+      sku: string | null
       category: string
       price: number
       stock: number
@@ -15089,6 +15099,7 @@ export namespace Prisma {
   interface productFieldRefs {
     readonly id: FieldRef<"product", 'String'>
     readonly name: FieldRef<"product", 'String'>
+    readonly sku: FieldRef<"product", 'String'>
     readonly category: FieldRef<"product", 'String'>
     readonly price: FieldRef<"product", 'Float'>
     readonly stock: FieldRef<"product", 'Int'>
@@ -53263,6 +53274,7 @@ export namespace Prisma {
   export const ProductScalarFieldEnum: {
     id: 'id',
     name: 'name',
+    sku: 'sku',
     category: 'category',
     price: 'price',
     stock: 'stock',
@@ -54580,6 +54592,7 @@ export namespace Prisma {
     NOT?: productWhereInput | productWhereInput[]
     id?: StringFilter<"product"> | string
     name?: StringFilter<"product"> | string
+    sku?: StringNullableFilter<"product"> | string | null
     category?: StringFilter<"product"> | string
     price?: FloatFilter<"product"> | number
     stock?: IntFilter<"product"> | number
@@ -54592,6 +54605,7 @@ export namespace Prisma {
   export type productOrderByWithRelationInput = {
     id?: SortOrder
     name?: SortOrder
+    sku?: SortOrderInput | SortOrder
     category?: SortOrder
     price?: SortOrder
     stock?: SortOrder
@@ -54603,6 +54617,7 @@ export namespace Prisma {
 
   export type productWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    sku?: string
     AND?: productWhereInput | productWhereInput[]
     OR?: productWhereInput[]
     NOT?: productWhereInput | productWhereInput[]
@@ -54614,11 +54629,12 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"product"> | Date | string
     purchasedetail?: PurchasedetailListRelationFilter
     saledetail?: SaledetailListRelationFilter
-  }, "id">
+  }, "id" | "sku">
 
   export type productOrderByWithAggregationInput = {
     id?: SortOrder
     name?: SortOrder
+    sku?: SortOrderInput | SortOrder
     category?: SortOrder
     price?: SortOrder
     stock?: SortOrder
@@ -54637,6 +54653,7 @@ export namespace Prisma {
     NOT?: productScalarWhereWithAggregatesInput | productScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"product"> | string
     name?: StringWithAggregatesFilter<"product"> | string
+    sku?: StringNullableWithAggregatesFilter<"product"> | string | null
     category?: StringWithAggregatesFilter<"product"> | string
     price?: FloatWithAggregatesFilter<"product"> | number
     stock?: IntWithAggregatesFilter<"product"> | number
@@ -58604,6 +58621,7 @@ export namespace Prisma {
   export type productCreateInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -58616,6 +58634,7 @@ export namespace Prisma {
   export type productUncheckedCreateInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -58628,6 +58647,7 @@ export namespace Prisma {
   export type productUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -58640,6 +58660,7 @@ export namespace Prisma {
   export type productUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -58652,6 +58673,7 @@ export namespace Prisma {
   export type productCreateManyInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -58662,6 +58684,7 @@ export namespace Prisma {
   export type productUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -58672,6 +58695,7 @@ export namespace Prisma {
   export type productUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -62897,6 +62921,7 @@ export namespace Prisma {
   export type productCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    sku?: SortOrder
     category?: SortOrder
     price?: SortOrder
     stock?: SortOrder
@@ -62912,6 +62937,7 @@ export namespace Prisma {
   export type productMaxOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    sku?: SortOrder
     category?: SortOrder
     price?: SortOrder
     stock?: SortOrder
@@ -62922,6 +62948,7 @@ export namespace Prisma {
   export type productMinOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    sku?: SortOrder
     category?: SortOrder
     price?: SortOrder
     stock?: SortOrder
@@ -71331,6 +71358,7 @@ export namespace Prisma {
   export type productCreateWithoutPurchasedetailInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -71342,6 +71370,7 @@ export namespace Prisma {
   export type productUncheckedCreateWithoutPurchasedetailInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -71400,6 +71429,7 @@ export namespace Prisma {
   export type productUpdateWithoutPurchasedetailInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -71411,6 +71441,7 @@ export namespace Prisma {
   export type productUncheckedUpdateWithoutPurchasedetailInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -72790,6 +72821,7 @@ export namespace Prisma {
   export type productCreateWithoutSaledetailInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -72801,6 +72833,7 @@ export namespace Prisma {
   export type productUncheckedCreateWithoutSaledetailInput = {
     id?: string
     name: string
+    sku?: string | null
     category: string
     price: number
     stock?: number
@@ -72859,6 +72892,7 @@ export namespace Prisma {
   export type productUpdateWithoutSaledetailInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number
@@ -72870,6 +72904,7 @@ export namespace Prisma {
   export type productUncheckedUpdateWithoutSaledetailInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     category?: StringFieldUpdateOperationsInput | string
     price?: FloatFieldUpdateOperationsInput | number
     stock?: IntFieldUpdateOperationsInput | number

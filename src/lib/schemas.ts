@@ -100,6 +100,7 @@ export const RombelSchema = z.object({
 
 export const ProductSchema = z.object({
     name: z.string().min(1, "Nama produk harus diisi"),
+    sku: z.string().optional().nullable(),
     category: z.string().min(1, "Kategori harus diisi"),
     price: z.coerce.number().min(0),
     stock: z.coerce.number().min(0),

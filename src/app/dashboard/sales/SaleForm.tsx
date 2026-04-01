@@ -117,7 +117,11 @@ export function SaleForm({ students, products, settings, sale, onSuccess, onOpen
         }
         const q = productQuery.toLowerCase()
         const res = products
-            .filter(p => p.name.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q))
+            .filter(p => 
+                p.name.toLowerCase().includes(q) || 
+                p.category?.toLowerCase().includes(q) ||
+                (p.sku && p.sku.toLowerCase().includes(q))
+            )
             .slice(0, 20)
         setFilteredProducts(res)
         setShowProductDropdown(res.length > 0)
@@ -266,6 +270,16 @@ export function SaleForm({ students, products, settings, sale, onSuccess, onOpen
         } else if (e.key === "Enter") {
             e.preventDefault()
             const p = filteredProducts[activeProductIdx]
+            
+            // LOGIK SCAN: Jika barcode cocok persis, langsung masukkan keranjang
+            const q = productQuery.toLowerCase()
+            const exactSkuMatch = products.find(prod => prod.sku?.toLowerCase() === q)
+            
+            if (exactSkuMatch) {
+                addToCart(exactSkuMatch, 1)
+                return
+            }
+
             if (p) {
                 // First Enter: confirm product, focus qty
                 setProductQuery(p.name)
@@ -437,7 +451,7 @@ export function SaleForm({ students, products, settings, sale, onSuccess, onOpen
                                         onChange={e => setProductQuery(e.target.value)}
                                         onKeyDown={handleProductKeyDown}
                                         onFocus={() => productQuery && setShowProductDropdown(true)}
-                                        placeholder="Ketik nama barang... (F2)"
+                                        placeholder="Scan Barcode / Cari nama barang... (F2)"
                                         className="pl-9 h-12 text-base font-bold shadow-sm bg-muted/30 border-primary/20 focus-visible:ring-primary rounded-xl"
                                         autoComplete="off"
                                     />
@@ -455,9 +469,13 @@ export function SaleForm({ students, products, settings, sale, onSuccess, onOpen
                                                     className={`flex items-center justify-between px-4 py-3 cursor-pointer border-b last:border-0 transition-colors ${i === activeProductIdx ? "bg-primary text-white" : "hover:bg-primary/5"}`}
                                                 >
                                                     <div>
-                                                        <div className="font-bold text-sm">{p.name}</div>
-                                                        <div className={`text-xs mt-0.5 ${i === activeProductIdx ? "text-white/70" : "text-muted-foreground"}`}>
-                                                            {p.category} &bull; Stok: {p.stock}
+                                                        <div className="font-bold text-sm tracking-tight">{p.name}</div>
+                                                        <div className={`text-[10px] mt-0.5 flex items-center gap-2 ${i === activeProductIdx ? "text-white/70" : "text-muted-foreground"}`}>
+                                                            <span className="bg-muted px-1 rounded font-mono border italic">{p.sku || 'No SKU'}</span>
+                                                            <span>&bull;</span>
+                                                            <span>{p.category}</span>
+                                                            <span>&bull;</span>
+                                                            <span>Stok: {p.stock}</span>
                                                         </div>
                                                     </div>
                                                     <div className="text-right shrink-0 ml-4">

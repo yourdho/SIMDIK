@@ -42,6 +42,7 @@ interface ProductFormProps {
         category: string
         price: number
         stock: number
+        sku?: string | null
     }
     open?: boolean
     onOpenChange?: (open: boolean) => void
@@ -58,6 +59,7 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
         resolver: zodResolver(ProductSchema) as any,
         defaultValues: {
             name: product?.name || "",
+            sku: product?.sku || "",
             category: (product?.category || "SERAGAM") as string,
             price: product?.price || 0,
             stock: product?.stock || 0
@@ -111,6 +113,24 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
                                     <FormLabel>Nama Produk</FormLabel>
                                     <FormControl>
                                         <Input placeholder="Seragam Batik Lengan Pendek" className="rounded-xl h-11" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control as any}
+                            name="sku"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Kode SKU / Barcode</FormLabel>
+                                    <FormControl>
+                                        <Input 
+                                            placeholder="Scan atau ketik kode barcode..." 
+                                            className="rounded-xl h-11 font-mono tracking-wider" 
+                                            {...field} 
+                                            value={field.value || ''} 
+                                        />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

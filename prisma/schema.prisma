@@ -142,6 +142,7 @@ model permission {
 model product {
   id             String           @id @default(cuid())
   name           String
+  sku            String?          @unique
   category       String
   price          Float
   stock          Int              @default(0)

@@ -94,6 +94,7 @@ export default async function InventoryPage({
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-center">No</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Kategori</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Nama Produk</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">SKU/Barcode</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Stok</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Harga Jual</TableHead>
                                         <TableHead className="py-4 px-6 text-right">Aksi</TableHead>
@@ -113,6 +114,9 @@ export default async function InventoryPage({
                                             <TableCell className="py-4 px-6 font-bold text-foreground">
                                                 {p.name}
                                             </TableCell>
+                                            <TableCell className="py-4 px-6 text-foreground font-mono text-sm">
+                                                {p.sku || <span className="text-muted-foreground italic text-xs">Kosong</span>}
+                                            </TableCell>
                                             <TableCell className="py-4 px-6 text-right font-black">
                                                 <span className={cn(
                                                     "px-3 py-1 rounded-full text-xs font-bold",
@@ -131,7 +135,7 @@ export default async function InventoryPage({
                                     ))}
                                     {products.length === 0 && (
                                         <TableRow>
-                                            <TableCell colSpan={6} className="py-10 text-center text-muted-foreground italic">
+                                            <TableCell colSpan={7} className="py-10 text-center text-muted-foreground italic">
                                                 Belum ada data barang.
                                             </TableCell>
                                         </TableRow>

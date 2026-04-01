@@ -295,9 +295,14 @@ export function getMenuGroups(pathname: string, searchParams?: URLSearchParams |
             } else if (item.href.includes("?tab=")) {
                 const [path, query] = item.href.split("?")
                 const tab = query.split("=")[1]
-                active = pathname.startsWith(path) && currentTab === tab
-            } else if (pathname.startsWith("/dashboard/inventory") && !currentTab && item.href === "/dashboard/inventory") {
-                active = true
+                
+                if (path === "/dashboard/inventory" && tab === "products") {
+                    active = pathname.startsWith(path) && (currentTab === tab || !currentTab)
+                } else {
+                    active = pathname.startsWith(path) && currentTab === tab
+                }
+            } else if (item.href === "/dashboard/inventory") {
+                active = pathname.startsWith("/dashboard/inventory") && currentTab !== "products" && currentTab != null
             } else {
                 active = pathname.startsWith(item.href)
             }
