@@ -43,6 +43,7 @@ interface ProductFormProps {
         price: number
         stock: number
         sku?: string | null
+        purchasePrice?: number
     }
     open?: boolean
     onOpenChange?: (open: boolean) => void
@@ -62,6 +63,7 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
             sku: product?.sku || "",
             category: (product?.category || "SERAGAM") as string,
             price: product?.price || 0,
+            purchasePrice: (product as any)?.purchasePrice || 0,
             stock: product?.stock || 0
         },
     })
@@ -162,10 +164,10 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
                         <div className="grid grid-cols-2 gap-4">
                             <FormField
                                 control={form.control as any}
-                                name="price"
+                                name="purchasePrice"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Harga (Rp)</FormLabel>
+                                        <FormLabel>Harga Beli (Rp)</FormLabel>
                                         <FormControl>
                                             <Input type="number" className="rounded-xl h-11" {...field} />
                                         </FormControl>
@@ -175,10 +177,10 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
                             />
                             <FormField
                                 control={form.control as any}
-                                name="stock"
+                                name="price"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{product ? "Stok Saat Ini" : "Stok Awal"}</FormLabel>
+                                        <FormLabel>Harga Jual (Rp)</FormLabel>
                                         <FormControl>
                                             <Input type="number" className="rounded-xl h-11" {...field} />
                                         </FormControl>
@@ -187,6 +189,19 @@ export function ProductForm({ trigger, onSuccess, product, open: controlledOpen,
                                 )}
                             />
                         </div>
+                        <FormField
+                            control={form.control as any}
+                            name="stock"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>{product ? "Stok Saat Ini" : "Stok Awal"}</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" className="rounded-xl h-11" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <Button type="submit" disabled={loading} className="w-full rounded-xl py-6 mt-4">
                             {loading ? "Menyimpan..." : "Simpan Produk"}
                         </Button>

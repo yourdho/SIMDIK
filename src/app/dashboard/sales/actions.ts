@@ -364,10 +364,15 @@ export async function getCanteenReport(dateRange?: { from: Date; to: Date }) {
         }
     }
 
-    const [sales, topProductsRaw, paymentBreakdownRaw] = await Promise.all([
+    const [salesRaw, topProductsRaw, paymentBreakdownRaw] = await Promise.all([
         prisma.sale.findMany({
             where,
-            include: { student: true }
+            include: { 
+                student: true,
+                saledetail: {
+                    include: { product: true }
+                }
+            }
         }),
         prisma.saledetail.groupBy({
             by: ['productId'],
@@ -409,11 +414,21 @@ export async function getCanteenReport(dateRange?: { from: Date; to: Date }) {
         total: p._sum.subtotal || 0
     }))
 
-    const totalIncome = sales.reduce((acc, s) => acc + Number(s.totalAmount), 0)
-    const totalTransactions = sales.length
+    const totalIncome = salesRaw.reduce((acc, s) => acc + Number(s.totalAmount), 0)
+    const totalTransactions = salesRaw.length
+
+    // Calculate Profit
+    const totalProfit = salesRaw.reduce((acc, s) => {
+        const saleProfit = s.saledetail.reduce((subAcc, detail) => {
+            const purchasePrice = detail.product?.purchasePrice || 0
+            return subAcc + ((detail.price - purchasePrice) * detail.quantity)
+        }, 0)
+        return acc + saleProfit
+    }, 0)
 
     return {
         totalIncome,
+        totalProfit,
         totalTransactions,
         topProducts,
         paymentBreakdown: paymentBreakdownRaw.map(p => ({
@@ -421,7 +436,7 @@ export async function getCanteenReport(dateRange?: { from: Date; to: Date }) {
             amount: p._sum.totalAmount || 0,
             count: p._count.id || 0
         })),
-        allSales: sales.map(s => ({
+        allSales: salesRaw.map(s => ({
             id: s.id,
             customer: s.student?.name || s.customerName || "Umum",
             amount: s.totalAmount,

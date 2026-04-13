@@ -49,20 +49,20 @@ export default async function CanteenReportsPage({
             description: "Total omzet penjualan"
         },
         {
+            title: "Total Laba/Untung",
+            value: formatRupiah(stats.totalProfit),
+            icon: ShoppingBag,
+            color: "text-indigo-600",
+            bg: "bg-indigo-50",
+            description: "Total keuntungan bersih"
+        },
+        {
             title: "Jumlah Transaksi",
             value: `${stats.totalTransactions} Items`,
             icon: ShoppingBag,
             color: "text-blue-600",
             bg: "bg-blue-50",
             description: "Total nota terjual"
-        },
-        {
-            title: "Rata-rata / Transaksi",
-            value: formatRupiah(stats.totalTransactions > 0 ? stats.totalIncome / stats.totalTransactions : 0),
-            icon: CreditCard,
-            color: "text-indigo-600",
-            bg: "bg-indigo-50",
-            description: "Rata-rata belanja"
         },
         {
             title: "Metode Terpopuler",

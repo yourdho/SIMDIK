@@ -103,6 +103,7 @@ export const ProductSchema = z.object({
     sku: z.string().optional().nullable(),
     category: z.string().min(1, "Kategori harus diisi"),
     price: z.coerce.number().min(0),
+    purchasePrice: z.coerce.number().min(0),
     stock: z.coerce.number().min(0),
     description: z.string().optional(),
 })

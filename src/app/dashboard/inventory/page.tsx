@@ -96,50 +96,54 @@ export default async function InventoryPage({
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Nama Produk</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest">SKU/Barcode</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Stok</TableHead>
+                                        <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Harga Beli</TableHead>
                                         <TableHead className="py-4 px-6 font-bold text-muted-foreground uppercase text-[10px] tracking-widest text-right">Harga Jual</TableHead>
                                         <TableHead className="py-4 px-6 text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {products.map((p: any, idx: number) => (
-                                        <TableRow key={p.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
-                                            <TableCell className="py-4 px-6 text-center text-xs text-muted-foreground font-bold">
-                                                {idx + 1}
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6">
-                                                <Badge variant="outline" className="rounded-full border-primary/20 text-primary font-bold text-[9px] uppercase">
-                                                    {p.category}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 font-bold text-foreground">
-                                                {p.name}
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-foreground font-mono text-sm">
-                                                {p.sku || <span className="text-muted-foreground italic text-xs">Kosong</span>}
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-right font-black">
-                                                <span className={cn(
-                                                    "px-3 py-1 rounded-full text-xs font-bold",
-                                                    p.stock > 10 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
-                                                )}>
-                                                    {p.stock} pcs
-                                                </span>
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-right font-black text-foreground">
-                                                Rp {p.price.toLocaleString("id-ID")}
-                                            </TableCell>
-                                            <TableCell className="py-4 px-6 text-right">
-                                                <ProductActions product={p} />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                    {products.length === 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan={7} className="py-10 text-center text-muted-foreground italic">
-                                                Belum ada data barang.
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
+                                     </TableRow>
+                                 </TableHeader>
+                                 <TableBody>
+                                     {products.map((p: any, idx: number) => (
+                                         <TableRow key={p.id} className="group hover:bg-muted/20 border-primary/5 transition-colors">
+                                             <TableCell className="py-4 px-6 text-center text-xs text-muted-foreground font-bold">
+                                                 {idx + 1}
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6">
+                                                 <Badge variant="outline" className="rounded-full border-primary/20 text-primary font-bold text-[9px] uppercase">
+                                                     {p.category}
+                                                 </Badge>
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6 font-bold text-foreground">
+                                                 {p.name}
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6 text-foreground font-mono text-sm">
+                                                 {p.sku || <span className="text-muted-foreground italic text-xs">Kosong</span>}
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6 text-right font-black">
+                                                 <span className={cn(
+                                                     "px-3 py-1 rounded-full text-xs font-bold",
+                                                     p.stock > 10 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+                                                 )}>
+                                                     {p.stock} pcs
+                                                 </span>
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6 text-right font-bold text-muted-foreground">
+                                                 Rp {p.purchasePrice?.toLocaleString("id-ID") || 0}
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6 text-right font-black text-foreground">
+                                                 Rp {p.price.toLocaleString("id-ID")}
+                                             </TableCell>
+                                             <TableCell className="py-4 px-6 text-right">
+                                                 <ProductActions product={p} />
+                                             </TableCell>
+                                         </TableRow>
+                                     ))}
+                                     {products.length === 0 && (
+                                         <TableRow>
+                                             <TableCell colSpan={8} className="py-10 text-center text-muted-foreground italic">
+                                                 Belum ada data barang.
+                                             </TableCell>
+                                         </TableRow>
+                                     )}
                                 </TableBody>
                             </Table>
                         </Card>
