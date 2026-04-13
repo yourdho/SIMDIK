@@ -420,7 +420,7 @@ export async function getCanteenReport(dateRange?: { from: Date; to: Date }) {
     // Calculate Profit
     const totalProfit = salesRaw.reduce((acc, s) => {
         const saleProfit = s.saledetail.reduce((subAcc, detail) => {
-            const purchasePrice = detail.product?.purchasePrice || 0
+            const purchasePrice = (detail.product as any)?.purchasePrice || 0
             return subAcc + ((detail.price - purchasePrice) * detail.quantity)
         }, 0)
         return acc + saleProfit
