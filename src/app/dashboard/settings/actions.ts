@@ -29,6 +29,8 @@ const ProfileSchema = z.object({
     bankAccountName: z.string().nullable().optional(),
     bankAccountNumber: z.string().nullable().optional(),
     offDays: z.string().optional().default("0"),
+    adminFee: z.coerce.number().optional().default(2500),
+    adminFeeType: z.enum(["FIXED", "PERCENTAGE"]).optional().default("FIXED"),
 })
 
 import { cache } from "react"
@@ -68,6 +70,8 @@ export async function updateSchoolProfile(formData: FormData) {
         bankAccountName: formData.get("bankAccountName") as string,
         bankAccountNumber: formData.get("bankAccountNumber") as string,
         offDays: formData.get("offDays") as string,
+        adminFee: formData.get("adminFee") || undefined,
+        adminFeeType: formData.get("adminFeeType") as string || "FIXED",
     }
 
     const validated = ProfileSchema.safeParse(rawData)
@@ -109,7 +113,7 @@ export async function updateSchoolProfile(formData: FormData) {
             enableMidtrans, enableCash, enableSavings, enableBankTransfer,
             midtransClientKey, midtransServerKey,
             bankName, bankAccountName, bankAccountNumber,
-            offDays
+            offDays, adminFee, adminFeeType
         } = validated.data
 
         // Check if profile exists
@@ -141,6 +145,8 @@ export async function updateSchoolProfile(formData: FormData) {
                     bankAccountName,
                     bankAccountNumber,
                     offDays,
+                    adminFee,
+                    adminFeeType,
                     ...(logoUrl ? { logo: logoUrl } : {})
                 }
             })
@@ -169,6 +175,8 @@ export async function updateSchoolProfile(formData: FormData) {
                     bankAccountName,
                     bankAccountNumber,
                     offDays,
+                    adminFee,
+                    adminFeeType,
                     logo: logoUrl
                 }
             })
@@ -179,6 +187,34 @@ export async function updateSchoolProfile(formData: FormData) {
     } catch (error: any) {
         console.error("Error saving profile:", error)
         return { error: "Gagal menyimpan pengaturan: " + error.message }
+    }
+}
+
+export async function updateAdminFeeSettings(fee: number, feeType: string) {
+    try {
+        const existingProfile = await prisma.schoolprofile.findFirst();
+        if (existingProfile) {
+            await (prisma.schoolprofile as any).update({
+                where: { id: existingProfile.id },
+                data: {
+                    adminFee: fee,
+                    adminFeeType: feeType
+                }
+            })
+        } else {
+            await (prisma.schoolprofile as any).create({
+                data: {
+                    name: "Default School",
+                    adminFee: fee,
+                    adminFeeType: feeType
+                }
+            })
+        }
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Error updating admin fee:", error)
+        return { error: "Gagal memperbarui biaya admin" }
     }
 }
 

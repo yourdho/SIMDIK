@@ -38,8 +38,15 @@ export async function createSavingsTransaction(data: {
 
         if (!student) return { error: "Siswa tidak ditemukan" }
 
-        if (data.type === "WITHDRAWAL" && student.pureSavingsBalance < data.amount) {
-            return { error: `Saldo tidak mencukupi (Saldo: Rp ${student.pureSavingsBalance.toLocaleString("id-ID")})` }
+        const profile = await (prisma as any).schoolprofile.findFirst()
+        const feeConfig = (profile as any)?.adminFee || 0
+        const feeType = (profile as any)?.adminFeeType || "FIXED"
+        const ADMIN_FEE = feeType === "PERCENTAGE" ? (data.amount * (feeConfig / 100)) : feeConfig
+        
+        const totalAmount = data.type === "WITHDRAWAL" ? data.amount + ADMIN_FEE : data.amount
+
+        if (data.type === "WITHDRAWAL" && student.pureSavingsBalance < totalAmount) {
+            return { error: `Saldo tidak mencukupi. Diperlukan Rp ${totalAmount.toLocaleString("id-ID")} (Termasuk Admin Rp ${ADMIN_FEE.toLocaleString("id-ID")})` }
         }
 
         const result = await prisma.$transaction([
@@ -52,11 +59,23 @@ export async function createSavingsTransaction(data: {
                     date: new Date()
                 }
             }),
+            // Record Admin Fee as a separate transaction for the student
+            ...(data.type === "WITHDRAWAL" ? [
+                prisma.pure_savings_transaction.create({
+                    data: {
+                        studentId: data.studentId,
+                        amount: ADMIN_FEE,
+                        type: "WITHDRAWAL",
+                        description: `Biaya Admin Penarikan (${data.description || "Penarikan Tabungan"})`,
+                        date: new Date()
+                    }
+                })
+            ] : []),
             prisma.student.update({
                 where: { id: data.studentId },
                 data: {
                     pureSavingsBalance: {
-                        increment: data.type === "DEPOSIT" ? data.amount : -data.amount
+                        increment: data.type === "DEPOSIT" ? data.amount : -(totalAmount)
                     }
                 }
             })

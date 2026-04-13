@@ -28,7 +28,7 @@ import { createSavingsTransaction } from "./actions"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
-export function SavingsManager({ students, transactions, rombels }: { students: any[], transactions: any[], rombels: any[] }) {
+export function SavingsManager({ students, transactions, rombels, schoolProfile }: { students: any[], transactions: any[], rombels: any[], schoolProfile?: any }) {
     // Main Tab State
     const [activeTab, setActiveTab] = useState("recap")
     
@@ -53,6 +53,13 @@ export function SavingsManager({ students, transactions, rombels }: { students: 
     const [activeType, setActiveType] = useState<"DEPOSIT" | "WITHDRAWAL">("DEPOSIT")
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [highlightIndex, setHighlightIndex] = useState(-1)
+
+    const currentAmount = useMemo(() => parseFloat(amount.replace(/[^0-9]/g, "")) || 0, [amount])
+    const feeConfig = schoolProfile?.adminFee || 0
+    const feeType = schoolProfile?.adminFeeType || "FIXED"
+    const calculatedAdminFee = useMemo(() => 
+        feeType === "PERCENTAGE" ? (currentAmount * (feeConfig / 100)) : feeConfig,
+    [currentAmount, feeConfig, feeType])
 
     // Reset pagination when filters change
     useEffect(() => {
@@ -630,6 +637,12 @@ export function SavingsManager({ students, transactions, rombels }: { students: 
                                                 }}
                                                 autoFocus
                                             />
+                                            {activeType === "WITHDRAWAL" && (
+                                                <div className="mt-2 p-3 rounded-lg bg-rose-50 border border-rose-100 text-[10px] font-bold text-rose-600 flex items-center gap-2">
+                                                    <Circle className="fill-rose-500 h-2 w-2" />
+                                                    Biaya Admin {feeType === "PERCENTAGE" ? `(${feeConfig}%)` : ""} Rp {calculatedAdminFee.toLocaleString("id-ID")} akan dipotong otomatis dari saldo.
+                                                </div>
+                                            )}
                                         </div>
                                         <Input
                                             className="px-6 py-7 rounded-xl border-slate-100 bg-slate-50 shadow-none font-bold placeholder:font-bold"

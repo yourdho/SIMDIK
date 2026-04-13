@@ -310,6 +310,8 @@ model schoolprofile {
   offDays            String?  @default("0")
   waNumber           String?
   waStatus           String   @default("disconnected")
+  adminFee           Float    @default(2500)
+  adminFeeType       String   @default("FIXED") // FIXED or PERCENTAGE
 }
 
 model semester {

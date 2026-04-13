@@ -27,7 +27,7 @@ export async function checkHoliday() {
 
     // 2. Check for recurring weekly holidays
     const dayIndex = today.getUTCDay().toString() // 0=Sunday, 6=Saturday
-    const profile = await (prisma.schoolprofile as any).findFirst({
+    const profile = await (prisma as any).schoolprofile.findFirst({
         select: { offDays: true }
     })
     
@@ -1456,16 +1456,23 @@ export async function submitZiswafAction(amount: number, category: "ZAKAT" | "IN
 
     try {
         if (paymentMethod === 'DEPOSIT' || paymentMethod === 'PURE_SAVINGS') {
+            const profile = await (prisma as any).schoolprofile.findFirst()
+            const feeConfig = (profile as any)?.adminFee || 0
+            const feeType = (profile as any)?.adminFeeType || "FIXED"
+            const ADMIN_FEE = paymentMethod === 'PURE_SAVINGS' ? (feeType === "PERCENTAGE" ? (amount * (feeConfig / 100)) : feeConfig) : 0
+            
             const balanceToUse = paymentMethod === 'DEPOSIT' ? (student as any).savingsBalance : (student as any).pureSavingsBalance
-            if ((balanceToUse || 0) < amount) {
-                return { error: `Saldo tidak mencukupi. Saldo saat ini: Rp${balanceToUse || 0}` }
+            const totalDeduction = amount + ADMIN_FEE
+
+            if ((balanceToUse || 0) < totalDeduction) {
+                return { error: `Saldo tidak mencukupi. Diperlukan Rp${totalDeduction.toLocaleString("id-ID")}${ADMIN_FEE > 0 ? ` termasuk Admin Rp${ADMIN_FEE.toLocaleString("id-ID")}` : ''}` }
             }
 
             // Deduct balance
             if (paymentMethod === 'DEPOSIT') {
                 await prisma.student.update({
                     where: { id: student.id },
-                    data: { savingsBalance: { decrement: amount } }
+                    data: { savingsBalance: { decrement: totalDeduction } }
                 })
                 await prisma.transaction.create({
                     data: {
@@ -1481,16 +1488,25 @@ export async function submitZiswafAction(amount: number, category: "ZAKAT" | "IN
             } else {
                 await prisma.student.update({
                     where: { id: student.id },
-                    data: { pureSavingsBalance: { decrement: amount } }
+                    data: { pureSavingsBalance: { decrement: totalDeduction } }
                 })
-                await (prisma as any).pure_savings_transaction.create({
-                    data: {
-                        studentId: student.id,
-                        amount: amount,
-                        type: 'WITHDRAWAL',
-                        description: `Setoran ZISWAF via Tabungan Murni - ${category}`,
-                        status: 'SUCCESS'
-                    }
+                await (prisma as any).pure_savings_transaction.createMany({
+                    data: [
+                        {
+                            studentId: student.id,
+                            amount: amount,
+                            type: 'WITHDRAWAL',
+                            description: `Setoran ZISWAF via Tabungan Murni - ${category}`,
+                            date: new Date()
+                        },
+                        {
+                            studentId: student.id,
+                            amount: ADMIN_FEE,
+                            type: 'WITHDRAWAL',
+                            description: `Biaya Admin (ZISWAF: ${category})`,
+                            date: new Date()
+                        }
+                    ]
                 })
             }
 
@@ -1517,8 +1533,8 @@ export async function submitZiswafAction(amount: number, category: "ZAKAT" | "IN
                 }
             })
 
-            const schoolProfile = await (prisma.schoolprofile as any).findFirst()
-            if (!schoolProfile?.midtransServerKey) return { error: "Midtrans belum dikonfigurasi sekolah" }
+            const schoolProfile = await (prisma as any).schoolprofile.findFirst()
+            if (!(schoolProfile as any)?.midtransServerKey) return { error: "Midtrans belum dikonfigurasi sekolah" }
 
             const Midtrans = require('midtrans-client')
             const snap = new Midtrans.Snap({

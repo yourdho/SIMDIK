@@ -4,7 +4,7 @@ import { SavingsManager } from "./SavingsManager"
 import { TrendingUp } from "lucide-react"
 
 export default async function SavingsPage() {
-    const [transactions, studentsRaw, rombels] = await Promise.all([
+    const [transactions, studentsRaw, rombels, schoolProfile] = await Promise.all([
         getSavingsTransactions(),
         prisma.student.findMany({
             select: {
@@ -23,7 +23,8 @@ export default async function SavingsPage() {
         prisma.rombel.findMany({
             select: { id: true, name: true },
             orderBy: { name: 'asc' }
-        })
+        }),
+        prisma.schoolprofile.findFirst()
     ])
 
     const students = studentsRaw.map(s => ({
@@ -87,7 +88,7 @@ export default async function SavingsPage() {
                 </div>
             </div>
 
-            <SavingsManager transactions={transactions} students={students} rombels={rombels} />
+            <SavingsManager transactions={transactions} students={students} rombels={rombels} schoolProfile={schoolProfile} />
         </div>
     )
 }

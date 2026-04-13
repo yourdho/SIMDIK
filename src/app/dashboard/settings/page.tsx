@@ -13,6 +13,7 @@ import { ClassForm } from "../master/ClassForm"
 import { AcademicYearForm } from "../master/AcademicYearForm"
 import { HolidayManager } from "./HolidayManager"
 import { DatabaseReset } from "./DatabaseReset"
+import { AdminFeeForm } from "./AdminFeeForm"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -38,7 +39,8 @@ import {
     Building2,
     GraduationCap,
     Palmtree,
-    Database
+    Database,
+    CreditCard
 } from "lucide-react"
 
 export default async function SettingsPage() {
@@ -82,6 +84,7 @@ export default async function SettingsPage() {
                     <TabsList className="bg-transparent gap-2 h-auto p-0 flex-nowrap md:flex-wrap">
                         <TabItem value="profile" icon={Building2} label="Profil Sekolah" />
                         <TabItem value="libur" icon={Palmtree} label="Hari Libur" />
+                        <TabItem value="admin-fee" icon={CreditCard} label="Biaya Admin" />
                         <TabItem value="system" icon={Database} label="Sistem" />
                     </TabsList>
                 </div>
@@ -94,6 +97,11 @@ export default async function SettingsPage() {
                 {/* --- Holiday Content --- */}
                 <TabsContent value="libur" className="mt-0 focus-visible:ring-0">
                     <HolidayManager holidays={holidays} profile={profile} />
+                </TabsContent>
+
+                {/* --- Admin Fee Content --- */}
+                <TabsContent value="admin-fee" className="mt-0 focus-visible:ring-0">
+                    <AdminFeeForm initialData={profile} />
                 </TabsContent>
 
                 {/* --- System Content --- */}

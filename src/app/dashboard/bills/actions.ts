@@ -275,28 +275,44 @@ export async function payBill(billId: string, amount: number, method: string, pr
                 })
                 if (!student) throw new Error("Profil siswa tidak ditemukan")
                 
+                const profile = await (tx as any).schoolprofile.findFirst()
+                const feeConfig = (profile as any)?.adminFee || 0
+                const feeType = (profile as any)?.adminFeeType || "FIXED"
+                const ADMIN_FEE = method === "PURE_SAVINGS" ? (feeType === "PERCENTAGE" ? (amount * (feeConfig / 100)) : feeConfig) : 0
+                
                 const currentBalance = method === "DEPOSIT" ? student.savingsBalance : student.pureSavingsBalance
-                if (currentBalance < amount) {
-                    throw new Error(`Saldo ${method === "DEPOSIT" ? "dompet" : "tabungan"} tidak mencukupi (Saldo: Rp ${currentBalance.toLocaleString("id-ID")})`)
+                const totalDeduction = amount + ADMIN_FEE
+
+                if (currentBalance < totalDeduction) {
+                    throw new Error(`Saldo ${method === "DEPOSIT" ? "dompet" : "tabungan"} tidak mencukupi (Diperlukan Rp ${totalDeduction.toLocaleString("id-ID")}${ADMIN_FEE > 0 ? ` termasuk Admin Rp ${ADMIN_FEE.toLocaleString("id-ID")}` : ''})`)
                 }
 
                 await tx.student.update({
                     where: { id: student.id },
                     data: {
-                        [method === "DEPOSIT" ? "savingsBalance" : "pureSavingsBalance"]: { decrement: amount }
+                        [method === "DEPOSIT" ? "savingsBalance" : "pureSavingsBalance"]: { decrement: totalDeduction }
                     }
                 })
 
                 // If PURE_SAVINGS, record it in its own history
                 if (method === "PURE_SAVINGS") {
-                    await (tx as any).pure_savings_transaction.create({
-                        data: {
-                            studentId: student.id,
-                            amount: amount,
-                            type: "WITHDRAWAL",
-                            description: `Bayar Tagihan: ${bill.title}`,
-                            date: new Date()
-                        }
+                    await (tx as any).pure_savings_transaction.createMany({
+                        data: [
+                            {
+                                studentId: student.id,
+                                amount: amount,
+                                type: "WITHDRAWAL",
+                                description: `Bayar Tagihan: ${bill.title}`,
+                                date: new Date()
+                            },
+                            {
+                                studentId: student.id,
+                                amount: ADMIN_FEE,
+                                type: "WITHDRAWAL",
+                                description: `Biaya Admin (Bayar Tagihan: ${bill.title})`,
+                                date: new Date()
+                            }
+                        ]
                     })
                 }
             }
