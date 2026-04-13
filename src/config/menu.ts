@@ -190,6 +190,12 @@ export const allGroups: MenuGroup[] = [
                 icon: LayoutGrid,
                 href: "/dashboard/inventory",
                 permission: "Menu Persediaan Barang"
+            },
+            {
+                label: "Laporan Penerimaan",
+                icon: BarChart3,
+                href: "/dashboard/sales/reports",
+                permission: "Menu Kantin / Toko"
             }
         ]
     },

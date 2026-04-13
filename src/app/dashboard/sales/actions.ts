@@ -355,3 +355,78 @@ export async function updateSale(saleId: string, data: z.infer<typeof SaleSchema
         return { error: `Gagal memperbarui penjualan: ${error.message}` }
     }
 }
+export async function getCanteenReport(dateRange?: { from: Date; to: Date }) {
+    const where: any = {}
+    if (dateRange?.from && dateRange?.to) {
+        where.createdAt = {
+            gte: dateRange.from,
+            lte: dateRange.to
+        }
+    }
+
+    const [sales, topProductsRaw, paymentBreakdownRaw] = await Promise.all([
+        prisma.sale.findMany({
+            where,
+            include: { student: true }
+        }),
+        prisma.saledetail.groupBy({
+            by: ['productId'],
+            where: {
+                sale: where
+            },
+            _sum: {
+                quantity: true,
+                subtotal: true
+            },
+            orderBy: {
+                _sum: {
+                    quantity: 'desc'
+                }
+            },
+            take: 5
+        }),
+        prisma.sale.groupBy({
+            by: ['paymentMethod'],
+            where,
+            _sum: {
+                totalAmount: true
+            },
+            _count: {
+                id: true
+            }
+        })
+    ])
+
+    // Get product names for top products
+    const productIds = topProductsRaw.map(p => p.productId)
+    const products = await prisma.product.findMany({
+        where: { id: { in: productIds } }
+    })
+
+    const topProducts = topProductsRaw.map(p => ({
+        name: products.find(prod => prod.id === p.productId)?.name || "Unknown",
+        quantity: p._sum.quantity || 0,
+        total: p._sum.subtotal || 0
+    }))
+
+    const totalIncome = sales.reduce((acc, s) => acc + Number(s.totalAmount), 0)
+    const totalTransactions = sales.length
+
+    return {
+        totalIncome,
+        totalTransactions,
+        topProducts,
+        paymentBreakdown: paymentBreakdownRaw.map(p => ({
+            method: p.paymentMethod,
+            amount: p._sum.totalAmount || 0,
+            count: p._count.id || 0
+        })),
+        recentSales: sales.slice(0, 10).map(s => ({
+            id: s.id,
+            customer: s.student?.name || s.customerName || "Umum",
+            amount: s.totalAmount,
+            date: s.createdAt,
+            method: s.paymentMethod
+        }))
+    }
+}
