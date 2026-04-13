@@ -707,6 +707,19 @@ exports.Prisma.Wa_templateScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ZiswafTransactionScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  amount: 'amount',
+  category: 'category',
+  status: 'status',
+  validatedById: 'validatedById',
+  proofUrl: 'proofUrl',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -716,7 +729,18 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
+exports.ZiswafCategory = exports.$Enums.ZiswafCategory = {
+  ZAKAT: 'ZAKAT',
+  INFAK: 'INFAK',
+  SODAQAOH: 'SODAQAOH',
+  WAKAF: 'WAKAF'
+};
 
+exports.ZiswafStatus = exports.$Enums.ZiswafStatus = {
+  PENDING: 'PENDING',
+  VALIDATED: 'VALIDATED',
+  REJECTED: 'REJECTED'
+};
 
 exports.Prisma.ModelName = {
   Class: 'Class',
@@ -766,7 +790,8 @@ exports.Prisma.ModelName = {
   student_follow: 'student_follow',
   holiday: 'holiday',
   wa_message: 'wa_message',
-  wa_template: 'wa_template'
+  wa_template: 'wa_template',
+  ZiswafTransaction: 'ZiswafTransaction'
 };
 
 /**

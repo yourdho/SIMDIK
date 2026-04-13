@@ -41,6 +41,8 @@
     "schoolCash",
     "scratch",
     "scripts",
-    "wa-server.ts"
+    "wa-server.ts",
+    "prisma/check_count.ts",
+    "prisma/check_sd.ts"
   ]
 }

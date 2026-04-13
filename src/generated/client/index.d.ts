@@ -253,6 +253,43 @@ export type wa_message = $Result.DefaultSelection<Prisma.$wa_messagePayload>
  * 
  */
 export type wa_template = $Result.DefaultSelection<Prisma.$wa_templatePayload>
+/**
+ * Model ZiswafTransaction
+ * 
+ */
+export type ZiswafTransaction = $Result.DefaultSelection<Prisma.$ZiswafTransactionPayload>
+
+/**
+ * Enums
+ */
+export namespace $Enums {
+  export const ZiswafCategory: {
+  ZAKAT: 'ZAKAT',
+  INFAK: 'INFAK',
+  SODAQAOH: 'SODAQAOH',
+  WAKAF: 'WAKAF'
+};
+
+export type ZiswafCategory = (typeof ZiswafCategory)[keyof typeof ZiswafCategory]
+
+
+export const ZiswafStatus: {
+  PENDING: 'PENDING',
+  VALIDATED: 'VALIDATED',
+  REJECTED: 'REJECTED'
+};
+
+export type ZiswafStatus = (typeof ZiswafStatus)[keyof typeof ZiswafStatus]
+
+}
+
+export type ZiswafCategory = $Enums.ZiswafCategory
+
+export const ZiswafCategory: typeof $Enums.ZiswafCategory
+
+export type ZiswafStatus = $Enums.ZiswafStatus
+
+export const ZiswafStatus: typeof $Enums.ZiswafStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -856,6 +893,16 @@ export class PrismaClient<
     * ```
     */
   get wa_template(): Prisma.wa_templateDelegate<ExtArgs>;
+
+  /**
+   * `prisma.ziswafTransaction`: Exposes CRUD operations for the **ZiswafTransaction** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ZiswafTransactions
+    * const ziswafTransactions = await prisma.ziswafTransaction.findMany()
+    * ```
+    */
+  get ziswafTransaction(): Prisma.ZiswafTransactionDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -1344,7 +1391,8 @@ export namespace Prisma {
     student_follow: 'student_follow',
     holiday: 'holiday',
     wa_message: 'wa_message',
-    wa_template: 'wa_template'
+    wa_template: 'wa_template',
+    ZiswafTransaction: 'ZiswafTransaction'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1360,7 +1408,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "class" | "academicyear" | "attendance" | "bill" | "bosfund" | "feedefinition" | "lessonattendance" | "major" | "permission" | "product" | "purchasedetail" | "purchasetransaction" | "role" | "rombel" | "sale" | "saledetail" | "schedule" | "schoollevel" | "schoolprofile" | "semester" | "student" | "pure_savings_transaction" | "student_activity" | "student_activity_view" | "student_activity_like" | "student_activity_comment" | "studenthistory" | "subject" | "exam_package" | "question" | "exam_session" | "exam_session_rombel" | "exam_participation" | "student_answer" | "supplier" | "transaction" | "transactioncategory" | "jabatan" | "teacher" | "teacher_attendance" | "teacher_leave_request" | "teacher_lesson_attendance" | "user" | "user_follow" | "student_follow" | "holiday" | "wa_message" | "wa_template"
+      modelProps: "class" | "academicyear" | "attendance" | "bill" | "bosfund" | "feedefinition" | "lessonattendance" | "major" | "permission" | "product" | "purchasedetail" | "purchasetransaction" | "role" | "rombel" | "sale" | "saledetail" | "schedule" | "schoollevel" | "schoolprofile" | "semester" | "student" | "pure_savings_transaction" | "student_activity" | "student_activity_view" | "student_activity_like" | "student_activity_comment" | "studenthistory" | "subject" | "exam_package" | "question" | "exam_session" | "exam_session_rombel" | "exam_participation" | "student_answer" | "supplier" | "transaction" | "transactioncategory" | "jabatan" | "teacher" | "teacher_attendance" | "teacher_leave_request" | "teacher_lesson_attendance" | "user" | "user_follow" | "student_follow" | "holiday" | "wa_message" | "wa_template" | "ziswafTransaction"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -4532,6 +4580,72 @@ export namespace Prisma {
           }
         }
       }
+      ZiswafTransaction: {
+        payload: Prisma.$ZiswafTransactionPayload<ExtArgs>
+        fields: Prisma.ZiswafTransactionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ZiswafTransactionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ZiswafTransactionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>
+          }
+          findFirst: {
+            args: Prisma.ZiswafTransactionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ZiswafTransactionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>
+          }
+          findMany: {
+            args: Prisma.ZiswafTransactionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>[]
+          }
+          create: {
+            args: Prisma.ZiswafTransactionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>
+          }
+          createMany: {
+            args: Prisma.ZiswafTransactionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ZiswafTransactionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>
+          }
+          update: {
+            args: Prisma.ZiswafTransactionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>
+          }
+          deleteMany: {
+            args: Prisma.ZiswafTransactionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ZiswafTransactionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ZiswafTransactionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZiswafTransactionPayload>
+          }
+          aggregate: {
+            args: Prisma.ZiswafTransactionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateZiswafTransaction>
+          }
+          groupBy: {
+            args: Prisma.ZiswafTransactionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ZiswafTransactionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ZiswafTransactionCountArgs<ExtArgs>
+            result: $Utils.Optional<ZiswafTransactionCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -5262,6 +5376,7 @@ export namespace Prisma {
     transaction: number
     pure_savings_transaction: number
     student_activity_taggedstudents: number
+    ZiswafTransaction: number
   }
 
   export type StudentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5278,6 +5393,7 @@ export namespace Prisma {
     transaction?: boolean | StudentCountOutputTypeCountTransactionArgs
     pure_savings_transaction?: boolean | StudentCountOutputTypeCountPure_savings_transactionArgs
     student_activity_taggedstudents?: boolean | StudentCountOutputTypeCountStudent_activity_taggedstudentsArgs
+    ZiswafTransaction?: boolean | StudentCountOutputTypeCountZiswafTransactionArgs
   }
 
   // Custom InputTypes
@@ -5380,6 +5496,13 @@ export namespace Prisma {
    */
   export type StudentCountOutputTypeCountStudent_activity_taggedstudentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: student_activityWhereInput
+  }
+
+  /**
+   * StudentCountOutputType without action
+   */
+  export type StudentCountOutputTypeCountZiswafTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ZiswafTransactionWhereInput
   }
 
 
@@ -5828,6 +5951,7 @@ export namespace Prisma {
     activityLikes: number
     following: number
     followers: number
+    ZiswafTransaction: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5835,6 +5959,7 @@ export namespace Prisma {
     activityLikes?: boolean | UserCountOutputTypeCountActivityLikesArgs
     following?: boolean | UserCountOutputTypeCountFollowingArgs
     followers?: boolean | UserCountOutputTypeCountFollowersArgs
+    ZiswafTransaction?: boolean | UserCountOutputTypeCountZiswafTransactionArgs
   }
 
   // Custom InputTypes
@@ -5874,6 +5999,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountFollowersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: user_followWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountZiswafTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ZiswafTransactionWhereInput
   }
 
 
@@ -25894,6 +26026,7 @@ export namespace Prisma {
     transaction?: boolean | student$transactionArgs<ExtArgs>
     pure_savings_transaction?: boolean | student$pure_savings_transactionArgs<ExtArgs>
     student_activity_taggedstudents?: boolean | student$student_activity_taggedstudentsArgs<ExtArgs>
+    ZiswafTransaction?: boolean | student$ZiswafTransactionArgs<ExtArgs>
     _count?: boolean | StudentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["student"]>
 
@@ -25951,6 +26084,7 @@ export namespace Prisma {
     transaction?: boolean | student$transactionArgs<ExtArgs>
     pure_savings_transaction?: boolean | student$pure_savings_transactionArgs<ExtArgs>
     student_activity_taggedstudents?: boolean | student$student_activity_taggedstudentsArgs<ExtArgs>
+    ZiswafTransaction?: boolean | student$ZiswafTransactionArgs<ExtArgs>
     _count?: boolean | StudentCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -25973,6 +26107,7 @@ export namespace Prisma {
       transaction: Prisma.$transactionPayload<ExtArgs>[]
       pure_savings_transaction: Prisma.$pure_savings_transactionPayload<ExtArgs>[]
       student_activity_taggedstudents: Prisma.$student_activityPayload<ExtArgs>[]
+      ZiswafTransaction: Prisma.$ZiswafTransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -26364,6 +26499,7 @@ export namespace Prisma {
     transaction<T extends student$transactionArgs<ExtArgs> = {}>(args?: Subset<T, student$transactionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$transactionPayload<ExtArgs>, T, "findMany"> | Null>
     pure_savings_transaction<T extends student$pure_savings_transactionArgs<ExtArgs> = {}>(args?: Subset<T, student$pure_savings_transactionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$pure_savings_transactionPayload<ExtArgs>, T, "findMany"> | Null>
     student_activity_taggedstudents<T extends student$student_activity_taggedstudentsArgs<ExtArgs> = {}>(args?: Subset<T, student$student_activity_taggedstudentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$student_activityPayload<ExtArgs>, T, "findMany"> | Null>
+    ZiswafTransaction<T extends student$ZiswafTransactionArgs<ExtArgs> = {}>(args?: Subset<T, student$ZiswafTransactionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -26982,6 +27118,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: Student_activityScalarFieldEnum | Student_activityScalarFieldEnum[]
+  }
+
+  /**
+   * student.ZiswafTransaction
+   */
+  export type student$ZiswafTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    where?: ZiswafTransactionWhereInput
+    orderBy?: ZiswafTransactionOrderByWithRelationInput | ZiswafTransactionOrderByWithRelationInput[]
+    cursor?: ZiswafTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ZiswafTransactionScalarFieldEnum | ZiswafTransactionScalarFieldEnum[]
   }
 
   /**
@@ -47986,6 +48142,7 @@ export namespace Prisma {
     role?: boolean | roleDefaultArgs<ExtArgs>
     following?: boolean | user$followingArgs<ExtArgs>
     followers?: boolean | user$followersArgs<ExtArgs>
+    ZiswafTransaction?: boolean | user$ZiswafTransactionArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -48017,6 +48174,7 @@ export namespace Prisma {
     role?: boolean | roleDefaultArgs<ExtArgs>
     following?: boolean | user$followingArgs<ExtArgs>
     followers?: boolean | user$followersArgs<ExtArgs>
+    ZiswafTransaction?: boolean | user$ZiswafTransactionArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -48030,6 +48188,7 @@ export namespace Prisma {
       role: Prisma.$rolePayload<ExtArgs>
       following: Prisma.$user_followPayload<ExtArgs>[]
       followers: Prisma.$user_followPayload<ExtArgs>[]
+      ZiswafTransaction: Prisma.$ZiswafTransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -48395,6 +48554,7 @@ export namespace Prisma {
     role<T extends roleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, roleDefaultArgs<ExtArgs>>): Prisma__roleClient<$Result.GetResult<Prisma.$rolePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     following<T extends user$followingArgs<ExtArgs> = {}>(args?: Subset<T, user$followingArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$user_followPayload<ExtArgs>, T, "findMany"> | Null>
     followers<T extends user$followersArgs<ExtArgs> = {}>(args?: Subset<T, user$followersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$user_followPayload<ExtArgs>, T, "findMany"> | Null>
+    ZiswafTransaction<T extends user$ZiswafTransactionArgs<ExtArgs> = {}>(args?: Subset<T, user$ZiswafTransactionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -48846,6 +49006,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: User_followScalarFieldEnum | User_followScalarFieldEnum[]
+  }
+
+  /**
+   * user.ZiswafTransaction
+   */
+  export type user$ZiswafTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    where?: ZiswafTransactionWhereInput
+    orderBy?: ZiswafTransactionOrderByWithRelationInput | ZiswafTransactionOrderByWithRelationInput[]
+    cursor?: ZiswafTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ZiswafTransactionScalarFieldEnum | ZiswafTransactionScalarFieldEnum[]
   }
 
   /**
@@ -53137,6 +53317,993 @@ export namespace Prisma {
 
 
   /**
+   * Model ZiswafTransaction
+   */
+
+  export type AggregateZiswafTransaction = {
+    _count: ZiswafTransactionCountAggregateOutputType | null
+    _avg: ZiswafTransactionAvgAggregateOutputType | null
+    _sum: ZiswafTransactionSumAggregateOutputType | null
+    _min: ZiswafTransactionMinAggregateOutputType | null
+    _max: ZiswafTransactionMaxAggregateOutputType | null
+  }
+
+  export type ZiswafTransactionAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type ZiswafTransactionSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type ZiswafTransactionMinAggregateOutputType = {
+    id: string | null
+    studentId: string | null
+    amount: number | null
+    category: $Enums.ZiswafCategory | null
+    status: $Enums.ZiswafStatus | null
+    validatedById: string | null
+    proofUrl: string | null
+    notes: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ZiswafTransactionMaxAggregateOutputType = {
+    id: string | null
+    studentId: string | null
+    amount: number | null
+    category: $Enums.ZiswafCategory | null
+    status: $Enums.ZiswafStatus | null
+    validatedById: string | null
+    proofUrl: string | null
+    notes: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ZiswafTransactionCountAggregateOutputType = {
+    id: number
+    studentId: number
+    amount: number
+    category: number
+    status: number
+    validatedById: number
+    proofUrl: number
+    notes: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ZiswafTransactionAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type ZiswafTransactionSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type ZiswafTransactionMinAggregateInputType = {
+    id?: true
+    studentId?: true
+    amount?: true
+    category?: true
+    status?: true
+    validatedById?: true
+    proofUrl?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ZiswafTransactionMaxAggregateInputType = {
+    id?: true
+    studentId?: true
+    amount?: true
+    category?: true
+    status?: true
+    validatedById?: true
+    proofUrl?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ZiswafTransactionCountAggregateInputType = {
+    id?: true
+    studentId?: true
+    amount?: true
+    category?: true
+    status?: true
+    validatedById?: true
+    proofUrl?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ZiswafTransactionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ZiswafTransaction to aggregate.
+     */
+    where?: ZiswafTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZiswafTransactions to fetch.
+     */
+    orderBy?: ZiswafTransactionOrderByWithRelationInput | ZiswafTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ZiswafTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZiswafTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZiswafTransactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ZiswafTransactions
+    **/
+    _count?: true | ZiswafTransactionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ZiswafTransactionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ZiswafTransactionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ZiswafTransactionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ZiswafTransactionMaxAggregateInputType
+  }
+
+  export type GetZiswafTransactionAggregateType<T extends ZiswafTransactionAggregateArgs> = {
+        [P in keyof T & keyof AggregateZiswafTransaction]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateZiswafTransaction[P]>
+      : GetScalarType<T[P], AggregateZiswafTransaction[P]>
+  }
+
+
+
+
+  export type ZiswafTransactionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ZiswafTransactionWhereInput
+    orderBy?: ZiswafTransactionOrderByWithAggregationInput | ZiswafTransactionOrderByWithAggregationInput[]
+    by: ZiswafTransactionScalarFieldEnum[] | ZiswafTransactionScalarFieldEnum
+    having?: ZiswafTransactionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ZiswafTransactionCountAggregateInputType | true
+    _avg?: ZiswafTransactionAvgAggregateInputType
+    _sum?: ZiswafTransactionSumAggregateInputType
+    _min?: ZiswafTransactionMinAggregateInputType
+    _max?: ZiswafTransactionMaxAggregateInputType
+  }
+
+  export type ZiswafTransactionGroupByOutputType = {
+    id: string
+    studentId: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status: $Enums.ZiswafStatus
+    validatedById: string | null
+    proofUrl: string | null
+    notes: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ZiswafTransactionCountAggregateOutputType | null
+    _avg: ZiswafTransactionAvgAggregateOutputType | null
+    _sum: ZiswafTransactionSumAggregateOutputType | null
+    _min: ZiswafTransactionMinAggregateOutputType | null
+    _max: ZiswafTransactionMaxAggregateOutputType | null
+  }
+
+  type GetZiswafTransactionGroupByPayload<T extends ZiswafTransactionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ZiswafTransactionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ZiswafTransactionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ZiswafTransactionGroupByOutputType[P]>
+            : GetScalarType<T[P], ZiswafTransactionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ZiswafTransactionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    studentId?: boolean
+    amount?: boolean
+    category?: boolean
+    status?: boolean
+    validatedById?: boolean
+    proofUrl?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    student?: boolean | studentDefaultArgs<ExtArgs>
+    validatedBy?: boolean | ZiswafTransaction$validatedByArgs<ExtArgs>
+  }, ExtArgs["result"]["ziswafTransaction"]>
+
+
+  export type ZiswafTransactionSelectScalar = {
+    id?: boolean
+    studentId?: boolean
+    amount?: boolean
+    category?: boolean
+    status?: boolean
+    validatedById?: boolean
+    proofUrl?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ZiswafTransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    student?: boolean | studentDefaultArgs<ExtArgs>
+    validatedBy?: boolean | ZiswafTransaction$validatedByArgs<ExtArgs>
+  }
+
+  export type $ZiswafTransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ZiswafTransaction"
+    objects: {
+      student: Prisma.$studentPayload<ExtArgs>
+      validatedBy: Prisma.$userPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      studentId: string
+      amount: number
+      category: $Enums.ZiswafCategory
+      status: $Enums.ZiswafStatus
+      validatedById: string | null
+      proofUrl: string | null
+      notes: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["ziswafTransaction"]>
+    composites: {}
+  }
+
+  type ZiswafTransactionGetPayload<S extends boolean | null | undefined | ZiswafTransactionDefaultArgs> = $Result.GetResult<Prisma.$ZiswafTransactionPayload, S>
+
+  type ZiswafTransactionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ZiswafTransactionFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ZiswafTransactionCountAggregateInputType | true
+    }
+
+  export interface ZiswafTransactionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ZiswafTransaction'], meta: { name: 'ZiswafTransaction' } }
+    /**
+     * Find zero or one ZiswafTransaction that matches the filter.
+     * @param {ZiswafTransactionFindUniqueArgs} args - Arguments to find a ZiswafTransaction
+     * @example
+     * // Get one ZiswafTransaction
+     * const ziswafTransaction = await prisma.ziswafTransaction.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ZiswafTransactionFindUniqueArgs>(args: SelectSubset<T, ZiswafTransactionFindUniqueArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ZiswafTransaction that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ZiswafTransactionFindUniqueOrThrowArgs} args - Arguments to find a ZiswafTransaction
+     * @example
+     * // Get one ZiswafTransaction
+     * const ziswafTransaction = await prisma.ziswafTransaction.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ZiswafTransactionFindUniqueOrThrowArgs>(args: SelectSubset<T, ZiswafTransactionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ZiswafTransaction that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionFindFirstArgs} args - Arguments to find a ZiswafTransaction
+     * @example
+     * // Get one ZiswafTransaction
+     * const ziswafTransaction = await prisma.ziswafTransaction.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ZiswafTransactionFindFirstArgs>(args?: SelectSubset<T, ZiswafTransactionFindFirstArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ZiswafTransaction that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionFindFirstOrThrowArgs} args - Arguments to find a ZiswafTransaction
+     * @example
+     * // Get one ZiswafTransaction
+     * const ziswafTransaction = await prisma.ziswafTransaction.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ZiswafTransactionFindFirstOrThrowArgs>(args?: SelectSubset<T, ZiswafTransactionFindFirstOrThrowArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ZiswafTransactions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ZiswafTransactions
+     * const ziswafTransactions = await prisma.ziswafTransaction.findMany()
+     * 
+     * // Get first 10 ZiswafTransactions
+     * const ziswafTransactions = await prisma.ziswafTransaction.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const ziswafTransactionWithIdOnly = await prisma.ziswafTransaction.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ZiswafTransactionFindManyArgs>(args?: SelectSubset<T, ZiswafTransactionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ZiswafTransaction.
+     * @param {ZiswafTransactionCreateArgs} args - Arguments to create a ZiswafTransaction.
+     * @example
+     * // Create one ZiswafTransaction
+     * const ZiswafTransaction = await prisma.ziswafTransaction.create({
+     *   data: {
+     *     // ... data to create a ZiswafTransaction
+     *   }
+     * })
+     * 
+     */
+    create<T extends ZiswafTransactionCreateArgs>(args: SelectSubset<T, ZiswafTransactionCreateArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ZiswafTransactions.
+     * @param {ZiswafTransactionCreateManyArgs} args - Arguments to create many ZiswafTransactions.
+     * @example
+     * // Create many ZiswafTransactions
+     * const ziswafTransaction = await prisma.ziswafTransaction.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ZiswafTransactionCreateManyArgs>(args?: SelectSubset<T, ZiswafTransactionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ZiswafTransaction.
+     * @param {ZiswafTransactionDeleteArgs} args - Arguments to delete one ZiswafTransaction.
+     * @example
+     * // Delete one ZiswafTransaction
+     * const ZiswafTransaction = await prisma.ziswafTransaction.delete({
+     *   where: {
+     *     // ... filter to delete one ZiswafTransaction
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ZiswafTransactionDeleteArgs>(args: SelectSubset<T, ZiswafTransactionDeleteArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ZiswafTransaction.
+     * @param {ZiswafTransactionUpdateArgs} args - Arguments to update one ZiswafTransaction.
+     * @example
+     * // Update one ZiswafTransaction
+     * const ziswafTransaction = await prisma.ziswafTransaction.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ZiswafTransactionUpdateArgs>(args: SelectSubset<T, ZiswafTransactionUpdateArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ZiswafTransactions.
+     * @param {ZiswafTransactionDeleteManyArgs} args - Arguments to filter ZiswafTransactions to delete.
+     * @example
+     * // Delete a few ZiswafTransactions
+     * const { count } = await prisma.ziswafTransaction.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ZiswafTransactionDeleteManyArgs>(args?: SelectSubset<T, ZiswafTransactionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ZiswafTransactions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ZiswafTransactions
+     * const ziswafTransaction = await prisma.ziswafTransaction.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ZiswafTransactionUpdateManyArgs>(args: SelectSubset<T, ZiswafTransactionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ZiswafTransaction.
+     * @param {ZiswafTransactionUpsertArgs} args - Arguments to update or create a ZiswafTransaction.
+     * @example
+     * // Update or create a ZiswafTransaction
+     * const ziswafTransaction = await prisma.ziswafTransaction.upsert({
+     *   create: {
+     *     // ... data to create a ZiswafTransaction
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ZiswafTransaction we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ZiswafTransactionUpsertArgs>(args: SelectSubset<T, ZiswafTransactionUpsertArgs<ExtArgs>>): Prisma__ZiswafTransactionClient<$Result.GetResult<Prisma.$ZiswafTransactionPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ZiswafTransactions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionCountArgs} args - Arguments to filter ZiswafTransactions to count.
+     * @example
+     * // Count the number of ZiswafTransactions
+     * const count = await prisma.ziswafTransaction.count({
+     *   where: {
+     *     // ... the filter for the ZiswafTransactions we want to count
+     *   }
+     * })
+    **/
+    count<T extends ZiswafTransactionCountArgs>(
+      args?: Subset<T, ZiswafTransactionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ZiswafTransactionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ZiswafTransaction.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ZiswafTransactionAggregateArgs>(args: Subset<T, ZiswafTransactionAggregateArgs>): Prisma.PrismaPromise<GetZiswafTransactionAggregateType<T>>
+
+    /**
+     * Group by ZiswafTransaction.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZiswafTransactionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ZiswafTransactionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ZiswafTransactionGroupByArgs['orderBy'] }
+        : { orderBy?: ZiswafTransactionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ZiswafTransactionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetZiswafTransactionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ZiswafTransaction model
+   */
+  readonly fields: ZiswafTransactionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ZiswafTransaction.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ZiswafTransactionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    student<T extends studentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, studentDefaultArgs<ExtArgs>>): Prisma__studentClient<$Result.GetResult<Prisma.$studentPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    validatedBy<T extends ZiswafTransaction$validatedByArgs<ExtArgs> = {}>(args?: Subset<T, ZiswafTransaction$validatedByArgs<ExtArgs>>): Prisma__userClient<$Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ZiswafTransaction model
+   */ 
+  interface ZiswafTransactionFieldRefs {
+    readonly id: FieldRef<"ZiswafTransaction", 'String'>
+    readonly studentId: FieldRef<"ZiswafTransaction", 'String'>
+    readonly amount: FieldRef<"ZiswafTransaction", 'Float'>
+    readonly category: FieldRef<"ZiswafTransaction", 'ZiswafCategory'>
+    readonly status: FieldRef<"ZiswafTransaction", 'ZiswafStatus'>
+    readonly validatedById: FieldRef<"ZiswafTransaction", 'String'>
+    readonly proofUrl: FieldRef<"ZiswafTransaction", 'String'>
+    readonly notes: FieldRef<"ZiswafTransaction", 'String'>
+    readonly createdAt: FieldRef<"ZiswafTransaction", 'DateTime'>
+    readonly updatedAt: FieldRef<"ZiswafTransaction", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ZiswafTransaction findUnique
+   */
+  export type ZiswafTransactionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which ZiswafTransaction to fetch.
+     */
+    where: ZiswafTransactionWhereUniqueInput
+  }
+
+  /**
+   * ZiswafTransaction findUniqueOrThrow
+   */
+  export type ZiswafTransactionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which ZiswafTransaction to fetch.
+     */
+    where: ZiswafTransactionWhereUniqueInput
+  }
+
+  /**
+   * ZiswafTransaction findFirst
+   */
+  export type ZiswafTransactionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which ZiswafTransaction to fetch.
+     */
+    where?: ZiswafTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZiswafTransactions to fetch.
+     */
+    orderBy?: ZiswafTransactionOrderByWithRelationInput | ZiswafTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ZiswafTransactions.
+     */
+    cursor?: ZiswafTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZiswafTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZiswafTransactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ZiswafTransactions.
+     */
+    distinct?: ZiswafTransactionScalarFieldEnum | ZiswafTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * ZiswafTransaction findFirstOrThrow
+   */
+  export type ZiswafTransactionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which ZiswafTransaction to fetch.
+     */
+    where?: ZiswafTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZiswafTransactions to fetch.
+     */
+    orderBy?: ZiswafTransactionOrderByWithRelationInput | ZiswafTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ZiswafTransactions.
+     */
+    cursor?: ZiswafTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZiswafTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZiswafTransactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ZiswafTransactions.
+     */
+    distinct?: ZiswafTransactionScalarFieldEnum | ZiswafTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * ZiswafTransaction findMany
+   */
+  export type ZiswafTransactionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which ZiswafTransactions to fetch.
+     */
+    where?: ZiswafTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZiswafTransactions to fetch.
+     */
+    orderBy?: ZiswafTransactionOrderByWithRelationInput | ZiswafTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ZiswafTransactions.
+     */
+    cursor?: ZiswafTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZiswafTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZiswafTransactions.
+     */
+    skip?: number
+    distinct?: ZiswafTransactionScalarFieldEnum | ZiswafTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * ZiswafTransaction create
+   */
+  export type ZiswafTransactionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ZiswafTransaction.
+     */
+    data: XOR<ZiswafTransactionCreateInput, ZiswafTransactionUncheckedCreateInput>
+  }
+
+  /**
+   * ZiswafTransaction createMany
+   */
+  export type ZiswafTransactionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ZiswafTransactions.
+     */
+    data: ZiswafTransactionCreateManyInput | ZiswafTransactionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ZiswafTransaction update
+   */
+  export type ZiswafTransactionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ZiswafTransaction.
+     */
+    data: XOR<ZiswafTransactionUpdateInput, ZiswafTransactionUncheckedUpdateInput>
+    /**
+     * Choose, which ZiswafTransaction to update.
+     */
+    where: ZiswafTransactionWhereUniqueInput
+  }
+
+  /**
+   * ZiswafTransaction updateMany
+   */
+  export type ZiswafTransactionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ZiswafTransactions.
+     */
+    data: XOR<ZiswafTransactionUpdateManyMutationInput, ZiswafTransactionUncheckedUpdateManyInput>
+    /**
+     * Filter which ZiswafTransactions to update
+     */
+    where?: ZiswafTransactionWhereInput
+  }
+
+  /**
+   * ZiswafTransaction upsert
+   */
+  export type ZiswafTransactionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ZiswafTransaction to update in case it exists.
+     */
+    where: ZiswafTransactionWhereUniqueInput
+    /**
+     * In case the ZiswafTransaction found by the `where` argument doesn't exist, create a new ZiswafTransaction with this data.
+     */
+    create: XOR<ZiswafTransactionCreateInput, ZiswafTransactionUncheckedCreateInput>
+    /**
+     * In case the ZiswafTransaction was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ZiswafTransactionUpdateInput, ZiswafTransactionUncheckedUpdateInput>
+  }
+
+  /**
+   * ZiswafTransaction delete
+   */
+  export type ZiswafTransactionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+    /**
+     * Filter which ZiswafTransaction to delete.
+     */
+    where: ZiswafTransactionWhereUniqueInput
+  }
+
+  /**
+   * ZiswafTransaction deleteMany
+   */
+  export type ZiswafTransactionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ZiswafTransactions to delete
+     */
+    where?: ZiswafTransactionWhereInput
+  }
+
+  /**
+   * ZiswafTransaction.validatedBy
+   */
+  export type ZiswafTransaction$validatedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the user
+     */
+    select?: userSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: userInclude<ExtArgs> | null
+    where?: userWhereInput
+  }
+
+  /**
+   * ZiswafTransaction without action
+   */
+  export type ZiswafTransactionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZiswafTransaction
+     */
+    select?: ZiswafTransactionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ZiswafTransactionInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -53879,6 +55046,22 @@ export namespace Prisma {
   export type Wa_templateScalarFieldEnum = (typeof Wa_templateScalarFieldEnum)[keyof typeof Wa_templateScalarFieldEnum]
 
 
+  export const ZiswafTransactionScalarFieldEnum: {
+    id: 'id',
+    studentId: 'studentId',
+    amount: 'amount',
+    category: 'category',
+    status: 'status',
+    validatedById: 'validatedById',
+    proofUrl: 'proofUrl',
+    notes: 'notes',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ZiswafTransactionScalarFieldEnum = (typeof ZiswafTransactionScalarFieldEnum)[keyof typeof ZiswafTransactionScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -53932,6 +55115,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'ZiswafCategory'
+   */
+  export type EnumZiswafCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ZiswafCategory'>
+    
+
+
+  /**
+   * Reference to a field of type 'ZiswafStatus'
+   */
+  export type EnumZiswafStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ZiswafStatus'>
     
   /**
    * Deep Input Types
@@ -55553,6 +56750,7 @@ export namespace Prisma {
     transaction?: TransactionListRelationFilter
     pure_savings_transaction?: Pure_savings_transactionListRelationFilter
     student_activity_taggedstudents?: Student_activityListRelationFilter
+    ZiswafTransaction?: ZiswafTransactionListRelationFilter
   }
 
   export type studentOrderByWithRelationInput = {
@@ -55605,6 +56803,7 @@ export namespace Prisma {
     transaction?: transactionOrderByRelationAggregateInput
     pure_savings_transaction?: pure_savings_transactionOrderByRelationAggregateInput
     student_activity_taggedstudents?: student_activityOrderByRelationAggregateInput
+    ZiswafTransaction?: ZiswafTransactionOrderByRelationAggregateInput
   }
 
   export type studentWhereUniqueInput = Prisma.AtLeast<{
@@ -55660,6 +56859,7 @@ export namespace Prisma {
     transaction?: TransactionListRelationFilter
     pure_savings_transaction?: Pure_savings_transactionListRelationFilter
     student_activity_taggedstudents?: Student_activityListRelationFilter
+    ZiswafTransaction?: ZiswafTransactionListRelationFilter
   }, "id" | "nis" | "userId">
 
   export type studentOrderByWithAggregationInput = {
@@ -57550,6 +58750,7 @@ export namespace Prisma {
     role?: XOR<RoleRelationFilter, roleWhereInput>
     following?: User_followListRelationFilter
     followers?: User_followListRelationFilter
+    ZiswafTransaction?: ZiswafTransactionListRelationFilter
   }
 
   export type userOrderByWithRelationInput = {
@@ -57576,6 +58777,7 @@ export namespace Prisma {
     role?: roleOrderByWithRelationInput
     following?: user_followOrderByRelationAggregateInput
     followers?: user_followOrderByRelationAggregateInput
+    ZiswafTransaction?: ZiswafTransactionOrderByRelationAggregateInput
   }
 
   export type userWhereUniqueInput = Prisma.AtLeast<{
@@ -57605,6 +58807,7 @@ export namespace Prisma {
     role?: XOR<RoleRelationFilter, roleWhereInput>
     following?: User_followListRelationFilter
     followers?: User_followListRelationFilter
+    ZiswafTransaction?: ZiswafTransactionListRelationFilter
   }, "id" | "username" | "sessionToken">
 
   export type userOrderByWithAggregationInput = {
@@ -57928,6 +59131,91 @@ export namespace Prisma {
     content?: StringWithAggregatesFilter<"wa_template"> | string
     isActive?: BoolWithAggregatesFilter<"wa_template"> | boolean
     updatedAt?: DateTimeWithAggregatesFilter<"wa_template"> | Date | string
+  }
+
+  export type ZiswafTransactionWhereInput = {
+    AND?: ZiswafTransactionWhereInput | ZiswafTransactionWhereInput[]
+    OR?: ZiswafTransactionWhereInput[]
+    NOT?: ZiswafTransactionWhereInput | ZiswafTransactionWhereInput[]
+    id?: StringFilter<"ZiswafTransaction"> | string
+    studentId?: StringFilter<"ZiswafTransaction"> | string
+    amount?: FloatFilter<"ZiswafTransaction"> | number
+    category?: EnumZiswafCategoryFilter<"ZiswafTransaction"> | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFilter<"ZiswafTransaction"> | $Enums.ZiswafStatus
+    validatedById?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    proofUrl?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    notes?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    createdAt?: DateTimeFilter<"ZiswafTransaction"> | Date | string
+    updatedAt?: DateTimeFilter<"ZiswafTransaction"> | Date | string
+    student?: XOR<StudentRelationFilter, studentWhereInput>
+    validatedBy?: XOR<UserNullableRelationFilter, userWhereInput> | null
+  }
+
+  export type ZiswafTransactionOrderByWithRelationInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    category?: SortOrder
+    status?: SortOrder
+    validatedById?: SortOrderInput | SortOrder
+    proofUrl?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    student?: studentOrderByWithRelationInput
+    validatedBy?: userOrderByWithRelationInput
+  }
+
+  export type ZiswafTransactionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ZiswafTransactionWhereInput | ZiswafTransactionWhereInput[]
+    OR?: ZiswafTransactionWhereInput[]
+    NOT?: ZiswafTransactionWhereInput | ZiswafTransactionWhereInput[]
+    studentId?: StringFilter<"ZiswafTransaction"> | string
+    amount?: FloatFilter<"ZiswafTransaction"> | number
+    category?: EnumZiswafCategoryFilter<"ZiswafTransaction"> | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFilter<"ZiswafTransaction"> | $Enums.ZiswafStatus
+    validatedById?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    proofUrl?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    notes?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    createdAt?: DateTimeFilter<"ZiswafTransaction"> | Date | string
+    updatedAt?: DateTimeFilter<"ZiswafTransaction"> | Date | string
+    student?: XOR<StudentRelationFilter, studentWhereInput>
+    validatedBy?: XOR<UserNullableRelationFilter, userWhereInput> | null
+  }, "id">
+
+  export type ZiswafTransactionOrderByWithAggregationInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    category?: SortOrder
+    status?: SortOrder
+    validatedById?: SortOrderInput | SortOrder
+    proofUrl?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ZiswafTransactionCountOrderByAggregateInput
+    _avg?: ZiswafTransactionAvgOrderByAggregateInput
+    _max?: ZiswafTransactionMaxOrderByAggregateInput
+    _min?: ZiswafTransactionMinOrderByAggregateInput
+    _sum?: ZiswafTransactionSumOrderByAggregateInput
+  }
+
+  export type ZiswafTransactionScalarWhereWithAggregatesInput = {
+    AND?: ZiswafTransactionScalarWhereWithAggregatesInput | ZiswafTransactionScalarWhereWithAggregatesInput[]
+    OR?: ZiswafTransactionScalarWhereWithAggregatesInput[]
+    NOT?: ZiswafTransactionScalarWhereWithAggregatesInput | ZiswafTransactionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ZiswafTransaction"> | string
+    studentId?: StringWithAggregatesFilter<"ZiswafTransaction"> | string
+    amount?: FloatWithAggregatesFilter<"ZiswafTransaction"> | number
+    category?: EnumZiswafCategoryWithAggregatesFilter<"ZiswafTransaction"> | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusWithAggregatesFilter<"ZiswafTransaction"> | $Enums.ZiswafStatus
+    validatedById?: StringNullableWithAggregatesFilter<"ZiswafTransaction"> | string | null
+    proofUrl?: StringNullableWithAggregatesFilter<"ZiswafTransaction"> | string | null
+    notes?: StringNullableWithAggregatesFilter<"ZiswafTransaction"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ZiswafTransaction"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ZiswafTransaction"> | Date | string
   }
 
   export type ClassCreateInput = {
@@ -59658,6 +60946,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateInput = {
@@ -59707,6 +60996,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentUpdateInput = {
@@ -59756,6 +61046,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateInput = {
@@ -59805,6 +61096,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentCreateManyInput = {
@@ -61838,6 +63130,7 @@ export namespace Prisma {
     role: roleCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateInput = {
@@ -61863,6 +63156,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUpdateInput = {
@@ -61888,6 +63182,7 @@ export namespace Prisma {
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateInput = {
@@ -61913,6 +63208,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userCreateManyInput = {
@@ -62251,6 +63547,95 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZiswafTransactionCreateInput = {
+    id?: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    student: studentCreateNestedOneWithoutZiswafTransactionInput
+    validatedBy?: userCreateNestedOneWithoutZiswafTransactionInput
+  }
+
+  export type ZiswafTransactionUncheckedCreateInput = {
+    id?: string
+    studentId: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    validatedById?: string | null
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ZiswafTransactionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    student?: studentUpdateOneRequiredWithoutZiswafTransactionNestedInput
+    validatedBy?: userUpdateOneWithoutZiswafTransactionNestedInput
+  }
+
+  export type ZiswafTransactionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    validatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZiswafTransactionCreateManyInput = {
+    id?: string
+    studentId: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    validatedById?: string | null
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ZiswafTransactionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZiswafTransactionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    validatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -63601,6 +64986,12 @@ export namespace Prisma {
     none?: pure_savings_transactionWhereInput
   }
 
+  export type ZiswafTransactionListRelationFilter = {
+    every?: ZiswafTransactionWhereInput
+    some?: ZiswafTransactionWhereInput
+    none?: ZiswafTransactionWhereInput
+  }
+
   export type attendanceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -63626,6 +65017,10 @@ export namespace Prisma {
   }
 
   export type pure_savings_transactionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ZiswafTransactionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -65025,6 +66420,87 @@ export namespace Prisma {
     content?: SortOrder
     isActive?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type EnumZiswafCategoryFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafCategory | EnumZiswafCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafCategory[]
+    notIn?: $Enums.ZiswafCategory[]
+    not?: NestedEnumZiswafCategoryFilter<$PrismaModel> | $Enums.ZiswafCategory
+  }
+
+  export type EnumZiswafStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafStatus | EnumZiswafStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafStatus[]
+    notIn?: $Enums.ZiswafStatus[]
+    not?: NestedEnumZiswafStatusFilter<$PrismaModel> | $Enums.ZiswafStatus
+  }
+
+  export type ZiswafTransactionCountOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    category?: SortOrder
+    status?: SortOrder
+    validatedById?: SortOrder
+    proofUrl?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ZiswafTransactionAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type ZiswafTransactionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    category?: SortOrder
+    status?: SortOrder
+    validatedById?: SortOrder
+    proofUrl?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ZiswafTransactionMinOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    amount?: SortOrder
+    category?: SortOrder
+    status?: SortOrder
+    validatedById?: SortOrder
+    proofUrl?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ZiswafTransactionSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type EnumZiswafCategoryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafCategory | EnumZiswafCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafCategory[]
+    notIn?: $Enums.ZiswafCategory[]
+    not?: NestedEnumZiswafCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ZiswafCategory
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumZiswafCategoryFilter<$PrismaModel>
+    _max?: NestedEnumZiswafCategoryFilter<$PrismaModel>
+  }
+
+  export type EnumZiswafStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafStatus | EnumZiswafStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafStatus[]
+    notIn?: $Enums.ZiswafStatus[]
+    not?: NestedEnumZiswafStatusWithAggregatesFilter<$PrismaModel> | $Enums.ZiswafStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumZiswafStatusFilter<$PrismaModel>
+    _max?: NestedEnumZiswafStatusFilter<$PrismaModel>
   }
 
   export type schoollevelCreateNestedOneWithoutClassesInput = {
@@ -66827,6 +68303,13 @@ export namespace Prisma {
     connect?: student_activityWhereUniqueInput | student_activityWhereUniqueInput[]
   }
 
+  export type ZiswafTransactionCreateNestedManyWithoutStudentInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutStudentInput, ZiswafTransactionUncheckedCreateWithoutStudentInput> | ZiswafTransactionCreateWithoutStudentInput[] | ZiswafTransactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutStudentInput | ZiswafTransactionCreateOrConnectWithoutStudentInput[]
+    createMany?: ZiswafTransactionCreateManyStudentInputEnvelope
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+  }
+
   export type attendanceUncheckedCreateNestedManyWithoutStudentInput = {
     create?: XOR<attendanceCreateWithoutStudentInput, attendanceUncheckedCreateWithoutStudentInput> | attendanceCreateWithoutStudentInput[] | attendanceUncheckedCreateWithoutStudentInput[]
     connectOrCreate?: attendanceCreateOrConnectWithoutStudentInput | attendanceCreateOrConnectWithoutStudentInput[]
@@ -66915,6 +68398,13 @@ export namespace Prisma {
     create?: XOR<student_activityCreateWithoutStudent_taggedstudentsInput, student_activityUncheckedCreateWithoutStudent_taggedstudentsInput> | student_activityCreateWithoutStudent_taggedstudentsInput[] | student_activityUncheckedCreateWithoutStudent_taggedstudentsInput[]
     connectOrCreate?: student_activityCreateOrConnectWithoutStudent_taggedstudentsInput | student_activityCreateOrConnectWithoutStudent_taggedstudentsInput[]
     connect?: student_activityWhereUniqueInput | student_activityWhereUniqueInput[]
+  }
+
+  export type ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutStudentInput, ZiswafTransactionUncheckedCreateWithoutStudentInput> | ZiswafTransactionCreateWithoutStudentInput[] | ZiswafTransactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutStudentInput | ZiswafTransactionCreateOrConnectWithoutStudentInput[]
+    createMany?: ZiswafTransactionCreateManyStudentInputEnvelope
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
   }
 
   export type attendanceUpdateManyWithoutStudentNestedInput = {
@@ -67122,6 +68612,20 @@ export namespace Prisma {
     deleteMany?: student_activityScalarWhereInput | student_activityScalarWhereInput[]
   }
 
+  export type ZiswafTransactionUpdateManyWithoutStudentNestedInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutStudentInput, ZiswafTransactionUncheckedCreateWithoutStudentInput> | ZiswafTransactionCreateWithoutStudentInput[] | ZiswafTransactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutStudentInput | ZiswafTransactionCreateOrConnectWithoutStudentInput[]
+    upsert?: ZiswafTransactionUpsertWithWhereUniqueWithoutStudentInput | ZiswafTransactionUpsertWithWhereUniqueWithoutStudentInput[]
+    createMany?: ZiswafTransactionCreateManyStudentInputEnvelope
+    set?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    disconnect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    delete?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    update?: ZiswafTransactionUpdateWithWhereUniqueWithoutStudentInput | ZiswafTransactionUpdateWithWhereUniqueWithoutStudentInput[]
+    updateMany?: ZiswafTransactionUpdateManyWithWhereWithoutStudentInput | ZiswafTransactionUpdateManyWithWhereWithoutStudentInput[]
+    deleteMany?: ZiswafTransactionScalarWhereInput | ZiswafTransactionScalarWhereInput[]
+  }
+
   export type attendanceUncheckedUpdateManyWithoutStudentNestedInput = {
     create?: XOR<attendanceCreateWithoutStudentInput, attendanceUncheckedCreateWithoutStudentInput> | attendanceCreateWithoutStudentInput[] | attendanceUncheckedCreateWithoutStudentInput[]
     connectOrCreate?: attendanceCreateOrConnectWithoutStudentInput | attendanceCreateOrConnectWithoutStudentInput[]
@@ -67301,6 +68805,20 @@ export namespace Prisma {
     update?: student_activityUpdateWithWhereUniqueWithoutStudent_taggedstudentsInput | student_activityUpdateWithWhereUniqueWithoutStudent_taggedstudentsInput[]
     updateMany?: student_activityUpdateManyWithWhereWithoutStudent_taggedstudentsInput | student_activityUpdateManyWithWhereWithoutStudent_taggedstudentsInput[]
     deleteMany?: student_activityScalarWhereInput | student_activityScalarWhereInput[]
+  }
+
+  export type ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutStudentInput, ZiswafTransactionUncheckedCreateWithoutStudentInput> | ZiswafTransactionCreateWithoutStudentInput[] | ZiswafTransactionUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutStudentInput | ZiswafTransactionCreateOrConnectWithoutStudentInput[]
+    upsert?: ZiswafTransactionUpsertWithWhereUniqueWithoutStudentInput | ZiswafTransactionUpsertWithWhereUniqueWithoutStudentInput[]
+    createMany?: ZiswafTransactionCreateManyStudentInputEnvelope
+    set?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    disconnect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    delete?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    update?: ZiswafTransactionUpdateWithWhereUniqueWithoutStudentInput | ZiswafTransactionUpdateWithWhereUniqueWithoutStudentInput[]
+    updateMany?: ZiswafTransactionUpdateManyWithWhereWithoutStudentInput | ZiswafTransactionUpdateManyWithWhereWithoutStudentInput[]
+    deleteMany?: ZiswafTransactionScalarWhereInput | ZiswafTransactionScalarWhereInput[]
   }
 
   export type studentCreateNestedOneWithoutPure_savings_transactionInput = {
@@ -68947,6 +70465,13 @@ export namespace Prisma {
     connect?: user_followWhereUniqueInput | user_followWhereUniqueInput[]
   }
 
+  export type ZiswafTransactionCreateNestedManyWithoutValidatedByInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutValidatedByInput, ZiswafTransactionUncheckedCreateWithoutValidatedByInput> | ZiswafTransactionCreateWithoutValidatedByInput[] | ZiswafTransactionUncheckedCreateWithoutValidatedByInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutValidatedByInput | ZiswafTransactionCreateOrConnectWithoutValidatedByInput[]
+    createMany?: ZiswafTransactionCreateManyValidatedByInputEnvelope
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+  }
+
   export type studentUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<studentCreateWithoutUserInput, studentUncheckedCreateWithoutUserInput>
     connectOrCreate?: studentCreateOrConnectWithoutUserInput
@@ -68985,6 +70510,13 @@ export namespace Prisma {
     connectOrCreate?: user_followCreateOrConnectWithoutFollowingInput | user_followCreateOrConnectWithoutFollowingInput[]
     createMany?: user_followCreateManyFollowingInputEnvelope
     connect?: user_followWhereUniqueInput | user_followWhereUniqueInput[]
+  }
+
+  export type ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutValidatedByInput, ZiswafTransactionUncheckedCreateWithoutValidatedByInput> | ZiswafTransactionCreateWithoutValidatedByInput[] | ZiswafTransactionUncheckedCreateWithoutValidatedByInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutValidatedByInput | ZiswafTransactionCreateOrConnectWithoutValidatedByInput[]
+    createMany?: ZiswafTransactionCreateManyValidatedByInputEnvelope
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
   }
 
   export type studentUpdateOneWithoutUserNestedInput = {
@@ -69071,6 +70603,20 @@ export namespace Prisma {
     deleteMany?: user_followScalarWhereInput | user_followScalarWhereInput[]
   }
 
+  export type ZiswafTransactionUpdateManyWithoutValidatedByNestedInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutValidatedByInput, ZiswafTransactionUncheckedCreateWithoutValidatedByInput> | ZiswafTransactionCreateWithoutValidatedByInput[] | ZiswafTransactionUncheckedCreateWithoutValidatedByInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutValidatedByInput | ZiswafTransactionCreateOrConnectWithoutValidatedByInput[]
+    upsert?: ZiswafTransactionUpsertWithWhereUniqueWithoutValidatedByInput | ZiswafTransactionUpsertWithWhereUniqueWithoutValidatedByInput[]
+    createMany?: ZiswafTransactionCreateManyValidatedByInputEnvelope
+    set?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    disconnect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    delete?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    update?: ZiswafTransactionUpdateWithWhereUniqueWithoutValidatedByInput | ZiswafTransactionUpdateWithWhereUniqueWithoutValidatedByInput[]
+    updateMany?: ZiswafTransactionUpdateManyWithWhereWithoutValidatedByInput | ZiswafTransactionUpdateManyWithWhereWithoutValidatedByInput[]
+    deleteMany?: ZiswafTransactionScalarWhereInput | ZiswafTransactionScalarWhereInput[]
+  }
+
   export type studentUncheckedUpdateOneWithoutUserNestedInput = {
     create?: XOR<studentCreateWithoutUserInput, studentUncheckedCreateWithoutUserInput>
     connectOrCreate?: studentCreateOrConnectWithoutUserInput
@@ -69147,6 +70693,20 @@ export namespace Prisma {
     deleteMany?: user_followScalarWhereInput | user_followScalarWhereInput[]
   }
 
+  export type ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput = {
+    create?: XOR<ZiswafTransactionCreateWithoutValidatedByInput, ZiswafTransactionUncheckedCreateWithoutValidatedByInput> | ZiswafTransactionCreateWithoutValidatedByInput[] | ZiswafTransactionUncheckedCreateWithoutValidatedByInput[]
+    connectOrCreate?: ZiswafTransactionCreateOrConnectWithoutValidatedByInput | ZiswafTransactionCreateOrConnectWithoutValidatedByInput[]
+    upsert?: ZiswafTransactionUpsertWithWhereUniqueWithoutValidatedByInput | ZiswafTransactionUpsertWithWhereUniqueWithoutValidatedByInput[]
+    createMany?: ZiswafTransactionCreateManyValidatedByInputEnvelope
+    set?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    disconnect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    delete?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    connect?: ZiswafTransactionWhereUniqueInput | ZiswafTransactionWhereUniqueInput[]
+    update?: ZiswafTransactionUpdateWithWhereUniqueWithoutValidatedByInput | ZiswafTransactionUpdateWithWhereUniqueWithoutValidatedByInput[]
+    updateMany?: ZiswafTransactionUpdateManyWithWhereWithoutValidatedByInput | ZiswafTransactionUpdateManyWithWhereWithoutValidatedByInput[]
+    deleteMany?: ZiswafTransactionScalarWhereInput | ZiswafTransactionScalarWhereInput[]
+  }
+
   export type userCreateNestedOneWithoutFollowingInput = {
     create?: XOR<userCreateWithoutFollowingInput, userUncheckedCreateWithoutFollowingInput>
     connectOrCreate?: userCreateOrConnectWithoutFollowingInput
@@ -69201,6 +70761,44 @@ export namespace Prisma {
     upsert?: studentUpsertWithoutFollowersInput
     connect?: studentWhereUniqueInput
     update?: XOR<XOR<studentUpdateToOneWithWhereWithoutFollowersInput, studentUpdateWithoutFollowersInput>, studentUncheckedUpdateWithoutFollowersInput>
+  }
+
+  export type studentCreateNestedOneWithoutZiswafTransactionInput = {
+    create?: XOR<studentCreateWithoutZiswafTransactionInput, studentUncheckedCreateWithoutZiswafTransactionInput>
+    connectOrCreate?: studentCreateOrConnectWithoutZiswafTransactionInput
+    connect?: studentWhereUniqueInput
+  }
+
+  export type userCreateNestedOneWithoutZiswafTransactionInput = {
+    create?: XOR<userCreateWithoutZiswafTransactionInput, userUncheckedCreateWithoutZiswafTransactionInput>
+    connectOrCreate?: userCreateOrConnectWithoutZiswafTransactionInput
+    connect?: userWhereUniqueInput
+  }
+
+  export type EnumZiswafCategoryFieldUpdateOperationsInput = {
+    set?: $Enums.ZiswafCategory
+  }
+
+  export type EnumZiswafStatusFieldUpdateOperationsInput = {
+    set?: $Enums.ZiswafStatus
+  }
+
+  export type studentUpdateOneRequiredWithoutZiswafTransactionNestedInput = {
+    create?: XOR<studentCreateWithoutZiswafTransactionInput, studentUncheckedCreateWithoutZiswafTransactionInput>
+    connectOrCreate?: studentCreateOrConnectWithoutZiswafTransactionInput
+    upsert?: studentUpsertWithoutZiswafTransactionInput
+    connect?: studentWhereUniqueInput
+    update?: XOR<XOR<studentUpdateToOneWithWhereWithoutZiswafTransactionInput, studentUpdateWithoutZiswafTransactionInput>, studentUncheckedUpdateWithoutZiswafTransactionInput>
+  }
+
+  export type userUpdateOneWithoutZiswafTransactionNestedInput = {
+    create?: XOR<userCreateWithoutZiswafTransactionInput, userUncheckedCreateWithoutZiswafTransactionInput>
+    connectOrCreate?: userCreateOrConnectWithoutZiswafTransactionInput
+    upsert?: userUpsertWithoutZiswafTransactionInput
+    disconnect?: userWhereInput | boolean
+    delete?: userWhereInput | boolean
+    connect?: userWhereUniqueInput
+    update?: XOR<XOR<userUpdateToOneWithWhereWithoutZiswafTransactionInput, userUpdateWithoutZiswafTransactionInput>, userUncheckedUpdateWithoutZiswafTransactionInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -69431,6 +71029,40 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumZiswafCategoryFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafCategory | EnumZiswafCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafCategory[]
+    notIn?: $Enums.ZiswafCategory[]
+    not?: NestedEnumZiswafCategoryFilter<$PrismaModel> | $Enums.ZiswafCategory
+  }
+
+  export type NestedEnumZiswafStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafStatus | EnumZiswafStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafStatus[]
+    notIn?: $Enums.ZiswafStatus[]
+    not?: NestedEnumZiswafStatusFilter<$PrismaModel> | $Enums.ZiswafStatus
+  }
+
+  export type NestedEnumZiswafCategoryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafCategory | EnumZiswafCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafCategory[]
+    notIn?: $Enums.ZiswafCategory[]
+    not?: NestedEnumZiswafCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ZiswafCategory
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumZiswafCategoryFilter<$PrismaModel>
+    _max?: NestedEnumZiswafCategoryFilter<$PrismaModel>
+  }
+
+  export type NestedEnumZiswafStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ZiswafStatus | EnumZiswafStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ZiswafStatus[]
+    notIn?: $Enums.ZiswafStatus[]
+    not?: NestedEnumZiswafStatusWithAggregatesFilter<$PrismaModel> | $Enums.ZiswafStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumZiswafStatusFilter<$PrismaModel>
+    _max?: NestedEnumZiswafStatusFilter<$PrismaModel>
   }
 
   export type schoollevelCreateWithoutClassesInput = {
@@ -69749,6 +71381,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutAcademicyearInput = {
@@ -69797,6 +71430,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutAcademicyearInput = {
@@ -70097,6 +71731,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutAttendanceInput = {
@@ -70145,6 +71780,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutAttendanceInput = {
@@ -70209,6 +71845,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutAttendanceInput = {
@@ -70257,6 +71894,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type saleCreateWithoutBillInput = {
@@ -70365,6 +72003,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutBillInput = {
@@ -70413,6 +72052,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutBillInput = {
@@ -70599,6 +72239,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutBillInput = {
@@ -70647,6 +72288,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type transactionUpsertWithWhereUniqueWithoutBillInput = {
@@ -70941,6 +72583,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutLessonattendanceInput = {
@@ -70989,6 +72632,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutLessonattendanceInput = {
@@ -71090,6 +72734,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutLessonattendanceInput = {
@@ -71138,6 +72783,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type rombelCreateWithoutMajorInput = {
@@ -71703,6 +73349,7 @@ export namespace Prisma {
     teacher?: teacherCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutRoleInput = {
@@ -71727,6 +73374,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutRoleInput = {
@@ -72063,6 +73711,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutRombelInput = {
@@ -72111,6 +73760,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutRombelInput = {
@@ -72485,6 +74135,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutSaleInput = {
@@ -72533,6 +74184,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutSaleInput = {
@@ -72701,6 +74353,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutSaleInput = {
@@ -72749,6 +74402,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type saledetailUpsertWithWhereUniqueWithoutSaleInput = {
@@ -74094,6 +75748,7 @@ export namespace Prisma {
     role: roleCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutStudentInput = {
@@ -74118,6 +75773,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutStudentInput = {
@@ -74386,6 +76042,40 @@ export namespace Prisma {
     create: XOR<student_activityCreateWithoutStudent_taggedstudentsInput, student_activityUncheckedCreateWithoutStudent_taggedstudentsInput>
   }
 
+  export type ZiswafTransactionCreateWithoutStudentInput = {
+    id?: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    validatedBy?: userCreateNestedOneWithoutZiswafTransactionInput
+  }
+
+  export type ZiswafTransactionUncheckedCreateWithoutStudentInput = {
+    id?: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    validatedById?: string | null
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ZiswafTransactionCreateOrConnectWithoutStudentInput = {
+    where: ZiswafTransactionWhereUniqueInput
+    create: XOR<ZiswafTransactionCreateWithoutStudentInput, ZiswafTransactionUncheckedCreateWithoutStudentInput>
+  }
+
+  export type ZiswafTransactionCreateManyStudentInputEnvelope = {
+    data: ZiswafTransactionCreateManyStudentInput | ZiswafTransactionCreateManyStudentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type attendanceUpsertWithWhereUniqueWithoutStudentInput = {
     where: attendanceWhereUniqueInput
     update: XOR<attendanceUpdateWithoutStudentInput, attendanceUncheckedUpdateWithoutStudentInput>
@@ -74623,6 +76313,7 @@ export namespace Prisma {
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutStudentInput = {
@@ -74647,6 +76338,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type student_activityUpsertWithWhereUniqueWithoutStudentInput = {
@@ -74829,6 +76521,38 @@ export namespace Prisma {
     data: XOR<student_activityUpdateManyMutationInput, student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsInput>
   }
 
+  export type ZiswafTransactionUpsertWithWhereUniqueWithoutStudentInput = {
+    where: ZiswafTransactionWhereUniqueInput
+    update: XOR<ZiswafTransactionUpdateWithoutStudentInput, ZiswafTransactionUncheckedUpdateWithoutStudentInput>
+    create: XOR<ZiswafTransactionCreateWithoutStudentInput, ZiswafTransactionUncheckedCreateWithoutStudentInput>
+  }
+
+  export type ZiswafTransactionUpdateWithWhereUniqueWithoutStudentInput = {
+    where: ZiswafTransactionWhereUniqueInput
+    data: XOR<ZiswafTransactionUpdateWithoutStudentInput, ZiswafTransactionUncheckedUpdateWithoutStudentInput>
+  }
+
+  export type ZiswafTransactionUpdateManyWithWhereWithoutStudentInput = {
+    where: ZiswafTransactionScalarWhereInput
+    data: XOR<ZiswafTransactionUpdateManyMutationInput, ZiswafTransactionUncheckedUpdateManyWithoutStudentInput>
+  }
+
+  export type ZiswafTransactionScalarWhereInput = {
+    AND?: ZiswafTransactionScalarWhereInput | ZiswafTransactionScalarWhereInput[]
+    OR?: ZiswafTransactionScalarWhereInput[]
+    NOT?: ZiswafTransactionScalarWhereInput | ZiswafTransactionScalarWhereInput[]
+    id?: StringFilter<"ZiswafTransaction"> | string
+    studentId?: StringFilter<"ZiswafTransaction"> | string
+    amount?: FloatFilter<"ZiswafTransaction"> | number
+    category?: EnumZiswafCategoryFilter<"ZiswafTransaction"> | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFilter<"ZiswafTransaction"> | $Enums.ZiswafStatus
+    validatedById?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    proofUrl?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    notes?: StringNullableFilter<"ZiswafTransaction"> | string | null
+    createdAt?: DateTimeFilter<"ZiswafTransaction"> | Date | string
+    updatedAt?: DateTimeFilter<"ZiswafTransaction"> | Date | string
+  }
+
   export type studentCreateWithoutPure_savings_transactionInput = {
     id?: string
     nis: string
@@ -74875,6 +76599,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutPure_savings_transactionInput = {
@@ -74923,6 +76648,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutPure_savings_transactionInput = {
@@ -74987,6 +76713,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutPure_savings_transactionInput = {
@@ -75035,6 +76762,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentCreateWithoutActivitiesInput = {
@@ -75083,6 +76811,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutActivitiesInput = {
@@ -75131,6 +76860,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutActivitiesInput = {
@@ -75313,6 +77043,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutStudent_activity_taggedstudentsInput = {
@@ -75361,6 +77092,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutStudent_activity_taggedstudentsInput = {
@@ -75425,6 +77157,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutActivitiesInput = {
@@ -75473,6 +77206,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type teacherUpsertWithoutActivitiesInput = {
@@ -75714,6 +77448,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutActivityViewsInput = {
@@ -75762,6 +77497,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutActivityViewsInput = {
@@ -75873,6 +77609,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutActivityViewsInput = {
@@ -75921,6 +77658,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type student_activityCreateWithoutLikesInput = {
@@ -75986,6 +77724,7 @@ export namespace Prisma {
     role: roleCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutActivityLikesInput = {
@@ -76010,6 +77749,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutActivityLikesInput = {
@@ -76097,6 +77837,7 @@ export namespace Prisma {
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutActivityLikesInput = {
@@ -76121,6 +77862,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type student_activityCreateWithoutCommentsInput = {
@@ -76186,6 +77928,7 @@ export namespace Prisma {
     role: roleCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutActivityCommentsInput = {
@@ -76210,6 +77953,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutActivityCommentsInput = {
@@ -76297,6 +78041,7 @@ export namespace Prisma {
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutActivityCommentsInput = {
@@ -76321,6 +78066,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type academicyearCreateWithoutStudenthistoryInput = {
@@ -76429,6 +78175,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutStudenthistoryInput = {
@@ -76477,6 +78224,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutStudenthistoryInput = {
@@ -76613,6 +78361,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutStudenthistoryInput = {
@@ -76661,6 +78410,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type exam_packageCreateWithoutSubjectInput = {
@@ -78212,6 +79962,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutExam_participationInput = {
@@ -78260,6 +80011,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutExam_participationInput = {
@@ -78405,6 +80157,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutExam_participationInput = {
@@ -78453,6 +80206,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type student_answerUpsertWithWhereUniqueWithoutParticipationInput = {
@@ -78840,6 +80594,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutTransactionInput = {
@@ -78888,6 +80643,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutTransactionInput = {
@@ -79084,6 +80840,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutTransactionInput = {
@@ -79132,6 +80889,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type transactioncategoryUpsertWithoutTransactionsInput = {
@@ -79616,6 +81374,7 @@ export namespace Prisma {
     role: roleCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutTeacherInput = {
@@ -79640,6 +81399,7 @@ export namespace Prisma {
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutTeacherInput = {
@@ -79903,6 +81663,7 @@ export namespace Prisma {
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutTeacherInput = {
@@ -79927,6 +81688,7 @@ export namespace Prisma {
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type jabatanUpsertWithoutTeachersInput = {
@@ -80531,6 +82293,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutUserInput = {
@@ -80579,6 +82342,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutUserInput = {
@@ -80758,6 +82522,40 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ZiswafTransactionCreateWithoutValidatedByInput = {
+    id?: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    student: studentCreateNestedOneWithoutZiswafTransactionInput
+  }
+
+  export type ZiswafTransactionUncheckedCreateWithoutValidatedByInput = {
+    id?: string
+    studentId: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ZiswafTransactionCreateOrConnectWithoutValidatedByInput = {
+    where: ZiswafTransactionWhereUniqueInput
+    create: XOR<ZiswafTransactionCreateWithoutValidatedByInput, ZiswafTransactionUncheckedCreateWithoutValidatedByInput>
+  }
+
+  export type ZiswafTransactionCreateManyValidatedByInputEnvelope = {
+    data: ZiswafTransactionCreateManyValidatedByInput | ZiswafTransactionCreateManyValidatedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type studentUpsertWithoutUserInput = {
     update: XOR<studentUpdateWithoutUserInput, studentUncheckedUpdateWithoutUserInput>
     create: XOR<studentCreateWithoutUserInput, studentUncheckedCreateWithoutUserInput>
@@ -80815,6 +82613,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutUserInput = {
@@ -80863,6 +82662,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type student_activity_commentUpsertWithWhereUniqueWithoutUserInput = {
@@ -81036,6 +82836,22 @@ export namespace Prisma {
     data: XOR<user_followUpdateManyMutationInput, user_followUncheckedUpdateManyWithoutFollowingInput>
   }
 
+  export type ZiswafTransactionUpsertWithWhereUniqueWithoutValidatedByInput = {
+    where: ZiswafTransactionWhereUniqueInput
+    update: XOR<ZiswafTransactionUpdateWithoutValidatedByInput, ZiswafTransactionUncheckedUpdateWithoutValidatedByInput>
+    create: XOR<ZiswafTransactionCreateWithoutValidatedByInput, ZiswafTransactionUncheckedCreateWithoutValidatedByInput>
+  }
+
+  export type ZiswafTransactionUpdateWithWhereUniqueWithoutValidatedByInput = {
+    where: ZiswafTransactionWhereUniqueInput
+    data: XOR<ZiswafTransactionUpdateWithoutValidatedByInput, ZiswafTransactionUncheckedUpdateWithoutValidatedByInput>
+  }
+
+  export type ZiswafTransactionUpdateManyWithWhereWithoutValidatedByInput = {
+    where: ZiswafTransactionScalarWhereInput
+    data: XOR<ZiswafTransactionUpdateManyMutationInput, ZiswafTransactionUncheckedUpdateManyWithoutValidatedByInput>
+  }
+
   export type userCreateWithoutFollowingInput = {
     id?: string
     username: string
@@ -81058,6 +82874,7 @@ export namespace Prisma {
     teacher?: teacherCreateNestedOneWithoutUserInput
     role: roleCreateNestedOneWithoutUserInput
     followers?: user_followCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutFollowingInput = {
@@ -81082,6 +82899,7 @@ export namespace Prisma {
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutFollowingInput = {
@@ -81111,6 +82929,7 @@ export namespace Prisma {
     teacher?: teacherCreateNestedOneWithoutUserInput
     role: roleCreateNestedOneWithoutUserInput
     following?: user_followCreateNestedManyWithoutFollowerInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutValidatedByInput
   }
 
   export type userUncheckedCreateWithoutFollowersInput = {
@@ -81135,6 +82954,7 @@ export namespace Prisma {
     activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
     teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
     following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutValidatedByInput
   }
 
   export type userCreateOrConnectWithoutFollowersInput = {
@@ -81175,6 +82995,7 @@ export namespace Prisma {
     teacher?: teacherUpdateOneWithoutUserNestedInput
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutFollowingInput = {
@@ -81199,6 +83020,7 @@ export namespace Prisma {
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUpsertWithoutFollowersInput = {
@@ -81234,6 +83056,7 @@ export namespace Prisma {
     teacher?: teacherUpdateOneWithoutUserNestedInput
     role?: roleUpdateOneRequiredWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutFollowersInput = {
@@ -81258,6 +83081,7 @@ export namespace Prisma {
     activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type studentCreateWithoutFollowingInput = {
@@ -81306,6 +83130,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutFollowingInput = {
@@ -81354,6 +83179,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutFollowingInput = {
@@ -81407,6 +83233,7 @@ export namespace Prisma {
     transaction?: transactionCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionCreateNestedManyWithoutStudentInput
   }
 
   export type studentUncheckedCreateWithoutFollowersInput = {
@@ -81455,6 +83282,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
     pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
     student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedCreateNestedManyWithoutStudentInput
   }
 
   export type studentCreateOrConnectWithoutFollowersInput = {
@@ -81519,6 +83347,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutFollowingInput = {
@@ -81567,6 +83396,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUpsertWithoutFollowersInput = {
@@ -81626,6 +83456,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutFollowersInput = {
@@ -81674,6 +83505,335 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
+  }
+
+  export type studentCreateWithoutZiswafTransactionInput = {
+    id?: string
+    nis: string
+    nisn?: string | null
+    name: string
+    gender?: string | null
+    pob?: string | null
+    dob?: Date | string | null
+    religion?: string | null
+    nationality?: string | null
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    fatherName?: string | null
+    motherName?: string | null
+    guardianName?: string | null
+    parentJob?: string | null
+    parentPhone?: string | null
+    parentAddress?: string | null
+    bloodType?: string | null
+    healthHistory?: string | null
+    photo?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    savingsBalance?: number
+    pureSavingsBalance?: number
+    bio?: string | null
+    coverPhoto?: string | null
+    publishActivities?: boolean
+    publishProfile?: boolean
+    showFamily?: boolean
+    attendance?: attendanceCreateNestedManyWithoutStudentInput
+    bill?: billCreateNestedManyWithoutStudentInput
+    exam_participation?: exam_participationCreateNestedManyWithoutStudentInput
+    lessonattendance?: lessonattendanceCreateNestedManyWithoutStudentInput
+    sale?: saleCreateNestedManyWithoutStudentInput
+    academicyear: academicyearCreateNestedOneWithoutStudentInput
+    rombel: rombelCreateNestedOneWithoutStudentInput
+    user: userCreateNestedOneWithoutStudentInput
+    activities?: student_activityCreateNestedManyWithoutStudentInput
+    activityViews?: student_activity_viewCreateNestedManyWithoutStudentInput
+    following?: student_followCreateNestedManyWithoutFollowerInput
+    followers?: student_followCreateNestedManyWithoutFollowingInput
+    studenthistory?: studenthistoryCreateNestedManyWithoutStudentInput
+    transaction?: transactionCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionCreateNestedManyWithoutStudentInput
+    student_activity_taggedstudents?: student_activityCreateNestedManyWithoutStudent_taggedstudentsInput
+  }
+
+  export type studentUncheckedCreateWithoutZiswafTransactionInput = {
+    id?: string
+    nis: string
+    nisn?: string | null
+    name: string
+    gender?: string | null
+    pob?: string | null
+    dob?: Date | string | null
+    religion?: string | null
+    nationality?: string | null
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    fatherName?: string | null
+    motherName?: string | null
+    guardianName?: string | null
+    parentJob?: string | null
+    parentPhone?: string | null
+    parentAddress?: string | null
+    bloodType?: string | null
+    healthHistory?: string | null
+    photo?: string | null
+    rombelId: string
+    academicYearId: string
+    userId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    savingsBalance?: number
+    pureSavingsBalance?: number
+    bio?: string | null
+    coverPhoto?: string | null
+    publishActivities?: boolean
+    publishProfile?: boolean
+    showFamily?: boolean
+    attendance?: attendanceUncheckedCreateNestedManyWithoutStudentInput
+    bill?: billUncheckedCreateNestedManyWithoutStudentInput
+    exam_participation?: exam_participationUncheckedCreateNestedManyWithoutStudentInput
+    lessonattendance?: lessonattendanceUncheckedCreateNestedManyWithoutStudentInput
+    sale?: saleUncheckedCreateNestedManyWithoutStudentInput
+    activities?: student_activityUncheckedCreateNestedManyWithoutStudentInput
+    activityViews?: student_activity_viewUncheckedCreateNestedManyWithoutStudentInput
+    following?: student_followUncheckedCreateNestedManyWithoutFollowerInput
+    followers?: student_followUncheckedCreateNestedManyWithoutFollowingInput
+    studenthistory?: studenthistoryUncheckedCreateNestedManyWithoutStudentInput
+    transaction?: transactionUncheckedCreateNestedManyWithoutStudentInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedCreateNestedManyWithoutStudentInput
+    student_activity_taggedstudents?: student_activityUncheckedCreateNestedManyWithoutStudent_taggedstudentsInput
+  }
+
+  export type studentCreateOrConnectWithoutZiswafTransactionInput = {
+    where: studentWhereUniqueInput
+    create: XOR<studentCreateWithoutZiswafTransactionInput, studentUncheckedCreateWithoutZiswafTransactionInput>
+  }
+
+  export type userCreateWithoutZiswafTransactionInput = {
+    id?: string
+    username: string
+    password: string
+    name: string
+    photo?: string | null
+    bio?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    lastActive?: Date | string | null
+    currentPath?: string | null
+    lastAction?: string | null
+    sessionToken?: string | null
+    isActive?: boolean
+    deviceId?: string | null
+    pushSubscription?: string | null
+    student?: studentCreateNestedOneWithoutUserInput
+    activityComments?: student_activity_commentCreateNestedManyWithoutUserInput
+    activityLikes?: student_activity_likeCreateNestedManyWithoutUserInput
+    teacher?: teacherCreateNestedOneWithoutUserInput
+    role: roleCreateNestedOneWithoutUserInput
+    following?: user_followCreateNestedManyWithoutFollowerInput
+    followers?: user_followCreateNestedManyWithoutFollowingInput
+  }
+
+  export type userUncheckedCreateWithoutZiswafTransactionInput = {
+    id?: string
+    username: string
+    password: string
+    roleId: string
+    name: string
+    photo?: string | null
+    bio?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    lastActive?: Date | string | null
+    currentPath?: string | null
+    lastAction?: string | null
+    sessionToken?: string | null
+    isActive?: boolean
+    deviceId?: string | null
+    pushSubscription?: string | null
+    student?: studentUncheckedCreateNestedOneWithoutUserInput
+    activityComments?: student_activity_commentUncheckedCreateNestedManyWithoutUserInput
+    activityLikes?: student_activity_likeUncheckedCreateNestedManyWithoutUserInput
+    teacher?: teacherUncheckedCreateNestedOneWithoutUserInput
+    following?: user_followUncheckedCreateNestedManyWithoutFollowerInput
+    followers?: user_followUncheckedCreateNestedManyWithoutFollowingInput
+  }
+
+  export type userCreateOrConnectWithoutZiswafTransactionInput = {
+    where: userWhereUniqueInput
+    create: XOR<userCreateWithoutZiswafTransactionInput, userUncheckedCreateWithoutZiswafTransactionInput>
+  }
+
+  export type studentUpsertWithoutZiswafTransactionInput = {
+    update: XOR<studentUpdateWithoutZiswafTransactionInput, studentUncheckedUpdateWithoutZiswafTransactionInput>
+    create: XOR<studentCreateWithoutZiswafTransactionInput, studentUncheckedCreateWithoutZiswafTransactionInput>
+    where?: studentWhereInput
+  }
+
+  export type studentUpdateToOneWithWhereWithoutZiswafTransactionInput = {
+    where?: studentWhereInput
+    data: XOR<studentUpdateWithoutZiswafTransactionInput, studentUncheckedUpdateWithoutZiswafTransactionInput>
+  }
+
+  export type studentUpdateWithoutZiswafTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nis?: StringFieldUpdateOperationsInput | string
+    nisn?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    pob?: NullableStringFieldUpdateOperationsInput | string | null
+    dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    religion?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    fatherName?: NullableStringFieldUpdateOperationsInput | string | null
+    motherName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianName?: NullableStringFieldUpdateOperationsInput | string | null
+    parentJob?: NullableStringFieldUpdateOperationsInput | string | null
+    parentPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    parentAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bloodType?: NullableStringFieldUpdateOperationsInput | string | null
+    healthHistory?: NullableStringFieldUpdateOperationsInput | string | null
+    photo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    publishActivities?: BoolFieldUpdateOperationsInput | boolean
+    publishProfile?: BoolFieldUpdateOperationsInput | boolean
+    showFamily?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: attendanceUpdateManyWithoutStudentNestedInput
+    bill?: billUpdateManyWithoutStudentNestedInput
+    exam_participation?: exam_participationUpdateManyWithoutStudentNestedInput
+    lessonattendance?: lessonattendanceUpdateManyWithoutStudentNestedInput
+    sale?: saleUpdateManyWithoutStudentNestedInput
+    academicyear?: academicyearUpdateOneRequiredWithoutStudentNestedInput
+    rombel?: rombelUpdateOneRequiredWithoutStudentNestedInput
+    user?: userUpdateOneRequiredWithoutStudentNestedInput
+    activities?: student_activityUpdateManyWithoutStudentNestedInput
+    activityViews?: student_activity_viewUpdateManyWithoutStudentNestedInput
+    following?: student_followUpdateManyWithoutFollowerNestedInput
+    followers?: student_followUpdateManyWithoutFollowingNestedInput
+    studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
+    transaction?: transactionUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
+    student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+  }
+
+  export type studentUncheckedUpdateWithoutZiswafTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nis?: StringFieldUpdateOperationsInput | string
+    nisn?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    pob?: NullableStringFieldUpdateOperationsInput | string | null
+    dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    religion?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    fatherName?: NullableStringFieldUpdateOperationsInput | string | null
+    motherName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianName?: NullableStringFieldUpdateOperationsInput | string | null
+    parentJob?: NullableStringFieldUpdateOperationsInput | string | null
+    parentPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    parentAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bloodType?: NullableStringFieldUpdateOperationsInput | string | null
+    healthHistory?: NullableStringFieldUpdateOperationsInput | string | null
+    photo?: NullableStringFieldUpdateOperationsInput | string | null
+    rombelId?: StringFieldUpdateOperationsInput | string
+    academicYearId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsBalance?: FloatFieldUpdateOperationsInput | number
+    pureSavingsBalance?: FloatFieldUpdateOperationsInput | number
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    coverPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    publishActivities?: BoolFieldUpdateOperationsInput | boolean
+    publishProfile?: BoolFieldUpdateOperationsInput | boolean
+    showFamily?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: attendanceUncheckedUpdateManyWithoutStudentNestedInput
+    bill?: billUncheckedUpdateManyWithoutStudentNestedInput
+    exam_participation?: exam_participationUncheckedUpdateManyWithoutStudentNestedInput
+    lessonattendance?: lessonattendanceUncheckedUpdateManyWithoutStudentNestedInput
+    sale?: saleUncheckedUpdateManyWithoutStudentNestedInput
+    activities?: student_activityUncheckedUpdateManyWithoutStudentNestedInput
+    activityViews?: student_activity_viewUncheckedUpdateManyWithoutStudentNestedInput
+    following?: student_followUncheckedUpdateManyWithoutFollowerNestedInput
+    followers?: student_followUncheckedUpdateManyWithoutFollowingNestedInput
+    studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
+    transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
+    pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
+    student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+  }
+
+  export type userUpsertWithoutZiswafTransactionInput = {
+    update: XOR<userUpdateWithoutZiswafTransactionInput, userUncheckedUpdateWithoutZiswafTransactionInput>
+    create: XOR<userCreateWithoutZiswafTransactionInput, userUncheckedCreateWithoutZiswafTransactionInput>
+    where?: userWhereInput
+  }
+
+  export type userUpdateToOneWithWhereWithoutZiswafTransactionInput = {
+    where?: userWhereInput
+    data: XOR<userUpdateWithoutZiswafTransactionInput, userUncheckedUpdateWithoutZiswafTransactionInput>
+  }
+
+  export type userUpdateWithoutZiswafTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    photo?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastActive?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentPath?: NullableStringFieldUpdateOperationsInput | string | null
+    lastAction?: NullableStringFieldUpdateOperationsInput | string | null
+    sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
+    student?: studentUpdateOneWithoutUserNestedInput
+    activityComments?: student_activity_commentUpdateManyWithoutUserNestedInput
+    activityLikes?: student_activity_likeUpdateManyWithoutUserNestedInput
+    teacher?: teacherUpdateOneWithoutUserNestedInput
+    role?: roleUpdateOneRequiredWithoutUserNestedInput
+    following?: user_followUpdateManyWithoutFollowerNestedInput
+    followers?: user_followUpdateManyWithoutFollowingNestedInput
+  }
+
+  export type userUncheckedUpdateWithoutZiswafTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    roleId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    photo?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastActive?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentPath?: NullableStringFieldUpdateOperationsInput | string | null
+    lastAction?: NullableStringFieldUpdateOperationsInput | string | null
+    sessionToken?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    pushSubscription?: NullableStringFieldUpdateOperationsInput | string | null
+    student?: studentUncheckedUpdateOneWithoutUserNestedInput
+    activityComments?: student_activity_commentUncheckedUpdateManyWithoutUserNestedInput
+    activityLikes?: student_activity_likeUncheckedUpdateManyWithoutUserNestedInput
+    teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
+    following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
+    followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
   }
 
   export type rombelCreateManyRenamedclassInput = {
@@ -82015,6 +84175,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutAcademicyearInput = {
@@ -82063,6 +84224,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateManyWithoutAcademicyearInput = {
@@ -82421,6 +84583,7 @@ export namespace Prisma {
     teacher?: teacherUpdateOneWithoutUserNestedInput
     following?: user_followUpdateManyWithoutFollowerNestedInput
     followers?: user_followUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateWithoutRoleInput = {
@@ -82445,6 +84608,7 @@ export namespace Prisma {
     teacher?: teacherUncheckedUpdateOneWithoutUserNestedInput
     following?: user_followUncheckedUpdateManyWithoutFollowerNestedInput
     followers?: user_followUncheckedUpdateManyWithoutFollowingNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutValidatedByNestedInput
   }
 
   export type userUncheckedUpdateManyWithoutRoleInput = {
@@ -82648,6 +84812,7 @@ export namespace Prisma {
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutRombelInput = {
@@ -82696,6 +84861,7 @@ export namespace Prisma {
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
     student_activity_taggedstudents?: student_activityUncheckedUpdateManyWithoutStudent_taggedstudentsNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateManyWithoutRombelInput = {
@@ -83482,6 +85648,18 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type ZiswafTransactionCreateManyStudentInput = {
+    id?: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    validatedById?: string | null
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type attendanceUpdateWithoutStudentInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -83952,6 +86130,42 @@ export namespace Prisma {
     isRead?: BoolFieldUpdateOperationsInput | boolean
   }
 
+  export type ZiswafTransactionUpdateWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    validatedBy?: userUpdateOneWithoutZiswafTransactionNestedInput
+  }
+
+  export type ZiswafTransactionUncheckedUpdateWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    validatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZiswafTransactionUncheckedUpdateManyWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    validatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type student_activity_commentCreateManyActivityInput = {
     id?: string
     userId: string
@@ -84074,6 +86288,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUpdateManyWithoutStudentNestedInput
     transaction?: transactionUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUpdateManyWithoutStudentNestedInput
+    ZiswafTransaction?: ZiswafTransactionUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateWithoutStudent_activity_taggedstudentsInput = {
@@ -84122,6 +86337,7 @@ export namespace Prisma {
     studenthistory?: studenthistoryUncheckedUpdateManyWithoutStudentNestedInput
     transaction?: transactionUncheckedUpdateManyWithoutStudentNestedInput
     pure_savings_transaction?: pure_savings_transactionUncheckedUpdateManyWithoutStudentNestedInput
+    ZiswafTransaction?: ZiswafTransactionUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type studentUncheckedUpdateManyWithoutStudent_activity_taggedstudentsInput = {
@@ -85381,6 +87597,18 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type ZiswafTransactionCreateManyValidatedByInput = {
+    id?: string
+    studentId: string
+    amount: number
+    category: $Enums.ZiswafCategory
+    status?: $Enums.ZiswafStatus
+    proofUrl?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type student_activity_commentUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
@@ -85448,6 +87676,42 @@ export namespace Prisma {
   export type user_followUncheckedUpdateManyWithoutFollowingInput = {
     followerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZiswafTransactionUpdateWithoutValidatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    student?: studentUpdateOneRequiredWithoutZiswafTransactionNestedInput
+  }
+
+  export type ZiswafTransactionUncheckedUpdateWithoutValidatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZiswafTransactionUncheckedUpdateManyWithoutValidatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    category?: EnumZiswafCategoryFieldUpdateOperationsInput | $Enums.ZiswafCategory
+    status?: EnumZiswafStatusFieldUpdateOperationsInput | $Enums.ZiswafStatus
+    proofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 
@@ -85747,6 +88011,10 @@ export namespace Prisma {
      * @deprecated Use wa_templateDefaultArgs instead
      */
     export type wa_templateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = wa_templateDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ZiswafTransactionDefaultArgs instead
+     */
+    export type ZiswafTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ZiswafTransactionDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

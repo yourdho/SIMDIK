@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useMemo, useRef, Fragment } from "react"
 import { toast } from "sonner"
-import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson, getAttendanceHistory, getLastScheduleTime, updateStudentProfile, getStudentActivities, uploadActivity, getAllStudentActivities, searchAndGetFriends, deleteStudentActivity, recordStoryView, fetchPublicProfile, getPaymentSettings, requestDeposit, requestWithdrawal, createMidtransSnapToken, createMidtransSnapTokenForBill, recordActivity, getFollowStats, getSchoolProfile, getHolidayToday, payBillAction, getStudentAcademicInsights, getStudentGrades, searchStudents, transferBalance, savePushSubscription } from "./actions"
+import { checkIn, checkOut, getFinancialData, getProducts, buyProduct, getTodaySchedule, checkInLesson, getAttendanceHistory, getLastScheduleTime, updateStudentProfile, getStudentActivities, uploadActivity, getAllStudentActivities, searchAndGetFriends, deleteStudentActivity, recordStoryView, fetchPublicProfile, getPaymentSettings, requestDeposit, requestWithdrawal, createMidtransSnapToken, createMidtransSnapTokenForBill, recordActivity, getFollowStats, getSchoolProfile, getHolidayToday, payBillAction, getStudentAcademicInsights, getStudentGrades, searchStudents, transferBalance, savePushSubscription, submitZiswafAction } from "./actions"
 import { toggleLike, addComment, getComments, toggleFollow } from "../dashboard/social/actions"
 import CameraCapture from "./CameraCapture"
-import { Calendar, Globe, LogOut, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard, RefreshCcw, X, ChevronLeft, Camera, Save, Phone, Briefcase, Users, Heart, Edit3, Image as ImageIcon, MoreVertical, Settings, ToggleLeft, ToggleRight, Share2, Info, MessageSquare, Search, Bell, MessageCircle, ThumbsUp, Video, Trash2, Wallet, PiggyBank, Smile, MoreHorizontal, Send, Palmtree, MapPin, Trophy, Lock, ListOrdered, ArrowUpFromLine, ArrowDownToLine, TrendingUp, Star, FileText, ClipboardCheck, ChevronRight, ArrowLeft, Check, Coins, Eye, ArrowDownLeft, ArrowUpRight } from "lucide-react"
+import { Calendar, Globe, LogOut, QrCode, User, Home, ShoppingBag, CreditCard, History, Plus, Minus, CheckCircle, Clock, AlertCircle, BookOpen, Fingerprint, GraduationCap, ClipboardList, PenTool, LayoutDashboard, RefreshCcw, X, ChevronLeft, Camera, Save, Phone, Briefcase, Users, Heart, Edit3, Image as ImageIcon, MoreVertical, Settings, ToggleLeft, ToggleRight, Share2, Info, MessageSquare, Search, Bell, MessageCircle, ThumbsUp, Video, Trash2, Wallet, PiggyBank, Smile, MoreHorizontal, Send, Palmtree, MapPin, Trophy, Lock, ListOrdered, ArrowUpFromLine, ArrowDownToLine, TrendingUp, Star, FileText, ClipboardCheck, ChevronRight, ArrowLeft, Check, Coins, Eye, ArrowDownLeft, ArrowUpRight, HeartHandshake } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { signOut } from "next-auth/react"
@@ -147,6 +147,14 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const [isProcessingTransfer, setIsProcessingTransfer] = useState(false)
     const [studentSearchResults, setStudentSearchResults] = useState<any[]>([])
     const [isSearchingStudents, setIsSearchingStudents] = useState(false)
+
+    // Ziswaf States
+    const [isZiswafModalOpen, setIsZiswafModalOpen] = useState(false)
+    const [ziswafAmount, setZiswafAmount] = useState("")
+    const [ziswafCategory, setZiswafCategory] = useState<"ZAKAT" | "INFAK" | "SODAQAOH" | "WAKAF">("INFAK")
+    const [ziswafNotes, setZiswafNotes] = useState("")
+    const [ziswafPaymentMethod, setZiswafPaymentMethod] = useState<string | null>(null)
+    const [isProcessingZiswaf, setIsProcessingZiswaf] = useState(false)
 
 
     const showConfirm = (title: string, message: string, onConfirm: () => void, type: 'danger' | 'info' = 'info') => {
@@ -874,6 +882,71 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
             toast.error("Terjadi kesalahan sistem")
         } finally {
             setIsProcessingWithdrawal(false)
+        }
+    }
+
+    const handleZiswafSubmit = async () => {
+        const amount = parseInt(ziswafAmount)
+        if (isNaN(amount) || amount < 1000) {
+            return toast.error("Masukkan nominal yang valid (minimal Rp1.000).")
+        }
+        if (!ziswafPaymentMethod) {
+            return toast.error("Pilih metode pembayaran terlebih dahulu.")
+        }
+
+        if (ziswafPaymentMethod === 'TRANSFER' && !proofImage) {
+            return toast.error("Harap lampirkan bukti transfer.")
+        }
+
+        // Add confirmation for wallets
+        if (ziswafPaymentMethod === 'DEPOSIT' || ziswafPaymentMethod === 'PURE_SAVINGS') {
+            const balanceName = ziswafPaymentMethod === 'DEPOSIT' ? 'Dompet Siswa' : 'Tabungan Murni'
+            const bal = ziswafPaymentMethod === 'DEPOSIT' ? ((financeData as any)?.savingsBalance || 0) : ((financeData as any)?.pureSavingsBalance || 0)
+            if (bal < amount) return toast.error(`Saldo ${balanceName} tidak mencukupi.`)
+            if (!confirm(`Tarik ${formatRupiah(amount)} dari ${balanceName} untuk Setoran ${ziswafCategory}?`)) return
+        }
+
+        setIsProcessingZiswaf(true)
+        try {
+            if (ziswafPaymentMethod === 'MIDTRANS') {
+                const res = await submitZiswafAction(amount, ziswafCategory, ziswafPaymentMethod, ziswafNotes)
+                if (res.success && res.token) {
+                    // @ts-ignore
+                    window.snap.pay(res.token, {
+                        onSuccess: function () {
+                            toast.success("Setoran ZISWAF berhasil!")
+                            setIsZiswafModalOpen(false)
+                            setZiswafAmount("")
+                        },
+                        onPending: function () {
+                            toast.info("Pembayaran tertunda.")
+                            setIsZiswafModalOpen(false)
+                            setZiswafAmount("")
+                        },
+                        onError: function () { toast.error("Pembayaran gagal.") },
+                        onClose: function () { toast.info("Pembayaran ditutup.") }
+                    })
+                } else {
+                    toast.error(res.error || "Gagal membuat kode pembayaran.")
+                }
+                return
+            }
+
+            const res = await submitZiswafAction(amount, ziswafCategory, ziswafPaymentMethod, ziswafNotes, proofImage || undefined)
+            if (res.success) {
+                toast.success(res.message || "Setoran berhasil dicatat.")
+                setIsZiswafModalOpen(false)
+                setZiswafAmount("")
+                setProofImage(null)
+                setProofPreview(null)
+                getFinancialData().then(setFinanceData) // Refresh balances
+            } else {
+                toast.error(res.error || "Setoran gagal diajukan.")
+            }
+        } catch (e: any) {
+            toast.error("Terjadi masalah jaringan")
+        } finally {
+            setIsProcessingZiswaf(false)
         }
     }
 
@@ -2101,7 +2174,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             {formatRupiah((financeData as any)?.savingsBalance || 0)}
                                         </h3>
 
-                                        <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid grid-cols-2 gap-3">
                                             <Button
                                                 onClick={() => {
                                                     setDepositCategory('DEPOSIT');
@@ -2117,6 +2190,13 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                                 className="bg-white/10 hover:bg-white/20 text-white font-black py-4 rounded-xl shadow-sm border border-white/20 active:scale-95 transition-all text-xs uppercase tracking-widest flex items-center justify-center gap-2"
                                             >
                                                 Transfer
+                                            </Button>
+                                            <Button
+                                                onClick={() => setIsZiswafModalOpen(true)}
+                                                variant="outline"
+                                                className="col-span-2 bg-[#10b981]/20 hover:bg-[#10b981]/30 text-[#ecfdf5] font-black py-4 rounded-xl shadow-sm border border-[#10b981]/40 active:scale-95 transition-all text-xs uppercase tracking-widest flex items-center justify-center gap-2"
+                                            >
+                                                <HeartHandshake className="w-5 h-5" /> Setor ZISWAF
                                             </Button>
                                         </div>
                                     </div>
@@ -4195,6 +4275,151 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                             <p className="text-[8px] text-center text-white/20 font-medium px-4 leading-normal">
                                 * Penarikan akan diproses maksimal 24 jam setelah diverifikasi oleh admin sekolah.
                             </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* Ziswaf Modal */}
+            {isZiswafModalOpen && (
+                <div className="fixed inset-0 z-[150] flex flex-col justify-end sm:justify-center items-center px-4">
+                    <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xl" onClick={() => setIsZiswafModalOpen(false)}></div>
+
+                    <div className={cn("relative w-full max-w-lg border rounded-[2rem] p-6 shadow-2xl animate-in slide-in-from-bottom duration-500 overflow-hidden", modalTheme.bg, modalTheme.border)}>
+                        <div className="w-10 h-1 bg-white/10 rounded-full mx-auto mb-5"></div>
+
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between mb-6 relative z-10">
+                            <div className="flex items-center gap-3">
+                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/20 text-emerald-400")}>
+                                    <HeartHandshake className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-black text-white tracking-tight leading-none">Setoran ZISWAF</h3>
+                                    <p className="text-[9px] font-bold text-emerald-300/40 uppercase tracking-widest mt-1">Zakat, Infak, Sodaqoh, Wakaf</p>
+                                </div>
+                            </div>
+                            <button onClick={() => setIsZiswafModalOpen(false)} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/40 active:scale-90 transition-all border border-white/5 hover:text-white">
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div className="space-y-4 relative z-10 max-h-[70vh] overflow-y-auto no-scrollbar pb-2">
+                            {/* Category Select */}
+                            <div className="space-y-2">
+                                <label className="text-[9px] font-black text-white/40 uppercase tracking-widest ml-1">Kategori</label>
+                                <select 
+                                    className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-xs font-bold text-white outline-none transition-all focus:border-emerald-500/50"
+                                    value={ziswafCategory}
+                                    onChange={(e) => setZiswafCategory(e.target.value as any)}
+                                >
+                                    <option value="INFAK" className="text-slate-900">Infak</option>
+                                    <option value="ZAKAT" className="text-slate-900">Zakat</option>
+                                    <option value="SODAQAOH" className="text-slate-900">Sodaqoh</option>
+                                    <option value="WAKAF" className="text-slate-900">Wakaf</option>
+                                </select>
+                            </div>
+
+                            {/* Amount Input */}
+                            <div className="space-y-2">
+                                <label className="text-[9px] font-black text-white/40 uppercase tracking-widest ml-1">Nominal (Rp)</label>
+                                <div className="relative group">
+                                    <div className="absolute left-5 top-1/2 -translate-y-1/2 text-lg font-black transition-colors text-emerald-400">Rp</div>
+                                    <input
+                                        type="number"
+                                        placeholder="0"
+                                        value={ziswafAmount}
+                                        onChange={(e) => setZiswafAmount(e.target.value)}
+                                        className="w-full h-14 bg-white/5 border border-white/10 rounded-2xl pl-16 pr-6 text-xl font-black text-white outline-none transition-all placeholder:text-white/5 focus:border-emerald-500/50"
+                                    />
+                                </div>
+                            </div>
+                            
+                            {/* Payment Methods */}
+                            <div className="space-y-2">
+                                <label className="text-[9px] font-black text-white/40 uppercase tracking-widest ml-1">Metode Pembayaran</label>
+                                <div className="grid grid-cols-1 gap-2">
+                                    <button
+                                        onClick={() => setZiswafPaymentMethod("CASH")}
+                                        className={cn("flex items-center justify-between p-3.5 rounded-2xl border transition-all active:scale-[0.98]", ziswafPaymentMethod === 'CASH' ? 'bg-emerald-500/20 border-emerald-500' : 'bg-white/5 border-white/5 hover:border-white/10')}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", ziswafPaymentMethod === 'CASH' ? 'bg-emerald-500 text-white' : 'bg-white/10 text-white/50')}>
+                                                <Wallet className="w-5 h-5" />
+                                            </div>
+                                            <div className="text-left">
+                                                <p className={cn("text-xs font-black", ziswafPaymentMethod === 'CASH' ? 'text-white' : 'text-white/70')}>Tunai / Langsung</p>
+                                                <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">Serahkan uang secara tunai</p>
+                                            </div>
+                                        </div>
+                                    </button>
+                                    <button
+                                        onClick={() => setZiswafPaymentMethod("MIDTRANS")}
+                                        className={cn("flex items-center justify-between p-3.5 rounded-2xl border transition-all active:scale-[0.98]", ziswafPaymentMethod === 'MIDTRANS' ? 'bg-emerald-500/20 border-emerald-500' : 'bg-white/5 border-white/5 hover:border-white/10')}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", ziswafPaymentMethod === 'MIDTRANS' ? 'bg-emerald-500 text-white' : 'bg-white/10 text-white/50')}>
+                                                <Globe className="w-5 h-5" />
+                                            </div>
+                                            <div className="text-left">
+                                                <p className={cn("text-xs font-black", ziswafPaymentMethod === 'MIDTRANS' ? 'text-white' : 'text-white/70')}>Midtrans / QRIS / Transfer VA</p>
+                                                <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">Bayar instan online</p>
+                                            </div>
+                                        </div>
+                                    </button>
+                                    <button
+                                        onClick={() => setZiswafPaymentMethod("DEPOSIT")}
+                                        className={cn("flex items-center justify-between p-3.5 rounded-2xl border transition-all active:scale-[0.98]", ziswafPaymentMethod === 'DEPOSIT' ? 'bg-emerald-500/20 border-emerald-500' : 'bg-white/5 border-white/5 hover:border-white/10')}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", ziswafPaymentMethod === 'DEPOSIT' ? 'bg-emerald-500 text-white' : 'bg-white/10 text-white/50')}>
+                                                <CreditCard className="w-5 h-5" />
+                                            </div>
+                                            <div className="text-left">
+                                                <p className={cn("text-xs font-black", ziswafPaymentMethod === 'DEPOSIT' ? 'text-white' : 'text-white/70')}>Potong Dompet Siswa</p>
+                                                <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">{formatRupiah((financeData as any)?.savingsBalance || 0)}</p>
+                                            </div>
+                                        </div>
+                                    </button>
+                                    <button
+                                        onClick={() => setZiswafPaymentMethod("PURE_SAVINGS")}
+                                        className={cn("flex items-center justify-between p-3.5 rounded-2xl border transition-all active:scale-[0.98]", ziswafPaymentMethod === 'PURE_SAVINGS' ? 'bg-emerald-500/20 border-emerald-500' : 'bg-white/5 border-white/5 hover:border-white/10')}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", ziswafPaymentMethod === 'PURE_SAVINGS' ? 'bg-emerald-500 text-white' : 'bg-white/10 text-white/50')}>
+                                                <PiggyBank className="w-5 h-5" />
+                                            </div>
+                                            <div className="text-left">
+                                                <p className={cn("text-xs font-black", ziswafPaymentMethod === 'PURE_SAVINGS' ? 'text-white' : 'text-white/70')}>Tabungan Murni</p>
+                                                <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">{formatRupiah((financeData as any)?.pureSavingsBalance || 0)}</p>
+                                            </div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            {/* Notes Input */}
+                            <div className="space-y-2">
+                                <label className="text-[9px] font-black text-white/40 uppercase tracking-widest ml-1">Catatan / Doa (Opsional)</label>
+                                <input
+                                    type="text"
+                                    placeholder="Atas nama keluarga..."
+                                    value={ziswafNotes}
+                                    onChange={(e) => setZiswafNotes(e.target.value)}
+                                    className="w-full h-12 bg-white/5 border border-white/5 rounded-xl px-4 text-xs font-bold text-white outline-none transition-all placeholder:text-white/5 focus:border-emerald-500/50"
+                                />
+                            </div>
+
+                            <Button
+                                onClick={handleZiswafSubmit}
+                                disabled={isProcessingZiswaf}
+                                className="w-full h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-black border border-emerald-500/50 mt-4 active:scale-95 transition-all gap-3 shadow-lg shadow-emerald-600/20"
+                            >
+                                {isProcessingZiswaf ? (
+                                    <><RefreshCcw className="w-6 h-6 animate-spin" /> Memproses...</>
+                                ) : (
+                                    <><HeartHandshake className="w-6 h-6" /> Ajukan Setoran</>
+                                )}
+                            </Button>
                         </div>
                     </div>
                 </div>

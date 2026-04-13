@@ -23,7 +23,8 @@ import {
     LucideHistory,
     LayoutGrid,
     BookCheck,
-    Bell
+    Bell,
+    HeartHandshake
 } from "lucide-react"
 
 export interface MenuItem {
@@ -143,6 +144,12 @@ export const allGroups: MenuGroup[] = [
                 icon: BarChart3,
                 href: "/dashboard/reports",
                 permission: "Menu Laporan Keuangan"
+            },
+            {
+                label: "Admin ZISWAF",
+                icon: HeartHandshake,
+                href: "/dashboard/ziswaf-manager",
+                permission: "Menu Admin ZISWAF"
             }
         ]
     },

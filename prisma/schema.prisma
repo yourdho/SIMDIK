@@ -329,16 +329,16 @@ model semester {
 }
 
 model student {
-  id                              String                  @id @default(cuid())
-  nis                             String                  @unique(map: "Student_nis_key")
+  id                              String                     @id @default(cuid())
+  nis                             String                     @unique(map: "Student_nis_key")
   nisn                            String?
   name                            String
   gender                          String?
   pob                             String?
   dob                             DateTime?
   religion                        String?
-  nationality                     String?                 @default("WNI")
-  address                         String?                 @db.Text
+  nationality                     String?                    @default("WNI")
+  address                         String?                    @db.Text
   phone                           String?
   email                           String?
   fatherName                      String?
@@ -346,38 +346,39 @@ model student {
   guardianName                    String?
   parentJob                       String?
   parentPhone                     String?
-  parentAddress                   String?                 @db.Text
+  parentAddress                   String?                    @db.Text
   bloodType                       String?
-  healthHistory                   String?                 @db.Text
-  photo                           String?                 @db.LongText
+  healthHistory                   String?                    @db.Text
+  photo                           String?                    @db.LongText
   rombelId                        String
   academicYearId                  String
-  userId                          String                  @unique(map: "Student_userId_key")
-  createdAt                       DateTime                @default(now())
-  updatedAt                       DateTime                @updatedAt
-  savingsBalance                  Float                   @default(0)
-  pureSavingsBalance              Float                   @default(0)
-  bio                             String?                 @db.LongText
-  coverPhoto                      String?                 @db.VarChar(255)
-  publishActivities               Boolean                 @default(true)
-  publishProfile                  Boolean                 @default(true)
-  showFamily                      Boolean                 @default(false)
+  userId                          String                     @unique(map: "Student_userId_key")
+  createdAt                       DateTime                   @default(now())
+  updatedAt                       DateTime                   @updatedAt
+  savingsBalance                  Float                      @default(0)
+  pureSavingsBalance              Float                      @default(0)
+  bio                             String?                    @db.LongText
+  coverPhoto                      String?                    @db.VarChar(255)
+  publishActivities               Boolean                    @default(true)
+  publishProfile                  Boolean                    @default(true)
+  showFamily                      Boolean                    @default(false)
   attendance                      attendance[]
   bill                            bill[]
   exam_participation              exam_participation[]
   lessonattendance                lessonattendance[]
   sale                            sale[]
-  academicyear                    academicyear            @relation(fields: [academicYearId], references: [id], map: "Student_academicYearId_fkey")
-  rombel                          rombel                  @relation(fields: [rombelId], references: [id], map: "Student_rombelId_fkey")
-  user                            user                    @relation(fields: [userId], references: [id], map: "Student_userId_fkey")
+  academicyear                    academicyear               @relation(fields: [academicYearId], references: [id], map: "Student_academicYearId_fkey")
+  rombel                          rombel                     @relation(fields: [rombelId], references: [id], map: "Student_rombelId_fkey")
+  user                            user                       @relation(fields: [userId], references: [id], map: "Student_userId_fkey")
   activities                      student_activity[]
   activityViews                   student_activity_view[]
-  following                       student_follow[]        @relation("studentFollowers")
-  followers                       student_follow[]        @relation("studentFollowing")
+  following                       student_follow[]           @relation("studentFollowers")
+  followers                       student_follow[]           @relation("studentFollowing")
   studenthistory                  studenthistory[]
   transaction                     transaction[]
   pure_savings_transaction        pure_savings_transaction[]
-  student_activity_taggedstudents student_activity[]      @relation("taggedstudents")
+  student_activity_taggedstudents student_activity[]         @relation("taggedstudents")
+  ZiswafTransaction               ZiswafTransaction[]
 
   @@index([academicYearId], map: "Student_academicYearId_fkey")
   @@index([rombelId], map: "Student_rombelId_fkey")
@@ -387,7 +388,7 @@ model pure_savings_transaction {
   id              String   @id @default(cuid())
   studentId       String
   amount          Float
-  type            String   // DEPOSIT, WITHDRAWAL
+  type            String // DEPOSIT, WITHDRAWAL
   description     String?
   date            DateTime @default(now())
   referenceNumber String?
@@ -734,7 +735,7 @@ model teacher_attendance {
 model teacher_leave_request {
   id          String   @id @default(cuid())
   teacherId   String
-  type        String   // SAKIT, IJIN, CUTI
+  type        String // SAKIT, IJIN, CUTI
   startDate   DateTime @db.Date
   endDate     DateTime @db.Date
   reason      String?  @db.Text
@@ -770,29 +771,30 @@ model teacher_lesson_attendance {
 }
 
 model user {
-  id               String                     @id @default(cuid())
-  username         String                     @unique(map: "User_username_key")
-  password         String
-  roleId           String
-  name             String
-  photo            String?                    @db.LongText
-  bio              String?                    @db.LongText
-  createdAt        DateTime                   @default(now())
-  updatedAt        DateTime                   @updatedAt
-  lastActive       DateTime?
-  currentPath      String?
-  lastAction       String?
-  sessionToken     String?                    @unique
-  isActive         Boolean                    @default(true)
-  deviceId         String?
-  pushSubscription String?                    @db.LongText
-  student          student?
-  activityComments student_activity_comment[]
-  activityLikes    student_activity_like[]
-  teacher          teacher?
-  role             role                       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
-  following        user_follow[]              @relation("userFollowers")
-  followers        user_follow[]              @relation("userFollowing")
+  id                String                     @id @default(cuid())
+  username          String                     @unique(map: "User_username_key")
+  password          String
+  roleId            String
+  name              String
+  photo             String?                    @db.LongText
+  bio               String?                    @db.LongText
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  lastActive        DateTime?
+  currentPath       String?
+  lastAction        String?
+  sessionToken      String?                    @unique
+  isActive          Boolean                    @default(true)
+  deviceId          String?
+  pushSubscription  String?                    @db.LongText
+  student           student?
+  activityComments  student_activity_comment[]
+  activityLikes     student_activity_like[]
+  teacher           teacher?
+  role              role                       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
+  following         user_follow[]              @relation("userFollowers")
+  followers         user_follow[]              @relation("userFollowing")
+  ZiswafTransaction ZiswafTransaction[]
 
   @@index([roleId], map: "User_roleId_fkey")
 }
@@ -850,4 +852,36 @@ model wa_template {
   content   String   @db.Text
   isActive  Boolean  @default(true)
   updatedAt DateTime @updatedAt
+}
+
+enum ZiswafCategory {
+  ZAKAT
+  INFAK
+  SODAQAOH
+  WAKAF
+}
+
+enum ZiswafStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+}
+
+model ZiswafTransaction {
+  id            String         @id @default(cuid())
+  studentId     String
+  amount        Float
+  category      ZiswafCategory
+  status        ZiswafStatus   @default(PENDING)
+  validatedById String?
+  proofUrl      String?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  student     student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  validatedBy user?   @relation(fields: [validatedById], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([validatedById])
 }

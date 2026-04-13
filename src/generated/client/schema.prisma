@@ -378,6 +378,7 @@ model student {
   transaction                     transaction[]
   pure_savings_transaction        pure_savings_transaction[]
   student_activity_taggedstudents student_activity[]         @relation("taggedstudents")
+  ZiswafTransaction               ZiswafTransaction[]
 
   @@index([academicYearId], map: "Student_academicYearId_fkey")
   @@index([rombelId], map: "Student_rombelId_fkey")
@@ -770,29 +771,30 @@ model teacher_lesson_attendance {
 }
 
 model user {
-  id               String                     @id @default(cuid())
-  username         String                     @unique(map: "User_username_key")
-  password         String
-  roleId           String
-  name             String
-  photo            String?                    @db.LongText
-  bio              String?                    @db.LongText
-  createdAt        DateTime                   @default(now())
-  updatedAt        DateTime                   @updatedAt
-  lastActive       DateTime?
-  currentPath      String?
-  lastAction       String?
-  sessionToken     String?                    @unique
-  isActive         Boolean                    @default(true)
-  deviceId         String?
-  pushSubscription String?                    @db.LongText
-  student          student?
-  activityComments student_activity_comment[]
-  activityLikes    student_activity_like[]
-  teacher          teacher?
-  role             role                       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
-  following        user_follow[]              @relation("userFollowers")
-  followers        user_follow[]              @relation("userFollowing")
+  id                String                     @id @default(cuid())
+  username          String                     @unique(map: "User_username_key")
+  password          String
+  roleId            String
+  name              String
+  photo             String?                    @db.LongText
+  bio               String?                    @db.LongText
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  lastActive        DateTime?
+  currentPath       String?
+  lastAction        String?
+  sessionToken      String?                    @unique
+  isActive          Boolean                    @default(true)
+  deviceId          String?
+  pushSubscription  String?                    @db.LongText
+  student           student?
+  activityComments  student_activity_comment[]
+  activityLikes     student_activity_like[]
+  teacher           teacher?
+  role              role                       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
+  following         user_follow[]              @relation("userFollowers")
+  followers         user_follow[]              @relation("userFollowing")
+  ZiswafTransaction ZiswafTransaction[]
 
   @@index([roleId], map: "User_roleId_fkey")
 }
@@ -850,4 +852,36 @@ model wa_template {
   content   String   @db.Text
   isActive  Boolean  @default(true)
   updatedAt DateTime @updatedAt
+}
+
+enum ZiswafCategory {
+  ZAKAT
+  INFAK
+  SODAQAOH
+  WAKAF
+}
+
+enum ZiswafStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+}
+
+model ZiswafTransaction {
+  id            String         @id @default(cuid())
+  studentId     String
+  amount        Float
+  category      ZiswafCategory
+  status        ZiswafStatus   @default(PENDING)
+  validatedById String?
+  proofUrl      String?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  student     student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  validatedBy user?   @relation(fields: [validatedById], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([validatedById])
 }

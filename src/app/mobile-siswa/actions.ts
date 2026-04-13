@@ -1447,6 +1447,114 @@ export async function createMidtransSnapToken(amount: number, category: string =
         return { error: e.message }
     }
 }
+export async function submitZiswafAction(amount: number, category: "ZAKAT" | "INFAK" | "SODAQAOH" | "WAKAF", paymentMethod: string, notes?: string, proofUrl?: string) {
+    const session = await auth()
+    if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
+
+    const student = await prisma.student.findUnique({ where: { userId: session.user.id } })
+    if (!student) return { error: "Student not found" }
+
+    try {
+        if (paymentMethod === 'DEPOSIT' || paymentMethod === 'PURE_SAVINGS') {
+            const balanceToUse = paymentMethod === 'DEPOSIT' ? (student as any).savingsBalance : (student as any).pureSavingsBalance
+            if ((balanceToUse || 0) < amount) {
+                return { error: `Saldo tidak mencukupi. Saldo saat ini: Rp${balanceToUse || 0}` }
+            }
+
+            // Deduct balance
+            if (paymentMethod === 'DEPOSIT') {
+                await prisma.student.update({
+                    where: { id: student.id },
+                    data: { savingsBalance: { decrement: amount } }
+                })
+                await prisma.transaction.create({
+                    data: {
+                        studentId: student.id,
+                        amount: amount,
+                        type: 'OUT',
+                        category: 'ZISWAF',
+                        description: `Setoran ZISWAF via Dompet - ${category}`,
+                        status: 'SUCCESS',
+                        paymentMethod: 'DEPOSIT'
+                    }
+                })
+            } else {
+                await prisma.student.update({
+                    where: { id: student.id },
+                    data: { pureSavingsBalance: { decrement: amount } }
+                })
+                await (prisma as any).pure_savings_transaction.create({
+                    data: {
+                        studentId: student.id,
+                        amount: amount,
+                        type: 'WITHDRAWAL',
+                        description: `Setoran ZISWAF via Tabungan Murni - ${category}`,
+                        status: 'SUCCESS'
+                    }
+                })
+            }
+
+            // Create validated ZISWAF because it's systematically deducted
+            await prisma.ziswafTransaction.create({
+                data: {
+                    studentId: student.id,
+                    amount: amount,
+                    category: category,
+                    status: 'VALIDATED',
+                    notes: notes || "Disetorkan otomatis via aplikasi"
+                }
+            })
+            return { success: true, message: "Berhasil menyetor ZISWAF melalui saldo." }
+
+        } else if (paymentMethod === 'MIDTRANS') {
+            const ztx = await prisma.ziswafTransaction.create({
+                data: {
+                    studentId: student.id,
+                    amount: amount,
+                    category: category,
+                    status: 'PENDING',
+                    notes: notes
+                }
+            })
+
+            const schoolProfile = await (prisma.schoolprofile as any).findFirst()
+            if (!schoolProfile?.midtransServerKey) return { error: "Midtrans belum dikonfigurasi sekolah" }
+
+            const Midtrans = require('midtrans-client')
+            const snap = new Midtrans.Snap({
+                isProduction: false,
+                serverKey: schoolProfile.midtransServerKey
+            })
+
+            const orderId = `ZISWAF-${Date.now()}-${ztx.id.substring(0, 5)}`
+            const parameter = {
+                transaction_details: { order_id: orderId, gross_amount: amount },
+                customer_details: { first_name: student.name || 'Siswa' },
+                item_details: [{ id: ztx.id, price: amount, quantity: 1, name: `Setoran ${category}` }]
+            }
+
+            const transaction = await snap.createTransaction(parameter)
+            // Midtrans webhook would be needed to turn it to VALIDATED later.
+            return { success: true, token: transaction.token, message: "Sesi Midtrans dibuat." }
+
+        } else {
+            // Cash or Transfer
+            await prisma.ziswafTransaction.create({
+                data: {
+                    studentId: student.id,
+                    amount: amount,
+                    category: category,
+                    status: 'PENDING',
+                    notes: notes,
+                    proofUrl: proofUrl
+                }
+            })
+            return { success: true, message: "Setoran ZISWAF diajukan. Menunggu persetujuan admin." }
+        }
+    } catch (e: any) {
+        return { error: e.message }
+    }
+}
 
 export async function createMidtransSnapTokenForBill(billId: string, amount: number) {
     const session = await auth()
