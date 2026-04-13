@@ -67,6 +67,15 @@ export async function getReportStats(dateRange?: { from: Date; to: Date }) {
         balance: income - expense,
         totalReceivables,
         breakdown,
-        months
+        months,
+        transactions: transactions.map(t => ({
+            id: t.id,
+            date: t.date,
+            description: t.description,
+            category: t.category,
+            amount: t.amount,
+            type: t.type,
+            paymentMethod: t.paymentMethod
+        }))
     }
 }

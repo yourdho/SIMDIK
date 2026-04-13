@@ -421,7 +421,7 @@ export async function getCanteenReport(dateRange?: { from: Date; to: Date }) {
             amount: p._sum.totalAmount || 0,
             count: p._count.id || 0
         })),
-        recentSales: sales.slice(0, 10).map(s => ({
+        allSales: sales.map(s => ({
             id: s.id,
             customer: s.student?.name || s.customerName || "Umum",
             amount: s.totalAmount,
