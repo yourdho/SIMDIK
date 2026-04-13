@@ -232,7 +232,7 @@ export async function generateBills(data: { title: string, amount: number, dueDa
     return { success: true, count: students.length }
 }
 
-export async function payBill(billId: string, amount: number, method: string, proofImage: string | null = null) {
+export async function payBill(billId: string, amount: number, method: string, proofImage: string | null = null, ziswafAmount: number = 0, ziswafType: string = "FIXED") {
     const session = await auth()
     if (!session) return { error: "Unauthorized" }
 
@@ -281,10 +281,11 @@ export async function payBill(billId: string, amount: number, method: string, pr
                 const ADMIN_FEE = method === "PURE_SAVINGS" ? (feeType === "PERCENTAGE" ? (amount * (feeConfig / 100)) : feeConfig) : 0
                 
                 const currentBalance = method === "DEPOSIT" ? student.savingsBalance : student.pureSavingsBalance
-                const totalDeduction = amount + ADMIN_FEE
+                const calculatedZiswaf = ziswafType === "PERCENTAGE" ? (amount * (ziswafAmount / 100)) : ziswafAmount
+                const totalDeduction = amount + ADMIN_FEE + calculatedZiswaf
 
                 if (currentBalance < totalDeduction) {
-                    throw new Error(`Saldo ${method === "DEPOSIT" ? "dompet" : "tabungan"} tidak mencukupi (Diperlukan Rp ${totalDeduction.toLocaleString("id-ID")}${ADMIN_FEE > 0 ? ` termasuk Admin Rp ${ADMIN_FEE.toLocaleString("id-ID")}` : ''})`)
+                    throw new Error(`Saldo ${method === "DEPOSIT" ? "dompet" : "tabungan"} tidak mencukupi (Diperlukan Rp ${totalDeduction.toLocaleString("id-ID")}${ADMIN_FEE > 0 ? ` termasuk Admin Rp ${ADMIN_FEE.toLocaleString("id-ID")}` : ''}${calculatedZiswaf > 0 ? ` + Infaq Rp ${calculatedZiswaf.toLocaleString("id-ID")}` : ''})`)
                 }
 
                 await tx.student.update({
@@ -296,23 +297,50 @@ export async function payBill(billId: string, amount: number, method: string, pr
 
                 // If PURE_SAVINGS, record it in its own history
                 if (method === "PURE_SAVINGS") {
+                    const entries = [
+                        {
+                            studentId: student.id,
+                            amount: amount,
+                            type: "WITHDRAWAL",
+                            description: `Bayar Tagihan: ${bill.title}`,
+                            date: new Date()
+                        }
+                    ]
+                    if (ADMIN_FEE > 0) {
+                        entries.push({
+                            studentId: student.id,
+                            amount: ADMIN_FEE,
+                            type: "WITHDRAWAL",
+                            description: `Biaya Admin (Bayar Tagihan: ${bill.title})`,
+                            date: new Date()
+                        })
+                    }
+                    if (calculatedZiswaf > 0) {
+                        entries.push({
+                            studentId: student.id,
+                            amount: calculatedZiswaf,
+                            type: "WITHDRAWAL",
+                            description: `Infaq (Bayar Tagihan: ${bill.title})`,
+                            date: new Date()
+                        })
+                    }
                     await (tx as any).pure_savings_transaction.createMany({
-                        data: [
-                            {
-                                studentId: student.id,
-                                amount: amount,
-                                type: "WITHDRAWAL",
-                                description: `Bayar Tagihan: ${bill.title}`,
-                                date: new Date()
-                            },
-                            {
-                                studentId: student.id,
-                                amount: ADMIN_FEE,
-                                type: "WITHDRAWAL",
-                                description: `Biaya Admin (Bayar Tagihan: ${bill.title})`,
-                                date: new Date()
-                            }
-                        ]
+                        data: entries
+                    })
+                }
+
+                // Create Ziswaf transaction if any
+                if (calculatedZiswaf > 0) {
+                    await (tx as any).ziswafTransaction.create({
+                        data: {
+                            studentId: student.id,
+                            amount: calculatedZiswaf,
+                            category: "INFAK",
+                            paymentMethod: method,
+                            description: `Infaq melalui Pembayaran ${bill.title}`,
+                            status: "SUCCESS",
+                            date: new Date()
+                        }
                     })
                 }
             }

@@ -151,6 +151,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     // Ziswaf States
     const [isZiswafModalOpen, setIsZiswafModalOpen] = useState(false)
     const [ziswafAmount, setZiswafAmount] = useState("")
+    const [ziswafType, setZiswafType] = useState<"FIXED" | "PERCENTAGE">("FIXED")
     const [ziswafCategory, setZiswafCategory] = useState<"ZAKAT" | "INFAK" | "SODAQAOH" | "WAKAF">("INFAK")
     const [ziswafNotes, setZiswafNotes] = useState("")
     const [ziswafPaymentMethod, setZiswafPaymentMethod] = useState<string | null>(null)
@@ -178,7 +179,16 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const [isWithdrawalModalOpen, setIsWithdrawalModalOpen] = useState(false)
     const [withdrawalAmount, setWithdrawalAmount] = useState("")
     const [withdrawalDesc, setWithdrawalDesc] = useState("")
+    const [withdrawalZiswaf, setWithdrawalZiswaf] = useState("")
+    const [withdrawalZiswafType, setWithdrawalZiswafType] = useState<"FIXED" | "PERCENTAGE">("FIXED")
     const [isProcessingWithdrawal, setIsProcessingWithdrawal] = useState(false)
+
+    const [depositZiswaf, setDepositZiswaf] = useState("")
+    const [depositZiswafType, setDepositZiswafType] = useState<"FIXED" | "PERCENTAGE">("FIXED")
+
+    const [payBillZiswaf, setPayBillZiswaf] = useState("")
+    const [payBillZiswafType, setPayBillZiswafType] = useState<"FIXED" | "PERCENTAGE">("FIXED")
+
     const [academicInsights, setAcademicInsights] = useState<any>(null)
     const [showNotificationPrompt, setShowNotificationPrompt] = useState(false)
 
@@ -772,7 +782,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 return
             }
 
-            const res = await payBillAction(bill.id, amountToPay, method, proofImage || undefined)
+            const res = await payBillAction(bill.id, amountToPay, method, proofImage || undefined, parseFloat(payBillZiswaf) || 0, payBillZiswafType)
             if (res.success) {
                 toast.success("Pembayaran berhasil!")
                 setProofImage(null)
@@ -858,16 +868,25 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
             return toast.error("Masukkan nominal penarikan yang valid")
         }
 
+        const feeConfig = schoolProfile?.adminFee || 0
+        const feeType = schoolProfile?.adminFeeType || "FIXED"
+        const adminFee = feeType === "PERCENTAGE" ? (amount * (feeConfig / 100)) : feeConfig
+        
+        const zisAmount = parseFloat(withdrawalZiswaf) || 0
+        const calculatedZiswaf = withdrawalZiswafType === "PERCENTAGE" ? (amount * (zisAmount / 100)) : zisAmount
+        
+        const totalDeduction = amount + adminFee + calculatedZiswaf
+
         const balance = (financeData as any)?.pureSavingsBalance || 0
-        if (balance < amount) {
-            return toast.error("Saldo tabungan murni tidak mencukupi")
+        if (balance < totalDeduction) {
+            return toast.error(`Saldo tabungan murni tidak mencukupi untuk penarikan + admin + infaq (Total: ${formatRupiah(totalDeduction)})`)
         }
 
-        if (!confirm(`Konfirmasi penarikan sebesar ${formatRupiah(amount)}? Saldo akan dipotong setelah disetujui admin.`)) return
+        if (!confirm(`Konfirmasi penarikan sebesar ${formatRupiah(amount)}? Total saldo akan dipotong ${formatRupiah(totalDeduction)} (termasuk admin & infaq).`)) return
 
         setIsProcessingWithdrawal(true)
         try {
-            const result = await requestWithdrawal(amount, withdrawalDesc)
+            const result = await requestWithdrawal(amount, withdrawalDesc, zisAmount, withdrawalZiswafType)
             if (result.success) {
                 toast.success("Permintaan penarikan berhasil terkirim. Menunggu verifikasi admin.")
                 setIsWithdrawalModalOpen(false)
@@ -1193,7 +1212,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                 return
             }
 
-            const res = await requestDeposit(amount, selectedPaymentMethod, depositCategory, proofImage || undefined)
+            const res = await requestDeposit(amount, selectedPaymentMethod, depositCategory, proofImage || undefined, parseFloat(depositZiswaf) || 0, depositZiswafType)
             if (res.success) {
                 toast.success(`Permintaan ${depositCategory === 'PURE_SAVINGS' ? 'tabungan murni' : 'dompet siswa'} berhasil dikirim. Tunggu verifikasi admin.`)
                 setIsDepositModalOpen(false)
@@ -3531,7 +3550,11 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
             {/* Deposit Request Bottom Sheet */}
             {isDepositModalOpen && (
                 <div className="fixed inset-0 z-[150] flex items-end justify-center animate-in fade-in duration-300">
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsDepositModalOpen(false)}></div>
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => {
+                        setIsDepositModalOpen(false)
+                        setDepositZiswaf("")
+                        setDepositZiswafType("FIXED")
+                    }}></div>
                     <div className={cn("relative w-full rounded-t-[2rem] p-5 pb-8 animate-in slide-in-from-bottom duration-500 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl border-t", modalTheme.bg, modalTheme.border)}>
                         <div className="w-10 h-1 bg-white/10 rounded-full mx-auto mb-5"></div>
 
@@ -3558,6 +3581,64 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         onChange={(e) => setDepositAmount(e.target.value)}
                                         className={cn("w-full h-14 bg-white/5 border border-white/10 rounded-2xl pl-16 pr-6 text-xl font-black text-white outline-none transition-all placeholder:text-white/5 shadow-inner", modalTheme.inputFocus)}
                                     />
+                                </div>
+                            </div>
+
+                            {/* Admin Fee & Ziswaf (Only for Pure Savings or if user wants it for all) */}
+                            <div className="space-y-4 bg-white/5 p-5 rounded-[1.5rem] border border-white/5">
+                                <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+                                    <span className="text-white/40">Biaya Admin</span>
+                                    <span className={modalTheme.accent}>
+                                        {(() => {
+                                            const amt = parseFloat(depositAmount) || 0
+                                            const feeConfig = schoolProfile?.adminFee || 0
+                                            const feeType = schoolProfile?.adminFeeType || "FIXED"
+                                            const fee = feeType === "PERCENTAGE" ? (amt * (feeConfig / 100)) : feeConfig
+                                            return formatRupiah(fee)
+                                        })()}
+                                    </span>
+                                </div>
+                                <div className="h-px bg-white/5"></div>
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center">
+                                        <label className="text-[9px] font-black text-white/40 uppercase tracking-widest">Infaq / ZISWAF</label>
+                                        <div className="flex bg-white/5 p-0.5 rounded-lg border border-white/5">
+                                            <button 
+                                                onClick={() => setDepositZiswafType("FIXED")}
+                                                className={cn("px-2 py-0.5 rounded-md text-[8px] font-black transition-all", depositZiswafType === "FIXED" ? "bg-white/10 text-white" : "text-white/20")}
+                                            >Rp</button>
+                                            <button 
+                                                onClick={() => setDepositZiswafType("PERCENTAGE")}
+                                                className={cn("px-2 py-0.5 rounded-md text-[8px] font-black transition-all", depositZiswafType === "PERCENTAGE" ? "bg-white/10 text-white" : "text-white/20")}
+                                            >%</button>
+                                        </div>
+                                    </div>
+                                    <div className="relative">
+                                        <input
+                                            type="number"
+                                            placeholder={`Nominal ${depositZiswafType === "FIXED" ? "Rp" : "%"}`}
+                                            value={depositZiswaf}
+                                            onChange={(e) => setDepositZiswaf(e.target.value)}
+                                            className={cn("w-full h-10 bg-white/5 border border-white/5 rounded-xl px-4 text-[10px] font-black text-white outline-none transition-all placeholder:text-white/5", modalTheme.inputFocus)}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="h-px bg-white/20"></div>
+                                <div className="flex justify-between items-center pt-1 font-black">
+                                    <span className="text-[9px] text-white/40 uppercase tracking-widest leading-none">Total Pembayaran</span>
+                                    <span className="text-sm text-white">
+                                        {(() => {
+                                            const amt = parseFloat(depositAmount) || 0
+                                            const feeConfig = schoolProfile?.adminFee || 0
+                                            const feeType = schoolProfile?.adminFeeType || "FIXED"
+                                            const adminFee = feeType === "PERCENTAGE" ? (amt * (feeConfig / 100)) : feeConfig
+                                            
+                                            const zisAmount = parseFloat(depositZiswaf) || 0
+                                            const calculatedZiswaf = depositZiswafType === "PERCENTAGE" ? (amt * (zisAmount / 100)) : zisAmount
+                                            
+                                            return formatRupiah(amt + adminFee + calculatedZiswaf)
+                                        })()}
+                                    </span>
                                 </div>
                             </div>
 
@@ -3814,7 +3895,11 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
             {/* Payment Method Modal */}
             {isPayModalOpen && selectedBillForPay && (
                 <div className="fixed inset-0 z-[150] flex items-end justify-center animate-in fade-in duration-300">
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsPayModalOpen(false)}></div>
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => {
+                        setIsPayModalOpen(false)
+                        setPayBillZiswaf("")
+                        setPayBillZiswafType("FIXED")
+                    }}></div>
                     <div className={cn("relative w-full rounded-t-[2.5rem] p-6 pb-8 animate-in slide-in-from-bottom duration-500 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl border-t", modalTheme.bg, modalTheme.border)}>
                         <div className="w-10 h-1 bg-white/10 rounded-full mx-auto mb-6"></div>
 
@@ -3847,6 +3932,64 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                         onChange={(e) => setPayAmount(e.target.value)}
                                         className={cn("w-full h-12 bg-white/5 border border-white/10 rounded-2xl pl-12 pr-6 text-lg font-black text-white outline-none transition-all placeholder:text-white/5", modalTheme.inputFocus)}
                                     />
+                                </div>
+                            </div>
+
+                            {/* Fee & Ziswaf */}
+                            <div className="space-y-4 bg-white/5 p-5 rounded-[1.5rem] border border-white/5">
+                                <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+                                    <span className="text-white/40">Biaya Admin</span>
+                                    <span className={modalTheme.accent}>
+                                        {(() => {
+                                            const amt = parseFloat(payAmount) || 0
+                                            const feeConfig = schoolProfile?.adminFee || 0
+                                            const feeType = schoolProfile?.adminFeeType || "FIXED"
+                                            const fee = feeType === "PERCENTAGE" ? (amt * (feeConfig / 100)) : feeConfig
+                                            return formatRupiah(fee)
+                                        })()}
+                                    </span>
+                                </div>
+                                <div className="h-px bg-white/5"></div>
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center">
+                                        <label className="text-[9px] font-black text-white/40 uppercase tracking-widest">Infaq / ZISWAF</label>
+                                        <div className="flex bg-white/5 p-0.5 rounded-lg border border-white/5">
+                                            <button 
+                                                onClick={() => setPayBillZiswafType("FIXED")}
+                                                className={cn("px-2 py-0.5 rounded-md text-[8px] font-black transition-all", payBillZiswafType === "FIXED" ? "bg-white/10 text-white" : "text-white/20")}
+                                            >Rp</button>
+                                            <button 
+                                                onClick={() => setPayBillZiswafType("PERCENTAGE")}
+                                                className={cn("px-2 py-0.5 rounded-md text-[8px] font-black transition-all", payBillZiswafType === "PERCENTAGE" ? "bg-white/10 text-white" : "text-white/20")}
+                                            >%</button>
+                                        </div>
+                                    </div>
+                                    <div className="relative">
+                                        <input
+                                            type="number"
+                                            placeholder={`Nominal ${payBillZiswafType === "FIXED" ? "Rp" : "%"}`}
+                                            value={payBillZiswaf}
+                                            onChange={(e) => setPayBillZiswaf(e.target.value)}
+                                            className={cn("w-full h-10 bg-white/5 border border-white/5 rounded-xl px-4 text-[10px] font-black text-white outline-none transition-all placeholder:text-white/5", modalTheme.inputFocus)}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="h-px bg-white/20"></div>
+                                <div className="flex justify-between items-center pt-1 font-black">
+                                    <span className="text-[9px] text-white/40 uppercase tracking-widest leading-none">Total Potong Saldo</span>
+                                    <span className="text-sm text-white">
+                                        {(() => {
+                                            const amt = parseFloat(payAmount) || 0
+                                            const feeConfig = schoolProfile?.adminFee || 0
+                                            const feeType = schoolProfile?.adminFeeType || "FIXED"
+                                            const adminFee = feeType === "PERCENTAGE" ? (amt * (feeConfig / 100)) : feeConfig
+                                            
+                                            const zisAmount = parseFloat(payBillZiswaf) || 0
+                                            const calculatedZiswaf = payBillZiswafType === "PERCENTAGE" ? (amt * (zisAmount / 100)) : zisAmount
+                                            
+                                            return formatRupiah(amt + adminFee + calculatedZiswaf)
+                                        })()}
+                                    </span>
                                 </div>
                             </div>
 
@@ -4191,7 +4334,11 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
             {/* Withdrawal Modal */}
             {isWithdrawalModalOpen && (
                 <div className="fixed inset-0 z-[150] flex flex-col justify-end sm:justify-center items-center px-4">
-                    <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xl" onClick={() => setIsWithdrawalModalOpen(false)}></div>
+                    <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xl" onClick={() => {
+                        setIsWithdrawalModalOpen(false)
+                        setWithdrawalZiswaf("")
+                        setWithdrawalZiswafType("FIXED")
+                    }}></div>
 
                     <div className={cn("relative w-full max-w-lg border rounded-[2rem] p-6 shadow-2xl animate-in slide-in-from-bottom duration-500 overflow-hidden", modalTheme.bg, modalTheme.border)}>
                         <div className="w-10 h-1 bg-white/10 rounded-full mx-auto mb-5"></div>
@@ -4207,7 +4354,11 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     <p className="text-[9px] font-bold text-rose-300/40 uppercase tracking-widest mt-1">Tarik dana dari tabungan murni</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsWithdrawalModalOpen(false)} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/40 active:scale-90 transition-all border border-white/5 hover:text-white">
+                            <button onClick={() => {
+                                setIsWithdrawalModalOpen(false)
+                                setWithdrawalZiswaf("")
+                                setWithdrawalZiswafType("FIXED")
+                            }} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/40 active:scale-90 transition-all border border-white/5 hover:text-white">
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
@@ -4245,6 +4396,72 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                             {formatRupiah(parseInt(val)).replace('Rp ', '')}
                                         </button>
                                     ))}
+                                </div>
+                            </div>
+
+                            {/* Admin Fee Info & Ziswaf Input */}
+                            <div className="space-y-4 bg-white/5 p-5 rounded-[1.5rem] border border-white/5">
+                                <div className="flex justify-between items-center">
+                                    <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">Biaya Admin</p>
+                                    <p className="text-[10px] font-black text-rose-400">
+                                        {(() => {
+                                            const amt = parseFloat(withdrawalAmount) || 0
+                                            const feeConfig = schoolProfile?.adminFee || 0
+                                            const feeType = schoolProfile?.adminFeeType || "FIXED"
+                                            const fee = feeType === "PERCENTAGE" ? (amt * (feeConfig / 100)) : feeConfig
+                                            return formatRupiah(fee)
+                                        })()}
+                                    </p>
+                                </div>
+
+                                <div className="h-px bg-white/5"></div>
+
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center">
+                                        <label className="text-[9px] font-black text-white/40 uppercase tracking-widest">Infaq / ZISWAF</label>
+                                        <div className="flex bg-white/5 p-0.5 rounded-lg border border-white/5">
+                                            <button 
+                                                onClick={() => setWithdrawalZiswafType("FIXED")}
+                                                className={cn("px-2 py-1 rounded-md text-[8px] font-black transition-all", withdrawalZiswafType === "FIXED" ? "bg-white/10 text-white" : "text-white/20")}
+                                            >Rp</button>
+                                            <button 
+                                                onClick={() => setWithdrawalZiswafType("PERCENTAGE")}
+                                                className={cn("px-2 py-1 rounded-md text-[8px] font-black transition-all", withdrawalZiswafType === "PERCENTAGE" ? "bg-white/10 text-white" : "text-white/20")}
+                                            >%</button>
+                                        </div>
+                                    </div>
+                                    <div className="relative">
+                                        <div className={cn("absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-white/20")}>
+                                            {withdrawalZiswafType === "FIXED" ? "Rp" : "%"}
+                                        </div>
+                                        <input
+                                            type="number"
+                                            placeholder="0"
+                                            value={withdrawalZiswaf}
+                                            onChange={(e) => setWithdrawalZiswaf(e.target.value)}
+                                            className={cn("w-full h-10 bg-white/5 border border-white/5 rounded-xl pl-10 pr-4 text-[11px] font-black text-white outline-none transition-all placeholder:text-white/5", modalTheme.inputFocus)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="h-px bg-white/20"></div>
+
+                                <div className="flex justify-between items-center pt-1">
+                                    <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">Total Potong Saldo</p>
+                                    <p className="text-sm font-black text-white">
+                                        {(() => {
+                                            const amt = parseFloat(withdrawalAmount) || 0
+                                            const feeConfig = schoolProfile?.adminFee || 0
+                                            const feeType = schoolProfile?.adminFeeType || "FIXED"
+                                            const adminFee = feeType === "PERCENTAGE" ? (amt * (feeConfig / 100)) : feeConfig
+                                            
+                                            const zisAmount = parseFloat(withdrawalZiswaf) || 0
+                                            const zisType = withdrawalZiswafType
+                                            const zisCalculation = zisType === "PERCENTAGE" ? (amt * (zisAmount / 100)) : zisAmount
+                                            
+                                            return formatRupiah(amt + adminFee + zisCalculation)
+                                        })()}
+                                    </p>
                                 </div>
                             </div>
 

@@ -1303,7 +1303,7 @@ export async function getPaymentSettings() {
     })
 }
 
-export async function requestDeposit(amount: number, paymentMethod: string, category: string = "DEPOSIT", proofImage: string | null = null) {
+export async function requestDeposit(amount: number, paymentMethod: string, category: string = "DEPOSIT", proofImage: string | null = null, ziswafAmount: number = 0, ziswafType: string = "FIXED") {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
 
@@ -1334,21 +1334,42 @@ export async function requestDeposit(amount: number, paymentMethod: string, cate
             }
         }
 
+        const schoolProfile = await (prisma.schoolprofile as any).findFirst()
+        const feeConfig = schoolProfile?.adminFee || 0
+        const feeType = schoolProfile?.adminFeeType || "FIXED"
+        const adminFee = feeType === "PERCENTAGE" ? (amount * (feeConfig / 100)) : feeConfig
+
+        const calculatedZiswaf = ziswafType === "PERCENTAGE" ? (amount * (ziswafAmount / 100)) : ziswafAmount
+
         // Create transaction
         // For student requests, CASH and TRANSFER are always PENDING until verified by admin.
         const transaction = await prisma.transaction.create({
             data: {
                 studentId: student.id,
-                amount: amount,
+                amount: amount + adminFee, // Main amount + fee
                 type: "IN",
                 category: category,
                 paymentMethod: paymentMethod,
-                description: `Setoran ${category === 'PURE_SAVINGS' ? 'Tabungan Murni' : 'Dompet'} via ${paymentMethod} (Mobile)`,
+                description: `Setoran ${category === 'PURE_SAVINGS' ? 'Tabungan Murni' : 'Dompet'} via ${paymentMethod} (Mobile)${calculatedZiswaf > 0 ? ' + Infaq' : ''}`,
                 status: "PENDING",
                 proofImage: proofImageUrl,
                 date: new Date()
             }
         })
+
+        if (calculatedZiswaf > 0) {
+            await (prisma as any).ziswafTransaction.create({
+                data: {
+                    studentId: student.id,
+                    amount: calculatedZiswaf,
+                    category: "INFAK",
+                    paymentMethod: paymentMethod,
+                    description: `Infaq melalui Setoran ${category} (Mobile)`,
+                    status: "PENDING",
+                    date: new Date()
+                }
+            })
+        }
 
         revalidatePath('/mobile-siswa')
         return { success: true, transaction }
@@ -1357,7 +1378,7 @@ export async function requestDeposit(amount: number, paymentMethod: string, cate
     }
 }
 
-export async function requestWithdrawal(amount: number, description: string = "") {
+export async function requestWithdrawal(amount: number, description: string = "", ziswafAmount: number = 0, ziswafType: string = "FIXED") {
     const session = await auth()
     if (!session?.user || session.user.role !== 'SISWA') return { error: "Unauthorized" }
 
@@ -1371,10 +1392,22 @@ export async function requestWithdrawal(amount: number, description: string = ""
             return { error: `Saldo tabungan murni tidak mencukupi (Saldo: Rp ${student.pureSavingsBalance.toLocaleString("id-ID")})` }
         }
 
+        const schoolProfile = await (prisma.schoolprofile as any).findFirst()
+        const feeConfig = schoolProfile?.adminFee || 0
+        const feeType = schoolProfile?.adminFeeType || "FIXED"
+        const adminFee = feeType === "PERCENTAGE" ? (amount * (feeConfig / 100)) : feeConfig
+
+        const calculatedZiswaf = ziswafType === "PERCENTAGE" ? (amount * (ziswafAmount / 100)) : ziswafAmount
+        const totalDeduction = amount + adminFee + calculatedZiswaf
+
+        if (student.pureSavingsBalance < totalDeduction) {
+            return { error: `Saldo tidak mencukupi untuk penarikan + admin + infaq (Total: Rp ${totalDeduction.toLocaleString("id-ID")})` }
+        }
+
         const transaction = await (prisma as any).transaction.create({
             data: {
                 studentId: student.id,
-                amount: amount,
+                amount: amount + adminFee, // Withdrawal amount + fee
                 type: "OUT",
                 category: "PURE_SAVINGS",
                 paymentMethod: "CASH",
@@ -1383,6 +1416,20 @@ export async function requestWithdrawal(amount: number, description: string = ""
                 date: new Date()
             }
         })
+
+        if (calculatedZiswaf > 0) {
+            await (prisma as any).ziswafTransaction.create({
+                data: {
+                    studentId: student.id,
+                    amount: calculatedZiswaf,
+                    category: "INFAK",
+                    paymentMethod: "CASH",
+                    description: `Infaq melalui Penarikan Tabungan (Mobile)`,
+                    status: "PENDING",
+                    date: new Date()
+                }
+            })
+        }
 
         revalidatePath('/mobile-siswa')
         return { success: true, transaction }
@@ -1736,7 +1783,7 @@ export async function getSchoolProfile() {
     }
 }
 
-export async function payBillAction(billId: string, amount: number, method: string, proofImage: string | null = null) {
+export async function payBillAction(billId: string, amount: number, method: string, proofImage: string | null = null, ziswafAmount: number = 0, ziswafType: string = "FIXED") {
     // Save image if provided as base64
     let proofImageUrl = proofImage
     if (proofImage && proofImage.startsWith('data:image')) {
