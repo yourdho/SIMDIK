@@ -13,7 +13,12 @@ export async function getReportStats(dateRange?: { from: Date; to: Date }) {
         }
     }
 
-    const transactions = await prisma.transaction.findMany({ where })
+    const transactions = await prisma.transaction.findMany({ 
+        where: {
+            ...where,
+            category: { not: "Kantin" } // Exclude canteen from finance reports
+        }
+    })
 
     const income = transactions.filter(t => t.type === "IN").reduce((acc, t) => acc + t.amount, 0)
     const expense = transactions.filter(t => t.type === "OUT").reduce((acc, t) => acc + t.amount, 0)
@@ -26,11 +31,13 @@ export async function getReportStats(dateRange?: { from: Date; to: Date }) {
 
     // Category Breakdown
     const categories = Array.from(new Set(transactions.map(t => t.category)))
-    const breakdown = categories.map(cat => ({
-        name: cat,
-        amount: transactions.filter(t => t.category === cat).reduce((acc, t) => acc + t.amount, 0),
-        type: transactions.find(t => t.category === cat)?.type
-    })).sort((a, b) => b.amount - a.amount)
+    const breakdown = categories
+        .filter(cat => cat !== "Kantin") // Extra safety filter
+        .map(cat => ({
+            name: cat,
+            amount: transactions.filter(t => t.category === cat).reduce((acc, t) => acc + t.amount, 0),
+            type: transactions.find(t => t.category === cat)?.type
+        })).sort((a, b) => b.amount - a.amount)
 
     // Monthly Trend (Last 6 months)
     const months = []
@@ -42,6 +49,7 @@ export async function getReportStats(dateRange?: { from: Date; to: Date }) {
         const monthTransactions = await prisma.transaction.findMany({
             where: {
                 status: "SUCCESS",
+                category: { not: "Kantin" }, // Exclude canteen from trend too
                 date: { gte: start, lte: end }
             }
         })

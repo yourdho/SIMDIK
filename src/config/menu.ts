@@ -140,16 +140,16 @@ export const allGroups: MenuGroup[] = [
                 permission: "Menu Tabungan Siswa"
             },
             {
-                label: "Laporan Keuangan",
-                icon: BarChart3,
-                href: "/dashboard/reports",
-                permission: "Menu Laporan Keuangan"
-            },
-            {
                 label: "Admin ZISWAF",
                 icon: HeartHandshake,
                 href: "/dashboard/ziswaf-manager",
                 permission: "Menu Admin ZISWAF"
+            },
+            {
+                label: "Laporan Keuangan",
+                icon: BarChart3,
+                href: "/dashboard/reports",
+                permission: "Menu Laporan Keuangan"
             }
         ]
     },
