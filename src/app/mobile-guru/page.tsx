@@ -28,8 +28,8 @@ export default async function MobileGuruPage() {
         where: { userId: session.user.id }
     })
 
-    // If teacher profile doesn't exist for this userId, try to find an unlinked profile with same name
-    if (!teacher && (session.user.role === 'GURU' || session.user.role === 'ADMIN')) {
+    // If teacher/staff profile doesn't exist for this userId, try to link or create one (Supports all roles except SISWA)
+    if (!teacher && session.user.role !== 'SISWA') {
         const sessionName = session.user.name || ""
         const normalizedSessionName = sessionName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
 

@@ -145,10 +145,10 @@ model product {
   sku            String?          @unique
   category       String
   price          Float
-  purchasePrice  Float            @default(0)
   stock          Int              @default(0)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
+  purchasePrice  Float            @default(0)
   purchasedetail purchasedetail[]
   saledetail     saledetail[]
 }
@@ -312,7 +312,7 @@ model schoolprofile {
   waNumber           String?
   waStatus           String   @default("disconnected")
   adminFee           Float    @default(2500)
-  adminFeeType       String   @default("FIXED") // FIXED or PERCENTAGE
+  adminFeeType       String   @default("FIXED")
 }
 
 model semester {
@@ -365,10 +365,12 @@ model student {
   publishActivities               Boolean                    @default(true)
   publishProfile                  Boolean                    @default(true)
   showFamily                      Boolean                    @default(false)
+  ZiswafTransaction               ZiswafTransaction[]
   attendance                      attendance[]
   bill                            bill[]
   exam_participation              exam_participation[]
   lessonattendance                lessonattendance[]
+  pure_savings_transaction        pure_savings_transaction[]
   sale                            sale[]
   academicyear                    academicyear               @relation(fields: [academicYearId], references: [id], map: "Student_academicYearId_fkey")
   rombel                          rombel                     @relation(fields: [rombelId], references: [id], map: "Student_rombelId_fkey")
@@ -379,9 +381,7 @@ model student {
   followers                       student_follow[]           @relation("studentFollowing")
   studenthistory                  studenthistory[]
   transaction                     transaction[]
-  pure_savings_transaction        pure_savings_transaction[]
   student_activity_taggedstudents student_activity[]         @relation("taggedstudents")
-  ZiswafTransaction               ZiswafTransaction[]
 
   @@index([academicYearId], map: "Student_academicYearId_fkey")
   @@index([rombelId], map: "Student_rombelId_fkey")
@@ -391,7 +391,7 @@ model pure_savings_transaction {
   id              String   @id @default(cuid())
   studentId       String
   amount          Float
-  type            String // DEPOSIT, WITHDRAWAL
+  type            String
   description     String?
   date            DateTime @default(now())
   referenceNumber String?
@@ -709,8 +709,8 @@ model teacher {
   user                      user?                       @relation(fields: [userId], references: [id], map: "Teacher_userId_fkey")
   jabatan                   jabatan?                    @relation(fields: [jabatanId], references: [id])
   attendance                teacher_attendance[]
-  teacher_lesson_attendance teacher_lesson_attendance[]
   leave_requests            teacher_leave_request[]
+  teacher_lesson_attendance teacher_lesson_attendance[]
 
   @@index([jabatanId], map: "teacher_jabatanId_fkey")
 }
@@ -721,7 +721,7 @@ model teacher_attendance {
   date        DateTime  @db.Date
   checkIn     DateTime?
   checkOut    DateTime?
-  status      String    @default("PRESENT") // PRESENT, LATE, SICK, EXCUSED, LEAVE, ABSENT
+  status      String    @default("PRESENT")
   locationLat Float?
   locationLng Float?
   photoUrl    String?
@@ -738,12 +738,12 @@ model teacher_attendance {
 model teacher_leave_request {
   id          String   @id @default(cuid())
   teacherId   String
-  type        String // SAKIT, IJIN, CUTI
+  type        String
   startDate   DateTime @db.Date
   endDate     DateTime @db.Date
   reason      String?  @db.Text
   documentUrl String?  @db.Text
-  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  status      String   @default("PENDING")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   teacher     teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
@@ -790,6 +790,7 @@ model user {
   isActive          Boolean                    @default(true)
   deviceId          String?
   pushSubscription  String?                    @db.LongText
+  ZiswafTransaction ZiswafTransaction[]
   student           student?
   activityComments  student_activity_comment[]
   activityLikes     student_activity_like[]
@@ -797,7 +798,6 @@ model user {
   role              role                       @relation(fields: [roleId], references: [id], map: "User_roleId_fkey")
   following         user_follow[]              @relation("userFollowers")
   followers         user_follow[]              @relation("userFollowing")
-  ZiswafTransaction ZiswafTransaction[]
 
   @@index([roleId], map: "User_roleId_fkey")
 }
@@ -857,19 +857,6 @@ model wa_template {
   updatedAt DateTime @updatedAt
 }
 
-enum ZiswafCategory {
-  ZAKAT
-  INFAK
-  SODAQAOH
-  WAKAF
-}
-
-enum ZiswafStatus {
-  PENDING
-  VALIDATED
-  REJECTED
-}
-
 model ZiswafTransaction {
   id            String         @id @default(cuid())
   studentId     String
@@ -881,10 +868,22 @@ model ZiswafTransaction {
   notes         String?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
-
-  student     student @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  validatedBy user?   @relation(fields: [validatedById], references: [id], onDelete: SetNull)
+  student       student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  validatedBy   user?          @relation(fields: [validatedById], references: [id])
 
   @@index([studentId])
   @@index([validatedById])
+}
+
+enum ZiswafCategory {
+  ZAKAT
+  INFAK
+  SODAQAOH
+  WAKAF
+}
+
+enum ZiswafStatus {
+  PENDING
+  VALIDATED
+  REJECTED
 }

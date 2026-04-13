@@ -26,7 +26,12 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
     const [holiday, setHoliday] = useState<any>(null)
 
     const [personalHistory, setPersonalHistory] = useState<any[]>([])
-    const isGuru = user.role === 'GURU' || user.role === 'ADMIN'
+    
+    // Academic features only for GURU or ADMIN
+    const isAcademic = user.role === 'GURU' || user.role === 'ADMIN'
+    
+    // All employees (Guru, Staff, Admin, etc.)
+    const isEmployee = user.role !== 'SISWA'
 
     useEffect(() => {
         if (!initialSchoolProfile) {
@@ -265,7 +270,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
         return str
     }
 
-    const displayName = teacher?.name || user?.name || "Guru"
+    const displayName = teacher?.name || user?.name || "Pegawai"
 
     useEffect(() => {
         setNow(new Date())
@@ -925,7 +930,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             <h1 className="text-[#0866ff] font-black text-xl tracking-tighter leading-none">
                                 {activeTab === 'absen' ? 'Presensi Harian' : (schoolProfile?.name || 'Sistem Informasi Sekolah')}
                             </h1>
-                            <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal {isGuru ? 'Akademik Guru' : 'Pegawai Digital'}</p>
+                            <p className="text-[9px] text-slate-400 uppercase tracking-[0.1em] mt-1 font-bold">Portal {isAcademic ? 'Akademik Guru' : 'Pegawai Digital'}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -971,8 +976,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             )}
 
                             {/* Main Attendance Card */}
-                            <div className={cn("col-span-2 relative group overflow-hidden", (holiday || schedules.length === 0) && "opacity-80")}>
-                                <div className={`absolute inset-0 transition-all rounded-2xl ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || schedules.length === 0) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
+                            <div className={cn("col-span-2 relative group overflow-hidden", (holiday || (isAcademic && schedules.length === 0)) && "opacity-80")}>
+                                <div className={`absolute inset-0 transition-all rounded-2xl ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || (isAcademic && schedules.length === 0)) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
                                 <div className="relative p-6">
                                     <div className="flex items-center justify-between mb-6 text-white">
                                         <div className="flex items-center gap-4">
@@ -994,11 +999,11 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         {(!attendanceToday?.checkIn && attendanceToday?.status !== 'SAKIT' && attendanceToday?.status !== 'IJIN' && !approvedLeave) ? (
                                             <Button
                                                 onClick={() => handleDailyCheckIn()}
-                                                disabled={loading || !!holiday || (isGuru && schedules.length === 0)}
+                                                disabled={loading || !!holiday || (isAcademic && schedules.length === 0)}
                                                 className="col-span-2 h-12 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-xl flex items-center gap-3 shadow-xl disabled:opacity-50"
                                             >
                                                 <Scan className="w-4 h-4" />
-                                                {holiday ? "LIBUR SEKOLAH" : (isGuru && schedules.length === 0) ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
+                                                {holiday ? "LIBUR SEKOLAH" : (isAcademic && schedules.length === 0) ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
                                             </Button>
                                         ) : (
                                             <>
@@ -1027,22 +1032,22 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                 onClick={handleDailyCheckOut}
                                                                 disabled={loading || (() => {
                                                                     if (!now) return true
-                                                                    if (isGuru && schedules.length === 0) return true
-                                                                    if (!isGuru) return false 
+                                                                    if (isAcademic && schedules.length === 0) return true
+                                                                    if (!isAcademic) return false 
                                                                     
                                                                     const lastSch = [...schedules].sort((a, b) => b.startTime.localeCompare(a.startTime))[0]
                                                                     if (!lastSch) return true
                                                                     
                                                                     const [h, m] = lastSch.startTime.split(':').map(Number)
                                                                     const startMinutes = h * 60 + m
-
+                                                                    
                                                                     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
                                                                         timeZone: 'Asia/Jakarta',
                                                                         hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
                                                                     }).format(now)
                                                                     const [nh, nm, ns] = jakartaTime.split(':').map(Number)
                                                                     const nowMinutes = nh * 60 + nm
-
+                                                                    
                                                                     return nowMinutes < (startMinutes - 5)
                                                                 })()}
                                                                 className="h-full bg-rose-500 hover:bg-rose-600 text-white font-black rounded-xl border border-rose-400 disabled:bg-slate-400 disabled:border-slate-500 disabled:opacity-50"
@@ -1062,7 +1067,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     </div>
                                 </div>
                             </div>
-
+                            
                             {/* Special Attendance Buttons */}
                             {!holiday && (
                                 <div className="col-span-2 grid grid-cols-3 gap-3">
@@ -1089,7 +1094,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                             </button>
                                         </>
                                     )}
-
+                                    
                                     {/* Cuti is usually allowed even if present today, to plan future dates */}
                                     {/* But we hide it if they are ALREADY on an approved leave today to avoid confusion */}
                                     {!approvedLeave && (
@@ -1108,9 +1113,9 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     )}
                                 </div>
                             )}
-
+                            
                             {/* Info Card for non-teachers */}
-                            {(!isGuru && !attendanceToday?.checkIn) && (
+                            {(!isAcademic && !attendanceToday?.checkIn) && (
                                 <div className="col-span-2 bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
                                     <div className="flex items-start gap-4">
                                         <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -1126,9 +1131,9 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                 </div>
                             )}
                         </div>
-
+                        
                         {/* Schedule Section - Only for Guru */}
-                        {isGuru && (
+                        {isAcademic && (
                             <div className="mb-0">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="font-black text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
@@ -1149,7 +1154,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                 </div>
 
                             <div className="space-y-4">
-                                {(schedules.length === 0 && !holiday) && (
+                                {((isAcademic && schedules.length === 0) && !holiday) && (
                                     <div className="bg-white p-12 rounded-[2.5rem] border border-slate-100 text-center shadow-sm">
                                         <div className="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 mx-auto mb-4 border border-slate-50 shadow-inner">
                                             <Palmtree className="w-8 h-8 text-slate-400" />
@@ -1307,7 +1312,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
                         {/* Bottom Features Grid */}
                         <div className="grid grid-cols-2 gap-4 mt-8 pb-32">
-                            {isGuru ? (
+                            {isAcademic ? (
                                 <>
                                     <button onClick={() => setActiveTab('academic')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
                                         <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
@@ -2082,8 +2087,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                         </div>
 
                         {/* Attendance UI - Reused from Home */}
-                        <div className={cn("relative group overflow-hidden mb-6", (holiday || schedules.length === 0) && "opacity-80")}>
-                            <div className={`absolute inset-0 transition-all rounded-[2.5rem] ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || schedules.length === 0) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
+                        <div className={cn("relative group overflow-hidden mb-6", (holiday || (isAcademic && schedules.length === 0)) && "opacity-80")}>
+                            <div className={`absolute inset-0 transition-all rounded-[2.5rem] ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || (isAcademic && schedules.length === 0)) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
                             <div className="relative p-8">
                                 <div className="flex items-center justify-between mb-8 text-white">
                                     <div className="flex items-center gap-4">
@@ -2111,11 +2116,11 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                             </div>
                                             <Button
                                                 onClick={() => handleDailyCheckIn()}
-                                                disabled={loading || !!holiday || schedules.length === 0}
+                                                disabled={loading || !!holiday || (isAcademic && schedules.length === 0)}
                                                 className="w-full h-16 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl disabled:opacity-50 text-lg"
                                             >
                                                 <Scan className="w-6 h-6" />
-                                                {holiday ? "LIBUR SEKOLAH" : schedules.length === 0 ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
+                                                {holiday ? "LIBUR SEKOLAH" : (isAcademic && schedules.length === 0) ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
                                             </Button>
                                         </div>
                                     ) : (
@@ -2135,7 +2140,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                 <Button
                                                     onClick={handleDailyCheckOut}
                                                     disabled={loading || (() => {
-                                                        if (!now || schedules.length === 0) return true
+                                                        if (!now || (isAcademic && schedules.length === 0)) return true
                                                         const lastSch = [...schedules].sort((a, b) => b.startTime.localeCompare(a.startTime))[0]
                                                         const [h, m] = lastSch.startTime.split(':').map(Number)
                                                         const startMinutes = h * 60 + m
@@ -2450,7 +2455,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
             )}>
                 {[
                     { id: 'home', icon: LayoutDashboard, label: 'Beranda' },
-                    ...(isGuru ? [
+                    ...(isAcademic ? [
                         { id: 'academic', icon: BookOpen, label: 'Akademik' },
                         { id: 'absen', icon: Fingerprint, label: 'Absensi' },
                         { id: 'attendance_report', icon: ClipboardList, label: 'Laporan' }
@@ -3239,7 +3244,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     <img src="/logo.png" alt="Logo" className="w-6 h-6 object-contain" />
                                 </div>
                                 <div className="text-center">
-                                    <p className="text-[10px] font-black text-slate-800 uppercase">{schoolProfile?.name || "Sistem Informasi Sekolah"} Guru v2.0</p>
+                                    <p className="text-[10px] font-black text-slate-800 uppercase">{schoolProfile?.name || "Sistem Informasi Sekolah"} Pegawai v2.0</p>
                                     <p className="text-[8px] font-bold text-slate-400 uppercase mt-0.5 tracking-[0.2em]">Build with Passion • 2026</p>
                                 </div>
                             </div>
