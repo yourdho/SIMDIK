@@ -12,7 +12,7 @@ import cors from 'cors';
 import QRCode from 'qrcode';
 import fs from 'fs';
 import path from 'path';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from './src/generated/client';
 
 const app = express();
 app.use(cors());

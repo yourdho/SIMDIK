@@ -754,13 +754,10 @@ export async function updateStudentProfile(data: {
 
         if (!student) return { error: "Student not found" }
 
-        // Update User name if provided
-        if (data.name) {
-            await prisma.user.update({
-                where: { id: session.user.id },
-                data: { name: data.name }
-            })
-        }
+        // Update User info if provided
+        const userUpdateData: any = {}
+        if (data.name !== undefined) userUpdateData.name = data.name;
+        if (data.bio !== undefined) userUpdateData.bio = data.bio;
 
         // Prepare update data
         const updateData: any = { ...data }
@@ -782,6 +779,7 @@ export async function updateStudentProfile(data: {
             const photoUrl = saveBase64ToFile(data.photo, 'profiles', student.id);
             if (photoUrl) {
                 updateData.photo = photoUrl;
+                userUpdateData.photo = photoUrl;
             } else {
                 delete updateData.photo;
             }
@@ -794,6 +792,13 @@ export async function updateStudentProfile(data: {
             } else {
                 delete updateData.coverPhoto;
             }
+        }
+
+        if (Object.keys(userUpdateData).length > 0) {
+            await prisma.user.update({
+                where: { id: session.user.id },
+                data: userUpdateData
+            })
         }
 
         await prisma.student.update({
