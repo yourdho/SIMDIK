@@ -39,7 +39,8 @@ async function checkScheduleOverlap(data: ScheduleInput, excludeId?: string) {
         return `Kelas sudah memiliki jadwal ${rombelConflict.subject.name} pada waktu tersebut (${rombelConflict.startTime} - ${rombelConflict.endTime})`;
     }
 
-    // 2. Check Teacher Overlap
+    // 2. Check Teacher Overlap - REMOVED (Allowed for Primary School flexibility)
+    /*
     if (data.teacherId) {
         const teacherConflict = await prisma.schedule.findFirst({
             where: {
@@ -56,6 +57,7 @@ async function checkScheduleOverlap(data: ScheduleInput, excludeId?: string) {
             return `Pengajar sudah ada jadwal di kelas ${teacherConflict.rombel.name} pada waktu tersebut (${teacherConflict.startTime} - ${teacherConflict.endTime})`;
         }
     }
+    */
 
     return null;
 }
