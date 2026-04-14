@@ -312,7 +312,13 @@ model schoolprofile {
   waNumber           String?
   waStatus           String   @default("disconnected")
   adminFee           Float    @default(2500)
-  adminFeeType       String   @default("FIXED")
+  adminFeeType        String   @default("FIXED")
+  studentCheckInTime  String?  @default("07:00")
+  studentLateTime     String?  @default("07:15")
+  studentCheckOutTime String?  @default("15:00")
+  teacherCheckInTime  String?  @default("06:45")
+  teacherLateTime     String?  @default("07:00")
+  teacherCheckOutTime String?  @default("15:30")
 }
 
 model semester {

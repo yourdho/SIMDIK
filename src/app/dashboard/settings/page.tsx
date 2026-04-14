@@ -43,6 +43,9 @@ import {
     CreditCard
 } from "lucide-react"
 
+import { AttendanceTimeForm } from "./AttendanceTimeForm"
+import { Clock } from "lucide-react"
+
 export default async function SettingsPage() {
     const [
         profile,
@@ -83,6 +86,7 @@ export default async function SettingsPage() {
                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-primary/5 flex items-center mb-8 overflow-x-auto">
                     <TabsList className="bg-transparent gap-2 h-auto p-0 flex-nowrap md:flex-wrap">
                         <TabItem value="profile" icon={Building2} label="Profil Sekolah" />
+                        <TabItem value="jam-absensi" icon={Clock} label="Jam Absensi" />
                         <TabItem value="libur" icon={Palmtree} label="Hari Libur" />
                         <TabItem value="admin-fee" icon={CreditCard} label="Biaya Admin" />
                         <TabItem value="system" icon={Database} label="Sistem" />
@@ -92,6 +96,11 @@ export default async function SettingsPage() {
                 {/* --- Profile Content --- */}
                 <TabsContent value="profile" className="mt-0 focus-visible:ring-0">
                     <SettingsForm initialData={profile} />
+                </TabsContent>
+
+                {/* --- Jam Absensi Content --- */}
+                <TabsContent value="jam-absensi" className="mt-0 focus-visible:ring-0">
+                    <AttendanceTimeForm initialData={profile} />
                 </TabsContent>
 
                 {/* --- Holiday Content --- */}

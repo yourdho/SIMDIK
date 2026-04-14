@@ -218,6 +218,50 @@ export async function updateAdminFeeSettings(fee: number, feeType: string) {
     }
 }
 
+export async function updateAttendanceTimeSettings(formData: FormData) {
+    try {
+        const studentCheckInTime = formData.get("studentCheckInTime") as string
+        const studentLateTime = formData.get("studentLateTime") as string
+        const studentCheckOutTime = formData.get("studentCheckOutTime") as string
+        const teacherCheckInTime = formData.get("teacherCheckInTime") as string
+        const teacherLateTime = formData.get("teacherLateTime") as string
+        const teacherCheckOutTime = formData.get("teacherCheckOutTime") as string
+
+        const existingProfile = await prisma.schoolprofile.findFirst();
+        if (existingProfile) {
+            await (prisma.schoolprofile as any).update({
+                where: { id: existingProfile.id },
+                data: {
+                    studentCheckInTime,
+                    studentLateTime,
+                    studentCheckOutTime,
+                    teacherCheckInTime,
+                    teacherLateTime,
+                    teacherCheckOutTime
+                }
+            })
+        } else {
+            await (prisma.schoolprofile as any).create({
+                data: {
+                    name: "Default School",
+                    studentCheckInTime,
+                    studentLateTime,
+                    studentCheckOutTime,
+                    teacherCheckInTime,
+                    teacherLateTime,
+                    teacherCheckOutTime
+                }
+            })
+        }
+        revalidatePath("/dashboard/settings")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Error updating attendance time settings:", error)
+        return { error: "Gagal memperbarui pengaturan jam absensi" }
+    }
+}
+
+
 // Placeholder for legacy/orphaned UserForm
 export async function createUser(data: any) {
     return { error: "Fitur manajemen user belum diaktifkan kembali." }
