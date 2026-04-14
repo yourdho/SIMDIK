@@ -153,7 +153,11 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
 
     const now = new Date()
     let status = "PRESENT"
-    if (now.getHours() > 7 || (now.getHours() === 7 && now.getMinutes() > 30)) {
+    const schoolProfile = await getModel('schoolprofile')?.findFirst()
+    const lateTimeStr = schoolProfile?.teacherLateTime || "07:30"
+    const [lateH, lateM] = lateTimeStr.split(":").map(Number)
+
+    if (now.getHours() > lateH || (now.getHours() === lateH && now.getMinutes() >= lateM)) {
         status = "LATE"
     }
 
@@ -261,6 +265,18 @@ export async function checkOutTeacher(latitude: number, longitude: number) {
 
 
     const today = getJakartaDate()
+    const now = new Date()
+
+    const schoolProfile = await getModel('schoolprofile')?.findFirst()
+    if (schoolProfile?.teacherCheckOutTime) {
+        const [coH, coM] = schoolProfile.teacherCheckOutTime.split(":").map(Number)
+        const checkOutMins = coH * 60 + coM
+        const nowMins = now.getHours() * 60 + now.getMinutes()
+
+        if (nowMins < checkOutMins) {
+            return { error: `Belum waktu pulang kelas (Jam keluar: ${schoolProfile.teacherCheckOutTime}).` }
+        }
+    }
 
     let result: any;
     try {

@@ -614,7 +614,8 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
     const firstSchedTime = schedule.length > 0 ? schedule[0].startTime : "--:--"
     const nowTime = now ? format(now, "HH:mm") : "00:00"
-    const canCheckOut = attendance?.checkIn && !attendance?.checkOut && nowTime >= lastSchedTime
+    const checkOutBound = schoolProfile?.studentCheckOutTime?.substring(0, 5) || lastSchedTime || "15:00"
+    const canCheckOut = attendance?.checkIn && !attendance?.checkOut && nowTime >= checkOutBound
     const showAttendanceCard = !attendance?.checkIn || canCheckOut
 
     let isOutOfOperationalHours = false;

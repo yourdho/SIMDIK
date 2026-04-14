@@ -1032,6 +1032,19 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                 onClick={handleDailyCheckOut}
                                                                 disabled={loading || (() => {
                                                                     if (!now) return true
+                                                                    
+                                                                    const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+                                                                        timeZone: 'Asia/Jakarta',
+                                                                        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                                                                    }).format(now)
+                                                                    const [nh, nm] = jakartaTime.split(':').map(Number)
+                                                                    const nowMinutes = nh * 60 + nm
+
+                                                                    if (schoolProfile?.teacherCheckOutTime) {
+                                                                        const [coH, coM] = schoolProfile.teacherCheckOutTime.split(':').map(Number)
+                                                                        return nowMinutes < (coH * 60 + coM)
+                                                                    }
+
                                                                     if (isAcademic && schedules.length === 0) return true
                                                                     if (!isAcademic) return false 
                                                                     
@@ -1040,13 +1053,6 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                     
                                                                     const [h, m] = lastSch.startTime.split(':').map(Number)
                                                                     const startMinutes = h * 60 + m
-                                                                    
-                                                                    const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-                                                                        timeZone: 'Asia/Jakarta',
-                                                                        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-                                                                    }).format(now)
-                                                                    const [nh, nm, ns] = jakartaTime.split(':').map(Number)
-                                                                    const nowMinutes = nh * 60 + nm
                                                                     
                                                                     return nowMinutes < (startMinutes - 5)
                                                                 })()}

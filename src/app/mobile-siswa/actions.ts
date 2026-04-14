@@ -165,10 +165,13 @@ export async function checkIn(latitude: number, longitude: number, photoUrl?: st
     }
 
     // 3. Create/Update Attendance
-    // Determine status based on time (e.g., after 7:15 is LATE via config, hardcoded for now)
+    // Determine status based on time using configured studentLateTime
     const now = new Date()
     let status = "PRESENT"
-    if (now.getHours() > 7 || (now.getHours() === 7 && now.getMinutes() > 15)) {
+    const lateTimeStr = schoolProfile?.studentLateTime || "07:15"
+    const [lateH, lateM] = lateTimeStr.split(":").map(Number)
+
+    if (now.getHours() > lateH || (now.getHours() === lateH && now.getMinutes() >= lateM)) {
         status = "LATE"
     }
 
@@ -280,6 +283,17 @@ export async function checkOut(latitude: number, longitude: number, photoUrl?: s
         )
         if (distance > schoolProfile.radius) {
             return { error: `You are too far from school (${Math.round(distance)}m).` }
+        }
+    }
+
+    if (schoolProfile?.studentCheckOutTime) {
+        const now = new Date()
+        const [coH, coM] = schoolProfile.studentCheckOutTime.split(":").map(Number)
+        const checkOutMins = coH * 60 + coM
+        const nowMins = now.getHours() * 60 + now.getMinutes()
+
+        if (nowMins < checkOutMins) {
+            return { error: `Belum waktu pulang (Batas jam pulang: ${schoolProfile.studentCheckOutTime}).` }
         }
     }
 
@@ -674,7 +688,10 @@ export async function getLastScheduleTime() {
         orderBy: { endTime: 'desc' }
     })
 
-    return lastSchedule?.endTime || "15:00" // Default to 15:00 if no schedule
+    if (lastSchedule) return lastSchedule.endTime;
+
+    const schoolProfile = await prisma.schoolprofile.findFirst();
+    return schoolProfile?.studentCheckOutTime?.substring(0, 5) || "15:00";
 }
 
 export async function getAttendanceHistory(date?: string) {
