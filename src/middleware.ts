@@ -46,19 +46,23 @@ export default auth((req) => {
             if (isOnDashboard || isOnMobileGuru || (pathname.startsWith("/mobile") && !isOnMobileStudent)) {
                 return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
             }
-        } else if (role === 'GURU' || dashboardLayout === 'MOBILE_GURU') {
-            // Teachers can access both /dashboard and /mobile-guru (or as allowed by their layout)
-            if (isOnMobileStudent) {
-                return NextResponse.redirect(new URL("/mobile-guru", req.nextUrl))
-            }
         } else {
-            // Admin/Staff/Other cannot access student mobile dashboards
+            // Admin/Staff/Guru cannot access student mobile dashboards
             if (isOnMobileStudent) {
                 if (isMobile || dashboardLayout === 'MOBILE_GURU') {
                     return NextResponse.redirect(new URL("/mobile-guru", req.nextUrl))
                 } else {
                     return NextResponse.redirect(new URL("/dashboard", req.nextUrl))
                 }
+            }
+
+            // Strict bidirectional routing based on device
+            if (isOnMobileGuru && !isMobile && dashboardLayout !== 'MOBILE_GURU') {
+                // Accessing mobile-guru on a laptop/desktop
+                return NextResponse.redirect(new URL("/dashboard", req.nextUrl))
+            } else if (isOnDashboard && isMobile) {
+                // Accessing dashboard on a mobile device
+                return NextResponse.redirect(new URL("/mobile-guru", req.nextUrl))
             }
         }
     }
