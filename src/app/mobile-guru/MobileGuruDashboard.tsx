@@ -976,8 +976,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             )}
 
                             {/* Main Attendance Card */}
-                            <div className={cn("col-span-2 relative group overflow-hidden", (holiday || (isAcademic && schedules.length === 0)) && "opacity-80")}>
-                                <div className={`absolute inset-0 transition-all rounded-2xl ${attendanceToday?.checkIn ? 'bg-emerald-600' : (holiday || (isAcademic && schedules.length === 0)) ? 'bg-slate-500' : 'bg-indigo-600'}`} />
+                            <div className={cn("col-span-2 relative group overflow-hidden", holiday && "opacity-80")}>
+                                <div className={`absolute inset-0 transition-all rounded-2xl ${attendanceToday?.checkIn ? 'bg-emerald-600' : holiday ? 'bg-slate-500' : 'bg-indigo-600'}`} />
                                 <div className="relative p-6">
                                     <div className="flex items-center justify-between mb-6 text-white">
                                         <div className="flex items-center gap-4">
@@ -999,11 +999,22 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         {(!attendanceToday?.checkIn && attendanceToday?.status !== 'SAKIT' && attendanceToday?.status !== 'IJIN' && !approvedLeave) ? (
                                             <Button
                                                 onClick={() => handleDailyCheckIn()}
-                                                disabled={loading || !!holiday || (isAcademic && schedules.length === 0)}
+                                                disabled={loading || !!holiday || (() => {
+                                                    if (!now) return false
+                                                    if (!schoolProfile?.teacherCheckInTime) return false
+                                                    const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+                                                        timeZone: 'Asia/Jakarta',
+                                                        hour: '2-digit', minute: '2-digit', hour12: false
+                                                    }).format(now)
+                                                    const [nh, nm] = jakartaTime.split(':').map(Number)
+                                                    const nowMinutes = nh * 60 + nm
+                                                    const [ciH, ciM] = schoolProfile.teacherCheckInTime.split(':').map(Number)
+                                                    return nowMinutes < (ciH * 60 + ciM)
+                                                })()}
                                                 className="col-span-2 h-12 bg-white text-indigo-700 hover:bg-slate-100 font-black rounded-xl flex items-center gap-3 shadow-xl disabled:opacity-50"
                                             >
                                                 <Scan className="w-4 h-4" />
-                                                {holiday ? "LIBUR SEKOLAH" : (isAcademic && schedules.length === 0) ? "TIDAK ADA JADWAL" : "ABSEN MASUK"}
+                                                {holiday ? "LIBUR SEKOLAH" : "ABSEN MASUK"}
                                             </Button>
                                         ) : (
                                             <>
@@ -1045,16 +1056,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                         return nowMinutes < (coH * 60 + coM)
                                                                     }
 
-                                                                    if (isAcademic && schedules.length === 0) return true
-                                                                    if (!isAcademic) return false 
-                                                                    
-                                                                    const lastSch = [...schedules].sort((a, b) => b.startTime.localeCompare(a.startTime))[0]
-                                                                    if (!lastSch) return true
-                                                                    
-                                                                    const [h, m] = lastSch.startTime.split(':').map(Number)
-                                                                    const startMinutes = h * 60 + m
-                                                                    
-                                                                    return nowMinutes < (startMinutes - 5)
+                                                                    return false // Izinkan checkout jika tidak ada jam pulang yang dikonfigurasi
                                                                 })()}
                                                                 className="h-full bg-rose-500 hover:bg-rose-600 text-white font-black rounded-xl border border-rose-400 disabled:bg-slate-400 disabled:border-slate-500 disabled:opacity-50"
                                                             >
