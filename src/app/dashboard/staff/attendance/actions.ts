@@ -79,8 +79,14 @@ export async function getTeacherAttendance(date: string) {
     const presentScheduled = list.filter(t => t.isScheduled && (t.attendance?.status === 'PRESENT' || t.attendance?.status === 'LATE')).length
     const attendancePercentage = totalScheduled > 0 ? (presentScheduled / totalScheduled) * 100 : 0
 
+    // Get teacherLateTime from school profile
+    const schoolProfile = await (prisma as any).schoolprofile.findFirst({
+        select: { teacherLateTime: true }
+    })
+
     return {
         list,
+        teacherLateTime: schoolProfile?.teacherLateTime || null,
         stats: {
             total: teachers.length,
             totalScheduled,
@@ -88,6 +94,62 @@ export async function getTeacherAttendance(date: string) {
             attendancePercentage: Math.round(attendancePercentage)
         }
     }
+}
+
+export async function getAttendanceRekap(startDate: string, endDate: string) {
+    const start = getJakartaDateIso(startDate)
+    const end = getJakartaDateIso(endDate)
+
+    const teachers = await prisma.teacher.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, nip: true }
+    })
+
+    const attendanceRecords = await (prisma as any).teacher_attendance.findMany({
+        where: {
+            date: { gte: start, lte: end }
+        },
+        select: { teacherId: true, status: true, date: true, checkIn: true }
+    })
+
+    const leaveRecords = await (prisma as any).teacher_leave_request.findMany({
+        where: {
+            status: 'APPROVED',
+            startDate: { lte: end },
+            endDate: { gte: start }
+        },
+        select: { teacherId: true, type: true, startDate: true, endDate: true }
+    })
+
+    return teachers.map(teacher => {
+        const records = attendanceRecords.filter((a: any) => a.teacherId === teacher.id)
+        const leaves = leaveRecords.filter((l: any) => l.teacherId === teacher.id)
+
+        const hadir = records.filter((r: any) => r.status === 'PRESENT').length
+        const terlambat = records.filter((r: any) => r.status === 'LATE').length
+        const sakit = records.filter((r: any) => r.status === 'SAKIT').length
+        const izin = records.filter((r: any) => r.status === 'IJIN').length
+        const cuti = leaves.length > 0
+            ? leaves.reduce((acc: number, l: any) => {
+                const s = Math.max(l.startDate.getTime(), start.getTime())
+                const e = Math.min(l.endDate.getTime(), end.getTime())
+                return acc + Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1
+              }, 0)
+            : 0
+        const totalHadir = hadir + terlambat
+
+        return {
+            id: teacher.id,
+            name: teacher.name,
+            nip: teacher.nip,
+            hadir,
+            terlambat,
+            sakit,
+            izin,
+            cuti,
+            totalHadir,
+        }
+    })
 }
 
 export async function updateAttendanceStatus(teacherId: string, date: string, status: string) {
