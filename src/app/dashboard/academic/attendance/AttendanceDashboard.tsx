@@ -164,23 +164,23 @@ export function AttendanceDashboard({
     }
 
     const filteredDaily = data.dailyRecords.filter((r: any) =>
-        r.student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.student.rombel.name.toLowerCase().includes(searchTerm.toLowerCase())
+        (r.student?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.student?.rombel?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
     )
 
     const totalDailyPages = limitDaily === "all" ? 1 : Math.ceil(filteredDaily.length / parseInt(limitDaily))
     const paginatedDaily = limitDaily === "all" ? filteredDaily : filteredDaily.slice((pageDaily - 1) * parseInt(limitDaily), pageDaily * parseInt(limitDaily))
 
     const filteredLessons = data.lessonRecords.filter((r: any) =>
-        r.student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.schedule.subject.name.toLowerCase().includes(searchTerm.toLowerCase())
+        (r.student?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.schedule?.subject?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
     )
 
     const totalLessonPages = limitLesson === "all" ? 1 : Math.ceil(filteredLessons.length / parseInt(limitLesson))
     const paginatedLessons = limitLesson === "all" ? filteredLessons : filteredLessons.slice((pageLesson - 1) * parseInt(limitLesson), pageLesson * parseInt(limitLesson))
 
     const filteredRecap = recapData.filter((r: any) =>
-        r.student.name.toLowerCase().includes(searchTerm.toLowerCase())
+        r.student?.name?.toLowerCase().includes(searchTerm.toLowerCase())
     )
 
     const totalRecapPages = limitRecap === "all" ? 1 : Math.ceil(filteredRecap.length / parseInt(limitRecap))
@@ -316,7 +316,7 @@ export function AttendanceDashboard({
                         </div>
 
                         <div className="text-sm font-bold text-muted-foreground bg-muted/30 px-4 py-2 rounded-xl">
-                            {format(new Date(date), "EEEE, dd MMMM yyyy", { locale: id })}
+                            {date && !isNaN(new Date(date).getTime()) ? format(new Date(date), "EEEE, dd MMMM yyyy", { locale: id }) : "-"}
                         </div>
                     </div>
                 </CardContent>
@@ -362,10 +362,10 @@ export function AttendanceDashboard({
                                             <TableCell className="text-center font-medium text-muted-foreground w-12">
                                                 {(pageDaily - 1) * (limitDaily === "all" ? filteredDaily.length : parseInt(limitDaily)) + index + 1}
                                             </TableCell>
-                                            <TableCell className="font-bold">{record.student.name}</TableCell>
-                                            <TableCell>{record.student.rombel.name}</TableCell>
+                                            <TableCell className="font-bold">{record.student?.name || "-"}</TableCell>
+                                            <TableCell>{record.student?.rombel?.name || "-"}</TableCell>
                                             <TableCell>
-                                                {record.checkIn ? (
+                                                {record.checkIn && !isNaN(new Date(record.checkIn).getTime()) ? (
                                                     <div className="flex items-center gap-2">
                                                         <Clock size={14} className="text-indigo-500" />
                                                         {format(new Date(record.checkIn), "HH:mm")}
@@ -373,7 +373,7 @@ export function AttendanceDashboard({
                                                 ) : "-"}
                                             </TableCell>
                                             <TableCell>
-                                                {record.checkOut ? (
+                                                {record.checkOut && !isNaN(new Date(record.checkOut).getTime()) ? (
                                                     <div className="flex items-center gap-2">
                                                         <Clock size={14} className="text-rose-500" />
                                                         {format(new Date(record.checkOut), "HH:mm")}
@@ -522,7 +522,7 @@ export function AttendanceDashboard({
                                             </TableCell>
                                             <TableCell className="text-xs">{record.schedule.teacher.name}</TableCell>
                                             <TableCell>
-                                                {record.status === 'PRESENT' || record.status === 'LATE' || record.status === 'SAKIT' || record.status === 'IZIN' ? (
+                                                {(record.status === 'PRESENT' || record.status === 'LATE' || record.status === 'SAKIT' || record.status === 'IZIN') && record.createdAt && !isNaN(new Date(record.createdAt).getTime()) ? (
                                                 <div className="flex items-center gap-2 text-xs">
                                                     <Clock size={12} className="text-muted-foreground" />
                                                     {format(new Date(record.createdAt), "HH:mm")}
