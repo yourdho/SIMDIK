@@ -380,7 +380,7 @@ export async function getStudentAttendanceRecap(rombelId?: string, userId?: stri
         })
 
         // Menghitung jadwal pelajaran per minggu
-        const schedulesPerWeek = student.rombel.schedule.length
+        const schedulesPerWeek = student.rombel?.schedule?.length || 0
         
         // Estimasikan total KBM yang sudah berjalan (Schedules per mingggu * jumlah minggu berjalan)
         const estimatedTotalKBM = schedulesPerWeek * passedWeeks

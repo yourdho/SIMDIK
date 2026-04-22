@@ -285,7 +285,7 @@ export function AttendanceDashboard({
                                 <SelectContent>
                                     <SelectItem value="all">Semua Rombel</SelectItem>
                                     {rombels.map((r) => (
-                                        <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                                        <SelectItem key={r?.id} value={r?.id || ""}>{r?.name || "-"}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -298,7 +298,7 @@ export function AttendanceDashboard({
                                     <SelectContent>
                                         <SelectItem value="all">Semua Guru</SelectItem>
                                         {teachers.map((teacher: any) => (
-                                            <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
+                                            <SelectItem key={teacher?.id} value={teacher?.id || ""}>{teacher?.name || "-"}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -508,7 +508,7 @@ export function AttendanceDashboard({
                                             <TableCell className="text-center font-medium text-muted-foreground w-12">
                                                 {(pageLesson - 1) * (limitLesson === "all" ? filteredLessons.length : parseInt(limitLesson)) + index + 1}
                                             </TableCell>
-                                            <TableCell className="font-bold">{record.student.name}</TableCell>
+                                            <TableCell className="font-bold">{record.student?.name || "-"}</TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className="rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100 font-bold whitespace-nowrap">
                                                     {record.student?.rombel?.name || record.schedule?.rombel?.name || '-'}
@@ -517,10 +517,10 @@ export function AttendanceDashboard({
                                             <TableCell>
                                                 <div className="flex items-center gap-2">
                                                     <BookOpen size={14} className="text-primary" />
-                                                    {record.schedule.subject.name}
+                                                    {record.schedule?.subject?.name || "-"}
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="text-xs">{record.schedule.teacher.name}</TableCell>
+                                            <TableCell className="text-xs">{record.schedule?.teacher?.name || "-"}</TableCell>
                                             <TableCell>
                                                 {(record.status === 'PRESENT' || record.status === 'LATE' || record.status === 'SAKIT' || record.status === 'IZIN') && record.createdAt && !isNaN(new Date(record.createdAt).getTime()) ? (
                                                 <div className="flex items-center gap-2 text-xs">
@@ -639,8 +639,8 @@ export function AttendanceDashboard({
                                             <TableCell className="text-center font-medium text-muted-foreground w-12">
                                                 {(pageRecap - 1) * (limitRecap === "all" ? filteredRecap.length : parseInt(limitRecap)) + index + 1}
                                             </TableCell>
-                                            <TableCell className="font-bold">{record.student.name}</TableCell>
-                                            <TableCell>{record.student.rombel?.name}</TableCell>
+                                            <TableCell className="font-bold">{record.student?.name || "-"}</TableCell>
+                                            <TableCell>{record.student?.rombel?.name || "-"}</TableCell>
                                             <TableCell className="text-center font-semibold text-emerald-600">{record.present}</TableCell>
                                             <TableCell className="text-center font-semibold text-orange-600">{record.late}</TableCell>
                                             <TableCell className="text-center font-semibold text-blue-600">{record.sakit}</TableCell>
