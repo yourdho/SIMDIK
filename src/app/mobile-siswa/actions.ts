@@ -165,13 +165,14 @@ export async function checkIn(latitude: number, longitude: number, photoUrl?: st
     }
 
     // 3. Create/Update Attendance
-    // Determine status based on time using configured studentLateTime
     const now = new Date()
+    // Determine status based on time using configured studentLateTime
+    // Use the nowH and nowM from Jakarta time calculated above
     let status = "PRESENT"
     const lateTimeStr = schoolProfile?.studentLateTime || "07:15"
     const [lateH, lateM] = lateTimeStr.split(":").map(Number)
 
-    if (now.getHours() > lateH || (now.getHours() === lateH && now.getMinutes() >= lateM)) {
+    if (nowH > lateH || (nowH === lateH && nowM >= lateM)) {
         status = "LATE"
     }
 
@@ -287,12 +288,11 @@ export async function checkOut(latitude: number, longitude: number, photoUrl?: s
     }
 
     if (schoolProfile?.studentCheckOutTime) {
-        const now = new Date()
         const [coH, coM] = schoolProfile.studentCheckOutTime.split(":").map(Number)
         const checkOutMins = coH * 60 + coM
-        const nowMins = now.getHours() * 60 + now.getMinutes()
+        const currentMins = nowH * 60 + nowM
 
-        if (nowMins < checkOutMins) {
+        if (currentMins < checkOutMins) {
             return { error: `Belum waktu pulang (Batas jam pulang: ${schoolProfile.studentCheckOutTime}).` }
         }
     }

@@ -57,9 +57,12 @@ export async function submitTeacherAttendanceScan(nip: string) {
         let status = "PRESENT"
         
         // Late Logic: if after 07:30
-        const jakartaNow = new Date(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta' }).format(now))
-        const hours = jakartaNow.getHours()
-        const minutes = jakartaNow.getMinutes()
+        const jakartaTimeStr = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(now)
+        const [hours, minutes] = jakartaTimeStr.split(':').map(Number);
+        
         if (hours > 7 || (hours === 7 && minutes > 30)) {
             status = "LATE"
         }

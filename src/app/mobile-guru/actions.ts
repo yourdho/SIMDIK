@@ -152,12 +152,18 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
     }
 
     const now = new Date()
+    const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(now)
+    const [nowH, nowM] = jakartaTime.split(':').map(Number);
+
     let status = "PRESENT"
     const schoolProfile = await getModel('schoolprofile')?.findFirst()
     const lateTimeStr = schoolProfile?.teacherLateTime || "07:30"
     const [lateH, lateM] = lateTimeStr.split(":").map(Number)
 
-    if (now.getHours() > lateH || (now.getHours() === lateH && now.getMinutes() >= lateM)) {
+    if (nowH > lateH || (nowH === lateH && nowM >= lateM)) {
         status = "LATE"
     }
 
@@ -266,12 +272,17 @@ export async function checkOutTeacher(latitude: number, longitude: number) {
 
     const today = getJakartaDate()
     const now = new Date()
+    const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(now)
+    const [nowH, nowM] = jakartaTime.split(':').map(Number);
+    const nowMins = nowH * 60 + nowM;
 
     const schoolProfile = await getModel('schoolprofile')?.findFirst()
     if (schoolProfile?.teacherCheckOutTime) {
         const [coH, coM] = schoolProfile.teacherCheckOutTime.split(":").map(Number)
         const checkOutMins = coH * 60 + coM
-        const nowMins = now.getHours() * 60 + now.getMinutes()
 
         if (nowMins < checkOutMins) {
             return { error: `Belum waktu pulang kelas (Jam keluar: ${schoolProfile.teacherCheckOutTime}).` }
