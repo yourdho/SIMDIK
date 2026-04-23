@@ -10,6 +10,8 @@ export async function GET() {
 
     const schoolName = profile?.name || "Sistem Informasi Sekolah"
     const logoUrl = profile?.logo || "/logo.png"
+    const extension = logoUrl.split('.').pop()?.toLowerCase()
+    const imageType = extension === 'png' ? 'image/png' : 'image/jpeg'
 
     return NextResponse.json({
         name: schoolName,
@@ -25,25 +27,25 @@ export async function GET() {
             {
                 src: logoUrl,
                 sizes: "512x512",
-                type: "image/png",
+                type: imageType,
                 purpose: "any"
             },
             {
                 src: logoUrl,
                 sizes: "384x384",
-                type: "image/png",
+                type: imageType,
                 purpose: "any"
             },
             {
                 src: logoUrl,
                 sizes: "192x192",
-                type: "image/png",
+                type: imageType,
                 purpose: "any"
             },
             {
                 src: logoUrl,
                 sizes: "144x144",
-                type: "image/png",
+                type: imageType,
                 purpose: "any"
             }
         ]

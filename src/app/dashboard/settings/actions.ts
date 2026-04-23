@@ -84,13 +84,16 @@ export async function updateSchoolProfile(formData: FormData) {
         const file = formData.get("logo") as File | null;
         let logoUrl: string | undefined = undefined;
 
-        if (file && file.size > 0 && file.name !== 'undefined') {
+        if (file && file.size > 0 && typeof file.name === 'string' && file.name !== 'undefined') {
             const bytes = await file.arrayBuffer()
             const buffer = Buffer.from(bytes)
-            const fileName = `logo-${Date.now()}.png`
-            const uploadDir = join(process.cwd(), "public/uploads")
             
-            // Ensure directory exists
+            // Dapatkan ekstensi file asli
+            const ext = file.name.split('.').pop() || 'png'
+            const fileName = `logo-${Date.now()}.${ext}`
+            const uploadDir = join(process.cwd(), "public", "uploads")
+            
+            // Pastikan direktori ada
             try {
                 await mkdir(uploadDir, { recursive: true })
             } catch (err) {
@@ -103,7 +106,7 @@ export async function updateSchoolProfile(formData: FormData) {
                 logoUrl = `/uploads/${fileName}`
             } catch (err: any) {
                 console.error("File write error:", err)
-                return { error: `Gagal menulis file ke server: ${err.message}. Pastikan folder public/uploads di VPS memiliki izin tulis (chmod 775).` }
+                return { error: `Gagal menulis file ke server: ${err.message}. Pastikan folder public/uploads di VPS memiliki izin tulis (chmod 775 atau 777).` }
             }
         }
 
