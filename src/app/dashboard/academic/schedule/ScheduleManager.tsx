@@ -608,7 +608,7 @@ export function ScheduleManager({
             </Dialog>
 
             {/* Print Template (Hidden by default) */}
-            <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-auto font-sans">
+            <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-visible font-sans">
                 {/* Header Sekolah - Premium Official Look */}
                 <div className="flex items-center gap-8 border-b-[3px] border-slate-900 pb-6 mb-1 relative">
                     {schoolProfile?.logo && (
@@ -733,50 +733,79 @@ export function ScheduleManager({
 
             <style jsx global>{`
                 @media print {
-                    /* Sembunyikan SEMUA elemen UI dashboard */
-                    nav, aside, footer, .no-print, button, .tabs-list {
-                        display: none !important;
-                    }
-                    
-                    /* Pastikan container utama tidak punya padding/margin/shadow yang merusak cetakan */
-                    main, .container, body {
-                        padding: 0 !important;
-                        margin: 0 !important;
+                    /* Reset Dasar */
+                    html, body {
+                        height: auto !important;
+                        overflow: visible !important;
                         background: white !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
                     }
 
-                    /* Sembunyikan seluruh isi aplikasi kecuali area cetak */
-                    body * {
-                        visibility: hidden;
+                    /* Sembunyikan secara brutal semua elemen UI Dashboard */
+                    nav, aside, header, footer, 
+                    .sidebar, .topbar, .no-print, 
+                    button, .tabs-list, [role="tablist"],
+                    .Card_root, .CardHeader, .CardContent {
+                        display: none !important;
+                        height: 0 !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        overflow: hidden !important;
                     }
 
-                    #schedule-print-template, #schedule-print-template * {
-                        visibility: visible;
+                    /* Paksa semua parent dari template untuk tetap 'visible' dan 'display block' */
+                    div, main, section, article {
+                        background: transparent !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        overflow: visible !important;
+                        display: block !important;
                     }
 
+                    /* Tampilkan Area Cetak */
                     #schedule-print-template {
                         display: block !important;
-                        background: white;
+                        visibility: visible !important;
+                        position: absolute !important;
+                        top: 0 !important;
+                        left: 0 !important;
                         width: 100% !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
+                        z-index: 9999999 !important;
+                        background: white !important;
+                        opacity: 1 !important;
                     }
+
+                    #schedule-print-template * {
+                        visibility: visible !important;
+                        display: initial !important;
+                    }
+                    
+                    /* Khusus untuk elemen Flex/Grid di dalam template */
+                    #schedule-print-template .flex { display: flex !important; }
+                    #schedule-print-template .grid { display: grid !important; }
+                    #schedule-print-template table { display: table !important; }
+                    #schedule-print-template thead { display: table-header-group !important; }
+                    #schedule-print-template tbody { display: table-row-group !important; }
+                    #schedule-print-template tr { display: table-row !important; }
+                    #schedule-print-template td, #schedule-print-template th { display: table-cell !important; }
 
                     @page {
                         size: A4 landscape;
                         margin: 0.5cm;
                     }
 
-                    /* Perbaikan tabel agar border muncul saat cetak */
+                    /* Border Tabel Wajib Muncul */
                     table {
                         border-collapse: collapse !important;
                         width: 100% !important;
-                        table-layout: auto !important;
                     }
                     th, td {
                         border: 1px solid black !important;
-                        word-break: break-word !important;
-                        padding: 2px !important;
+                        padding: 4px !important;
+                        color: black !important;
                     }
                 }
             `}</style>
