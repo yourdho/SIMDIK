@@ -610,35 +610,22 @@ export function ScheduleManager({
 
             {/* Print Template (Hidden by default) */}
             <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-visible font-sans">
-                {/* Header Sekolah - Premium Official Look */}
-                <div className="flex items-center gap-8 border-b-[3px] border-slate-900 pb-6 mb-1 relative">
+                {/* Header Sekolah - Simplified as requested */}
+                <div className="flex items-center gap-8 border-b-[4px] border-slate-900 pb-6 mb-8 relative">
                     {schoolProfile?.logo && (
-                        <div className="p-1 bg-white border border-slate-100 rounded-xl">
-                            <img src={schoolProfile.logo} alt="Logo" className="w-28 h-28 object-contain" />
+                        <div className="p-1 bg-white">
+                            <img src={schoolProfile.logo} alt="Logo" className="w-24 h-24 object-contain" />
                         </div>
                     )}
                     <div className="flex-1">
-                        <h1 className="text-4xl font-black uppercase tracking-tighter text-slate-900 leading-none mb-2">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
-                        <div className="space-y-1">
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest leading-none">
-                                {schoolProfile?.address}, {schoolProfile?.village}, {schoolProfile?.district}
-                            </p>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                                {schoolProfile?.city}, {schoolProfile?.province} | Telp: {schoolProfile?.phone}
-                            </p>
-                            <div className="flex items-center gap-4 mt-2">
-                                <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">{schoolProfile?.email}</span>
-                                <span className="text-[10px] font-black text-slate-400">{schoolProfile?.website}</span>
-                            </div>
-                        </div>
+                        <h1 className="text-5xl font-black uppercase tracking-tighter text-slate-900 leading-none mb-3">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
+                        <h2 className="text-3xl font-black uppercase tracking-[0.2em] text-slate-700 leading-none">JADWAL PELAJARAN</h2>
                     </div>
                 </div>
-                <div className="border-b-[1px] border-slate-900 mb-8"></div>
 
-                <div className="text-center mb-10">
-                    <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900">Jadwal Pelajaran ({activeTab === 'matrix' ? 'Matriks' : 'Daftar'})</h2>
-                    <div className="inline-block px-4 py-1 bg-slate-900 text-white rounded-lg mt-2">
-                        <p className="text-xs font-black uppercase tracking-widest">
+                <div className="text-center mb-8">
+                    <div className="inline-block px-4 py-2 bg-slate-900 text-white rounded-lg">
+                        <p className="text-sm font-black uppercase tracking-widest">
                             {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
                         </p>
                     </div>
