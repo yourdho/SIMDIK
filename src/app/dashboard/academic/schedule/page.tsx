@@ -1,6 +1,7 @@
 import { ScheduleManager } from "./ScheduleManager"
 import { getSchedules } from "./actions"
 import { getRombels, getSubjects, getTeachers } from "../../master/actions"
+import { getSchoolProfile } from "../../settings/actions"
 import { prisma } from "@/lib/prisma"
 import { CalendarDays } from "lucide-react"
 import { Metadata } from "next"
@@ -14,11 +15,12 @@ import { auth } from "@/auth"
 export default async function SchedulePage() {
     const session = await auth()
     
-    const [schedules, rombels, subjects, teachers] = await Promise.all([
+    const [schedules, rombels, subjects, teachers, schoolProfile] = await Promise.all([
         getSchedules(),
         getRombels(),
         getSubjects(),
-        getTeachers()
+        getTeachers(),
+        getSchoolProfile()
     ])
 
     // Ambil data guru langsung dari DB berdasarkan userId yang login
@@ -47,6 +49,7 @@ export default async function SchedulePage() {
                 subjects={subjects}
                 teachers={teachers}
                 defaultTeacherId={teacherProfile?.id}
+                schoolProfile={schoolProfile}
             />
         </div>
     )

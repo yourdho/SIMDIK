@@ -19,11 +19,10 @@ import {
     BookOpen,
     Trash2,
     CalendarDays,
-    ArrowRightCircle,
-    Copy,
     Search,
     Users,
-    X
+    X,
+    Printer
 } from "lucide-react"
 import { ScheduleForm } from "./ScheduleForm"
 import { deleteSchedule, getScheduleDetails } from "./actions"
@@ -58,17 +57,17 @@ const DAYS = [
 ]
 
 export function ScheduleManager({
-    initialSchedules,
-    rombels,
     subjects,
     teachers,
-    defaultTeacherId
+    defaultTeacherId,
+    schoolProfile
 }: {
     initialSchedules: any[]
     rombels: any[]
     subjects: any[]
     teachers: any[]
     defaultTeacherId?: string
+    schoolProfile?: any
 }) {
     const { data: session, status } = useSession()
     const isGuru = session?.user?.role === 'GURU'
@@ -100,6 +99,10 @@ export function ScheduleManager({
     const [details, setDetails] = useState<any>(null)
     const [detailsLoading, setDetailsLoading] = useState(false)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
+
+    const handlePrint = () => {
+        window.print()
+    }
 
     const handleCellClick = async (id: string) => {
         setSelectedScheduleId(id)
@@ -232,6 +235,13 @@ export function ScheduleManager({
 
                         {!isGuru && (
                             <div className="flex items-center gap-2">
+                                <Button 
+                                    variant="outline" 
+                                    onClick={handlePrint}
+                                    className="rounded-xl h-10 border-indigo-200 hover:bg-indigo-50 text-indigo-600 text-xs font-bold px-4"
+                                >
+                                    <Printer size={14} className="mr-2" /> Cetak Jadwal
+                                </Button>
                                 <Button variant="outline" className="rounded-xl h-10 border-primary/20 hover:bg-primary/5 text-primary text-xs font-bold px-4">
                                     <Copy size={14} className="mr-2" /> Salin Jadwal
                                 </Button>
@@ -591,6 +601,137 @@ export function ScheduleManager({
                     </div>
                 </DialogContent>
             </Dialog>
+
+            {/* Print Template (Hidden by default) */}
+            <div className="hidden print:block fixed inset-0 bg-white z-[9999] p-8 overflow-auto">
+                {/* Header Sekolah */}
+                <div className="flex items-start gap-6 border-b-4 border-slate-900 pb-6 mb-8">
+                    {schoolProfile?.logo && (
+                        <img src={schoolProfile.logo} alt="Logo" className="w-24 h-24 object-contain" />
+                    )}
+                    <div className="flex-1">
+                        <h1 className="text-3xl font-black uppercase tracking-tight text-slate-900">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
+                        <p className="text-sm font-bold text-slate-600 mt-1">
+                            {schoolProfile?.address}, {schoolProfile?.village}, {schoolProfile?.district}
+                        </p>
+                        <p className="text-sm font-bold text-slate-600">
+                            {schoolProfile?.city}, {schoolProfile?.province} | Telp: {schoolProfile?.phone}
+                        </p>
+                        <p className="text-xs font-medium text-primary mt-1">{schoolProfile?.email} | {schoolProfile?.website}</p>
+                    </div>
+                </div>
+
+                <div className="text-center mb-8">
+                    <h2 className="text-2xl font-black uppercase underline">Jadwal Pelajaran</h2>
+                    <p className="text-sm font-bold text-slate-500 mt-1">
+                        {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
+                    </p>
+                </div>
+
+                {/* Content Matriks (Cetak per hari yang difilter) */}
+                {DAYS.map(day => {
+                    const daySchedules = initialSchedules.filter(s => s.dayOfWeek === day.value)
+                    if (daySchedules.length === 0) return null
+                    if (dayOfWeek !== "all" && day.value.toString() !== dayOfWeek) return null
+
+                    const slots = Array.from(new Set(daySchedules.map(s => `${s.startTime}-${s.endTime}`)))
+                        .sort((a, b) => a.localeCompare(b))
+
+                    const activeRombels = rombels.filter(r => 
+                        daySchedules.some(s => s.rombelId === r.id) &&
+                        (rombelId === "all" || r.id === rombelId)
+                    )
+
+                    if (activeRombels.length === 0) return null
+
+                    return (
+                        <div key={day.value} className="mb-10 break-inside-avoid">
+                            <h3 className="text-lg font-black mb-3 bg-slate-100 p-2 border-l-4 border-slate-900">{day.label}</h3>
+                            <table className="w-full border-collapse border-2 border-slate-900">
+                                <thead className="bg-slate-50">
+                                    <tr>
+                                        <th className="border-2 border-slate-900 p-2 text-xs font-black w-24">WAKTU</th>
+                                        {activeRombels.map(r => (
+                                            <th key={r.id} className="border-2 border-slate-900 p-2 text-[10px] font-black uppercase">
+                                                {r.name}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {slots.map(slot => {
+                                        const [startTime, endTime] = slot.split('-')
+                                        return (
+                                            <tr key={slot}>
+                                                <td className="border-2 border-slate-900 p-2 text-[10px] font-bold text-center bg-slate-50/50">
+                                                    {startTime} - {endTime}
+                                                </td>
+                                                {activeRombels.map(r => {
+                                                    const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
+                                                    return (
+                                                        <td key={r.id} className="border-2 border-slate-900 p-2 text-center align-middle h-16">
+                                                            {match ? (
+                                                                <div className="flex flex-col">
+                                                                    <span className="text-[10px] font-black">{match.subject.name}</span>
+                                                                    <span className="text-[8px] font-bold text-slate-500 italic">
+                                                                        {match.teacher?.name.split(' ')[0]}
+                                                                    </span>
+                                                                </div>
+                                                            ) : <span className="text-slate-200">-</span>}
+                                                        </td>
+                                                    )
+                                                })}
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )
+                })}
+
+                {/* Footer TTD */}
+                <div className="mt-16 grid grid-cols-2 gap-20">
+                    <div className="text-center">
+                        <p className="text-sm font-bold mb-20">Mengetahui,<br/>Kepala Sekolah</p>
+                        <div className="w-48 border-b-2 border-slate-900 mx-auto"></div>
+                        <p className="text-sm font-black mt-2">NIP. ................................</p>
+                    </div>
+                    <div className="text-center">
+                        <p className="text-sm font-bold mb-20">
+                            {schoolProfile?.city || "Kota"}, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br/>
+                            Petugas Kurikulum
+                        </p>
+                        <div className="w-48 border-b-2 border-slate-900 mx-auto"></div>
+                        <p className="text-sm font-black mt-2">NIP. ................................</p>
+                    </div>
+                </div>
+
+                <div className="mt-8 pt-4 border-t border-slate-100 text-[10px] text-slate-400 text-center italic">
+                    Dicetak secara otomatis melalui Sistem Informasi Akademik {schoolProfile?.name} pada {new Date().toLocaleString('id-ID')}
+                </div>
+            </div>
+
+            <style jsx global>{`
+                @media print {
+                    body * {
+                        visibility: hidden;
+                    }
+                    .print\\:block, .print\\:block * {
+                        visibility: visible;
+                    }
+                    .print\\:block {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                    }
+                    @page {
+                        size: A4 landscape;
+                        margin: 1cm;
+                    }
+                }
+            `}</style>
         </div>
     )
 }
