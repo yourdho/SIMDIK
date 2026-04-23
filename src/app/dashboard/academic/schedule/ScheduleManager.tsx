@@ -103,6 +103,7 @@ export function ScheduleManager({
     const [detailsLoading, setDetailsLoading] = useState(false)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [isMounted, setIsMounted] = useState(false)
+    const [activeTab, setActiveTab] = useState("matrix")
 
     const handlePrint = () => {
         window.print()
@@ -262,7 +263,7 @@ export function ScheduleManager({
                 </CardContent>
             </Card>
 
-            <Tabs defaultValue="matrix" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                 <div className="flex justify-between items-center mb-6 px-2">
                     <TabsList className="bg-white p-1 rounded-2xl h-12 shadow-sm border border-slate-100">
                         <TabsTrigger value="list" className="rounded-xl px-6 font-bold data-[state=active]:bg-primary data-[state=active]:text-white">
@@ -635,7 +636,7 @@ export function ScheduleManager({
                 <div className="border-b-[1px] border-slate-900 mb-8"></div>
 
                 <div className="text-center mb-10">
-                    <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900">Jadwal Pelajaran</h2>
+                    <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900">Jadwal Pelajaran ({activeTab === 'matrix' ? 'Matriks' : 'Daftar'})</h2>
                     <div className="inline-block px-4 py-1 bg-slate-900 text-white rounded-lg mt-2">
                         <p className="text-xs font-black uppercase tracking-widest">
                             {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
@@ -643,70 +644,117 @@ export function ScheduleManager({
                     </div>
                 </div>
 
-                {/* Content Matriks (Cetak berdasarkan data yang sudah difilter di grid) */}
-                {DAYS.map(day => {
-                    const daySchedules = filteredSchedules.filter(s => s.dayOfWeek === day.value)
-                    if (daySchedules.length === 0) return null
+                {/* Content Render Berdasarkan Tab Aktif */}
+                {activeTab === 'matrix' ? (
+                    DAYS.map(day => {
+                        const daySchedules = filteredSchedules.filter(s => s.dayOfWeek === day.value)
+                        if (daySchedules.length === 0) return null
 
-                    const slots = Array.from(new Set(daySchedules.map(s => `${s.startTime}-${s.endTime}`)))
-                        .sort((a, b) => a.localeCompare(b))
+                        const slots = Array.from(new Set(daySchedules.map(s => `${s.startTime}-${s.endTime}`)))
+                            .sort((a, b) => a.localeCompare(b))
 
-                    // Ambil rombel yang memang ada datanya di hari ini (hasil filter)
-                    const activeRombelsInDay = rombels.filter(r => 
-                        daySchedules.some(s => s.rombelId === r.id)
-                    )
+                        const activeRombelsInDay = rombels.filter(r => 
+                            daySchedules.some(s => s.rombelId === r.id)
+                        )
 
-                    if (activeRombelsInDay.length === 0) return null
+                        if (activeRombelsInDay.length === 0) return null
 
-                    return (
-                        <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
-                            <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
-                                <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
-                                <span className="text-[10px] font-bold opacity-70 uppercase">Jadwal Pelajaran</span>
+                        return (
+                            <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
+                                <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+                                    <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
+                                    <span className="text-[10px] font-bold opacity-70 uppercase">Jadwal Matriks</span>
+                                </div>
+                                <table className="w-full border-collapse table-auto">
+                                    <thead>
+                                        <tr className="bg-slate-100">
+                                            <th className="border-b-2 border-r-2 border-slate-900 p-2 text-[10px] font-black text-slate-900 w-24 uppercase tracking-tighter text-center">WAKTU</th>
+                                            {activeRombelsInDay.map(r => (
+                                                <th key={r.id} className="border-b-2 border-r border-slate-900 p-2 text-[9px] font-black uppercase text-slate-900 tracking-tighter leading-tight min-w-[70px] text-center">
+                                                    {r.name}
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {slots.map((slot, idx) => {
+                                            const [startTime, endTime] = slot.split('-')
+                                            return (
+                                                <tr key={slot} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                                    <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-black text-center text-slate-900 font-mono">
+                                                        {startTime} - {endTime}
+                                                    </td>
+                                                    {activeRombelsInDay.map(r => {
+                                                        const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
+                                                        return (
+                                                            <td key={r.id} className="border-r border-b border-slate-900 p-2 text-center align-middle">
+                                                                {match ? (
+                                                                    <div className="flex flex-col gap-1">
+                                                                        <span className="text-[10px] font-black text-slate-900 leading-tight uppercase tracking-tighter">{match.subject.name}</span>
+                                                                        <div className="h-[1px] w-4 bg-indigo-200 mx-auto my-0.5"></div>
+                                                                        <span className="text-[8px] font-bold text-indigo-600 italic uppercase">
+                                                                            {match.teacher?.name.split(' ')[0]}
+                                                                        </span>
+                                                                    </div>
+                                                                ) : <span className="text-slate-100 text-[8px]">-</span>}
+                                                            </td>
+                                                        )
+                                                    })}
+                                                </tr>
+                                            )
+                                        })}
+                                    </tbody>
+                                </table>
                             </div>
-                            <table className="w-full border-collapse table-auto">
-                                <thead>
-                                    <tr className="bg-slate-100">
-                                        <th className="border-b-2 border-r-2 border-slate-900 p-2 text-[10px] font-black text-slate-900 w-24 uppercase tracking-tighter">WAKTU</th>
-                                        {activeRombelsInDay.map(r => (
-                                            <th key={r.id} className="border-b-2 border-r border-slate-900 p-2 text-[9px] font-black uppercase text-slate-900 tracking-tighter leading-tight min-w-[70px]">
-                                                {r.name}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {slots.map((slot, idx) => {
-                                        const [startTime, endTime] = slot.split('-')
-                                        return (
-                                            <tr key={slot} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
-                                                <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-black text-center text-slate-900 font-mono">
-                                                    {startTime} - {endTime}
+                        )
+                    })
+                ) : (
+                    // Print Mode: LIST View
+                    DAYS.map(day => {
+                        const daySchedules = groupedByDay[day.value]
+                        if (daySchedules.length === 0) return null
+
+                        return (
+                            <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
+                                <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+                                    <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
+                                    <span className="text-[10px] font-bold opacity-70 uppercase">Daftar Jadwal</span>
+                                </div>
+                                <table className="w-full border-collapse">
+                                    <thead>
+                                        <tr className="bg-slate-100">
+                                            <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 w-32 uppercase tracking-tighter text-center">WAKTU</th>
+                                            <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter">MATA PELAJARAN</th>
+                                            <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter">GURU PENGAMPU</th>
+                                            <th className="border-b-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter text-center">ROMBEL</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {daySchedules.map((s, idx) => (
+                                            <tr key={s.id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                                <td className="border-r-2 border-b border-slate-900 p-4 text-[11px] font-black text-center text-slate-900 font-mono">
+                                                    {s.startTime} - {s.endTime}
                                                 </td>
-                                                {activeRombelsInDay.map(r => {
-                                                    const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
-                                                    return (
-                                                        <td key={r.id} className="border-r border-b border-slate-900 p-2 text-center align-middle">
-                                                            {match ? (
-                                                                <div className="flex flex-col gap-1">
-                                                                    <span className="text-[10px] font-black text-slate-900 leading-tight uppercase tracking-tighter">{match.subject.name}</span>
-                                                                    <div className="h-[1px] w-4 bg-indigo-200 mx-auto my-0.5"></div>
-                                                                    <span className="text-[8px] font-bold text-indigo-600 italic uppercase">
-                                                                        {match.teacher?.name.split(' ')[0]}
-                                                                    </span>
-                                                                </div>
-                                                            ) : <span className="text-slate-100 text-[8px]">-</span>}
-                                                        </td>
-                                                    )
-                                                })}
+                                                <td className="border-r-2 border-b border-slate-900 p-4">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-[11px] font-black text-slate-900 uppercase">{s.subject.name}</span>
+                                                        <span className="text-[9px] font-bold text-slate-500">{s.subject.code}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="border-r-2 border-b border-slate-900 p-4">
+                                                    <span className="text-[11px] font-bold text-indigo-600 uppercase italic">{s.teacher?.name || "-"}</span>
+                                                </td>
+                                                <td className="border-b border-slate-900 p-4 text-center">
+                                                    <span className="text-[10px] font-black bg-slate-900 text-white px-3 py-1 rounded-full uppercase">{s.rombel.name}</span>
+                                                </td>
                                             </tr>
-                                        )
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    )
-                })}
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )
+                    })
+                )}
 
                 {/* Footer TTD - More Spaced and Formal */}
                 <div className="mt-24 grid grid-cols-2 gap-32">
