@@ -57,6 +57,8 @@ const DAYS = [
 ]
 
 export function ScheduleManager({
+    initialSchedules,
+    rombels,
     subjects,
     teachers,
     defaultTeacherId,
