@@ -102,6 +102,7 @@ export function ScheduleManager({
     const [details, setDetails] = useState<any>(null)
     const [detailsLoading, setDetailsLoading] = useState(false)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
+    const [isMounted, setIsMounted] = useState(false)
 
     const handlePrint = () => {
         window.print()
@@ -122,6 +123,7 @@ export function ScheduleManager({
     }
 
     useEffect(() => {
+        setIsMounted(true)
         if (isGuru && teacherId === "all" && initialTeacherId !== "all") {
             setTeacherId(initialTeacherId)
         }
@@ -702,7 +704,7 @@ export function ScheduleManager({
                     </div>
                     <div className="text-center">
                         <p className="text-sm font-bold mb-20">
-                            {schoolProfile?.city || "Kota"}, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br/>
+                            {schoolProfile?.city || "Kota"}, {isMounted ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : ""}<br/>
                             Petugas Kurikulum
                         </p>
                         <div className="w-48 border-b-2 border-slate-900 mx-auto"></div>
@@ -711,7 +713,7 @@ export function ScheduleManager({
                 </div>
 
                 <div className="mt-8 pt-4 border-t border-slate-100 text-[10px] text-slate-400 text-center italic">
-                    Dicetak secara otomatis melalui Sistem Informasi Akademik {schoolProfile?.name} pada {new Date().toLocaleString('id-ID')}
+                    Dicetak secara otomatis melalui Sistem Informasi Akademik {schoolProfile?.name} pada {isMounted ? new Date().toLocaleString('id-ID') : ""}
                 </div>
             </div>
 
