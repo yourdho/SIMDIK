@@ -815,12 +815,12 @@ export function ScheduleManager({
 
                     #schedule-print-template * {
                         visibility: visible !important;
-                        display: initial !important;
                     }
                     
-                    /* Khusus untuk elemen Flex/Grid di dalam template */
+                    /* Khusus untuk elemen Flex/Grid di dalam template agar tetap berfungsi */
                     #schedule-print-template .flex { display: flex !important; }
                     #schedule-print-template .grid { display: grid !important; }
+                    #schedule-print-template .inline-block { display: inline-block !important; }
                     #schedule-print-template table { display: table !important; }
                     #schedule-print-template thead { display: table-header-group !important; }
                     #schedule-print-template tbody { display: table-row-group !important; }
