@@ -608,29 +608,39 @@ export function ScheduleManager({
             </Dialog>
 
             {/* Print Template (Hidden by default) */}
-            <div id="schedule-print-template" className="hidden print:block bg-white p-8 overflow-auto">
-                {/* Header Sekolah */}
-                <div className="flex items-start gap-6 border-b-4 border-slate-900 pb-6 mb-8">
+            <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-auto font-sans">
+                {/* Header Sekolah - Premium Official Look */}
+                <div className="flex items-center gap-8 border-b-[3px] border-slate-900 pb-6 mb-1 relative">
                     {schoolProfile?.logo && (
-                        <img src={schoolProfile.logo} alt="Logo" className="w-24 h-24 object-contain" />
+                        <div className="p-1 bg-white border border-slate-100 rounded-xl">
+                            <img src={schoolProfile.logo} alt="Logo" className="w-28 h-28 object-contain" />
+                        </div>
                     )}
                     <div className="flex-1">
-                        <h1 className="text-3xl font-black uppercase tracking-tight text-slate-900">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
-                        <p className="text-sm font-bold text-slate-600 mt-1">
-                            {schoolProfile?.address}, {schoolProfile?.village}, {schoolProfile?.district}
-                        </p>
-                        <p className="text-sm font-bold text-slate-600">
-                            {schoolProfile?.city}, {schoolProfile?.province} | Telp: {schoolProfile?.phone}
-                        </p>
-                        <p className="text-xs font-medium text-primary mt-1">{schoolProfile?.email} | {schoolProfile?.website}</p>
+                        <h1 className="text-4xl font-black uppercase tracking-tighter text-slate-900 leading-none mb-2">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
+                        <div className="space-y-1">
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest leading-none">
+                                {schoolProfile?.address}, {schoolProfile?.village}, {schoolProfile?.district}
+                            </p>
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                {schoolProfile?.city}, {schoolProfile?.province} | Telp: {schoolProfile?.phone}
+                            </p>
+                            <div className="flex items-center gap-4 mt-2">
+                                <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">{schoolProfile?.email}</span>
+                                <span className="text-[10px] font-black text-slate-400">{schoolProfile?.website}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <div className="border-b-[1px] border-slate-900 mb-8"></div>
 
-                <div className="text-center mb-8">
-                    <h2 className="text-2xl font-black uppercase underline">Jadwal Pelajaran</h2>
-                    <p className="text-sm font-bold text-slate-500 mt-1">
-                        {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
-                    </p>
+                <div className="text-center mb-10">
+                    <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900">Jadwal Pelajaran Pelajaran</h2>
+                    <div className="inline-block px-4 py-1 bg-slate-900 text-white rounded-lg mt-2">
+                        <p className="text-xs font-black uppercase tracking-widest">
+                            {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
+                        </p>
+                    </div>
                 </div>
 
                 {/* Content Matriks (Cetak per hari yang difilter) */}
@@ -650,39 +660,43 @@ export function ScheduleManager({
                     if (activeRombels.length === 0) return null
 
                     return (
-                        <div key={day.value} className="mb-10 break-inside-avoid">
-                            <h3 className="text-lg font-black mb-3 bg-slate-100 p-2 border-l-4 border-slate-900">{day.label}</h3>
-                            <table className="w-full border-collapse border-2 border-slate-900">
-                                <thead className="bg-slate-50">
-                                    <tr>
-                                        <th className="border-2 border-slate-900 p-2 text-xs font-black w-24">WAKTU</th>
+                        <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
+                            <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+                                <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
+                                <span className="text-[10px] font-bold opacity-70 uppercase">Tahun Ajaran 2023/2024</span>
+                            </div>
+                            <table className="w-full border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-100">
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-4 text-xs font-black text-slate-900 w-32 uppercase tracking-tighter">WAKTU</th>
                                         {activeRombels.map(r => (
-                                            <th key={r.id} className="border-2 border-slate-900 p-2 text-[10px] font-black uppercase">
+                                            <th key={r.id} className="border-b-2 border-r border-slate-900 p-4 text-[10px] font-black uppercase text-slate-900 tracking-tighter">
                                                 {r.name}
                                             </th>
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {slots.map(slot => {
+                                    {slots.map((slot, idx) => {
                                         const [startTime, endTime] = slot.split('-')
                                         return (
-                                            <tr key={slot}>
-                                                <td className="border-2 border-slate-900 p-2 text-[10px] font-bold text-center bg-slate-50/50">
+                                            <tr key={slot} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                                <td className="border-r-2 border-b border-slate-900 p-4 text-[11px] font-black text-center text-slate-900 font-mono">
                                                     {startTime} - {endTime}
                                                 </td>
                                                 {activeRombels.map(r => {
                                                     const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
                                                     return (
-                                                        <td key={r.id} className="border-2 border-slate-900 p-2 text-center align-middle h-16">
+                                                        <td key={r.id} className="border-r border-b border-slate-900 p-3 text-center align-middle h-24">
                                                             {match ? (
-                                                                <div className="flex flex-col">
-                                                                    <span className="text-[10px] font-black">{match.subject.name}</span>
-                                                                    <span className="text-[8px] font-bold text-slate-500 italic">
-                                                                        {match.teacher?.name.split(' ')[0]}
+                                                                <div className="flex flex-col gap-1">
+                                                                    <span className="text-[11px] font-black text-slate-900 leading-tight uppercase tracking-tighter">{match.subject.name}</span>
+                                                                    <div className="h-[1px] w-4 bg-indigo-200 mx-auto my-1"></div>
+                                                                    <span className="text-[9px] font-bold text-indigo-600 italic uppercase">
+                                                                        {match.teacher?.name}
                                                                     </span>
                                                                 </div>
-                                                            ) : <span className="text-slate-200">-</span>}
+                                                            ) : <span className="text-slate-100">-</span>}
                                                         </td>
                                                     )
                                                 })}
@@ -695,25 +709,26 @@ export function ScheduleManager({
                     )
                 })}
 
-                {/* Footer TTD */}
-                <div className="mt-16 grid grid-cols-2 gap-20">
+                {/* Footer TTD - More Spaced and Formal */}
+                <div className="mt-24 grid grid-cols-2 gap-32">
                     <div className="text-center">
-                        <p className="text-sm font-bold mb-20">Mengetahui,<br/>Kepala Sekolah</p>
-                        <div className="w-48 border-b-2 border-slate-900 mx-auto"></div>
-                        <p className="text-sm font-black mt-2">NIP. ................................</p>
+                        <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">Mengetahui,<br/>Kepala Sekolah</p>
+                        <div className="w-64 border-b-2 border-slate-900 mx-auto mb-2"></div>
+                        <p className="text-[11px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
                     </div>
                     <div className="text-center">
-                        <p className="text-sm font-bold mb-20">
+                        <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">
                             {schoolProfile?.city || "Kota"}, {isMounted ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : ""}<br/>
                             Petugas Kurikulum
                         </p>
-                        <div className="w-48 border-b-2 border-slate-900 mx-auto"></div>
-                        <p className="text-sm font-black mt-2">NIP. ................................</p>
+                        <div className="w-64 border-b-2 border-slate-900 mx-auto mb-2"></div>
+                        <p className="text-[11px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
                     </div>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-slate-100 text-[10px] text-slate-400 text-center italic">
-                    Dicetak secara otomatis melalui Sistem Informasi Akademik {schoolProfile?.name} pada {isMounted ? new Date().toLocaleString('id-ID') : ""}
+                <div className="mt-20 pt-8 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400 italic">
+                    <span>Dicetak secara otomatis oleh Sistem Informasi Akademik {schoolProfile?.name}</span>
+                    <span>Halaman 1 dari 1 | {isMounted ? new Date().toLocaleString('id-ID') : ""}</span>
                 </div>
             </div>
 
