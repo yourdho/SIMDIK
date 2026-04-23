@@ -608,7 +608,7 @@ export function ScheduleManager({
             </Dialog>
 
             {/* Print Template (Hidden by default) */}
-            <div className="hidden print:block fixed inset-0 bg-white z-[9999] p-8 overflow-auto">
+            <div id="schedule-print-template" className="hidden print:block bg-white p-8 overflow-auto">
                 {/* Header Sekolah */}
                 <div className="flex items-start gap-6 border-b-4 border-slate-900 pb-6 mb-8">
                     {schoolProfile?.logo && (
@@ -719,21 +719,48 @@ export function ScheduleManager({
 
             <style jsx global>{`
                 @media print {
+                    /* Sembunyikan SEMUA elemen UI dashboard */
+                    nav, aside, footer, .no-print, button, .tabs-list {
+                        display: none !important;
+                    }
+                    
+                    /* Pastikan container utama tidak punya padding/margin/shadow yang merusak cetakan */
+                    main, .container, body {
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        background: white !important;
+                    }
+
+                    /* Sembunyikan seluruh isi aplikasi kecuali area cetak */
                     body * {
                         visibility: hidden;
                     }
-                    .print\\:block, .print\\:block * {
+
+                    #schedule-print-template, #schedule-print-template * {
                         visibility: visible;
                     }
-                    .print\\:block {
+
+                    #schedule-print-template {
+                        display: block !important;
                         position: absolute;
                         left: 0;
                         top: 0;
                         width: 100%;
+                        background: white;
+                        z-index: 99999;
                     }
+
                     @page {
                         size: A4 landscape;
-                        margin: 1cm;
+                        margin: 1.5cm;
+                    }
+
+                    /* Perbaikan tabel agar border muncul saat cetak */
+                    table {
+                        border-collapse: collapse !important;
+                    }
+                    th, td {
+                        border: 1px solid black !important;
                     }
                 }
             `}</style>
