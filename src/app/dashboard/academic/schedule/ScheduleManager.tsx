@@ -25,8 +25,10 @@ import {
     Users
 } from "lucide-react"
 import { ScheduleForm } from "./ScheduleForm"
-import { deleteSchedule } from "./actions"
+import { deleteSchedule, getScheduleDetails } from "./actions"
 import { toast } from "sonner"
+import { useSession } from "next-auth/react"
+import { Input } from "@/components/ui/input"
 import {
     Dialog,
     DialogContent,
@@ -34,7 +36,6 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog"
-import { getScheduleDetails } from "./actions"
 import { Progress } from "@/components/ui/progress"
 import { Info, UserCheck, UserMinus, AlertCircle } from "lucide-react"
 
