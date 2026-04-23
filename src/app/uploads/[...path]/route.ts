@@ -7,9 +7,10 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
     request: Request,
-    { params }: { params: { path: string[] } }
+    { params }: { params: Promise<{ path: string[] }> }
 ) {
-    const path = params.path.join("/");
+    const { path: pathSegments } = await params;
+    const path = pathSegments.join("/");
     // Security check: prevent directory traversal
     if (path.includes("..") || path.startsWith("/")) {
         return new NextResponse("Forbidden", { status: 403 });
