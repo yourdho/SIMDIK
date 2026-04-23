@@ -258,8 +258,8 @@ export function ScheduleManager({
                                                     <TableHead className="font-bold py-4 pl-8">Waktu</TableHead>
                                                     <TableHead className="font-bold">Mata Pelajaran</TableHead>
                                                     <TableHead className="font-bold">Guru Pengampu</TableHead>
-                                                    <TableHead className="font-bold">Rombel</TableHead>
                                                     <TableHead className="font-bold">Status</TableHead>
+                                                    <TableHead className="font-bold">Kehadiran Guru</TableHead>
                                                     <TableHead className="font-bold text-right pr-8">Aksi</TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -299,6 +299,17 @@ export function ScheduleManager({
                                                                 {status === "ongoing" && <Badge className="bg-emerald-500 text-white border-none text-[9px] font-bold animate-pulse">BERLANGSUNG</Badge>}
                                                                 {status === "upcoming" && <Badge variant="secondary" className="bg-slate-100 text-slate-500 border-none text-[9px] font-bold">AKAN DATANG</Badge>}
                                                                 {status === "finished" && <Badge variant="outline" className="text-slate-400 border-slate-200 text-[9px] font-bold">SELESAI</Badge>}
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                {s.teacher_lesson_attendance?.length > 0 ? (
+                                                                    <Badge className="bg-blue-500 text-white border-none text-[9px] font-bold">GURU MASUK</Badge>
+                                                                ) : (
+                                                                    status === "ongoing" ? (
+                                                                        <Badge className="bg-rose-500 text-white border-none text-[9px] font-bold animate-bounce">BELUM MASUK</Badge>
+                                                                    ) : (
+                                                                        <span className="text-[10px] text-muted-foreground">-</span>
+                                                                    )
+                                                                )}
                                                             </TableCell>
                                                             <TableCell className="text-right pr-8">
                                                                 {!isGuru && (
@@ -400,13 +411,19 @@ export function ScheduleManager({
                                                                                         {match.subject.code || match.subject.name.substring(0, 3).toUpperCase()}
                                                                                     </Badge>
                                                                                     <div className="flex items-center gap-1">
-                                                                                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-[8px]">
+                                                                                        <div className={`w-5 h-5 rounded-md flex items-center justify-center font-bold text-[8px] ${match.teacher_lesson_attendance?.length > 0 ? 'bg-blue-500 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
                                                                                             {match.teacher?.id?.substring(match.teacher.id.length - 2).toUpperCase() || "??"}
                                                                                         </div>
                                                                                         <span className="text-[9px] font-bold text-slate-600 truncate max-w-[80px]">
                                                                                             {match.teacher?.name.split(' ')[0]}
                                                                                         </span>
                                                                                     </div>
+                                                                                    {status === 'ongoing' && match.teacher_lesson_attendance?.length === 0 && (
+                                                                                        <span className="text-[7px] text-rose-500 font-black animate-pulse uppercase leading-none mt-1">BELUM MASUK</span>
+                                                                                    )}
+                                                                                    {match.teacher_lesson_attendance?.length > 0 && (
+                                                                                        <span className="text-[7px] text-blue-500 font-black uppercase leading-none mt-1">GURU MASUK</span>
+                                                                                    )}
                                                                                 </div>
                                                                             ) : (
                                                                                 <span className="text-slate-200">-</span>

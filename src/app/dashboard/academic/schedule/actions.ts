@@ -8,12 +8,21 @@ import { ScheduleSchema } from "@/lib/schemas"
 export type ScheduleInput = z.infer<typeof ScheduleSchema>
 
 export async function getSchedules(rombelId?: string) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     return await prisma.schedule.findMany({
         where: rombelId ? { rombelId } : {},
         include: {
             rombel: true,
             subject: true,
-            teacher: true
+            teacher: true,
+            teacher_lesson_attendance: {
+                where: {
+                    date: today
+                },
+                take: 1
+            }
         },
         orderBy: [
             { dayOfWeek: 'asc' },
