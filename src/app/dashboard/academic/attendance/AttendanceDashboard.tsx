@@ -18,7 +18,8 @@ import {
     BookOpen,
     Search,
     Settings,
-    MoreVertical
+    MoreVertical,
+    Printer
 } from "lucide-react"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
@@ -42,13 +43,15 @@ export function AttendanceDashboard({
     initialRecap,
     rombels: initialRombels,
     teachers = [],
-    isGuru
+    isGuru,
+    schoolProfile
 }: {
     initialData: any,
     initialRecap: any[],
     rombels: any[],
     teachers?: any[],
-    isGuru: boolean
+    isGuru: boolean,
+    schoolProfile?: any
 }) {
     const { data: session } = useSession()
     const [data, setData] = useState(initialData)
@@ -70,6 +73,16 @@ export function AttendanceDashboard({
 
     const [pageRecap, setPageRecap] = useState(1)
     const [limitRecap, setLimitRecap] = useState<string>("10")
+    const [activeTab, setActiveTab] = useState("daily")
+    const [isMounted, setIsMounted] = useState(false)
+
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
+
+    const handlePrint = () => {
+        window.print()
+    }
 
     // Reset page on search or filter change
     useEffect(() => {
@@ -188,6 +201,17 @@ export function AttendanceDashboard({
 
     return (
         <div className="space-y-6">
+            {/* Header with Print Button */}
+            <div className="flex justify-end no-print">
+                <Button 
+                    onClick={handlePrint}
+                    variant="outline" 
+                    className="rounded-2xl h-12 border-primary/20 hover:bg-primary/5 text-primary text-sm font-bold px-6 shadow-sm"
+                >
+                    <Printer size={18} className="mr-2" />
+                    Cetak Laporan
+                </Button>
+            </div>
             {/* Stats Summary */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Card className="rounded-[2rem] border-none shadow-sm bg-indigo-50/50">
@@ -316,15 +340,15 @@ export function AttendanceDashboard({
                         </div>
 
                         <div className="text-sm font-bold text-muted-foreground bg-muted/30 px-4 py-2 rounded-xl">
-                            {date && !isNaN(new Date(date).getTime()) ? format(new Date(date), "EEEE, dd MMMM yyyy", { locale: id }) : "-"}
+                            {isMounted && date && !isNaN(new Date(date).getTime()) ? format(new Date(date), "EEEE, dd MMMM yyyy", { locale: id }) : "-"}
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
             {/* Main Content Tabs */}
-            <Tabs defaultValue="daily" className="w-full">
-                <TabsList className="bg-white p-1 rounded-2xl shadow-sm border mb-4">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="bg-white p-1 rounded-2xl shadow-sm border mb-4 no-print">
                     <TabsTrigger value="daily" className="rounded-xl px-4 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-sm md:px-6">
                         Absensi Harian
                     </TabsTrigger>
@@ -711,6 +735,216 @@ export function AttendanceDashboard({
                     )}
                 </TabsContent>
             </Tabs>
+            {/* Print Template - Ultra Robust (Portrait) */}
+            <div id="attendance-print-template" className="hidden print:block bg-white p-12 overflow-visible font-sans">
+                {/* Header Sekolah - Simplified */}
+                <div className="flex items-center gap-8 border-b-[4px] border-slate-900 pb-6 mb-8 relative">
+                    {schoolProfile?.logo && (
+                        <div className="p-1 bg-white">
+                            <img src={schoolProfile.logo} alt="Logo" className="w-24 h-24 object-contain" />
+                        </div>
+                    )}
+                    <div className="flex-1">
+                        <h1 className="text-4xl font-black uppercase tracking-tighter text-slate-900 leading-none mb-3">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
+                        <h2 className="text-2xl font-black uppercase tracking-[0.2em] text-slate-700 leading-none">
+                            LAPORAN ABSENSI {activeTab === 'daily' ? 'HARIAN' : activeTab === 'lesson' ? 'KBM PER JAM' : 'REKAPITULASI'}
+                        </h2>
+                    </div>
+                </div>
+
+                <div className="flex justify-between items-end mb-8">
+                    <div>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Rombongan Belajar</p>
+                        <p className="text-lg font-black text-slate-900 uppercase">
+                            {rombelId === 'all' ? 'Seluruh Kelas' : rombels.find(r => r.id === rombelId)?.name}
+                        </p>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tanggal Laporan</p>
+                        <p className="text-lg font-black text-slate-900">
+                            {isMounted ? format(new Date(date), "EEEE, dd MMMM yyyy", { locale: id }) : "-"}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Content Render Berdasarkan Tab Aktif */}
+                <div className="mb-12 shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
+                    <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+                        <h3 className="text-sm font-black uppercase tracking-widest">
+                            {activeTab === 'daily' ? 'Data Absensi Harian' : activeTab === 'lesson' ? 'Data Absensi Per Jam Pelajaran' : 'Data Rekapitulasi Kehadiran'}
+                        </h3>
+                        <span className="text-[10px] font-bold opacity-70 uppercase">SI-AKADEMIK</span>
+                    </div>
+                    
+                    <table className="w-full border-collapse">
+                        {activeTab === 'daily' ? (
+                            <>
+                                <thead>
+                                    <tr className="bg-slate-100">
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 w-12 text-center uppercase">#</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-left">Nama Siswa</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-24">Rombel</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-20">Masuk</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-20">Pulang</th>
+                                        <th className="border-b-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-24">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredDaily.map((r: any, idx: number) => (
+                                        <tr key={r.id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-bold">{idx + 1}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-bold uppercase">{r.student?.name}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-black uppercase">{r.student?.rombel?.name}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-mono">
+                                                {r.checkIn ? format(new Date(r.checkIn), "HH:mm") : "-"}
+                                            </td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-mono">
+                                                {r.checkOut ? format(new Date(r.checkOut), "HH:mm") : "-"}
+                                            </td>
+                                            <td className="border-b border-slate-900 p-2 text-center text-[10px] font-black uppercase">{r.status}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </>
+                        ) : activeTab === 'lesson' ? (
+                            <>
+                                <thead>
+                                    <tr className="bg-slate-100">
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 w-12 text-center uppercase">#</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-left">Nama Siswa</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-left">Mata Pelajaran</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-16">Jam</th>
+                                        <th className="border-b-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-24">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredLessons.map((r: any, idx: number) => (
+                                        <tr key={r.id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-bold">{idx + 1}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-bold uppercase">{r.student?.name}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-bold uppercase">
+                                                {r.schedule?.subject?.name} <br/>
+                                                <span className="text-[8px] text-slate-500 font-normal italic">Guru: {r.schedule?.teacher?.name}</span>
+                                            </td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-mono">
+                                                {r.createdAt ? format(new Date(r.createdAt), "HH:mm") : "-"}
+                                            </td>
+                                            <td className="border-b border-slate-900 p-2 text-center text-[10px] font-black uppercase">{r.status || 'ABSENT'}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </>
+                        ) : (
+                            <>
+                                <thead>
+                                    <tr className="bg-slate-100">
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 w-12 text-center uppercase">#</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-left">Nama Siswa</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-12">H</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-12">T</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-12">S</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-12">I</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-12">A</th>
+                                        <th className="border-b-2 border-slate-900 p-3 text-[10px] font-black text-slate-900 uppercase text-center w-24">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredRecap.map((r: any, idx: number) => (
+                                        <tr key={r.student.id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-bold">{idx + 1}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-bold uppercase">{r.student?.name}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-black text-emerald-600">{r.present}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-black text-orange-600">{r.late}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-black text-blue-600">{r.sakit}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-black text-yellow-600">{r.izin}</td>
+                                            <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] text-center font-black text-rose-600">{r.alpa}</td>
+                                            <td className="border-b border-slate-900 p-2 text-center text-[10px] font-black">{r.percentage.toFixed(1)}%</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </>
+                        )}
+                    </table>
+                </div>
+
+                {/* Footer TTD */}
+                <div className="mt-24 grid grid-cols-2 gap-32">
+                    <div className="text-center">
+                        <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">Mengetahui,<br/>Kepala Sekolah</p>
+                        <div className="w-64 border-b-2 border-slate-900 mx-auto mb-2"></div>
+                        <p className="text-[11px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
+                    </div>
+                    <div className="text-center">
+                        <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">
+                            {schoolProfile?.city || "Kota"}, {isMounted ? format(new Date(), "dd MMMM yyyy", { locale: id }) : ""}<br/>
+                            Bagian Kesiswaan
+                        </p>
+                        <div className="w-64 border-b-2 border-slate-900 mx-auto mb-2"></div>
+                        <p className="text-[11px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
+                    </div>
+                </div>
+
+                <div className="mt-20 pt-8 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400 italic">
+                    <span>Laporan absensi dicetak secara otomatis oleh {schoolProfile?.name}</span>
+                    <span>{isMounted ? new Date().toLocaleString('id-ID') : ""}</span>
+                </div>
+            </div>
+
+            <style jsx global>{`
+                @media print {
+                    html, body {
+                        height: auto !important;
+                        overflow: visible !important;
+                        background: white !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                    }
+
+                    nav, aside, header, footer, 
+                    .sidebar, .topbar, .no-print, 
+                    button, .tabs-list, [role="tablist"] {
+                        display: none !important;
+                        height: 0 !important;
+                        overflow: hidden !important;
+                    }
+
+                    div, main, section, article {
+                        background: transparent !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                        overflow: visible !important;
+                    }
+
+                    #attendance-print-template {
+                        display: block !important;
+                        visibility: visible !important;
+                        position: absolute !important;
+                        top: 0 !important;
+                        left: 0 !important;
+                        width: 100% !important;
+                        z-index: 9999999 !important;
+                        background: white !important;
+                    }
+
+                    #attendance-print-template * {
+                        visibility: visible !important;
+                    }
+
+                    @page {
+                        size: A4 portrait;
+                        margin: 1cm;
+                    }
+
+                    table {
+                        border-collapse: collapse !important;
+                        width: 100% !important;
+                    }
+                    th, td {
+                        border: 1px solid black !important;
+                        color: black !important;
+                    }
+                }
+            `}</style>
         </div>
     )
 }

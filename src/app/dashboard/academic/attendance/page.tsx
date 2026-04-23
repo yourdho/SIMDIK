@@ -1,5 +1,6 @@
 import { AttendanceDashboard } from "./AttendanceDashboard"
 import { getAttendanceData, getRombels, getTeachers, getStudentAttendanceRecap } from "./actions"
+import { getSchoolProfile } from "@/app/dashboard/settings/actions"
 import { ClipboardList } from "lucide-react"
 import { auth } from "@/auth"
 
@@ -8,7 +9,7 @@ export default async function AttendancePage() {
     const isGuru = session?.user?.role === 'GURU'
     const currentDay = new Date().getDay() === 0 ? 7 : new Date().getDay()
     
-    const [initialData, rombels, teachers, initialRecap] = await Promise.all([
+    const [initialData, rombels, teachers, initialRecap, schoolProfile] = await Promise.all([
         getAttendanceData(
             undefined, 
             undefined, 
@@ -28,7 +29,8 @@ export default async function AttendancePage() {
             isGuru ? (session?.user?.name || undefined) : undefined,
             undefined,
             isGuru ? currentDay.toString() : "all"
-        )
+        ),
+        getSchoolProfile()
     ])
 
     return (
@@ -52,6 +54,7 @@ export default async function AttendancePage() {
                 rombels={rombels}
                 teachers={teachers}
                 isGuru={isGuru}
+                schoolProfile={schoolProfile}
             />
         </div>
     )
