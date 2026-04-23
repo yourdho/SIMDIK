@@ -635,7 +635,7 @@ export function ScheduleManager({
                 <div className="border-b-[1px] border-slate-900 mb-8"></div>
 
                 <div className="text-center mb-10">
-                    <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900">Jadwal Pelajaran Pelajaran</h2>
+                    <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900">Jadwal Pelajaran</h2>
                     <div className="inline-block px-4 py-1 bg-slate-900 text-white rounded-lg mt-2">
                         <p className="text-xs font-black uppercase tracking-widest">
                             {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
@@ -668,9 +668,9 @@ export function ScheduleManager({
                             <table className="w-full border-collapse">
                                 <thead>
                                     <tr className="bg-slate-100">
-                                        <th className="border-b-2 border-r-2 border-slate-900 p-4 text-xs font-black text-slate-900 w-32 uppercase tracking-tighter">WAKTU</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-2 text-[10px] font-black text-slate-900 w-24 uppercase tracking-tighter">WAKTU</th>
                                         {activeRombels.map(r => (
-                                            <th key={r.id} className="border-b-2 border-r border-slate-900 p-4 text-[10px] font-black uppercase text-slate-900 tracking-tighter">
+                                            <th key={r.id} className="border-b-2 border-r border-slate-900 p-2 text-[9px] font-black uppercase text-slate-900 tracking-tighter leading-tight min-w-[80px]">
                                                 {r.name}
                                             </th>
                                         ))}
@@ -757,25 +757,26 @@ export function ScheduleManager({
 
                     #schedule-print-template {
                         display: block !important;
-                        position: absolute;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
                         background: white;
-                        z-index: 99999;
+                        width: 100% !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
                     }
 
                     @page {
                         size: A4 landscape;
-                        margin: 1.5cm;
+                        margin: 1cm;
                     }
 
                     /* Perbaikan tabel agar border muncul saat cetak */
                     table {
                         border-collapse: collapse !important;
+                        width: 100% !important;
+                        table-layout: auto !important;
                     }
                     th, td {
                         border: 1px solid black !important;
+                        word-break: break-word !important;
                     }
                 }
             `}</style>
