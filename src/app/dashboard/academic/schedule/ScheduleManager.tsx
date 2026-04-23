@@ -22,7 +22,8 @@ import {
     Search,
     Users,
     X,
-    Printer
+    Printer,
+    Copy
 } from "lucide-react"
 import { ScheduleForm } from "./ScheduleForm"
 import { deleteSchedule, getScheduleDetails } from "./actions"
