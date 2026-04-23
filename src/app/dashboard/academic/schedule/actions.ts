@@ -120,6 +120,65 @@ export async function updateSchedule(id: string, data: ScheduleInput) {
     }
 }
 
+import { startOfDay, endOfDay } from "date-fns"
+
+export async function getScheduleDetails(scheduleId: string, date: Date = new Date()) {
+    const start = startOfDay(date);
+    const end = endOfDay(date);
+    
+    const schedule = await prisma.schedule.findUnique({
+        where: { id: scheduleId },
+        include: {
+            subject: true,
+            teacher: true,
+            rombel: {
+                include: {
+                    student: true
+                }
+            },
+            teacher_lesson_attendance: {
+                where: { 
+                    date: {
+                        gte: start,
+                        lte: end
+                    }
+                 },
+                take: 1
+            }
+        }
+    });
+
+    if (!schedule) return null;
+
+    const studentAttendance = await prisma.lessonattendance.findMany({
+        where: {
+            scheduleId,
+            date: { gte: start, lte: end }
+        }
+    });
+
+    const totalStudents = schedule.rombel.student.length;
+    const presentCount = studentAttendance.filter(a => a.status === 'PRESENT').length;
+    const lateCount = studentAttendance.filter(a => a.status === 'LATE').length;
+    const illnessCount = studentAttendance.filter(a => a.status === 'SAKIT').length;
+    const permissionCount = studentAttendance.filter(a => a.status === 'IZIN').length;
+    
+    // Calculate absent (ALPA)
+    const absentCount = totalStudents - presentCount - lateCount - illnessCount - permissionCount;
+
+    return {
+        schedule,
+        attendanceSummary: {
+            total: totalStudents,
+            present: presentCount,
+            late: lateCount,
+            illness: illnessCount,
+            permission: permissionCount,
+            absent: Math.max(0, absentCount)
+        }
+    }
+}
+
 export async function deleteSchedule(id: string) {
     try {
         await prisma.schedule.delete({ where: { id } })

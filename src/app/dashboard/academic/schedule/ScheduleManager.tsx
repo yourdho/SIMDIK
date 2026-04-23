@@ -27,8 +27,16 @@ import {
 import { ScheduleForm } from "./ScheduleForm"
 import { deleteSchedule } from "./actions"
 import { toast } from "sonner"
-import { Input } from "@/components/ui/input"
-import { useSession } from "next-auth/react"
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from "@/components/ui/dialog"
+import { getScheduleDetails } from "./actions"
+import { Progress } from "@/components/ui/progress"
+import { Info, UserCheck, UserMinus, AlertCircle } from "lucide-react"
 
 import {
     Tabs,
@@ -86,6 +94,24 @@ export function ScheduleManager({
     const [teacherId, setTeacherId] = useState<string>(initialTeacherId)
     const [searchTerm, setSearchTerm] = useState("")
     const [loading, setLoading] = useState(false)
+    const [selectedScheduleId, setSelectedScheduleId] = useState<string | null>(null)
+    const [details, setDetails] = useState<any>(null)
+    const [detailsLoading, setDetailsLoading] = useState(false)
+    const [isDialogOpen, setIsDialogOpen] = useState(false)
+
+    const handleCellClick = async (id: string) => {
+        setSelectedScheduleId(id)
+        setIsDialogOpen(true)
+        setDetailsLoading(true)
+        try {
+            const data = await getScheduleDetails(id)
+            setDetails(data)
+        } catch (error) {
+            toast.error("Gagal mengambil detail")
+        } finally {
+            setDetailsLoading(false)
+        }
+    }
 
     useEffect(() => {
         if (isGuru && teacherId === "all" && initialTeacherId !== "all") {
@@ -404,7 +430,11 @@ export function ScheduleManager({
                                                                 {activeRombels.map(r => {
                                                                     const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
                                                                     return (
-                                                                        <TableCell key={r.id} className={`text-center border-r border-slate-100 p-2 ${status === 'ongoing' ? 'bg-emerald-50/20' : ''}`}>
+                                                                        <TableCell 
+                                                                            key={r.id} 
+                                                                            onClick={() => match && handleCellClick(match.id)}
+                                                                            className={`text-center border-r border-slate-100 p-2 cursor-pointer transition-all hover:bg-slate-200/50 ${status === 'ongoing' ? 'bg-emerald-50/20' : ''} ${match ? 'relative' : ''}`}
+                                                                        >
                                                                             {match ? (
                                                                                 <div className="flex flex-col items-center justify-center gap-1 group">
                                                                                     <Badge variant="secondary" className="bg-primary/5 text-primary hover:bg-primary/10 border-none font-black text-[10px] py-0.5 px-2 rounded-lg">
@@ -444,6 +474,113 @@ export function ScheduleManager({
                     </div>
                 </TabsContent>
             </Tabs>
+
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogContent className="rounded-[2.5rem] border-none shadow-2xl p-0 overflow-hidden max-w-md">
+                    <DialogHeader className="p-8 bg-slate-900 text-white">
+                        <div className="flex items-center gap-4 mb-2">
+                            <div className="p-3 bg-white/10 rounded-2xl">
+                                <Info className="w-6 h-6 text-indigo-300" />
+                            </div>
+                            <div>
+                                <DialogTitle className="text-xl font-black">Informasi KBM</DialogTitle>
+                                <DialogDescription className="text-slate-400 font-medium">
+                                    Detail pelaksanaan kegiatan belajar mengajar
+                                </DialogDescription>
+                            </div>
+                        </div>
+                    </DialogHeader>
+
+                    <div className="p-8 space-y-6">
+                        {detailsLoading ? (
+                            <div className="space-y-4 animate-pulse">
+                                <div className="h-4 bg-slate-100 rounded w-3/4"></div>
+                                <div className="h-4 bg-slate-100 rounded w-1/2"></div>
+                                <div className="h-20 bg-slate-50 rounded-2xl"></div>
+                            </div>
+                        ) : details ? (
+                            <>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="p-4 bg-slate-50 rounded-3xl">
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Mata Pelajaran</p>
+                                        <p className="font-black text-slate-900 leading-tight">{details.schedule.subject.name}</p>
+                                        <p className="text-[10px] font-bold text-primary mt-1">{details.schedule.subject.code}</p>
+                                    </div>
+                                    <div className="p-4 bg-slate-50 rounded-3xl">
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Rombel</p>
+                                        <p className="font-black text-slate-900 leading-tight">{details.schedule.rombel.name}</p>
+                                        <p className="text-[10px] font-bold text-primary mt-1">Sesi KBM</p>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest">Kehadiran Guru</h4>
+                                    <div className={`p-4 rounded-3xl border flex items-center justify-between ${details.schedule.teacher_lesson_attendance.length > 0 ? 'bg-blue-50 border-blue-100' : 'bg-rose-50 border-rose-100'}`}>
+                                        <div className="flex items-center gap-3">
+                                            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${details.schedule.teacher_lesson_attendance.length > 0 ? 'bg-blue-500 text-white' : 'bg-rose-500 text-white'}`}>
+                                                {details.schedule.teacher_lesson_attendance.length > 0 ? <UserCheck /> : <UserMinus />}
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-black text-slate-900">{details.schedule.teacher?.name || "Belum diatur"}</p>
+                                                <p className="text-[10px] font-bold text-slate-500">
+                                                    {details.schedule.teacher_lesson_attendance.length > 0 
+                                                        ? `Masuk pada ${new Date(details.schedule.teacher_lesson_attendance[0].checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                                                        : "Belum melakukan absen kelas"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {details.schedule.teacher_lesson_attendance.length > 0 ? (
+                                            <Badge className="bg-blue-500 text-white border-none text-[8px] font-bold">MASUK</Badge>
+                                        ) : (
+                                            <Badge className="bg-rose-500 text-white border-none text-[8px] font-bold">BELUM</Badge>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest">Absensi Siswa</h4>
+                                        <p className="text-xs font-black text-primary">
+                                            {details.attendanceSummary.present + details.attendanceSummary.late} / {details.attendanceSummary.total} Siswa
+                                        </p>
+                                    </div>
+                                    <Progress value={((details.attendanceSummary.present + details.attendanceSummary.late) / details.attendanceSummary.total) * 100} className="h-2 rounded-full bg-slate-100" />
+                                    
+                                    <div className="grid grid-cols-4 gap-2">
+                                        <div className="text-center p-2 rounded-2xl bg-emerald-50">
+                                            <p className="text-[14px] font-black text-emerald-600">{details.attendanceSummary.present}</p>
+                                            <p className="text-[8px] font-bold text-emerald-400 uppercase">Hadir</p>
+                                        </div>
+                                        <div className="text-center p-2 rounded-2xl bg-amber-50">
+                                            <p className="text-[14px] font-black text-amber-600">{details.attendanceSummary.late}</p>
+                                            <p className="text-[8px] font-bold text-amber-400 uppercase">Telat</p>
+                                        </div>
+                                        <div className="text-center p-2 rounded-2xl bg-indigo-50">
+                                            <p className="text-[14px] font-black text-indigo-600">{details.attendanceSummary.illness + details.attendanceSummary.permission}</p>
+                                            <p className="text-[8px] font-bold text-indigo-400 uppercase">S/I</p>
+                                        </div>
+                                        <div className="text-center p-2 rounded-2xl bg-rose-50">
+                                            <p className="text-[14px] font-black text-rose-600">{details.attendanceSummary.absent}</p>
+                                            <p className="text-[8px] font-bold text-rose-400 uppercase">Alpa</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="pt-4 flex items-start gap-3 p-4 bg-amber-50 rounded-3xl border border-amber-100">
+                                    <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                                    <p className="text-[10px] font-medium text-amber-700 leading-relaxed">
+                                        Informasi absensi siswa dihitung berdasarkan data kehadiran KBM pada hari ini. Pastikan guru pengampu sudah melakukan update absensi.
+                                    </p>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="text-center py-8">
+                                <p className="text-slate-400 italic">Data tidak ditemukan</p>
+                            </div>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }
