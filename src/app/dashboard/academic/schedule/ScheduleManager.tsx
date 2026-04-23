@@ -22,7 +22,8 @@ import {
     ArrowRightCircle,
     Copy,
     Search,
-    Users
+    Users,
+    X
 } from "lucide-react"
 import { ScheduleForm } from "./ScheduleForm"
 import { deleteSchedule, getScheduleDetails } from "./actions"
@@ -176,7 +177,7 @@ export function ScheduleManager({
 
     return (
         <div className="space-y-6">
-            <Card className="rounded-[2rem] border-none shadow-sm overflow-hidden">
+            <Card className="rounded-[1.5rem] border-none shadow-sm overflow-hidden">
                 <CardContent className="p-6">
                     <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
                         <div className="flex flex-wrap gap-3 items-center w-full lg:w-auto">
@@ -278,7 +279,7 @@ export function ScheduleManager({
                                         </Badge>
                                     </div>
 
-                                    <Card className="rounded-[2.5rem] border-none shadow-sm overflow-hidden bg-white">
+                                    <Card className="rounded-[1.5rem] border-none shadow-sm overflow-hidden bg-white">
                                         <Table>
                                             <TableHeader className="bg-slate-50/50">
                                                 <TableRow className="hover:bg-transparent border-none">
@@ -400,7 +401,7 @@ export function ScheduleManager({
                                         <h2 className="text-xl font-black">Matriks Jadwal: {day.label}</h2>
                                     </div>
 
-                                    <Card className="rounded-[2.5rem] border-none shadow-md overflow-hidden bg-white">
+                                    <Card className="rounded-[1.5rem] border-none shadow-md overflow-hidden bg-white">
                                         <div className="overflow-x-auto">
                                             <Table className="border-collapse">
                                                 <TableHeader className="bg-slate-900 text-white">
@@ -477,8 +478,16 @@ export function ScheduleManager({
             </Tabs>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="rounded-[2.5rem] border-none shadow-2xl p-0 overflow-hidden max-w-md">
-                    <DialogHeader className="p-8 bg-slate-900 text-white">
+                <DialogContent className="rounded-[1.5rem] border-none shadow-2xl p-0 overflow-hidden max-w-md">
+                    <DialogHeader className="p-8 bg-slate-900 text-white relative">
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={() => setIsDialogOpen(false)}
+                            className="absolute right-4 top-4 text-slate-400 hover:text-white hover:bg-white/10 rounded-full h-8 w-8"
+                        >
+                            <X size={18} />
+                        </Button>
                         <div className="flex items-center gap-4 mb-2">
                             <div className="p-3 bg-white/10 rounded-2xl">
                                 <Info className="w-6 h-6 text-indigo-300" />
