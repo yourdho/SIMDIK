@@ -219,7 +219,7 @@ export function ScheduleManager({
                 </CardContent>
             </Card>
 
-            <Tabs defaultValue="list" className="w-full">
+            <Tabs defaultValue="matrix" className="w-full">
                 <div className="flex justify-between items-center mb-6 px-2">
                     <TabsList className="bg-white p-1 rounded-2xl h-12 shadow-sm border border-slate-100">
                         <TabsTrigger value="list" className="rounded-xl px-6 font-bold data-[state=active]:bg-primary data-[state=active]:text-white">
