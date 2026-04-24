@@ -206,29 +206,25 @@ export const allGroups: MenuGroup[] = [
                 label: "Bank Soal",
                 icon: LibraryBig,
                 href: "/dashboard/academic/assessment?tab=packages",
-                permission: "Menu Bank Soal",
-                locked: true
+                permission: "Menu Bank Soal"
             },
             {
                 label: "Sesi Ujian",
                 icon: Timer,
                 href: "/dashboard/academic/assessment?tab=sessions",
-                permission: "Menu Sesi Ujian",
-                locked: true
+                permission: "Menu Sesi Ujian"
             },
             {
                 label: "Monitoring Live",
                 icon: MonitorDot,
                 href: "/dashboard/academic/assessment?tab=monitoring",
-                permission: "Menu Monitoring Live",
-                locked: true
+                permission: "Menu Monitoring Live"
             },
             {
                 label: "Hasil Ujian",
                 icon: BookCheck,
                 href: "/dashboard/academic/assessment?tab=results",
-                permission: "Menu Hasil Ujian",
-                locked: true
+                permission: "Menu Hasil Ujian"
             }
         ]
     },

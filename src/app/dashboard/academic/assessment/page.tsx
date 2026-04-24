@@ -159,7 +159,7 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
             rombels={rombels}
             classes={classes}
             currentTeacherId={currentTeacherId}
-            isAdmin={userRole === 'ADMIN' || userRole === 'STAFF'}
+            isAdmin={userRole === 'ADMIN' || userRole === 'SUPER_ADMIN' || userRole === 'STAFF'}
             students={students}
             majors={majors}
             results={results}
