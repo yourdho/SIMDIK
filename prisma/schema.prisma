@@ -893,3 +893,27 @@ enum ZiswafStatus {
   VALIDATED
   REJECTED
 }
+
+model PpdbRegistration {
+  id                 String   @id @default(cuid())
+  registrationNumber String   @unique
+  name               String
+  gender             String?
+  pob                String?
+  dob                DateTime?
+  address            String?  @db.Text
+  phone              String?
+  email              String?
+  previousSchool     String?
+  status             String   @default("PENDING")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Info Tambahan
+  fatherName         String?
+  motherName         String?
+  parentPhone        String?
+  note               String?  @db.Text
+
+  @@map("ppdb_registration")
+}

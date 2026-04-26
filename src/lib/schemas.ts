@@ -168,3 +168,23 @@ export const ScheduleSchema = z.object({
     teacherId: z.string().optional().nullable(),
 })
 
+export const PpdbSchema = z.object({
+    registrationNumber: z.string().min(1, "Nomor registrasi harus diisi"),
+    name: z.string().min(2, "Nama minimal 2 karakter"),
+    gender: z.string().optional().nullable(),
+    pob: z.string().optional().nullable(),
+    dob: z.preprocess((val) => {
+        if (!val || val === "") return undefined;
+        return typeof val === "string" ? new Date(val) : val;
+    }, z.date().optional().nullable()),
+    address: z.string().optional().nullable(),
+    phone: z.string().optional().nullable(),
+    email: z.string().email("Format email tidak valid").optional().nullable().or(z.literal("")),
+    previousSchool: z.string().optional().nullable(),
+    status: z.enum(["PENDING", "VERIFIED", "ACCEPTED", "REJECTED"]).default("PENDING"),
+    fatherName: z.string().optional().nullable(),
+    motherName: z.string().optional().nullable(),
+    parentPhone: z.string().optional().nullable(),
+    note: z.string().optional().nullable(),
+})
+

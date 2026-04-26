@@ -24,7 +24,8 @@ import {
     LayoutGrid,
     BookCheck,
     Bell,
-    HeartHandshake
+    HeartHandshake,
+    UserPlus
 } from "lucide-react"
 
 export interface MenuItem {
@@ -61,6 +62,12 @@ export const allGroups: MenuGroup[] = [
                 href: "/dashboard/students",
                 icon: Users,
                 permission: "Menu Data Siswa"
+            },
+            {
+                label: "PPDB Online",
+                href: "/dashboard/ppdb",
+                icon: UserPlus,
+                permission: "Menu PPDB Online"
             },
             {
                 label: "Jadwal Pelajaran",

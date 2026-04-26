@@ -304,6 +304,7 @@ export async function initMenuPermissions() {
         { name: "Menu System Logs", description: "Akses ke log Error/Peringatan teknis di dalam sistem" },
         { name: "Menu Notifikasi HP", description: "Akses ke log aktifitas Push Notification web (PWA)" },
         { name: "Menu Admin ZISWAF", description: "Akses ke manajemen Zakat, Infaq, Shodaqoh dan Wakaf" },
+        { name: "Menu PPDB Online", description: "Akses ke modul pendaftaran peserta didik baru" },
         { name: "Menu Pengaturan", description: "Akses ke pengaturan profil sekolah umum" },
     ]
 
