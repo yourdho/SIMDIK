@@ -37,12 +37,22 @@ export function Sidebar({ className, onClose, schoolName, schoolLogo }: SidebarP
 
     const menuGroups = useMemo(() => {
         const menuGroupsRaw: MenuGroup[] = getMenuGroups(pathname || "", searchParams)
+        const userRoleUpper = typeof userRole === 'string' ? userRole.toUpperCase() : ''
         const userPermissions: string[] = (session?.user as any)?.permissions ?? []
-        const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN'
+        const isSuperAdmin = userRoleUpper === 'SUPER_ADMIN' || userRoleUpper === 'ADMIN'
+        const isStaff = userRoleUpper === 'STAFF'
+        
+        // Roles that can see all menus (Readonly)
+        const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'WALIKELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN', 'KETUA_YAYASAN']
+        const isReadonly = readonlyRoles.includes(userRoleUpper)
 
         const hasPermission = (perm?: string) => {
             if (!perm) return true
+            // ONLY Super Admin and Admin bypass permission checks entirely
             if (isSuperAdmin) return true
+            
+            // For ALL other roles (including GURU, STAFF, and Readonly roles), 
+            // strictly check the database permissions
             return userPermissions.includes(perm)
         }
 

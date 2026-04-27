@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 
 // Function to get Jakarta Date Midnight
 function getJakartaDateIso() {
-    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')) }).format(new Date())
     return new Date(todayStr + 'T00:00:00.000Z')
 }
 
@@ -15,7 +15,7 @@ export async function getRealtimeNotifications() {
         
         // Get Jakarta current time components
         const jakartaNow = new Intl.DateTimeFormat('en-GB', { 
-            timeZone: 'Asia/Jakarta', 
+            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), 
             hour: '2-digit', 
             minute: '2-digit',
             hour12: false 
@@ -25,7 +25,7 @@ export async function getRealtimeNotifications() {
         const dayMap: Record<string, number> = {
             'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5, 'Saturday': 6, 'Sunday': 7
         }
-        const dayName = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const dayName = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
         const dayOfWeek = dayMap[dayName] || 1
 
         // 1. Fetch Active Schedules (Current Class)

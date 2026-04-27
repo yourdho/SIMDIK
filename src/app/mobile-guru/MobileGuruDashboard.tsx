@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
 import { format } from "date-fns"
 import { useRouter } from "next/navigation"
-import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday, getGradingDataMobile, upsertStudentAnswerScoreMobile, gradeWithAIMobile, gradeWithGroqMobile, getPersonalAttendanceHistory, checkLeaveStatus, submitSpecialAttendance, submitLeaveRequest, getMyLeaveRequests } from "./actions"
+import { checkInTeacher, checkOutTeacher, getTeacherAttendanceToday, getTodaySchedules, checkInKBM, getTeacherClasses, getStudentsByRombel, seedSampleSchedule, getLessonAttendanceDetail, markStudentStatus, getDailyAttendanceReport, getDailyRekapReport, getLessonRekapReport, getTeacherSchedulesByRombel, getExamPackagesMobile, getExamSessionsMobile, getExamResultsMobile, getSubjects, getAcademicStructure, upsertExamPackage, deleteExamPackage, getExamPackageWithQuestions, upsertQuestion, deleteQuestionMobile, updateTeacherProfile, getSchoolProfile, checkHoliday, getGradingDataMobile, upsertStudentAnswerScoreMobile, gradeWithAIMobile, gradeWithGroqMobile, getPersonalAttendanceHistory, checkLeaveStatus, submitSpecialAttendance, submitLeaveRequest, getMyLeaveRequests, getAllTeachersForSubstitute, requestTeacherSubstitute, getMySubstituteRequests } from "./actions"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
@@ -210,6 +210,17 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
         essayWeight: 30
     })
 
+    // Substitute States
+    const [showSubstituteModal, setShowSubstituteModal] = useState(false)
+    const [substituteSchedule, setSubstituteSchedule] = useState<any>(null)
+    const [availableTeachers, setAvailableTeachers] = useState<any[]>([])
+    const [substituteRequests, setSubstituteRequests] = useState<any[]>([])
+    const [isSubmittingSubstitute, setIsSubmittingSubstitute] = useState(false)
+    const [substituteForm, setSubstituteForm] = useState({
+        teacherId: "",
+        reason: ""
+    })
+
     // Question Management State
     const [showQuestionManager, setShowQuestionManager] = useState(false)
     const [selectedPackageWithQuestions, setSelectedPackageWithQuestions] = useState<any>(null)
@@ -283,16 +294,18 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
     const fetchAttendanceData = async (dateStr?: string) => {
         try {
-            const [att, sch, h, l] = await Promise.all([
+            const [att, sch, h, l, subs] = await Promise.all([
                 getTeacherAttendanceToday(),
                 getTodaySchedules(dateStr || undefined),
                 checkHoliday(),
-                checkLeaveStatus()
+                checkLeaveStatus(),
+                getMySubstituteRequests()
             ])
             setAttendanceToday(att)
             setSchedules(sch)
             setHoliday(h)
             setApprovedLeave(l)
+            setSubstituteRequests(subs)
         } catch (error) {
             console.error("Error fetching attendance:", error)
         }
@@ -371,8 +384,45 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
         }
         if (activeTab === 'history') {
             getPersonalAttendanceHistory().then(setPersonalHistory)
+            getMySubstituteRequests().then(setSubstituteRequests)
         }
     }, [activeTab, reportSubTab, reportRombelId, reportDate, reportScheduleId])
+
+    const handleOpenSubstituteModal = async (sch: any) => {
+        setSubstituteSchedule(sch)
+        setShowSubstituteModal(true)
+        if (availableTeachers.length === 0) {
+            const teachers = await getAllTeachersForSubstitute()
+            setAvailableTeachers(teachers.filter((t: any) => t.id !== teacher.id))
+        }
+    }
+
+    const handleSubmitSubstitute = async () => {
+        if (!substituteForm.teacherId) {
+            toast.error("Pilih guru pengganti")
+            return
+        }
+        setIsSubmittingSubstitute(true)
+        try {
+            const res = await requestTeacherSubstitute({
+                scheduleId: substituteSchedule.id,
+                substituteTeacherId: substituteForm.teacherId,
+                reason: substituteForm.reason
+            })
+            if (res.success) {
+                toast.success(res.message)
+                setShowSubstituteModal(false)
+                setSubstituteForm({ teacherId: "", reason: "" })
+                fetchAttendanceData()
+            } else {
+                toast.error(res.error)
+            }
+        } catch (error) {
+            toast.error("Terjadi kesalahan")
+        } finally {
+            setIsSubmittingSubstitute(false)
+        }
+    }
 
     const fetchInitialBankSoalData = async () => {
         try {
@@ -1003,7 +1053,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                     if (!now) return false
                                                     if (!schoolProfile?.teacherCheckInTime) return false
                                                     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-                                                        timeZone: 'Asia/Jakarta',
+                                                        timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
                                                         hour: '2-digit', minute: '2-digit', hour12: false
                                                     }).format(now)
                                                     const [nh, nm] = jakartaTime.split(':').map(Number)
@@ -1045,7 +1095,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                     if (!now) return true
                                                                     
                                                                     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-                                                                        timeZone: 'Asia/Jakarta',
+                                                                        timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
                                                                         hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
                                                                     }).format(now)
                                                                     const [nh, nm] = jakartaTime.split(':').map(Number)
@@ -1078,7 +1128,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             
                             {/* Special Attendance Buttons */}
                             {!holiday && (
-                                <div className="col-span-2 grid grid-cols-3 gap-3">
+                                <div className="col-span-2 grid grid-cols-2 gap-3">
                                     {/* Sakit & Ijin hidden if already present or have status today */}
                                     {(!attendanceToday?.checkIn && attendanceToday?.status !== 'SAKIT' && attendanceToday?.status !== 'IJIN' && !approvedLeave) && (
                                         <>
@@ -1101,23 +1151,6 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                 <span className="text-[10px] font-black uppercase text-slate-800">Ijin</span>
                                             </button>
                                         </>
-                                    )}
-                                    
-                                    {/* Cuti is usually allowed even if present today, to plan future dates */}
-                                    {/* But we hide it if they are ALREADY on an approved leave today to avoid confusion */}
-                                    {!approvedLeave && (
-                                        <button
-                                            onClick={() => setShowLeaveModal(true)}
-                                            className={cn(
-                                                "bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center gap-2 active:scale-95 transition-all",
-                                                (attendanceToday?.checkIn || attendanceToday?.status === 'SAKIT' || attendanceToday?.status === 'IJIN') ? "col-span-3" : ""
-                                            )}
-                                        >
-                                            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                                                <Palmtree className="w-5 h-5" />
-                                            </div>
-                                            <span className="text-[10px] font-black uppercase text-slate-800">Cuti (Pesan Tanggal)</span>
-                                        </button>
                                     )}
                                 </div>
                             )}
@@ -1182,7 +1215,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         if (isPastDate) return false;
                                         if (!now) return false
                                         const jakartaNow = new Intl.DateTimeFormat('en-GB', {
-                                            timeZone: 'Asia/Jakarta',
+                                            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
                                             hour: '2-digit', minute: '2-digit', hour12: false
                                         }).format(now) // e.g. "07:30"
                                         return jakartaNow >= sch.startTime && jakartaNow < sch.endTime
@@ -1192,11 +1225,16 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         if (isPastDate) return true;
                                         if (!now) return false
                                         const jakartaNow = new Intl.DateTimeFormat('en-GB', {
-                                            timeZone: 'Asia/Jakarta',
+                                            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
                                             hour: '2-digit', minute: '2-digit', hour12: false
                                         }).format(now)
                                         return jakartaNow >= sch.endTime
                                     })()
+
+                                    const reqDate = targetDateStr ? new Date(targetDateStr) : new Date();
+                                    reqDate.setHours(0,0,0,0);
+                                    const req = substituteRequests.find(r => r.scheduleId === sch.id && r.originalTeacherId === teacher.id && new Date(r.date).setHours(0,0,0,0) === reqDate.getTime());
+                                    const isReplaced = req && req.status === 'ACCEPTED';
 
                                     return (
                                         <div
@@ -1211,8 +1249,8 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                 <span className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500 rounded-l-2xl" />
                                             )}
 
-                                            <div className="flex items-center justify-between relative z-10">
-                                                <div className="flex items-center gap-4">
+                                            <div className="flex items-start justify-between relative z-10">
+                                                <div className="flex flex-col gap-3">
                                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-colors ${isActive
                                                         ? 'bg-emerald-100 border-emerald-200'
                                                         : 'bg-slate-50 border-slate-100 group-hover:bg-indigo-50'
@@ -1243,7 +1281,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                     </div>
                                                 </div>
 
-                                                <div className="flex flex-col items-end gap-1">
+                                                <div className="flex flex-col items-end gap-1 mt-1">
                                                     {!isPastDate ? (
                                                         <>
                                                             {!attendanceToday?.checkIn ? (
@@ -1268,13 +1306,13 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                             ) : (
                                                                 <Button
                                                                     onClick={() => handleKBMCheckIn(sch)}
-                                                                    disabled={loading || (() => {
+                                                                    disabled={isReplaced || loading || (() => {
                                                                         if (!now) return true
                                                                         const [h, m] = sch.startTime.split(':').map(Number)
                                                                         const startMinutes = h * 60 + m
 
                                                                         const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-                                                                            timeZone: 'Asia/Jakarta',
+                                                                            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta'),
                                                                             hour: '2-digit', minute: '2-digit', hour12: false
                                                                         }).format(now)
                                                                         const [nh, nm] = jakartaTime.split(':').map(Number)
@@ -1290,32 +1328,136 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                 </Button>
                                                             )}
 
-                                                            {(hasAbsen || isPassed || isActive) && (
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    onClick={() => handleViewClass(sch)}
-                                                                    className="h-7 px-3 mt-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[9px] rounded-md transition-all self-end"
-                                                                >
-                                                                    LIHAT KELAS
-                                                                </Button>
+                                                            {(hasAbsen || isPassed || isActive || isReplaced) && (
+                                                                <div className="flex flex-col items-end gap-1">
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        disabled={isReplaced}
+                                                                        onClick={() => handleViewClass(sch)}
+                                                                        className="h-7 px-3 mt-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[9px] rounded-md transition-all self-end disabled:opacity-50"
+                                                                    >
+                                                                        LIHAT KELAS
+                                                                    </Button>
+                                                                    {!hasAbsen && !isPassed && sch.teacherId === teacher.id && (
+                                                                        (() => {
+                                                                            if (req) {
+                                                                                if (req.status === 'ACCEPTED') return <Badge className="bg-emerald-100 text-emerald-700 border-none font-bold text-[8px] uppercase h-7 mt-1.5">PENGGANTI: {req.substituteTeacher?.name}</Badge>;
+                                                                                if (req.status === 'PENDING') return <Badge className="bg-amber-100 text-amber-700 border-none font-bold text-[8px] uppercase h-7 mt-1.5 animate-pulse">MENUNGGU: {req.substituteTeacher?.name}</Badge>;
+                                                                                if (req.status === 'REJECTED') return <Badge className="bg-rose-100 text-rose-700 border-none font-bold text-[8px] uppercase h-7 mt-1.5">DITOLAK: {req.substituteTeacher?.name}</Badge>;
+                                                                            }
+                                                                            return (
+                                                                                <Button
+                                                                                    variant="ghost"
+                                                                                    onClick={() => handleOpenSubstituteModal(sch)}
+                                                                                    className="h-7 px-3 bg-amber-50 hover:bg-amber-100 text-amber-600 font-bold text-[9px] rounded-md transition-all self-end flex items-center gap-1 mt-1.5"
+                                                                                >
+                                                                                    <Users className="w-3 h-3" />
+                                                                                    MINTA PENGGANTI
+                                                                                </Button>
+                                                                            );
+                                                                        })()
+                                                                    )}
+                                                                </div>
                                                             )}
                                                         </>
                                                     ) : (
-                                                        <Button
-                                                            onClick={() => handleViewClass(sch)}
-                                                            className="h-8 px-4 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-black text-[10px] rounded-lg uppercase shadow-sm flex items-center gap-2"
-                                                        >
-                                                            <ClipboardList className="w-3 h-3" />
-                                                            Cek Absen
-                                                        </Button>
+                                                        <div className="flex flex-col items-end gap-1">
+                                                            <Button
+                                                                disabled={isReplaced}
+                                                                onClick={() => handleViewClass(sch)}
+                                                                className="h-8 px-4 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-black text-[10px] rounded-lg uppercase shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:bg-slate-100"
+                                                            >
+                                                                <ClipboardList className="w-3 h-3" />
+                                                                Cek Absen
+                                                            </Button>
+                                                            {!hasAbsen && !isPassed && sch.teacherId === teacher.id && (
+                                                                (() => {
+                                                                    if (req) {
+                                                                        if (req.status === 'ACCEPTED') return <Badge className="bg-emerald-100 text-emerald-700 border-none font-bold text-[8px] uppercase h-7 mt-1">PENGGANTI: {req.substituteTeacher?.name}</Badge>;
+                                                                        if (req.status === 'PENDING') return <Badge className="bg-amber-100 text-amber-700 border-none font-bold text-[8px] uppercase h-7 mt-1 animate-pulse">MENUNGGU: {req.substituteTeacher?.name}</Badge>;
+                                                                        if (req.status === 'REJECTED') return <Badge className="bg-rose-100 text-rose-700 border-none font-bold text-[8px] uppercase h-7 mt-1">DITOLAK: {req.substituteTeacher?.name}</Badge>;
+                                                                    }
+                                                                    return (
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            onClick={() => handleOpenSubstituteModal(sch)}
+                                                                            className="h-7 px-3 bg-amber-50 hover:bg-amber-100 text-amber-600 font-bold text-[9px] rounded-md transition-all self-end flex items-center gap-1 mt-1"
+                                                                        >
+                                                                            <Users className="w-3 h-3" />
+                                                                            MINTA PENGGANTI
+                                                                        </Button>
+                                                                    );
+                                                                })()
+                                                            )}
+                                                        </div>
                                                     )}
                                                 </div>
                                             </div>
+                                            {sch.teacherId !== teacher.id && (
+                                                <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2">
+                                                    <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none rounded-lg px-2 py-0.5 text-[8px] font-black uppercase">GURU PENGGANTI</Badge>
+                                                    <span className="text-[9px] font-bold text-slate-400 italic">Menggantikan: {sch.teacher?.name}</span>
+                                                </div>
+                                            )}
                                         </div>
                                     )
                                 })}
                             </div>
                         </div>
+                        )}
+
+                        {/* Substitute Modal */}
+                        {showSubstituteModal && (
+                            <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+                                <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-10 duration-500">
+                                    <div className="flex justify-between items-center mb-6">
+                                        <h3 className="text-xl font-black text-slate-800 tracking-tighter">Minta Pengganti</h3>
+                                        <button onClick={() => setShowSubstituteModal(false)} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center active:scale-95 transition-all">
+                                            <X className="w-4 h-4 text-slate-500" />
+                                        </button>
+                                    </div>
+                                    <div className="space-y-6">
+                                        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Kelas & Mapel</p>
+                                            <p className="font-bold text-slate-800">{substituteSchedule?.rombel?.name} - {substituteSchedule?.subject?.name}</p>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Pilih Guru Pengganti</Label>
+                                            <select 
+                                                className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold outline-none appearance-none"
+                                                value={substituteForm.teacherId}
+                                                onChange={(e) => setSubstituteForm(prev => ({ ...prev, teacherId: e.target.value }))}
+                                            >
+                                                <option value="">-- Pilih Guru --</option>
+                                                {availableTeachers.map(t => (
+                                                    <option key={t.id} value={t.id}>{t.name}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Alasan (Opsional)</Label>
+                                            <Textarea 
+                                                className="bg-slate-100 border-none rounded-2xl p-4 text-sm font-bold resize-none min-h-[100px]"
+                                                placeholder="Berikan alasan mengapa Anda membutuhkan pengganti..."
+                                                value={substituteForm.reason}
+                                                onChange={(e) => setSubstituteForm(prev => ({ ...prev, reason: e.target.value }))}
+                                            />
+                                        </div>
+                                        <Button 
+                                            onClick={handleSubmitSubstitute}
+                                            disabled={isSubmittingSubstitute}
+                                            className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 disabled:opacity-50"
+                                        >
+                                            {isSubmittingSubstitute ? (
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                    MEMPROSES...
+                                                </div>
+                                            ) : "KIRIM PERMINTAAN WA"}
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
                         )}
 
                         {/* Bottom Features Grid */}
@@ -1338,6 +1480,26 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                         <div>
                                             <h4 className="font-black text-slate-800 text-xs">Data Absensi</h4>
                                             <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Laporan Rekap</p>
+                                        </div>
+                                    </button>
+
+                                    {/* CBT / Ujian Cards */}
+                                    <button onClick={() => setActiveTab('bank_soal')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
+                                        <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                            <FileText className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-xs">Bank Soal</h4>
+                                            <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Buat & Edit</p>
+                                        </div>
+                                    </button>
+                                    <button onClick={() => setActiveTab('exam_results')} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start gap-4 active:scale-95 transition-all text-left group">
+                                        <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                                            <ClipboardCheck className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-black text-slate-800 text-xs">Hasil Ujian</h4>
+                                            <p className="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Koreksi Nilai</p>
                                         </div>
                                     </button>
                                 </>
@@ -2153,7 +2315,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                         const [h, m] = lastSch.startTime.split(':').map(Number)
                                                         const startMinutes = h * 60 + m
                                                         const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-                                                            timeZone: 'Asia/Jakarta',
+                                                            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
                                                             hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
                                                         }).format(now)
                                                         const [nh, nm] = jakartaTime.split(':').map(Number)
@@ -2178,6 +2340,27 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                 </div>
                             </div>
                         </div>
+
+                        {/* Cuti Button in Daily Attendance */}
+                        {!approvedLeave && (
+                            <button
+                                onClick={() => setShowLeaveModal(true)}
+                                className="w-full bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between active:scale-95 transition-all mb-6 group"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                        <Palmtree className="w-6 h-6" />
+                                    </div>
+                                    <div className="text-left">
+                                        <h4 className="font-black text-slate-800 text-sm">Cuti (Pesan Tanggal)</h4>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">Ajukan ketidakhadiran</p>
+                                    </div>
+                                </div>
+                                <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                    <ChevronRight className="w-4 h-4" />
+                                </div>
+                            </button>
+                        )}
 
                         {/* Quick Tips */}
                         <div className="bg-indigo-50 rounded-3xl p-6 border border-indigo-100">
@@ -2443,15 +2626,17 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                         padding: 1rem !important;
                     }
                     .rich-editor-option .ql-container {
-                        min-height: 80px !important;
+                        min-height: 120px !important;
                     }
                     .rich-editor-option .ql-editor {
-                        min-height: 80px !important;
+                        min-height: 120px !important;
                         padding: 0.75rem 1rem !important;
-                        font-size: 12px;
+                        font-size: 13px;
                     }
                     .rich-editor-option .ql-toolbar {
                         padding: 4px 8px !important;
+                        display: flex;
+                        flex-wrap: wrap;
                     }
                 `}</style>
             </main>
@@ -2672,19 +2857,19 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
             {/* Package Editor Modal */}
             {showPackageModal && (
-                <div className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-                    <div className="bg-white w-full max-w-lg rounded-[2.5rem] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-500">
-                        <div className="px-8 pt-8 pb-4 flex items-center justify-between border-b border-slate-50">
+                <div className="fixed inset-0 z-[400] bg-slate-50 flex flex-col animate-in slide-in-from-bottom duration-300">
+                    <div className="flex-1 flex flex-col w-full h-full bg-white shadow-2xl">
+                        <div className="px-6 pt-10 pb-4 flex items-center justify-between border-b border-slate-100 bg-white sticky top-0 z-10">
                             <div>
                                 <h3 className="text-xl font-black text-slate-800">{editingPackage ? 'Edit Paket' : 'Buat Paket Baru'}</h3>
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Lengkapi Detail Paket Soal</p>
                             </div>
-                            <button onClick={() => setShowPackageModal(false)} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 active:scale-90 transition-all">
+                            <button onClick={() => setShowPackageModal(false)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 active:scale-90 transition-all">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
+                        <div className="p-6 space-y-6 flex-1 overflow-y-auto">
                             <div className="space-y-2">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Judul Paket</p>
                                 <input
@@ -2768,7 +2953,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             </div>
                         </div>
 
-                        <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+                        <div className="p-6 bg-white border-t border-slate-100 flex gap-4 mt-auto">
                             <Button variant="ghost" onClick={() => setShowPackageModal(false)} className="flex-1 h-14 rounded-2xl font-black text-slate-400 uppercase tracking-widest">Batal</Button>
                             <Button
                                 onClick={handleSavePackage}
@@ -2894,19 +3079,19 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
 
             {/* Question Editor Modal */}
             {showQuestionModal && (
-                <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-                    <div className="bg-white w-full max-w-xl rounded-[2.5rem] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-500">
-                        <div className="px-8 pt-8 pb-4 flex items-center justify-between border-b border-slate-50">
+                <div className="fixed inset-0 z-[300] bg-slate-50 flex flex-col animate-in slide-in-from-bottom duration-300">
+                    <div className="flex-1 flex flex-col w-full h-full bg-white shadow-2xl">
+                        <div className="px-6 pt-10 pb-4 flex items-center justify-between border-b border-slate-100 bg-white sticky top-0 z-10">
                             <div>
                                 <h3 className="text-xl font-black text-slate-800">{editingQuestion ? 'Edit Soal' : 'Tambah Soal'}</h3>
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Lengkapi Konten Soal</p>
                             </div>
-                            <button onClick={() => setShowQuestionModal(false)} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 active:scale-90 transition-all">
+                            <button onClick={() => setShowQuestionModal(false)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 active:scale-90 transition-all">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        <div className="p-8 space-y-6 max-h-[75vh] overflow-y-auto">
+                        <div className="p-6 space-y-6 flex-1 overflow-y-auto">
                             <div className="flex bg-slate-100 p-1 rounded-2xl shadow-inner">
                                 {['PG', 'ESSAY'].map(type => (
                                     <button
@@ -2942,11 +3127,11 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                     <div className="space-y-4">
                                         {(questionForm.options || []).map((opt: any, idx: number) => (
                                             <div key={idx} className="space-y-2">
-                                                <div className="flex gap-3">
+                                                <div className="flex gap-2 items-start">
                                                     <button
                                                         onClick={() => setQuestionForm({ ...questionForm, correctAnswer: String(idx) })}
                                                         className={cn(
-                                                            "w-12 h-12 rounded-2xl flex items-center justify-center font-black transition-all shadow-sm shrink-0",
+                                                            "w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs transition-all shadow-sm shrink-0 mt-1",
                                                             questionForm.correctAnswer === String(idx) ? "bg-emerald-500 text-white" : "bg-white border border-slate-100 text-slate-400"
                                                         )}
                                                     >
@@ -2960,7 +3145,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                             opts[idx] = val;
                                                             setQuestionForm({ ...questionForm, options: opts });
                                                         }}
-                                                        className="flex-1 rich-editor-mobile rich-editor-option"
+                                                        className="flex-1 rich-editor-mobile rich-editor-option w-full overflow-hidden"
                                                     />
                                                     {(questionForm.options || []).length > 2 && (
                                                         <button
@@ -2969,9 +3154,9 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                                                                 opts.splice(idx, 1);
                                                                 setQuestionForm({ ...questionForm, options: opts });
                                                             }}
-                                                            className="w-12 h-12 rounded-2xl flex items-center justify-center text-slate-300 hover:text-rose-500"
+                                                            className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-300 hover:text-rose-500 shrink-0 mt-1"
                                                         >
-                                                            <X className="w-5 h-5" />
+                                                            <X className="w-4 h-4" />
                                                         </button>
                                                     )}
                                                 </div>
@@ -3040,7 +3225,7 @@ export default function MobileGuruDashboard({ teacher, user, initialSchoolProfil
                             </div>
                         </div>
 
-                        <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+                        <div className="p-6 bg-white border-t border-slate-100 flex gap-4 mt-auto">
                             <Button variant="ghost" onClick={() => setShowQuestionModal(false)} className="flex-1 h-14 rounded-2xl font-black text-slate-400 uppercase tracking-widest">Batal</Button>
                             <Button
                                 onClick={handleSaveQuestion}

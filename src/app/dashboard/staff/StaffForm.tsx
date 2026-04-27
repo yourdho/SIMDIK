@@ -378,6 +378,20 @@ export function StaffForm({ roles, jabatans, availableUsers = [], staff, default
 
                                         <FormField
                                             control={form.control}
+                                            name="phone"
+                                            render={({ field }) => (
+                                                <FormItem className="col-span-2">
+                                                    <FormLabel className="font-bold text-[10px] uppercase text-muted-foreground tracking-widest">No. WhatsApp / HP</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="Contoh: 081234567890" className="rounded-xl h-11 bg-muted/30 border-none px-4" {...field} value={field.value || ""} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            control={form.control}
                                             name="address"
                                             render={({ field }) => (
                                                 <FormItem className="col-span-2">

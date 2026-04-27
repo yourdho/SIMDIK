@@ -3,13 +3,14 @@
 import { prisma } from "@/lib/prisma"
 import { startOfDay, endOfDay } from "date-fns"
 import { revalidatePath } from "next/cache"
+import { auth } from "@/auth"
 
 // Function to get date string in Jakarta timezone and return as UTC Midnight Date
 function getJakartaDateIso(dateInput?: string) {
     if (dateInput) {
         return new Date(dateInput + 'T00:00:00.000Z')
     }
-    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')) }).format(new Date())
     return new Date(todayStr + 'T00:00:00.000Z')
 }
 
@@ -18,13 +19,36 @@ export async function getTeacherAttendance(date: string, filters: { search?: str
     const skip = (page - 1) * pageSize;
     const selectedDate = getJakartaDateIso(date)
     const dayOfWeek = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay() // 1=Mon...7=Sun
-    
+    const session = await auth()
+    const userRole = session?.user?.role?.toUpperCase() || ''
+    const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN'
+    const isStaff = userRole === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'WALIKELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRole)
+    const isGuruOnly = userRole !== '' && !isSuperAdmin && !isStaff && !isReadonly && userRole !== 'SISWA'
+
     const where: any = {};
     if (search) {
         where.OR = [
             { name: { contains: search } },
             { nip: { contains: search } }
         ];
+    }
+
+    if (isGuruOnly) {
+        const teacher = await prisma.teacher.findUnique({
+            where: { userId: session?.user?.id }
+        })
+        if (teacher) {
+            where.id = teacher.id
+        } else {
+            return {
+                list: [],
+                teacherLateTime: null,
+                pagination: { page, pageSize, total: 0, totalPages: 0 },
+                stats: { total: 0, totalScheduled: 0, presentScheduled: 0, attendancePercentage: 0 }
+            }
+        }
     }
 
     // Get paginated teachers
@@ -152,12 +176,34 @@ export async function getAttendanceRekap(startDate: string, endDate: string, fil
     const start = getJakartaDateIso(startDate)
     const end = getJakartaDateIso(endDate)
 
+    const session = await auth()
+    const userRole = session?.user?.role?.toUpperCase() || ''
+    const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN'
+    const isStaff = userRole === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRole)
+    const isGuruOnly = userRole !== '' && !isSuperAdmin && !isStaff && !isReadonly && userRole !== 'SISWA'
+
     const where: any = {};
     if (search) {
         where.OR = [
             { name: { contains: search } },
             { nip: { contains: search } }
         ];
+    }
+
+    if (isGuruOnly) {
+        const teacher = await prisma.teacher.findUnique({
+            where: { userId: session?.user?.id }
+        })
+        if (teacher) {
+            where.id = teacher.id
+        } else {
+            return {
+                list: [],
+                pagination: { page, pageSize, total: 0, totalPages: 0 }
+            }
+        }
     }
 
     const [teachers, total] = await Promise.all([

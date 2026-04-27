@@ -5,9 +5,13 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import Groq from "groq-sdk"
+import { sendWhatsAppMessage } from "@/lib/whatsapp"
+import { format } from "date-fns"
+import { id as idLocale } from "date-fns/locale"
 
 function getJakartaDate() {
-    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const tz = process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta'))
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date())
     return new Date(`${todayStr}T00:00:00.000Z`)
 }
 
@@ -153,7 +157,7 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
 
     const now = new Date()
     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Jakarta',
+        timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
         hour: '2-digit', minute: '2-digit', hour12: false
     }).format(now)
     const [nowH, nowM] = jakartaTime.split(':').map(Number);
@@ -294,7 +298,7 @@ export async function checkOutTeacher(latitude: number, longitude: number) {
     const today = getJakartaDate()
     const now = new Date()
     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Jakarta',
+        timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
         hour: '2-digit', minute: '2-digit', hour12: false
     }).format(now)
     const [nowH, nowM] = jakartaTime.split(':').map(Number);
@@ -411,7 +415,7 @@ export async function getTodaySchedules(targetDate?: string) {
     const dateObj = targetDate ? new Date(targetDate) : new Date();
     
     // Convert to Jakarta timezone string "Monday", "Tuesday", etc.
-    const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(dateObj)
+    const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(dateObj)
     const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
     const dayOfWeek = dayMap[jakartaDayStr] ?? (dateObj.getDay() === 0 ? 7 : dateObj.getDay())
 
@@ -420,16 +424,30 @@ export async function getTodaySchedules(targetDate?: string) {
         : getJakartaDate();
     activeDate.setUTCHours(0, 0, 0, 0);
 
+    // Get requests where this teacher is a substitute for today and it's ACCEPTED
+    const substituteRequests = await (prisma as any).teacher_substitute_request.findMany({
+        where: {
+            substituteTeacherId: teacher.id,
+            date: activeDate,
+            status: 'ACCEPTED'
+        },
+        select: { scheduleId: true }
+    })
+    const substituteScheduleIds = substituteRequests.map((r: any) => r.scheduleId)
+
     return await getModel('schedule')?.findMany({
         where: {
-            teacherId: teacher.id,
-            dayOfWeek: dayOfWeek
+            OR: [
+                { teacherId: teacher.id, dayOfWeek: dayOfWeek },
+                { id: { in: substituteScheduleIds } }
+            ]
         },
         include: {
             rombel: {
                 include: { Renamedclass: true }
             },
             subject: true,
+            teacher: { select: { name: true } },
             // @ts-ignore
             teacher_lesson_attendance: {
                 where: { date: activeDate }
@@ -491,14 +509,35 @@ export async function checkInKBM(scheduleId: string, latitude: number, longitude
         }
     }
 
+
     try {
+        // Check if teacher is the original or an accepted substitute
+        const schedule = await prisma.schedule.findUnique({ where: { id: scheduleId } })
+        const isOriginal = schedule?.teacherId === teacher.id
+        
+        const substituteReq = await (prisma as any).teacher_substitute_request.findFirst({
+            where: {
+                scheduleId: scheduleId,
+                substituteTeacherId: teacher.id,
+                date: today,
+                status: 'ACCEPTED'
+            }
+        })
+
+        if (!isOriginal && !substituteReq) {
+            return { error: "Anda tidak memiliki jadwal di kelas ini hari ini." }
+        }
+
         const existingKBM = await getModel('teacher_lesson_attendance')?.findFirst({
             where: {
-                teacherId: teacher.id,
                 scheduleId: scheduleId,
                 date: today
             }
         })
+
+        if (existingKBM && existingKBM.teacherId !== teacher.id) {
+            return { error: "Kelas ini sudah diabsen oleh guru lain hari ini." }
+        }
 
         if (existingKBM) {
             await getModel('teacher_lesson_attendance')?.update({
@@ -524,7 +563,9 @@ export async function checkInKBM(scheduleId: string, latitude: number, longitude
                     checkIn: new Date(),
                     locationLat: latitude,
                     locationLng: longitude,
-                    photoUrl: photoUrl
+                    photoUrl: photoUrl,
+                    isSubstitute: !!substituteReq,
+                    originalTeacherId: substituteReq?.originalTeacherId || schedule?.teacherId
                 }
             })
             // Update radius with raw query to bypass stale client validation
@@ -610,10 +651,20 @@ export async function getTeacherClasses() {
     })
     if (!teacher) return []
 
-    // Get classes where teacher has schedules for active semester only
+    // Get substitute class IDs
+    const subRequests = await (prisma as any).teacher_substitute_request.findMany({
+        where: { substituteTeacherId: teacher.id, status: 'ACCEPTED' },
+        select: { schedule: { select: { rombelId: true } } }
+    })
+    const subRombelIds = subRequests.map((r: any) => r.schedule.rombelId)
+
+    // Get classes where teacher has schedules or is a substitute
     return await getModel('rombel')?.findMany({
         where: {
-            schedule: { some: { teacherId: teacher.id } },
+            OR: [
+                { schedule: { some: { teacherId: teacher.id } } },
+                { id: { in: subRombelIds } }
+            ],
             semester: { isActive: true }
         },
         include: {
@@ -1361,6 +1412,8 @@ export async function checkLeaveStatus() {
     })
 }
 
+
+
 export async function submitSpecialAttendance(data: { type: 'SAKIT' | 'IJIN', notes?: string, documentUrl: string }) {
     const session = await auth()
     if (!session?.user || session.user.role === 'SISWA') return { error: "Unauthorized" }
@@ -1403,7 +1456,7 @@ export async function submitSpecialAttendance(data: { type: 'SAKIT' | 'IJIN', no
     }
 }
 
-export async function submitLeaveRequest(data: { type: string, startDate: string, endDate: string, reason?: string, documentUrl?: string }) {
+export async function submitLeaveRequest(data: { type: string, startDate: string, endDate: string, reason: string, documentUrl?: string }) {
     const session = await auth()
     if (!session?.user || session.user.role === 'SISWA') return { error: "Unauthorized" }
 
@@ -1423,7 +1476,7 @@ export async function submitLeaveRequest(data: { type: string, startDate: string
             }
         })
         revalidatePath('/mobile-guru')
-        return { success: true, message: "Pengajuan cuti berhasil dikirim." }
+        return { success: true, message: "Permohonan cuti berhasil diajukan." }
     } catch (e: any) {
         return { error: e.message }
     }
@@ -1432,8 +1485,154 @@ export async function submitLeaveRequest(data: { type: string, startDate: string
 export async function getMyLeaveRequests() {
     const session = await auth()
     if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({ where: { userId: session.user.id } })
+    if (!teacher) return []
+
     return await (prisma as any).teacher_leave_request.findMany({
-        where: { teacher: { userId: session.user.id } },
+        where: { teacherId: teacher.id },
+        orderBy: { createdAt: 'desc' },
+        take: 10
+    })
+}
+
+// --- Substitute Teacher Actions ---
+
+export async function getAllTeachersForSubstitute() {
+    const session = await auth()
+    if (!session?.user) return []
+
+    return await prisma.teacher.findMany({
+        where: { user: { isActive: true } },
+        select: { id: true, name: true, phone: true },
+        orderBy: { name: 'asc' }
+    })
+}
+
+export async function requestTeacherSubstitute(data: { 
+    scheduleId: string, 
+    substituteTeacherId: string, 
+    reason: string 
+}) {
+    const session = await auth()
+    if (!session?.user) return { error: "Unauthorized" }
+
+    const originalTeacher = await prisma.teacher.findUnique({ 
+        where: { userId: session.user.id } 
+    })
+    if (!originalTeacher) return { error: "Guru tidak ditemukan" }
+
+    const substituteTeacher = await prisma.teacher.findUnique({
+        where: { id: data.substituteTeacherId }
+    })
+    if (!substituteTeacher) return { error: "Guru pengganti tidak ditemukan" }
+
+    const schedule = await prisma.schedule.findUnique({
+        where: { id: data.scheduleId },
+        include: { subject: true, rombel: true }
+    })
+    if (!schedule) return { error: "Jadwal tidak ditemukan" }
+
+    const today = getJakartaDate()
+    const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+
+    try {
+        const request = await (prisma as any).teacher_substitute_request.create({
+            data: {
+                scheduleId: data.scheduleId,
+                originalTeacherId: originalTeacher.id,
+                substituteTeacherId: data.substituteTeacherId,
+                date: today,
+                reason: data.reason,
+                token: token,
+                status: 'PENDING'
+            }
+        })
+
+        // Send WA to Substitute Teacher
+        if (substituteTeacher.phone) {
+            const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000"
+            const verifyUrl = `${baseUrl}/verify-substitute?token=${token}`
+            
+            const dateStr = format(today, "EEEE, dd MMMM yyyy", { locale: idLocale })
+            const message = `*PERMINTAAN GURU PENGGANTI*\n\nHalo Bapak/Ibu *${substituteTeacher.name}*,\n\nBapak/Ibu *${originalTeacher.name}* meminta Anda untuk menggantikan kelas beliau:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${schedule.subject.name}\n👥 *Kelas:* ${schedule.rombel.name}\n⏰ *Waktu:* ${schedule.startTime} - ${schedule.endTime}\n📝 *Alasan:* ${data.reason || "-"}\n\nSilakan konfirmasi permintaan ini melalui link berikut:\n\n✅ *TERIMA:* ${verifyUrl}&action=accept\n❌ *TOLAK:* ${verifyUrl}&action=reject\n\nTerima kasih.`
+            
+            await sendWhatsAppMessage(substituteTeacher.phone, message)
+        }
+
+        revalidatePath('/mobile-guru')
+        return { success: true, message: "Permintaan guru pengganti berhasil dikirim ke " + substituteTeacher.name }
+    } catch (error: any) {
+        console.error("Substitute request error:", error)
+        return { error: "Gagal membuat permintaan" }
+    }
+}
+
+export async function verifySubstituteRequest(token: string, action: 'accept' | 'reject') {
+    const p = prisma as any
+    const request = await p.teacher_substitute_request.findUnique({
+        where: { token },
+        include: {
+            originalTeacher: true,
+            substituteTeacher: true,
+            schedule: { include: { subject: true, rombel: true } }
+        }
+    })
+
+    if (!request) return { error: "Permintaan tidak ditemukan atau token tidak valid" }
+    if (request.status !== 'PENDING') return { error: "Permintaan ini sudah diproses sebelumnya (Status: " + request.status + ")" }
+
+    const newStatus = action === 'accept' ? 'ACCEPTED' : 'REJECTED'
+
+    try {
+        await p.teacher_substitute_request.update({
+            where: { id: request.id },
+            data: { status: newStatus }
+        })
+
+        const dateStr = format(new Date(request.date), "EEEE, dd MMMM yyyy", { locale: idLocale })
+        
+        // Notify Original Teacher
+        if (request.originalTeacher.phone) {
+            const statusLabel = action === 'accept' ? "✅ *DITERIMA*" : "❌ *DITOLAK*"
+            const message = `*HASIL PERMINTAAN GURU PENGGANTI*\n\nHalo *${request.originalTeacher.name}*,\n\nPermintaan guru pengganti Anda untuk:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${request.schedule.subject.name}\n👥 *Kelas:* ${request.schedule.rombel.name}\n\nTelah ${statusLabel} oleh *${request.substituteTeacher.name}*.\n\nTerima kasih.`
+            await sendWhatsAppMessage(request.originalTeacher.phone, message)
+        }
+
+        // Notify Substitute Teacher (Confirmation)
+        if (action === 'accept' && request.substituteTeacher.phone) {
+            const message = `*KONFIRMASI GURU PENGGANTI*\n\nHalo *${request.substituteTeacher.name}*,\n\nAnda telah *MENERIMA* permintaan untuk menggantikan kelas *${request.originalTeacher.name}* pada:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${request.schedule.subject.name}\n👥 *Kelas:* ${request.schedule.rombel.name}\n\nJadwal ini sekarang dapat Anda akses di halaman Mobile Guru Anda.\n\nTerima kasih.`
+            await sendWhatsAppMessage(request.substituteTeacher.phone, message)
+        }
+
+        return { success: true, status: newStatus, teacherName: request.substituteTeacher.name }
+    } catch (error: any) {
+        return { error: "Gagal memproses verifikasi" }
+    }
+}
+
+export async function getMySubstituteRequests() {
+    const session = await auth()
+    if (!session?.user) return []
+
+    const teacher = await prisma.teacher.findUnique({ where: { userId: session.user.id } })
+    if (!teacher) return []
+
+    const today = getJakartaDate()
+
+    return await (prisma as any).teacher_substitute_request.findMany({
+        where: {
+            OR: [
+                { originalTeacherId: teacher.id },
+                { substituteTeacherId: teacher.id }
+            ],
+            date: today
+        },
+        include: {
+            originalTeacher: true,
+            substituteTeacher: true,
+            schedule: { include: { subject: true, rombel: true } }
+        },
         orderBy: { createdAt: 'desc' }
     })
 }

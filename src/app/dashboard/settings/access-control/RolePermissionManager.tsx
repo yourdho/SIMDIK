@@ -13,11 +13,32 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { syncRolePermissions } from "./actions"
 import { toast } from "sonner"
+import { PERMISSION_GROUPS } from "@/config/permissions"
 
 export function RolePermissionManager({ role, permissions }: { role: any, permissions: any[] }) {
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [selectedIds, setSelectedIds] = useState<string[]>(role.permission.map((p: any) => p.id))
+
+    // Grouping logic
+    const groupedPermissions = PERMISSION_GROUPS.map(group => {
+        return {
+            ...group,
+            items: permissions.filter(p => group.permissions.includes(p.name))
+        }
+    }).filter(g => g.items.length > 0)
+
+    // Find permissions that are not in any group
+    const groupedIds = new Set(groupedPermissions.flatMap(g => g.items.map(p => p.id)))
+    const otherPermissions = permissions.filter(p => !groupedIds.has(p.id))
+    
+    if (otherPermissions.length > 0) {
+        groupedPermissions.push({
+            name: "Lainnya",
+            permissions: [],
+            items: otherPermissions
+        })
+    }
 
     async function handleSave() {
         setLoading(true)
@@ -64,16 +85,16 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                     {/* SCROLLABLE BODY */}
                     <div className="flex-1 overflow-y-auto px-8 py-6 custom-scrollbar bg-slate-50/30 min-h-0">
                         {/* Select All / Deselect All */}
-                        <div className="flex items-center justify-between mb-5 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                        <div className="flex items-center justify-between mb-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-100 sticky top-0 z-10">
                             <span className="text-xs font-bold text-primary uppercase tracking-widest pl-2">
-                                {selectedIds.length} dari {permissions.length} dipilih
+                                {selectedIds.length} dari {permissions.length} izin dipilih
                             </span>
                             <div className="flex gap-2">
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    className="rounded-xl text-xs font-bold border-slate-200 hover:bg-primary hover:border-primary hover:text-primary-foreground h-9 px-4 transition-colors"
+                                    className="rounded-xl text-xs font-bold border-slate-200 hover:bg-primary hover:border-primary hover:text-primary-foreground h-9 px-4 transition-all"
                                     onClick={() => setSelectedIds(permissions.map(p => p.id))}
                                 >
                                     Pilih Semua
@@ -82,7 +103,7 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    className="rounded-xl text-xs font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 h-9 px-4 transition-colors"
+                                    className="rounded-xl text-xs font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 h-9 px-4 transition-all"
                                     onClick={() => setSelectedIds([])}
                                 >
                                     Hapus Semua
@@ -90,27 +111,41 @@ export function RolePermissionManager({ role, permissions }: { role: any, permis
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-4">
-                            {permissions.map((perm) => (
-                                <div 
-                                    key={perm.id} 
-                                    className={`flex items-start space-x-3 space-y-0 rounded-[1.25rem] border p-4 transition-all cursor-pointer hover:shadow-sm ${selectedIds.includes(perm.id) ? 'border-primary/40 bg-primary/5 shadow-sm' : 'border-slate-200/60 bg-white hover:border-slate-300'}`}
-                                    onClick={() => togglePermission(perm.id)}
-                                >
-                                    <Checkbox 
-                                        id={perm.id} 
-                                        checked={selectedIds.includes(perm.id)}
-                                        className="mt-1 flex-shrink-0 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                                    />
-                                    <div className="space-y-1.5 leading-none">
-                                        <label htmlFor={perm.id} className="text-xs font-black uppercase tracking-tight text-slate-800 cursor-pointer block truncate pr-2">
-                                            {perm.name.replace('Menu ', '')}
-                                        </label>
-                                        <p className="text-[10px] text-slate-500 font-medium leading-[1.4] first-letter:uppercase">
-                                            {perm.description
-                                                ? perm.description.replace(/^Akses ke (halaman |menu |fitur |manajemen |rekap |pengaturan )?/i, '').replace(/^Akses /i, '')
-                                                : "Tidak ada rincian akses."}
-                                        </p>
+                        <div className="space-y-10 pb-8">
+                            {groupedPermissions.map((group) => (
+                                <div key={group.name} className="space-y-4">
+                                    <div className="flex items-center gap-3 px-1">
+                                        <div className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
+                                        <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-400">
+                                            {group.name}
+                                        </h3>
+                                        <div className="h-[1px] flex-1 bg-slate-200/60" />
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {group.items.map((perm) => (
+                                            <div 
+                                                key={perm.id} 
+                                                className={`flex items-start space-x-3 space-y-0 rounded-2xl border p-4 transition-all cursor-pointer hover:shadow-md ${selectedIds.includes(perm.id) ? 'border-primary/40 bg-primary/[0.03] shadow-sm' : 'border-slate-200/60 bg-white hover:border-slate-300'}`}
+                                                onClick={() => togglePermission(perm.id)}
+                                            >
+                                                <Checkbox 
+                                                    id={perm.id} 
+                                                    checked={selectedIds.includes(perm.id)}
+                                                    className="mt-1 flex-shrink-0 data-[state=checked]:bg-primary data-[state=checked]:border-primary rounded-md"
+                                                />
+                                                <div className="space-y-1.5 leading-none overflow-hidden">
+                                                    <label htmlFor={perm.id} className="text-[11px] font-black uppercase tracking-tight text-slate-800 cursor-pointer block truncate pr-2">
+                                                        {perm.name.replace('Menu ', '')}
+                                                    </label>
+                                                    <p className="text-[10px] text-slate-400 font-medium leading-[1.4] line-clamp-2 first-letter:uppercase">
+                                                        {perm.description
+                                                            ? perm.description.replace(/^Akses ke (halaman |menu |fitur |manajemen |rekap |pengaturan )?/i, '').replace(/^Akses /i, '')
+                                                            : "Akses ke fitur terkait."}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             ))}

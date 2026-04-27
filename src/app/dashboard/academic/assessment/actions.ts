@@ -15,13 +15,19 @@ export async function getExamPackages() {
     if (!session) return []
 
     const where: any = {}
-    if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
+    const userRoleUpper = session.user.role?.toUpperCase() || ''
+    const isSuperAdmin = userRoleUpper === 'SUPER_ADMIN' || userRoleUpper === 'ADMIN'
+    const isStaff = userRoleUpper === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'WALIKELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRoleUpper)
+    const isGuruOnly = userRoleUpper !== '' && !isSuperAdmin && !isStaff && !isReadonly && userRoleUpper !== 'SISWA'
+
+    if (isGuruOnly) {
         let teacher = await prisma.teacher.findUnique({
             where: { userId: session.user.id }
         })
-        // Fallback constraint removed for strict teacher-userId mapping
         if (teacher) where.teacherId = teacher.id
-        else where.teacherId = 'none' // fail securely
+        else where.teacherId = 'none'
     }
 
     return await (prisma as any).exam_package.findMany({
@@ -287,11 +293,17 @@ export async function getSessions() {
     if (!session) return []
 
     const where: any = {}
-    if (session.user.role === 'GURU' || session.user.role === 'WALIKELAS') {
+    const userRoleUpper = session.user.role?.toUpperCase() || ''
+    const isSuperAdmin = userRoleUpper === 'SUPER_ADMIN' || userRoleUpper === 'ADMIN'
+    const isStaff = userRoleUpper === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRoleUpper)
+    const isGuruOnly = !isSuperAdmin && !isStaff && !isReadonly && userRoleUpper !== 'SISWA'
+
+    if (isGuruOnly) {
         let teacher = await prisma.teacher.findUnique({
             where: { userId: session.user.id }
         })
-        // Fallback constraint removed for strict teacher-userId mapping
         if (teacher) {
             where.package = { teacherId: teacher.id }
         } else {

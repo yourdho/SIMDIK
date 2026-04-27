@@ -9,7 +9,7 @@ import path from 'path'
 const Midtrans = require('midtrans-client')
 
 function getJakartaDate() {
-    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')) }).format(new Date())
     return new Date(`${todayStr}T00:00:00.000Z`)
 }
 
@@ -99,7 +99,7 @@ export async function checkIn(latitude: number, longitude: number, photoUrl?: st
 
     // Operational Hours Check
     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Jakarta',
+        timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
         hour: '2-digit', minute: '2-digit', hour12: false
     }).format(new Date())
     const [nowH, nowM] = jakartaTime.split(':').map(Number);
@@ -241,7 +241,7 @@ export async function checkOut(latitude: number, longitude: number, photoUrl?: s
 
     // Operational Hours Check
     const jakartaTime = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Jakarta',
+        timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
         hour: '2-digit', minute: '2-digit', hour12: false
     }).format(new Date())
     const [nowH, nowM] = jakartaTime.split(':').map(Number);
@@ -530,7 +530,7 @@ export async function getTodaySchedule(dayOfWeekOverride?: number) {
     let dayOfWeek = dayOfWeekOverride;
     if (!dayOfWeek) {
         const now = new Date()
-        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
         const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
         dayOfWeek = dayMap[jakartaDayStr]
     }
@@ -676,7 +676,7 @@ export async function getLastScheduleTime() {
     if (!student) return null
 
     const now = new Date()
-    const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+    const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
     const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
     const dayOfWeek = dayMap[jakartaDayStr]
 

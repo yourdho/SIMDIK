@@ -78,45 +78,59 @@ export async function getStudents({
 
     const skip = (page - 1) * pageSize
 
-    const where: any = {}
+    const andConditions: any[] = []
+    const userRoleUpper = userRole?.toUpperCase() || ''
+    const isSuperAdmin = userRoleUpper === 'SUPER_ADMIN' || userRoleUpper === 'ADMIN'
+    const isStaff = userRoleUpper === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'WALIKELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRoleUpper)
+    const isGuruOnly = userRoleUpper !== '' && !isSuperAdmin && !isStaff && !isReadonly && userRoleUpper !== 'SISWA'
 
-    // Role-based filtering
-    if (userRole === "GURU") {
+    if (isGuruOnly) {
         const teacherProfile = await prisma.teacher.findUnique({
             where: { userId: currentUserId }
         })
         if (teacherProfile) {
-            where.rombel = {
-                homeroomTeacherId: teacherProfile.id
-            }
+            const schedules = await prisma.schedule.findMany({
+                where: { teacherId: teacherProfile.id },
+                select: { rombelId: true }
+            })
+            const rombelIds = Array.from(new Set(schedules.map(s => s.rombelId)))
+            
+            andConditions.push({
+                OR: [
+                    { rombel: { homeroomTeacherId: teacherProfile.id } },
+                    { rombelId: { in: rombelIds } }
+                ]
+            })
         } else {
-            // If user is GURU but has no teacher profile, return empty
             return { students: [], pagination: { total: 0, page, pageSize, totalPages: 0 } }
         }
     }
 
     if (search) {
-        where.OR = [
-            { name: { contains: search } },
-            { nis: { contains: search } }
-        ]
+        andConditions.push({
+            OR: [
+                { name: { contains: search } },
+                { nis: { contains: search } },
+                { rombel: { name: { contains: search } } }
+            ]
+        })
     }
 
     if (rombelId && rombelId !== 'all') {
-        where.rombelId = rombelId
+        andConditions.push({ rombelId })
     }
 
     if (academicYearId && academicYearId !== 'all') {
-        where.academicYearId = academicYearId
+        andConditions.push({ academicYearId })
     }
 
     if (teacherId && teacherId !== 'all') {
-        const teacherCriteria = {
-            ...(where.rombel || {}),
-            homeroomTeacherId: teacherId
-        }
-        where.rombel = teacherCriteria
+        andConditions.push({ rombel: { homeroomTeacherId: teacherId } })
     }
+
+    const where: any = andConditions.length > 0 ? { AND: andConditions } : {}
 
     const [studentsData, total] = await Promise.all([
         prisma.student.findMany({

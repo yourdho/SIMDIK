@@ -309,6 +309,18 @@ export async function initMenuPermissions() {
     ]
 
     try {
+        // 1. Get current permission names in the new standard
+        const validNames = menuPermissions.map(p => p.name)
+
+        // 2. Delete all permissions NOT in the new standard
+        // This cleans up legacy permissions like "academic:schedule", etc.
+        await prisma.permission.deleteMany({
+            where: {
+                name: { notIn: validNames }
+            }
+        })
+
+        // 3. Upsert standard permissions
         for (const perm of menuPermissions) {
             await prisma.permission.upsert({
                 where: { name: perm.name },
@@ -316,6 +328,7 @@ export async function initMenuPermissions() {
                 create: { name: perm.name, description: perm.description }
             })
         }
+        
         revalidatePath("/dashboard/settings/access-control")
         return { success: true }
     } catch (error) {

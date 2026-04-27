@@ -1,9 +1,19 @@
 'use server'
 
+import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { ScheduleSchema } from "@/lib/schemas"
+import { format } from "date-fns"
+import { id as idLocale } from "date-fns/locale"
+import { sendWhatsAppMessage } from "@/lib/whatsapp"
+
+function getJakartaDate() {
+    const tz = process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta'))
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date())
+    return new Date(`${todayStr}T00:00:00.000Z`)
+}
 
 export type ScheduleInput = z.infer<typeof ScheduleSchema>
 
@@ -39,6 +49,14 @@ export async function getTeachersMinimal() {
 }
 
 export async function getSchedules(filters: { rombelId?: string, dayOfWeek?: number, teacherId?: string } = {}) {
+    const session = await auth()
+    const userRole = session?.user?.role?.toUpperCase() || ''
+    const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN'
+    const isStaff = userRole === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'WALIKELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRole)
+    const isGuruOnly = userRole !== '' && !isSuperAdmin && !isStaff && !isReadonly && userRole !== 'SISWA'
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -46,6 +64,17 @@ export async function getSchedules(filters: { rombelId?: string, dayOfWeek?: num
     if (filters.rombelId && filters.rombelId !== 'all') where.rombelId = filters.rombelId
     if (filters.dayOfWeek && filters.dayOfWeek !== 0) where.dayOfWeek = filters.dayOfWeek
     if (filters.teacherId && filters.teacherId !== 'all') where.teacherId = filters.teacherId
+
+    if (isGuruOnly) {
+        const teacher = await prisma.teacher.findUnique({
+            where: { userId: session?.user?.id }
+        })
+        if (teacher) {
+            where.teacherId = teacher.id
+        } else {
+            return [] // If Guru but no teacher profile, show empty
+        }
+    }
 
     return await prisma.schedule.findMany({
         where,
@@ -367,5 +396,130 @@ export async function bulkCopySchedules({
     } catch (error: any) {
         console.error("Bulk copy error:", error);
         return { success: false, error: "Gagal menyalin jadwal: " + (error.message || "Unknown error") };
+    }
+}
+
+export async function getAllSubstituteRequests() {
+    const p = prisma as any;
+    return await p.teacher_substitute_request.findMany({
+        include: {
+            originalTeacher: true,
+            substituteTeacher: true,
+            schedule: { include: { subject: true, rombel: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50
+    })
+}
+
+export async function updateSubstituteRequestStatusAdmin(requestId: string, status: 'ACCEPTED' | 'REJECTED', newSubstituteTeacherId?: string) {
+    const p = prisma as any;
+    const request = await p.teacher_substitute_request.findUnique({
+        where: { id: requestId },
+        include: {
+            originalTeacher: true,
+            substituteTeacher: true,
+            schedule: { include: { subject: true, rombel: true } }
+        }
+    });
+
+    if (!request) return { error: "Permintaan tidak ditemukan" };
+
+    try {
+        let finalSubstituteTeacher = request.substituteTeacher;
+
+        if (newSubstituteTeacherId && newSubstituteTeacherId !== request.substituteTeacherId) {
+            const newTeacher = await prisma.teacher.findUnique({ where: { id: newSubstituteTeacherId } });
+            if (newTeacher) {
+                finalSubstituteTeacher = newTeacher;
+            }
+        }
+
+        await p.teacher_substitute_request.update({
+            where: { id: requestId },
+            data: { 
+                status,
+                substituteTeacherId: finalSubstituteTeacher.id
+            }
+        });
+
+        const dateStr = format(new Date(request.date), "EEEE, dd MMMM yyyy", { locale: idLocale })
+        
+        // Notify Original Teacher
+        if (request.originalTeacher.phone) {
+            const statusLabel = status === 'ACCEPTED' ? "✅ *DISETUJUI (OLEH ADMIN)*" : "❌ *DIBATALKAN (OLEH ADMIN)*"
+            const message = `*INFO PERMINTAAN GURU PENGGANTI*\n\nHalo *${request.originalTeacher.name}*,\n\nPermintaan guru pengganti Anda untuk:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${request.schedule.subject.name}\n👥 *Kelas:* ${request.schedule.rombel.name}\n\nTelah ${statusLabel}. Pengganti: *${finalSubstituteTeacher.name}*.\n\nTerima kasih.`
+            await sendWhatsAppMessage(request.originalTeacher.phone, message)
+        }
+
+        // Notify Substitute Teacher
+        if (status === 'ACCEPTED' && finalSubstituteTeacher.phone) {
+            const message = `*INFO GURU PENGGANTI*\n\nHalo *${finalSubstituteTeacher.name}*,\n\nAdmin telah *MENYETUJUI* Anda sebagai guru pengganti untuk kelas *${request.originalTeacher.name}* pada:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${request.schedule.subject.name}\n👥 *Kelas:* ${request.schedule.rombel.name}\n\nJadwal ini sekarang dapat Anda akses di halaman Mobile Guru Anda.\n\nTerima kasih.`
+            await sendWhatsAppMessage(finalSubstituteTeacher.phone, message)
+        }
+
+        revalidatePath("/dashboard/academic/schedule");
+        return { success: true, message: `Status berhasil diubah menjadi ${status}` };
+    } catch (error: any) {
+        return { error: "Gagal memproses verifikasi" }
+    }
+}
+
+export async function assignSubstituteAdmin(data: {
+    scheduleId: string,
+    substituteTeacherId: string,
+    reason?: string
+}) {
+    const session = await auth()
+    if (!session?.user) return { error: "Unauthorized" }
+
+    const schedule = await prisma.schedule.findUnique({
+        where: { id: data.scheduleId },
+        include: { subject: true, rombel: true, teacher: true }
+    })
+    if (!schedule) return { error: "Jadwal tidak ditemukan" }
+    if (!schedule.teacher) return { error: "Jadwal ini belum memiliki guru utama" }
+
+    const substituteTeacher = await prisma.teacher.findUnique({
+        where: { id: data.substituteTeacherId }
+    })
+    if (!substituteTeacher) return { error: "Guru pengganti tidak ditemukan" }
+
+    const today = getJakartaDate()
+    const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+
+    try {
+        const p = prisma as any;
+        const request = await p.teacher_substitute_request.create({
+            data: {
+                scheduleId: data.scheduleId,
+                originalTeacherId: schedule.teacher.id,
+                substituteTeacherId: substituteTeacher.id,
+                date: today,
+                reason: data.reason || "Ditugaskan oleh Admin",
+                token: token,
+                status: 'ACCEPTED' // Auto accept since admin assigns it
+            }
+        })
+
+        const dateStr = format(today, "EEEE, dd MMMM yyyy", { locale: idLocale })
+
+        // Notify Original Teacher
+        if (schedule.teacher.phone) {
+            const message = `*INFO PENGGANTIAN JADWAL*\n\nHalo *${schedule.teacher.name}*,\n\nAdmin telah menugaskan *${substituteTeacher.name}* untuk menggantikan kelas Anda pada:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${schedule.subject.name}\n👥 *Kelas:* ${schedule.rombel.name}\n\nTerima kasih.`
+            await sendWhatsAppMessage(schedule.teacher.phone, message)
+        }
+
+        // Notify Substitute Teacher
+        if (substituteTeacher.phone) {
+            const message = `*PENUGASAN GURU PENGGANTI*\n\nHalo *${substituteTeacher.name}*,\n\nAdmin telah menugaskan Anda sebagai guru pengganti untuk kelas *${schedule.teacher.name}* pada:\n\n📅 *Hari/Tgl:* ${dateStr}\n📖 *Mapel:* ${schedule.subject.name}\n👥 *Kelas:* ${schedule.rombel.name}\n\nJadwal ini sekarang dapat Anda akses di halaman Mobile Guru Anda.\n\nTerima kasih.`
+            await sendWhatsAppMessage(substituteTeacher.phone, message)
+        }
+
+        revalidatePath("/dashboard/academic/schedule");
+        return { success: true, message: `Berhasil menugaskan ${substituteTeacher.name} sebagai guru pengganti` };
+    } catch (error: any) {
+        console.error("Assign substitute error:", error)
+        return { error: "Gagal menugaskan guru pengganti" }
     }
 }

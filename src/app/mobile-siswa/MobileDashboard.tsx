@@ -371,7 +371,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
     const urgentSchedule = useMemo(() => {
         if (!now || !schedule.length) return null
         const jakartaNow = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Asia/Jakarta',
+            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
             hour: '2-digit', minute: '2-digit', hour12: false
         }).format(now)
 
@@ -401,7 +401,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
     useEffect(() => {
         if (!now || selectedDay !== 0) return;
-        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
         const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
         setSelectedDay(dayMap[jakartaDayStr])
     }, [now, selectedDay])
@@ -1601,6 +1601,17 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
                                     </div>
                                     <p className="text-sm font-bold text-slate-700 tracking-wide">Riwayat Keuangan</p>
                                 </button>
+
+                                {/* Ujian/CBT Card */}
+                                <button
+                                    onClick={() => router.push('/mobile-siswa/ujian/dashboard')}
+                                    className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center gap-4 border border-gray-50 active:scale-95 group col-span-2"
+                                >
+                                    <div className="w-16 h-16 rounded-2xl bg-[#4f46e5] flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                                        <PenTool className="w-8 h-8" />
+                                    </div>
+                                    <p className="text-sm font-bold text-slate-700 tracking-wide">Ujian (CBT)</p>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1873,13 +1884,13 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
                                 const isActive = (() => {
                                     if (!now) return false
-                                    const jakartaNow = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
+                                    const jakartaNow = new Intl.DateTimeFormat('en-GB', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
                                     return jakartaNow >= sch.startTime && jakartaNow < sch.endTime
                                 })();
 
                                 const isPassed = (() => {
                                     if (!now) return false
-                                    const jakartaNow = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
+                                    const jakartaNow = new Intl.DateTimeFormat('en-GB', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
                                     return jakartaNow >= sch.endTime
                                 })();
 

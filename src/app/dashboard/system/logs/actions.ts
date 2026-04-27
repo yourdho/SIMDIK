@@ -7,7 +7,7 @@ function getJakartaDateIso(dateInput?: string) {
     if (dateInput) {
         return new Date(dateInput + 'T00:00:00.000Z')
     }
-    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')) }).format(new Date())
     return new Date(todayStr + 'T00:00:00.000Z')
 }
 

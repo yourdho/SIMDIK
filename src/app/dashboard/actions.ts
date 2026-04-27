@@ -135,7 +135,7 @@ export async function getTeacherDashboardData(userId: string) {
 
         // Today's schedule with attendance status
         const now = new Date();
-        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
         const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
         const dayOfWeek = dayMap[jakartaDayStr] ?? now.getDay()
         const todayDate = new Date(now.toLocaleDateString('en-CA')) // YYYY-MM-DD in local
@@ -572,7 +572,7 @@ export async function getStudentDesktopDashboardData(userId: string) {
 
         // Today's schedule
         const now = new Date();
-        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now)
+        const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
         const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
         const dayOfWeek = dayMap[jakartaDayStr] ?? now.getDay()
         const todaySchedule = (student.rombel?.schedule || [])

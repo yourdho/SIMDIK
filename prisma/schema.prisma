@@ -268,6 +268,7 @@ model schedule {
   subject                   subject                     @relation(fields: [subjectId], references: [id], map: "Schedule_subjectId_fkey")
   teacher                   teacher?                    @relation(fields: [teacherId], references: [id], map: "Schedule_teacherId_fkey")
   teacher_lesson_attendance teacher_lesson_attendance[]
+  substitute_requests      teacher_substitute_request[]
 
   @@index([rombelId], map: "Schedule_rombelId_fkey")
   @@index([subjectId], map: "Schedule_subjectId_fkey")
@@ -719,7 +720,9 @@ model teacher {
   jabatan                   jabatan?                    @relation(fields: [jabatanId], references: [id])
   attendance                teacher_attendance[]
   leave_requests            teacher_leave_request[]
-  teacher_lesson_attendance teacher_lesson_attendance[]
+  teacher_lesson_attendance     teacher_lesson_attendance[]
+  substitute_requests_made      teacher_substitute_request[] @relation("originalTeacher")
+  substitute_requests_received  teacher_substitute_request[] @relation("substituteTeacher")
 
   @@index([jabatanId], map: "teacher_jabatanId_fkey")
 }
@@ -774,12 +777,36 @@ model teacher_lesson_attendance {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   radius      Int       @default(100)
+  isSubstitute Boolean  @default(false)
+  originalTeacherId String?
   schedule    schedule  @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
   teacher     teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
   @@unique([teacherId, scheduleId, date])
   @@index([teacherId])
   @@index([scheduleId])
+}
+
+model teacher_substitute_request {
+  id               String   @id @default(cuid())
+  scheduleId       String
+  originalTeacherId String
+  substituteTeacherId String
+  date             DateTime @db.Date
+  status           String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  reason           String?
+  token            String   @unique // For verification link
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  
+  schedule         schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  originalTeacher  teacher  @relation("originalTeacher", fields: [originalTeacherId], references: [id], onDelete: Cascade)
+  substituteTeacher teacher @relation("substituteTeacher", fields: [substituteTeacherId], references: [id], onDelete: Cascade)
+
+  @@index([scheduleId])
+  @@index([originalTeacherId])
+  @@index([substituteTeacherId])
+  @@index([date])
 }
 
 model user {

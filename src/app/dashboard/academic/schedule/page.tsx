@@ -3,7 +3,8 @@ import {
     getSchedules, 
     getRombelsMinimal, 
     getSubjectsMinimal, 
-    getTeachersMinimal 
+    getTeachersMinimal,
+    getAllSubstituteRequests
 } from "./actions"
 import { getSchoolProfile } from "../../settings/actions"
 import { prisma } from "@/lib/prisma"
@@ -30,12 +31,13 @@ export default async function SchedulePage({
     const currentDay = new Date().getDay() === 0 ? 7 : new Date().getDay()
     const dayOfWeek = params.day === 'all' ? undefined : (typeof params.day === 'string' ? parseInt(params.day) : currentDay)
 
-    const [schedules, rombels, subjects, teachers, schoolProfile] = await Promise.all([
+    const [schedules, rombels, subjects, teachers, schoolProfile, substituteRequests] = await Promise.all([
         getSchedules({ rombelId, dayOfWeek, teacherId }),
         getRombelsMinimal(),
         getSubjectsMinimal(),
         getTeachersMinimal(),
-        getSchoolProfile()
+        getSchoolProfile(),
+        getAllSubstituteRequests()
     ])
 
 
@@ -67,6 +69,7 @@ export default async function SchedulePage({
                 defaultTeacherId={teacherProfile?.id}
                 schoolProfile={schoolProfile}
                 searchParams={params}
+                substituteRequests={substituteRequests}
             />
 
         </div>

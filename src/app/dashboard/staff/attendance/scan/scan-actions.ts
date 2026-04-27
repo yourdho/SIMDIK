@@ -6,7 +6,7 @@ import { auth } from "@/auth"
 
 // Function to get Jakarta Date Midnight
 function getJakartaDateIso() {
-    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')) }).format(new Date())
     return new Date(todayStr + 'T00:00:00.000Z')
 }
 
@@ -81,7 +81,7 @@ export async function submitTeacherAttendanceScan(nip: string) {
 
         // Current Time in Jakarta (HH:mm)
         const jakartaTimeStr = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Asia/Jakarta',
+            timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')),
             hour: '2-digit', minute: '2-digit', hour12: false
         }).format(now)
 

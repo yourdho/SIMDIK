@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 
 import {
@@ -26,12 +27,13 @@ import {
     X,
     Printer,
     Edit2,
-    Loader2
+    Loader2,
+    UserPlus
 } from "lucide-react"
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { ScheduleForm } from "./ScheduleForm"
-import { deleteSchedule, getScheduleDetails, bulkDeleteSchedules, bulkCopySchedules } from "./actions"
+import { deleteSchedule, getScheduleDetails, bulkDeleteSchedules, bulkCopySchedules, updateSubstituteRequestStatusAdmin, assignSubstituteAdmin } from "./actions"
 import { toast } from "sonner"
 import { Copy } from "lucide-react"
 
@@ -77,8 +79,8 @@ export function ScheduleManager({
     teachers,
     defaultTeacherId,
     schoolProfile,
-    searchParams
-
+    searchParams,
+    substituteRequests
 }: {
     initialSchedules: any[]
     rombels: any[]
@@ -87,6 +89,7 @@ export function ScheduleManager({
     defaultTeacherId?: string
     schoolProfile?: any
     searchParams: any
+    substituteRequests?: any[]
 }) {
     const router = useRouter()
     const pathname = usePathname()
@@ -150,6 +153,36 @@ export function ScheduleManager({
     const [targetDays, setTargetDays] = useState<number[]>([])
     const [includeTeacher, setIncludeTeacher] = useState(true)
     const [isCopying, setIsCopying] = useState(false)
+    const [overrideSubstitute, setOverrideSubstitute] = useState<Record<string, string>>({})
+    const [assignSubstituteDialogOpen, setAssignSubstituteDialogOpen] = useState(false)
+    const [assigningSchedule, setAssigningSchedule] = useState<any>(null)
+    const [selectedSubTeacher, setSelectedSubTeacher] = useState("")
+    const [isAssigningSub, setIsAssigningSub] = useState(false)
+
+    const handleAssignSubstitute = async () => {
+        if (!assigningSchedule || !selectedSubTeacher) {
+            toast.error("Pilih guru pengganti terlebih dahulu")
+            return
+        }
+        setIsAssigningSub(true)
+        try {
+            const res = await assignSubstituteAdmin({
+                scheduleId: assigningSchedule.id,
+                substituteTeacherId: selectedSubTeacher
+            })
+            if (res.success) {
+                toast.success(res.message)
+                setAssignSubstituteDialogOpen(false)
+                setSelectedSubTeacher("")
+            } else {
+                toast.error(res.error)
+            }
+        } catch (e) {
+            toast.error("Terjadi kesalahan sistem")
+        } finally {
+            setIsAssigningSub(false)
+        }
+    }
     
     const handleBulkCopy = async () => {
         if (selectedIds.length === 0) return
@@ -352,10 +385,39 @@ export function ScheduleManager({
         return "finished";
     }
 
+    const handleUpdateSubstituteStatus = async (id: string, status: 'ACCEPTED' | 'REJECTED') => {
+        const newTeacherId = overrideSubstitute[id];
+        const res = await updateSubstituteRequestStatusAdmin(id, status, newTeacherId);
+        if (res.success) {
+            toast.success(res.message);
+        } else {
+            toast.error(res.error);
+        }
+    }
+
     return (
-        <div className="space-y-8">
-            {/* Header & Main Filters */}
-            <div className="flex flex-col md:flex-row md:items-center gap-4">
+        <Tabs defaultValue="schedule" className="w-full space-y-6">
+            {!isGuru && (
+                <TabsList className="bg-white/50 backdrop-blur-md p-1 border rounded-2xl shadow-sm h-auto inline-flex">
+                    <TabsTrigger value="schedule" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-white">
+                        <CalendarDays className="w-4 h-4 mr-2" />
+                        Jadwal Pelajaran
+                    </TabsTrigger>
+                    <TabsTrigger value="substitute" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-white relative">
+                        <Users className="w-4 h-4 mr-2" />
+                        Permintaan Pengganti
+                        {substituteRequests?.filter(r => r.status === 'PENDING').length ? (
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                                {substituteRequests.filter(r => r.status === 'PENDING').length}
+                            </span>
+                        ) : null}
+                    </TabsTrigger>
+                </TabsList>
+            )}
+
+            <TabsContent value="schedule" className="space-y-8 mt-0 outline-none">
+                {/* Header & Main Filters */}
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
                 <div className="flex flex-1 items-center gap-2 bg-white/80 backdrop-blur-md p-1.5 rounded-[1.5rem] border border-slate-200 shadow-sm w-full">
                     <div className="flex flex-1 items-center gap-2 px-3 border-r border-slate-200">
                         <Search size={16} className="text-slate-400" />
@@ -750,6 +812,18 @@ export function ScheduleManager({
                                                                         <Button 
                                                                             variant="ghost" 
                                                                             size="icon" 
+                                                                            title="Tugaskan Guru Pengganti"
+                                                                            className="h-8 w-8 text-amber-500 hover:bg-amber-50 rounded-lg"
+                                                                            onClick={() => {
+                                                                                setAssigningSchedule(s)
+                                                                                setAssignSubstituteDialogOpen(true)
+                                                                            }}
+                                                                        >
+                                                                            <UserPlus size={14} />
+                                                                        </Button>
+                                                                        <Button 
+                                                                            variant="ghost" 
+                                                                            size="icon" 
                                                                             className="h-8 w-8 text-primary hover:bg-primary/10 rounded-lg"
                                                                             onClick={() => {
                                                                                 setSelectedSchedule(s)
@@ -782,6 +856,51 @@ export function ScheduleManager({
                     )
                 })}
             </div>
+
+            <Dialog open={assignSubstituteDialogOpen} onOpenChange={setAssignSubstituteDialogOpen}>
+                <DialogContent className="rounded-[1.5rem] p-6 max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle className="text-xl font-black text-slate-800">Tugaskan Pengganti</DialogTitle>
+                        <DialogDescription className="text-xs text-slate-500">
+                            Pilih guru pengganti untuk jadwal ini.
+                        </DialogDescription>
+                    </DialogHeader>
+                    {assigningSchedule && (
+                        <div className="space-y-4 py-4">
+                            <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs font-medium text-slate-600">
+                                <div><span className="font-bold text-slate-800">Mapel:</span> {assigningSchedule.subject.name}</div>
+                                <div><span className="font-bold text-slate-800">Kelas:</span> {assigningSchedule.rombel.name}</div>
+                                <div><span className="font-bold text-slate-800">Guru Utama:</span> {assigningSchedule.teacher?.name}</div>
+                                <div><span className="font-bold text-slate-800">Waktu:</span> {assigningSchedule.startTime} - {assigningSchedule.endTime}</div>
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-xs font-bold text-slate-700">Pilih Guru Pengganti</Label>
+                                <Select value={selectedSubTeacher} onValueChange={setSelectedSubTeacher}>
+                                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 border-slate-200">
+                                        <SelectValue placeholder="Pilih guru..." />
+                                    </SelectTrigger>
+                                    <SelectContent className="max-h-[200px]">
+                                        {teachers.filter(t => t.id !== assigningSchedule.teacherId).map(t => (
+                                            <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    )}
+                    <div className="flex justify-end gap-2 pt-2">
+                        <Button variant="ghost" className="rounded-xl h-10" onClick={() => setAssignSubstituteDialogOpen(false)}>Batal</Button>
+                        <Button 
+                            onClick={handleAssignSubstitute}
+                            disabled={!selectedSubTeacher || isAssigningSub}
+                            className="rounded-xl h-10 bg-primary hover:bg-primary/90 text-white shadow-md"
+                        >
+                            {isAssigningSub && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Tugaskan
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             <ScheduleForm 
                 mode="edit"
@@ -1125,6 +1244,113 @@ export function ScheduleManager({
                 </div>
             </div>
 
+            </TabsContent>
+
+            {!isGuru && (
+                <TabsContent value="substitute" className="mt-0 outline-none animate-in fade-in zoom-in-95 duration-500">
+                    <Card className="rounded-[2rem] border-none shadow-xl shadow-slate-200/50 overflow-hidden bg-white/60 backdrop-blur-xl">
+                        <div className="p-8 border-b border-slate-100 bg-white/50">
+                            <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
+                                <Users className="text-primary h-6 w-6" />
+                                Kelola Permintaan Guru Pengganti
+                            </h2>
+                            <p className="text-xs text-slate-500 font-medium mt-1">
+                                Setujui atau batalkan permintaan guru pengganti untuk jadwal kelas hari ini.
+                            </p>
+                        </div>
+                        <CardContent className="p-0">
+                            {substituteRequests && substituteRequests.length > 0 ? (
+                                <div className="divide-y divide-slate-100">
+                                    {substituteRequests.map((req, i) => (
+                                        <div key={req.id} className={cn("p-6 flex flex-col md:flex-row gap-6 hover:bg-slate-50/50 transition-colors", i % 2 === 0 ? "bg-transparent" : "bg-slate-50/30")}>
+                                            <div className="flex-1 space-y-3">
+                                                <div className="flex items-center gap-2">
+                                                    <Badge variant={req.status === 'ACCEPTED' ? 'default' : req.status === 'REJECTED' ? 'destructive' : 'secondary'} className="rounded-md font-black text-[10px] tracking-widest uppercase">
+                                                        {req.status === 'PENDING' ? 'MENUNGGU' : req.status === 'ACCEPTED' ? 'DISETUJUI' : 'DITOLAK'}
+                                                    </Badge>
+                                                    <span className="text-xs font-bold text-slate-400">
+                                                        {new Date(req.date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                                                    </span>
+                                                </div>
+                                                
+                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white rounded-xl p-4 border border-slate-100 shadow-sm">
+                                                    <div>
+                                                        <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Guru Utama</p>
+                                                        <p className="text-sm font-black text-slate-700">{req.originalTeacher?.name}</p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Guru Pengganti</p>
+                                                        {req.status === 'PENDING' ? (
+                                                            <Select 
+                                                                defaultValue={req.substituteTeacherId} 
+                                                                onValueChange={(val) => {
+                                                                    setOverrideSubstitute(prev => ({...prev, [req.id]: val}))
+                                                                }}
+                                                            >
+                                                                <SelectTrigger className="h-8 w-full text-xs font-black text-primary border-primary/20 bg-primary/5 rounded-lg truncate px-2">
+                                                                    <div className="truncate text-left w-[120px]"><SelectValue /></div>
+                                                                </SelectTrigger>
+                                                                <SelectContent className="max-h-[200px]">
+                                                                    {teachers.map(t => (
+                                                                        <SelectItem key={t.id} value={t.id} className="text-xs">{t.name}</SelectItem>
+                                                                    ))}
+                                                                </SelectContent>
+                                                            </Select>
+                                                        ) : (
+                                                            <p className="text-sm font-black text-primary truncate">{req.substituteTeacher?.name}</p>
+                                                        )}
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Mapel</p>
+                                                        <p className="text-sm font-bold text-slate-600">{req.schedule?.subject?.name}</p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Kelas / Waktu</p>
+                                                        <p className="text-sm font-bold text-slate-600">{req.schedule?.rombel?.name} ({req.schedule?.startTime} - {req.schedule?.endTime})</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center justify-end gap-2 md:border-l md:pl-6 md:ml-2">
+                                                {req.status === 'PENDING' ? (
+                                                    <>
+                                                        <Button 
+                                                            variant="outline" 
+                                                            onClick={() => handleUpdateSubstituteStatus(req.id, 'REJECTED')}
+                                                            className="rounded-xl h-10 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 font-bold"
+                                                        >
+                                                            <X className="w-4 h-4 mr-1.5" /> Batalkan
+                                                        </Button>
+                                                        <Button 
+                                                            onClick={() => handleUpdateSubstituteStatus(req.id, 'ACCEPTED')}
+                                                            className="rounded-xl h-10 bg-green-500 hover:bg-green-600 text-white font-bold shadow-md shadow-green-500/20"
+                                                        >
+                                                            <Check className="w-4 h-4 mr-1.5" /> Setujui
+                                                        </Button>
+                                                    </>
+                                                ) : (
+                                                    <div className="text-xs font-bold text-slate-400 bg-slate-100 px-4 py-2 rounded-xl">
+                                                        Telah diproses
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="p-12 text-center flex flex-col items-center">
+                                    <div className="h-16 w-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4">
+                                        <Users className="w-8 h-8" />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-slate-700 mb-1">Belum Ada Permintaan</h3>
+                                    <p className="text-sm text-slate-500">Saat ini tidak ada permintaan guru pengganti yang perlu dikelola.</p>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            )}
+
             <style dangerouslySetInnerHTML={{ __html: `
                 @media print {
                     /* Reset Dasar */
@@ -1211,6 +1437,6 @@ export function ScheduleManager({
                 }
             ` }} />
 
-        </div>
+        </Tabs>
     )
 }

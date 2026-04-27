@@ -14,6 +14,7 @@ import { Activity, Circle, ExternalLink, MessageSquare, MapPin, Clock, Bell, Fin
 import { cn } from "@/lib/utils"
 import { formatDistanceToNowStrict, isToday } from "date-fns"
 import { id } from "date-fns/locale"
+import { prisma } from "@/lib/prisma"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -65,14 +66,35 @@ export default async function StudentsPage({
         activities = await getRecentActivities()
     }
 
+    const userRoleUpper = userRole?.toUpperCase() || ''
+    const isSuperAdmin = userRoleUpper === 'SUPER_ADMIN' || userRoleUpper === 'ADMIN'
+    const isStaff = userRoleUpper === 'STAFF'
+    const readonlyRoles = ['WALI_KELAS', 'WALI KELAS', 'WALIKELAS', 'KEPALA_SEKOLAH', 'KEPALA SEKOLAH', 'WAKASEK', 'YAYASAN', 'KETUA YAYASAN']
+    const isReadonly = readonlyRoles.includes(userRoleUpper)
+    const isGuruOnly = userRoleUpper !== '' && !isSuperAdmin && !isStaff && !isReadonly && userRoleUpper !== 'SISWA'
+
     let rombels = rombelsData
     let teachers = teachersData
 
-    if (userRole === "GURU") {
+    if (isGuruOnly) {
         const currentTeacher = teachersData.find(t => t.userId === currentUserId)
         if (currentTeacher) {
-            rombels = rombelsData.filter(r => r.homeroomTeacherId === currentTeacher.id)
+            // Get rombels where they are homeroom teacher OR they have schedules
+            // We need to check schedules for this teacher
+            const teacherSchedules = await prisma.schedule.findMany({
+                where: { teacherId: currentTeacher.id },
+                select: { rombelId: true }
+            })
+            const scheduledRombelIds = new Set(teacherSchedules.map(s => s.rombelId))
+            
+            rombels = rombelsData.filter(r => 
+                r.homeroomTeacherId === currentTeacher.id || 
+                scheduledRombelIds.has(r.id)
+            )
             teachers = [currentTeacher]
+        } else {
+            rombels = []
+            teachers = []
         }
     }
 
