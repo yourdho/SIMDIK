@@ -8,6 +8,7 @@ import bcrypt from "bcryptjs"
 
 export async function getRegistrations() {
     try {
+        // Main query - core student + registration data
         const results: any[] = await prisma.$queryRaw`
             SELECT 
                 s.id, 
@@ -22,28 +23,35 @@ export async function getRegistrations() {
                 ps.schoolName as previousSchool, 
                 r.registrationStatus as status,
                 r.registrationPath,
-                d.kkUrl,
-                d.birthCertificateUrl,
-                d.diplomaUrl,
-                d.reportCardUrl,
-                d.otherDocumentUrl,
                 s.createdAt
             FROM ppdb_student s
             LEFT JOIN ppdb_parent p ON s.id = p.studentId
             LEFT JOIN ppdb_previous_school ps ON s.id = ps.studentId
             LEFT JOIN ppdb_registration_detail r ON s.id = r.studentId
-            LEFT JOIN ppdb_document d ON s.id = d.studentId
             ORDER BY s.createdAt DESC
         `
-        // reshape docs into nested object for easy access
+
+        // Document query - separate so it doesn't break the main list
+        // even if ppdb_document table doesn't exist yet (e.g. before prisma db push)
+        let docMap: Record<string, any> = {}
+        try {
+            const docs: any[] = await prisma.$queryRaw`
+                SELECT studentId, kkUrl, birthCertificateUrl, diplomaUrl, reportCardUrl, otherDocumentUrl
+                FROM ppdb_document
+            `
+            docs.forEach(d => { docMap[d.studentId] = d })
+        } catch (_) {
+            // Table might not exist on server yet — safe to ignore
+        }
+
         return results.map(r => ({
             ...r,
-            docs: {
-                kkUrl: r.kkUrl,
-                birthCertificateUrl: r.birthCertificateUrl,
-                diplomaUrl: r.diplomaUrl,
-                reportCardUrl: r.reportCardUrl,
-                otherDocumentUrl: r.otherDocumentUrl,
+            docs: docMap[r.id] || {
+                kkUrl: null,
+                birthCertificateUrl: null,
+                diplomaUrl: null,
+                reportCardUrl: null,
+                otherDocumentUrl: null,
             }
         }))
     } catch (e) {
