@@ -48,10 +48,15 @@ import {
     DialogDescription,
 } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
-import { Info, UserCheck, UserMinus, AlertCircle } from "lucide-react"
+import { 
+    Info, UserCheck, UserMinus, AlertCircle, 
+    Check, ChevronsUpDown 
+} from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+
 
 
 
@@ -113,6 +118,12 @@ export function ScheduleManager({
     const rombelId = currentParams.get('rombelId') || "all"
     const teacherId = currentParams.get('teacherId') || initialTeacherId
     const [searchTerm, setSearchTerm] = useState("")
+    const [searchFilterRombel, setSearchFilterRombel] = useState("")
+    const [searchFilterTeacher, setSearchFilterTeacher] = useState("")
+    const [activeIndexFilterRombel, setActiveIndexFilterRombel] = useState(0)
+    const [activeIndexFilterTeacher, setActiveIndexFilterTeacher] = useState(0)
+
+
 
     function updateParams(newParams: Record<string, string | null>) {
         const params = new URLSearchParams(currentParams.toString())
@@ -316,23 +327,20 @@ export function ScheduleManager({
     return (
         <div className="space-y-8">
             {/* Header & Main Filters */}
-            <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
-
-
-                <div className="flex flex-wrap items-center gap-2 bg-white/80 backdrop-blur-md p-1.5 rounded-[1.5rem] border border-slate-200 shadow-sm">
-                    <div className="flex items-center gap-2 px-3 border-r border-slate-200">
+            <div className="flex flex-col md:flex-row md:items-center gap-4">
+                <div className="flex flex-1 items-center gap-2 bg-white/80 backdrop-blur-md p-1.5 rounded-[1.5rem] border border-slate-200 shadow-sm w-full">
+                    <div className="flex flex-1 items-center gap-2 px-3 border-r border-slate-200">
                         <Search size={16} className="text-slate-400" />
                         <Input 
-                            placeholder="Cari..." 
-                            className="border-none bg-transparent shadow-none w-32 focus-visible:ring-0 text-sm font-bold"
+                            placeholder="Cari mata pelajaran, guru, atau rombel..." 
+                            className="border-none bg-transparent shadow-none w-full focus-visible:ring-0 text-sm font-bold"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
                     
                     <Select value={dayOfWeek} onValueChange={(v) => updateParams({ day: v })}>
-
-                        <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
+                        <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9 shrink-0">
                             <CalendarDays size={14} className="mr-1.5 text-primary" />
                             <SelectValue placeholder="Hari" />
                         </SelectTrigger>
@@ -345,44 +353,173 @@ export function ScheduleManager({
                     </Select>
 
                     {!isGuru && (
-                        <Select value={rombelId} onValueChange={(v) => updateParams({ rombelId: v })}>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className="w-[140px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9 px-3 justify-between"
+                                >
+                                    <div className="flex items-center gap-1.5 overflow-hidden">
+                                        <Users size={14} className="text-primary shrink-0" />
+                                        <span className="truncate">
+                                            {rombelId === "all" ? "Semua Rombel" : rombels.find(r => r.id === rombelId)?.name || "Rombel"}
+                                        </span>
+                                    </div>
+                                    <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[200px] p-0 rounded-2xl border-none shadow-2xl overflow-hidden" align="start">
+                                <div className="flex items-center border-b px-3 bg-slate-50/50">
+                                    <Search className="mr-2 h-3.5 w-3.5 shrink-0 opacity-50" />
+                                    <input
+                                        className="flex h-9 w-full rounded-md bg-transparent py-2 text-xs outline-none placeholder:text-muted-foreground"
+                                        placeholder="Cari rombel..."
+                                        value={searchFilterRombel}
+                                        onChange={(e) => {
+                                            setSearchFilterRombel(e.target.value)
+                                            setActiveIndexFilterRombel(0)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            const filtered = rombels.filter(r => r.name.toLowerCase().includes(searchFilterRombel.toLowerCase()))
+                                            const allOptions = [{ id: "all", name: "Semua Rombel" }, ...[...filtered].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))]
+                                            
+                                            if (e.key === "ArrowDown") {
+                                                e.preventDefault()
+                                                setActiveIndexFilterRombel(prev => (prev + 1) % allOptions.length)
+                                            } else if (e.key === "ArrowUp") {
+                                                e.preventDefault()
+                                                setActiveIndexFilterRombel(prev => (prev - 1 + allOptions.length) % allOptions.length)
+                                            } else if (e.key === "Enter") {
+                                                e.preventDefault()
+                                                if (allOptions[activeIndexFilterRombel]) {
+                                                    updateParams({ rombelId: allOptions[activeIndexFilterRombel].id })
+                                                    setSearchFilterRombel("")
+                                                }
+                                            }
+                                        }}
+                                    />
+                                </div>
+                                <ScrollArea className="h-[250px]">
+                                    <div className="p-1">
+                                        {(() => {
+                                            const filtered = rombels.filter(r => r.name.toLowerCase().includes(searchFilterRombel.toLowerCase()))
+                                            const allOptions = [{ id: "all", name: "Semua Rombel" }, ...[...filtered].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))]
+                                            
+                                            return allOptions.map((r, index) => (
+                                                <div
+                                                    key={r.id}
+                                                    className={cn(
+                                                        "relative flex cursor-default select-none items-center rounded-lg px-2 py-2 text-xs outline-none transition-colors",
+                                                        (rombelId === r.id || activeIndexFilterRombel === index) && "bg-primary/5 text-primary font-bold",
+                                                        activeIndexFilterRombel === index && "ring-1 ring-primary/20 bg-primary/10"
+                                                    )}
+                                                    onClick={() => {
+                                                        updateParams({ rombelId: r.id })
+                                                        setSearchFilterRombel("")
+                                                    }}
+                                                    onMouseEnter={() => setActiveIndexFilterRombel(index)}
+                                                >
+                                                    <Check className={cn("mr-2 h-3 w-3", rombelId === r.id ? "opacity-100" : "opacity-0")} />
+                                                    {r.name}
+                                                </div>
+                                            ))
+                                        })()}
+                                    </div>
+                                </ScrollArea>
 
-                            <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
-                                <Users size={14} className="mr-1.5 text-primary" />
-                                <SelectValue placeholder="Rombel" />
-                            </SelectTrigger>
-                            <SelectContent className="rounded-2xl border-none shadow-2xl">
-                                <SelectItem value="all">Semua Rombel</SelectItem>
-                                {rombels.map(r => (
-                                    <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            </PopoverContent>
+                        </Popover>
                     )}
 
                     {!isGuru && (
-                        <Select value={teacherId} onValueChange={(v) => updateParams({ teacherId: v })}>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className="w-[170px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9 px-3 justify-between"
+                                >
+                                    <div className="flex items-center gap-1.5 overflow-hidden">
+                                        <BookOpen size={14} className="text-primary shrink-0" />
+                                        <span className="truncate">
+                                            {teacherId === "all" ? "Semua Guru" : teachers.find(t => t.id === teacherId)?.name || "Guru"}
+                                        </span>
+                                    </div>
+                                    <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[250px] p-0 rounded-2xl border-none shadow-2xl overflow-hidden" align="start">
+                                <div className="flex items-center border-b px-3 bg-slate-50/50">
+                                    <Search className="mr-2 h-3.5 w-3.5 shrink-0 opacity-50" />
+                                    <input
+                                        className="flex h-9 w-full rounded-md bg-transparent py-2 text-xs outline-none placeholder:text-muted-foreground"
+                                        placeholder="Cari guru..."
+                                        value={searchFilterTeacher}
+                                        onChange={(e) => {
+                                            setSearchFilterTeacher(e.target.value)
+                                            setActiveIndexFilterTeacher(0)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            const filtered = teachers.filter(t => t.name.toLowerCase().includes(searchFilterTeacher.toLowerCase()))
+                                            const allOptions = [{ id: "all", name: "Semua Guru" }, ...[...filtered].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))]
+                                            
+                                            if (e.key === "ArrowDown") {
+                                                e.preventDefault()
+                                                setActiveIndexFilterTeacher(prev => (prev + 1) % allOptions.length)
+                                            } else if (e.key === "ArrowUp") {
+                                                e.preventDefault()
+                                                setActiveIndexFilterTeacher(prev => (prev - 1 + allOptions.length) % allOptions.length)
+                                            } else if (e.key === "Enter") {
+                                                e.preventDefault()
+                                                if (allOptions[activeIndexFilterTeacher]) {
+                                                    updateParams({ teacherId: allOptions[activeIndexFilterTeacher].id })
+                                                    setSearchFilterTeacher("")
+                                                }
+                                            }
+                                        }}
+                                    />
+                                </div>
+                                <ScrollArea className="h-[250px]">
+                                    <div className="p-1">
+                                        {(() => {
+                                            const filtered = teachers.filter(t => t.name.toLowerCase().includes(searchFilterTeacher.toLowerCase()))
+                                            const allOptions = [{ id: "all", name: "Semua Guru" }, ...[...filtered].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))]
+                                            
+                                            return allOptions.map((t, index) => (
+                                                <div
+                                                    key={t.id}
+                                                    className={cn(
+                                                        "relative flex cursor-default select-none items-center rounded-lg px-2 py-2 text-xs outline-none transition-colors",
+                                                        (teacherId === t.id || activeIndexFilterTeacher === index) && "bg-primary/5 text-primary font-bold",
+                                                        activeIndexFilterTeacher === index && "ring-1 ring-primary/20 bg-primary/10"
+                                                    )}
+                                                    onClick={() => {
+                                                        updateParams({ teacherId: t.id })
+                                                        setSearchFilterTeacher("")
+                                                    }}
+                                                    onMouseEnter={() => setActiveIndexFilterTeacher(index)}
+                                                >
+                                                    <Check className={cn("mr-2 h-3 w-3", teacherId === t.id ? "opacity-100" : "opacity-0")} />
+                                                    {t.name}
+                                                </div>
+                                            ))
+                                        })()}
+                                    </div>
+                                </ScrollArea>
 
-                            <SelectTrigger className="w-[150px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
-                                <BookOpen size={14} className="mr-1.5 text-primary" />
-                                <SelectValue placeholder="Guru" />
-                            </SelectTrigger>
-                            <SelectContent className="rounded-2xl border-none shadow-2xl">
-                                <SelectItem value="all">Semua Guru</SelectItem>
-                                {teachers.map(t => (
-                                    <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            </PopoverContent>
+                        </Popover>
                     )}
 
-                    <div className="h-6 w-[1px] bg-slate-200 mx-1" />
+
+                    <div className="h-6 w-[1px] bg-slate-200 mx-1 shrink-0" />
 
                     <Button 
                         variant="ghost" 
                         size="icon" 
                         onClick={handlePrint}
-                        className="rounded-xl h-9 w-9 text-slate-600 hover:bg-slate-100"
+                        className="rounded-xl h-9 w-9 text-slate-600 hover:bg-slate-100 shrink-0"
                     >
                         <Printer size={18} />
                     </Button>
@@ -393,7 +530,7 @@ export function ScheduleManager({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setCopyDialogOpen(true)}
-                                className="rounded-xl px-4 font-bold border-primary text-primary hover:bg-primary/5 animate-in zoom-in duration-300"
+                                className="rounded-xl px-4 font-bold border-primary text-primary hover:bg-primary/5 animate-in zoom-in duration-300 shrink-0"
                             >
                                 <Copy size={14} className="mr-2" />
                                 Salin {selectedIds.length}
@@ -403,7 +540,7 @@ export function ScheduleManager({
                                 size="sm"
                                 onClick={handleBulkDelete}
                                 disabled={isBulkDeleting}
-                                className="rounded-xl px-4 font-bold animate-in zoom-in duration-300"
+                                className="rounded-xl px-4 font-bold animate-in zoom-in duration-300 shrink-0"
                             >
                                 <Trash2 size={14} className="mr-2" />
                                 Hapus {selectedIds.length}
@@ -411,18 +548,19 @@ export function ScheduleManager({
                         </>
                     )}
 
-
                     {!isGuru && (
-
-                        <ScheduleForm
-                            mode="create"
-                            rombels={rombels}
-                            subjects={subjects}
-                            teachers={teachers}
-                        />
+                        <div className="shrink-0">
+                            <ScheduleForm
+                                mode="create"
+                                rombels={rombels}
+                                subjects={subjects}
+                                teachers={teachers}
+                            />
+                        </div>
                     )}
                 </div>
             </div>
+
 
             {/* List View Render */}
             <div className="space-y-10 pb-10">
