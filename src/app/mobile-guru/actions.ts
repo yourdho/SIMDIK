@@ -157,11 +157,32 @@ export async function checkInTeacher(latitude: number, longitude: number, photoU
         hour: '2-digit', minute: '2-digit', hour12: false
     }).format(now)
     const [nowH, nowM] = jakartaTime.split(':').map(Number);
+    const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay()
+
+    // Get Today's Schedules for the teacher
+    const schedules = await (prisma as any).schedule.findMany({
+        where: {
+            teacherId: teacher.id,
+            dayOfWeek: dayOfWeek
+        },
+        orderBy: { startTime: 'asc' }
+    })
+
+    const schoolProfile = await getModel('schoolprofile')?.findFirst()
+    let lateThresholdStr = schoolProfile?.teacherLateTime || "07:30"
+
+    if (schedules.length > 0) {
+        const firstLessonStart = schedules[0].startTime
+        const [h, m] = firstLessonStart.split(':').map(Number)
+        let totalMinutes = h * 60 + m - 15
+        if (totalMinutes < 0) totalMinutes = 0
+        const lateH = Math.floor(totalMinutes / 60)
+        const lateM = totalMinutes % 60
+        lateThresholdStr = `${String(lateH).padStart(2, '0')}:${String(lateM).padStart(2, '0')}`
+    }
 
     let status = "PRESENT"
-    const schoolProfile = await getModel('schoolprofile')?.findFirst()
-    const lateTimeStr = schoolProfile?.teacherLateTime || "07:30"
-    const [lateH, lateM] = lateTimeStr.split(":").map(Number)
+    const [lateH, lateM] = lateThresholdStr.split(":").map(Number)
 
     if (nowH > lateH || (nowH === lateH && nowM >= lateM)) {
         status = "LATE"
@@ -279,14 +300,33 @@ export async function checkOutTeacher(latitude: number, longitude: number) {
     const [nowH, nowM] = jakartaTime.split(':').map(Number);
     const nowMins = nowH * 60 + nowM;
 
-    const schoolProfile = await getModel('schoolprofile')?.findFirst()
-    if (schoolProfile?.teacherCheckOutTime) {
-        const [coH, coM] = schoolProfile.teacherCheckOutTime.split(":").map(Number)
-        const checkOutMins = coH * 60 + coM
+    const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay()
+    const schedules = await (prisma as any).schedule.findMany({
+        where: {
+            teacherId: teacher.id,
+            dayOfWeek: dayOfWeek
+        },
+        orderBy: { startTime: 'asc' }
+    })
 
-        if (nowMins < checkOutMins) {
-            return { error: `Belum waktu pulang kelas (Jam keluar: ${schoolProfile.teacherCheckOutTime}).` }
-        }
+    const schoolProfile = await getModel('schoolprofile')?.findFirst()
+    let checkoutThresholdStr = schoolProfile?.teacherCheckOutTime || "15:30"
+    let hasSchedule = schedules.length > 0
+    let lastLessonEnd = ""
+
+    if (hasSchedule) {
+        lastLessonEnd = schedules[schedules.length - 1].endTime
+        checkoutThresholdStr = lastLessonEnd
+    }
+
+    const [coH, coM] = checkoutThresholdStr.split(":").map(Number)
+    const checkOutMins = coH * 60 + coM
+
+    if (nowMins < checkOutMins) {
+        const errorMsg = hasSchedule 
+            ? `Belum waktunya pulang. Jam terakhir Anda selesai pukul ${lastLessonEnd}.`
+            : `Belum waktunya pulang (Jam keluar pegawai: ${checkoutThresholdStr}).`
+        return { error: errorMsg }
     }
 
     let result: any;
@@ -372,8 +412,8 @@ export async function getTodaySchedules(targetDate?: string) {
     
     // Convert to Jakarta timezone string "Monday", "Tuesday", etc.
     const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(dateObj)
-    const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
-    const dayOfWeek = dayMap[jakartaDayStr] ?? dateObj.getDay()
+    const dayMap: Record<string, number> = { Sunday: 7, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
+    const dayOfWeek = dayMap[jakartaDayStr] ?? (dateObj.getDay() === 0 ? 7 : dateObj.getDay())
 
     const activeDate = targetDate 
         ? new Date(targetDate) 
