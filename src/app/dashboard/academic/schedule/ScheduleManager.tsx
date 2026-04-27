@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -23,7 +23,7 @@ import {
     Users,
     X,
     Printer,
-    Copy
+    Edit2
 } from "lucide-react"
 import { ScheduleForm } from "./ScheduleForm"
 import { deleteSchedule, getScheduleDetails } from "./actions"
@@ -39,13 +39,6 @@ import {
 } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
 import { Info, UserCheck, UserMinus, AlertCircle } from "lucide-react"
-
-import {
-    Tabs,
-    TabsContent,
-    TabsList,
-    TabsTrigger,
-} from "@/components/ui/tabs"
 
 const DAYS = [
     { label: "Senin", value: 1 },
@@ -73,7 +66,7 @@ export function ScheduleManager({
     schoolProfile?: any
 }) {
     const { data: session, status } = useSession()
-    const isGuru = session?.user?.role === 'GURU'
+    const isGuru = (session?.user as any)?.role === 'GURU'
 
     const initialTeacherId = useMemo(() => {
         if (!isGuru) return "all"
@@ -103,7 +96,8 @@ export function ScheduleManager({
     const [detailsLoading, setDetailsLoading] = useState(false)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [isMounted, setIsMounted] = useState(false)
-    const [activeTab, setActiveTab] = useState("matrix")
+    const [editDialogOpen, setEditDialogOpen] = useState(false)
+    const [selectedSchedule, setSelectedSchedule] = useState<any>(null)
 
     const handlePrint = () => {
         window.print()
@@ -148,7 +142,25 @@ export function ScheduleManager({
         filteredSchedules.forEach(s => {
             if (groups[s.dayOfWeek]) groups[s.dayOfWeek].push(s)
         })
-        return groups
+        
+        const finalGroups: Record<number, { rombelName: string, schedules: any[] }[]> = {}
+        Object.keys(groups).forEach(dayKey => {
+            const day = parseInt(dayKey)
+            const daySchedules = groups[day]
+            const rombelMap: Record<string, any[]> = {}
+            daySchedules.forEach(s => {
+                const rName = s.rombel.name
+                if (!rombelMap[rName]) rombelMap[rName] = []
+                rombelMap[rName].push(s)
+            })
+            
+            finalGroups[day] = Object.keys(rombelMap).map(rName => ({
+                rombelName: rName,
+                schedules: rombelMap[rName].sort((a, b) => a.startTime.localeCompare(b.startTime))
+            })).sort((a, b) => a.rombelName.localeCompare(b.rombelName))
+        })
+        
+        return finalGroups
     }, [filteredSchedules])
 
     const handleDelete = async (id: string) => {
@@ -185,134 +197,150 @@ export function ScheduleManager({
     }
 
     return (
-        <div className="space-y-6">
-            <Card className="rounded-[1.5rem] border-none shadow-sm overflow-hidden">
-                <CardContent className="p-6">
-                    <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-                        <div className="flex flex-wrap gap-3 items-center w-full lg:w-auto">
-                            <div className="relative w-full md:w-64">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                                <Input
-                                    placeholder="Cari mapel atau guru..."
-                                    className="pl-10 rounded-xl"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                            </div>
+        <div className="space-y-8">
+            {/* Header & Main Filters */}
+            <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
 
-                            <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
-                                <SelectTrigger className="w-full md:w-[140px] rounded-xl h-10">
-                                    <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
-                                    <SelectValue placeholder="Pilih Hari" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua Hari</SelectItem>
-                                    {DAYS.map(d => (
-                                        <SelectItem key={d.value} value={d.value.toString()}>{d.label}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
 
-                            <Select value={teacherId} onValueChange={setTeacherId} disabled={isGuru}>
-                                <SelectTrigger className="w-full md:w-[200px] rounded-xl h-10">
-                                    <Users className="mr-2 h-4 w-4 text-muted-foreground" />
-                                    <SelectValue placeholder="Pilih Guru" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua Guru</SelectItem>
-                                    {teachers.map(t => (
-                                        <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-
-                            <Select value={rombelId} onValueChange={setRombelId}>
-                                <SelectTrigger className="w-full md:w-[140px] rounded-xl h-10">
-                                    <SelectValue placeholder="Pilih Rombel" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua Rombel</SelectItem>
-                                    {rombels.map(r => (
-                                        <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {!isGuru && (
-                            <div className="flex items-center gap-2">
-                                <Button 
-                                    variant="outline" 
-                                    onClick={handlePrint}
-                                    className="rounded-xl h-10 border-indigo-200 hover:bg-indigo-50 text-indigo-600 text-xs font-bold px-4"
-                                >
-                                    <Printer size={14} className="mr-2" /> Cetak Jadwal
-                                </Button>
-                                <Button variant="outline" className="rounded-xl h-10 border-primary/20 hover:bg-primary/5 text-primary text-xs font-bold px-4">
-                                    <Copy size={14} className="mr-2" /> Salin Jadwal
-                                </Button>
-                                <ScheduleForm
-                                    rombels={rombels}
-                                    subjects={subjects}
-                                    teachers={teachers}
-                                    mode="create"
-                                />
-                            </div>
-                        )}
+                <div className="flex flex-wrap items-center gap-2 bg-white/80 backdrop-blur-md p-1.5 rounded-[1.5rem] border border-slate-200 shadow-sm">
+                    <div className="flex items-center gap-2 px-3 border-r border-slate-200">
+                        <Search size={16} className="text-slate-400" />
+                        <Input 
+                            placeholder="Cari..." 
+                            className="border-none bg-transparent shadow-none w-32 focus-visible:ring-0 text-sm font-bold"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
                     </div>
-                </CardContent>
-            </Card>
+                    
+                    <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
+                        <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
+                            <CalendarDays size={14} className="mr-1.5 text-primary" />
+                            <SelectValue placeholder="Hari" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-2xl border-none shadow-2xl">
+                            <SelectItem value="all">Semua Hari</SelectItem>
+                            {DAYS.map(d => (
+                                <SelectItem key={d.value} value={d.value.toString()}>{d.label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <div className="flex justify-between items-center mb-6 px-2">
-                    <TabsList className="bg-white p-1 rounded-2xl h-12 shadow-sm border border-slate-100">
-                        <TabsTrigger value="list" className="rounded-xl px-6 font-bold data-[state=active]:bg-primary data-[state=active]:text-white">
-                            Daftar Jadwal
-                        </TabsTrigger>
-                        <TabsTrigger value="matrix" className="rounded-xl px-6 font-bold data-[state=active]:bg-primary data-[state=active]:text-white">
-                            Tampilan Matriks
-                        </TabsTrigger>
-                    </TabsList>
+                    {!isGuru && (
+                        <Select value={rombelId} onValueChange={setRombelId}>
+                            <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
+                                <Users size={14} className="mr-1.5 text-primary" />
+                                <SelectValue placeholder="Rombel" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl border-none shadow-2xl">
+                                <SelectItem value="all">Semua Rombel</SelectItem>
+                                {rombels.map(r => (
+                                    <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+
+                    {!isGuru && (
+                        <Select value={teacherId} onValueChange={setTeacherId}>
+                            <SelectTrigger className="w-[150px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
+                                <BookOpen size={14} className="mr-1.5 text-primary" />
+                                <SelectValue placeholder="Guru" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl border-none shadow-2xl">
+                                <SelectItem value="all">Semua Guru</SelectItem>
+                                {teachers.map(t => (
+                                    <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+
+                    <div className="h-6 w-[1px] bg-slate-200 mx-1" />
+
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={handlePrint}
+                        className="rounded-xl h-9 w-9 text-slate-600 hover:bg-slate-100"
+                    >
+                        <Printer size={18} />
+                    </Button>
+
+                    {!isGuru && (
+                        <ScheduleForm
+                            mode="create"
+                            rombels={rombels}
+                            subjects={subjects}
+                            teachers={teachers}
+                        />
+                    )}
                 </div>
+            </div>
 
-                <TabsContent value="list">
-                    <div className="space-y-8 pb-10">
-                        {DAYS.map(day => {
-                            const schedules = groupedByDay[day.value]
-                            if (rombelId !== "all" && schedules.length === 0) return null
-                            if (rombelId === "all" && dayOfWeek !== "all" && day.value.toString() !== dayOfWeek) return null
-                            if (schedules.length === 0) return null
+            {/* List View Render */}
+            <div className="space-y-10 pb-10">
+                {DAYS.map(day => {
+                    const dayGroups = groupedByDay[day.value]
+                    if (!dayGroups || dayGroups.length === 0) return null
+                    if (rombelId === "all" && dayOfWeek !== "all" && day.value.toString() !== dayOfWeek) return null
+                    
+                    const totalSchedules = dayGroups.reduce((acc, g) => acc + g.schedules.length, 0)
 
-                            return (
-                                <div key={day.value} className="animate-in fade-in slide-in-from-top-4 duration-500">
-                                    <div className="flex items-center gap-3 mb-4 px-2">
-                                        <div className="p-2 bg-primary/10 text-primary rounded-xl">
-                                            <CalendarDays size={20} />
-                                        </div>
-                                        <h2 className="text-xl font-black">{day.label}</h2>
-                                        <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-bold px-3">
-                                            {schedules.length} Sesi
-                                        </Badge>
-                                    </div>
+                    return (
+                        <div key={day.value} className="animate-in fade-in slide-in-from-top-4 duration-500">
+                            <div className="flex items-center gap-3 mb-4 px-2">
+                                <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
+                                    <CalendarDays size={20} />
+                                </div>
+                                <h2 className="text-xl font-black text-slate-900">{day.label}</h2>
+                                <Badge variant="secondary" className="rounded-full bg-slate-100 text-slate-500 border-none font-black px-3 py-1">
+                                    {totalSchedules} Sesi
+                                </Badge>
+                            </div>
 
-                                    <Card className="rounded-[1.5rem] border-none shadow-sm overflow-hidden bg-white">
-                                        <Table>
-                                            <TableHeader className="bg-slate-50/50">
-                                                <TableRow className="hover:bg-transparent border-none">
-                                                    <TableHead className="font-bold py-4 pl-8">Waktu</TableHead>
-                                                    <TableHead className="font-bold">Mata Pelajaran</TableHead>
-                                                    <TableHead className="font-bold">Guru Pengampu</TableHead>
-                                                    <TableHead className="font-bold">Status</TableHead>
-                                                    <TableHead className="font-bold">Kehadiran Guru</TableHead>
-                                                    <TableHead className="font-bold text-right pr-8">Aksi</TableHead>
+                            <Card className="rounded-[2rem] border-none shadow-xl shadow-slate-200/50 overflow-hidden bg-white">
+                                <Table>
+                                    <TableHeader className="bg-slate-50/50">
+                                        <TableRow className="hover:bg-transparent border-none">
+                                            <TableHead className="font-bold py-4 pl-8">Waktu</TableHead>
+                                            <TableHead className="font-bold">Mata Pelajaran</TableHead>
+                                            <TableHead className="font-bold">Guru Pengampu</TableHead>
+                                            <TableHead className="font-bold">Status</TableHead>
+                                            <TableHead className="font-bold">Kehadiran Guru</TableHead>
+                                            <TableHead className="font-bold text-right pr-8">Aksi</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {dayGroups.map((group) => (
+                                            <Fragment key={group.rombelName}>
+                                                <TableRow className="bg-slate-900 hover:bg-slate-800 border-none group">
+                                                    <TableCell colSpan={6} className="py-4 pl-8">
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center gap-4">
+                                                                <div className="w-2 h-10 bg-primary rounded-full shadow-lg shadow-primary/40" />
+                                                                <div>
+                                                                    <span className="font-black text-lg text-white uppercase tracking-widest block leading-none">KELAS: {group.rombelName}</span>
+                                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em] mt-1 block">Rombongan Belajar Terdaftar</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex items-center gap-2 mr-4">
+                                                                <Badge className="bg-white/10 text-white border-none font-bold px-3 py-1">
+                                                                    {group.schedules.length} Sesi Aktif
+                                                                </Badge>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
                                                 </TableRow>
-                                            </TableHeader>
-                                            <TableBody>
-                                                {schedules.map((s) => {
+                                                {group.schedules.map((s) => {
                                                     const status = getStatus(s.startTime, s.endTime, day.value)
                                                     return (
-                                                        <TableRow key={s.id} className="group hover:bg-primary/5 border-primary/5 transition-colors">
-                                                            <TableCell className="py-4 pl-8">
+                                                        <TableRow 
+                                                            key={s.id} 
+                                                            className="group hover:bg-primary/5 border-primary/5 transition-all duration-300 cursor-pointer"
+                                                            onClick={() => handleCellClick(s.id)}
+                                                        >
+                                                            <TableCell className="py-5 pl-8">
                                                                 <div className="flex items-center gap-2 font-mono font-bold text-primary">
                                                                     <Clock size={14} />
                                                                     {s.startTime} - {s.endTime}
@@ -320,14 +348,14 @@ export function ScheduleManager({
                                                             </TableCell>
                                                             <TableCell>
                                                                 <div className="flex flex-col">
-                                                                    <span className="font-black text-slate-900">{s.subject.name}</span>
+                                                                    <span className="font-black text-slate-900 group-hover:text-primary transition-colors">{s.subject.name}</span>
                                                                     <span className="text-[10px] font-bold text-muted-foreground uppercase">{s.subject.code}</span>
                                                                 </div>
                                                             </TableCell>
                                                             <TableCell>
                                                                 {s.teacher ? (
                                                                     <div className="flex items-center gap-2">
-                                                                        <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-[10px]">
+                                                                        <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-[10px] border border-indigo-100">
                                                                             {s.teacher.name.split(' ').map((n: string) => n[0]).join('')}
                                                                         </div>
                                                                         <span className="text-sm font-medium">{s.teacher.name}</span>
@@ -335,36 +363,46 @@ export function ScheduleManager({
                                                                 ) : <span className="text-xs text-muted-foreground italic">Belum diatur</span>}
                                                             </TableCell>
                                                             <TableCell>
-                                                                <Badge variant="outline" className="rounded-full border-primary/20 text-primary font-black text-[10px] px-3">
-                                                                    {s.rombel.name}
-                                                                </Badge>
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {status === "ongoing" && <Badge className="bg-emerald-500 text-white border-none text-[9px] font-bold animate-pulse">BERLANGSUNG</Badge>}
-                                                                {status === "upcoming" && <Badge variant="secondary" className="bg-slate-100 text-slate-500 border-none text-[9px] font-bold">AKAN DATANG</Badge>}
-                                                                {status === "finished" && <Badge variant="outline" className="text-slate-400 border-slate-200 text-[9px] font-bold">SELESAI</Badge>}
+                                                                {status === "ongoing" && <Badge className="bg-emerald-500 text-white border-none text-[9px] font-bold animate-pulse px-3">BERLANGSUNG</Badge>}
+                                                                {status === "upcoming" && <Badge variant="secondary" className="bg-slate-100 text-slate-500 border-none text-[9px] font-bold px-3">AKAN DATANG</Badge>}
+                                                                {status === "finished" && <Badge variant="outline" className="text-slate-400 border-slate-200 text-[9px] font-bold px-3">SELESAI</Badge>}
                                                             </TableCell>
                                                             <TableCell>
                                                                 {s.teacher_lesson_attendance?.length > 0 ? (
-                                                                    <Badge className="bg-blue-500 text-white border-none text-[9px] font-bold">GURU MASUK</Badge>
+                                                                    <div className="flex flex-col gap-1">
+                                                                        {s.teacher_lesson_attendance[0].teacherId !== s.teacherId ? (
+                                                                            <>
+                                                                                <Badge className="bg-orange-500 text-white border-none text-[9px] font-bold px-3 w-fit">GURU PENGGANTI</Badge>
+                                                                                <span className="text-[10px] font-bold text-orange-600 italic">
+                                                                                    {s.teacher_lesson_attendance[0].teacher.name}
+                                                                                </span>
+                                                                            </>
+                                                                        ) : (
+                                                                            <Badge className="bg-blue-500 text-white border-none text-[9px] font-bold px-3 w-fit">GURU MASUK</Badge>
+                                                                        )}
+                                                                    </div>
                                                                 ) : (
                                                                     status === "ongoing" ? (
-                                                                        <Badge className="bg-rose-500 text-white border-none text-[9px] font-bold animate-bounce">BELUM MASUK</Badge>
+                                                                        <Badge className="bg-rose-500 text-white border-none text-[9px] font-bold animate-bounce px-3">BELUM MASUK</Badge>
                                                                     ) : (
                                                                         <span className="text-[10px] text-muted-foreground">-</span>
                                                                     )
                                                                 )}
                                                             </TableCell>
-                                                            <TableCell className="text-right pr-8">
+                                                            <TableCell className="text-right pr-8" onClick={(e) => e.stopPropagation()}>
                                                                 {!isGuru && (
-                                                                    <div className="flex justify-end gap-1">
-                                                                        <ScheduleForm
-                                                                            mode="edit"
-                                                                            initialData={s}
-                                                                            rombels={rombels}
-                                                                            subjects={subjects}
-                                                                            teachers={teachers}
-                                                                        />
+                                                                    <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                        <Button 
+                                                                            variant="ghost" 
+                                                                            size="icon" 
+                                                                            className="h-8 w-8 text-primary hover:bg-primary/10 rounded-lg"
+                                                                            onClick={() => {
+                                                                                setSelectedSchedule(s)
+                                                                                setEditDialogOpen(true)
+                                                                            }}
+                                                                        >
+                                                                            <Edit2 size={14} />
+                                                                        </Button>
                                                                         <Button
                                                                             variant="ghost"
                                                                             size="icon"
@@ -380,118 +418,25 @@ export function ScheduleManager({
                                                         </TableRow>
                                                     )
                                                 })}
-                                            </TableBody>
-                                        </Table>
-                                    </Card>
-                                </div>
-                            )
-                        })}
-                    </div>
-                </TabsContent>
+                                            </Fragment>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </Card>
+                        </div>
+                    )
+                })}
+            </div>
 
-                <TabsContent value="matrix">
-                    <div className="space-y-12 pb-20">
-                        {DAYS.map(day => {
-                            const daySchedules = initialSchedules.filter(s => s.dayOfWeek === day.value)
-                            if (daySchedules.length === 0) return null
-                            if (dayOfWeek !== "all" && day.value.toString() !== dayOfWeek) return null
-
-                            // Get unique sorted time slots for this day
-                            const slots = Array.from(new Set(daySchedules.map(s => `${s.startTime}-${s.endTime}`)))
-                                .sort((a, b) => a.localeCompare(b))
-
-                            // Get active rombels for this day
-                            const activeRombels = rombels.filter(r => 
-                                daySchedules.some(s => s.rombelId === r.id) &&
-                                (rombelId === "all" || r.id === rombelId)
-                            )
-
-                            if (activeRombels.length === 0) return null
-
-                            return (
-                                <div key={day.value} className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-500">
-                                    <div className="flex items-center gap-3 px-2">
-                                        <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
-                                            <CalendarDays size={20} />
-                                        </div>
-                                        <h2 className="text-xl font-black">Matriks Jadwal: {day.label}</h2>
-                                    </div>
-
-                                    <Card className="rounded-[1.5rem] border-none shadow-md overflow-hidden bg-white">
-                                        <div className="overflow-x-auto">
-                                            <Table className="border-collapse">
-                                                <TableHeader className="bg-slate-900 text-white">
-                                                    <TableRow className="hover:bg-transparent border-none">
-                                                        <TableHead className="w-32 font-bold py-5 pl-8 text-white border-r border-white/10">WAKTU</TableHead>
-                                                        {activeRombels.map(r => (
-                                                            <TableHead key={r.id} className="min-w-[120px] text-center font-black text-[11px] text-white uppercase tracking-wider border-r border-white/10">
-                                                                {r.name}
-                                                            </TableHead>
-                                                        ))}
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {slots.map((slot) => {
-                                                        const [startTime, endTime] = slot.split('-')
-                                                        const status = getStatus(startTime, endTime, day.value)
-                                                        
-                                                        return (
-                                                            <TableRow key={slot} className="hover:bg-slate-50 transition-colors border-b border-slate-100">
-                                                                <TableCell className="py-4 pl-8 border-r border-slate-100 bg-slate-50/50">
-                                                                    <div className={`flex flex-col gap-1 font-mono text-xs font-bold ${status === 'ongoing' ? 'text-emerald-600' : 'text-slate-500'}`}>
-                                                                        <span>{startTime}</span>
-                                                                        <div className="h-[1px] w-4 bg-slate-300" />
-                                                                        <span>{endTime}</span>
-                                                                        {status === 'ongoing' && <span className="text-[8px] animate-pulse text-emerald-500 uppercase">Live</span>}
-                                                                    </div>
-                                                                </TableCell>
-                                                                {activeRombels.map(r => {
-                                                                    const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
-                                                                    return (
-                                                                        <TableCell 
-                                                                            key={r.id} 
-                                                                            onClick={() => match && handleCellClick(match.id)}
-                                                                            className={`text-center border-r border-slate-100 p-2 cursor-pointer transition-all hover:bg-slate-200/50 ${status === 'ongoing' ? 'bg-emerald-50/20' : ''} ${match ? 'relative' : ''}`}
-                                                                        >
-                                                                            {match ? (
-                                                                                <div className="flex flex-col items-center justify-center gap-1 group">
-                                                                                    <Badge variant="secondary" className="bg-primary/5 text-primary hover:bg-primary/10 border-none font-black text-[10px] py-0.5 px-2 rounded-lg">
-                                                                                        {match.subject.code || match.subject.name.substring(0, 3).toUpperCase()}
-                                                                                    </Badge>
-                                                                                    <div className="flex items-center gap-1">
-                                                                                        <div className={`w-5 h-5 rounded-md flex items-center justify-center font-bold text-[8px] ${match.teacher_lesson_attendance?.length > 0 ? 'bg-blue-500 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
-                                                                                            {match.teacher?.id?.substring(match.teacher.id.length - 2).toUpperCase() || "??"}
-                                                                                        </div>
-                                                                                        <span className="text-[9px] font-bold text-slate-600 truncate max-w-[80px]">
-                                                                                            {match.teacher?.name.split(' ')[0]}
-                                                                                        </span>
-                                                                                    </div>
-                                                                                    {status === 'ongoing' && match.teacher_lesson_attendance?.length === 0 && (
-                                                                                        <span className="text-[7px] text-rose-500 font-black animate-pulse uppercase leading-none mt-1">BELUM MASUK</span>
-                                                                                    )}
-                                                                                    {match.teacher_lesson_attendance?.length > 0 && (
-                                                                                        <span className="text-[7px] text-blue-500 font-black uppercase leading-none mt-1">GURU MASUK</span>
-                                                                                    )}
-                                                                                </div>
-                                                                            ) : (
-                                                                                <span className="text-slate-200">-</span>
-                                                                            )}
-                                                                        </TableCell>
-                                                                    )
-                                                                })}
-                                                            </TableRow>
-                                                        )
-                                                    })}
-                                                </TableBody>
-                                            </Table>
-                                        </div>
-                                    </Card>
-                                </div>
-                            )
-                        })}
-                    </div>
-                </TabsContent>
-            </Tabs>
+            <ScheduleForm 
+                mode="edit"
+                open={editDialogOpen}
+                onOpenChange={setEditDialogOpen}
+                initialData={selectedSchedule}
+                rombels={rombels}
+                subjects={subjects}
+                teachers={teachers}
+            />
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="rounded-[1.5rem] border-none shadow-2xl p-0 overflow-hidden max-w-md">
@@ -547,7 +492,11 @@ export function ScheduleManager({
                                                 {details.schedule.teacher_lesson_attendance.length > 0 ? <UserCheck /> : <UserMinus />}
                                             </div>
                                             <div>
-                                                <p className="text-sm font-black text-slate-900">{details.schedule.teacher?.name || "Belum diatur"}</p>
+                                                <p className="text-sm font-black text-slate-900">
+                                                    {details.schedule.teacher_lesson_attendance.length > 0 
+                                                        ? details.schedule.teacher_lesson_attendance[0].teacher.name
+                                                        : (details.schedule.teacher?.name || "Belum diatur")}
+                                                </p>
                                                 <p className="text-[10px] font-bold text-slate-500">
                                                     {details.schedule.teacher_lesson_attendance.length > 0 
                                                         ? `Masuk pada ${new Date(details.schedule.teacher_lesson_attendance[0].checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
@@ -556,7 +505,11 @@ export function ScheduleManager({
                                             </div>
                                         </div>
                                         {details.schedule.teacher_lesson_attendance.length > 0 ? (
-                                            <Badge className="bg-blue-500 text-white border-none text-[8px] font-bold">MASUK</Badge>
+                                            details.schedule.teacher_lesson_attendance[0].teacherId !== details.schedule.teacherId ? (
+                                                <Badge className="bg-orange-500 text-white border-none text-[8px] font-bold">PENGGANTI</Badge>
+                                            ) : (
+                                                <Badge className="bg-blue-500 text-white border-none text-[8px] font-bold">MASUK</Badge>
+                                            )
                                         ) : (
                                             <Badge className="bg-rose-500 text-white border-none text-[8px] font-bold">BELUM</Badge>
                                         )}
@@ -610,7 +563,7 @@ export function ScheduleManager({
 
             {/* Print Template (Hidden by default) */}
             <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-visible font-sans">
-                {/* Header Sekolah - Simplified as requested */}
+                {/* Header Sekolah */}
                 <div className="flex items-center gap-8 border-b-[4px] border-slate-900 pb-6 mb-8 relative">
                     {schoolProfile?.logo && (
                         <div className="p-1 bg-white">
@@ -631,119 +584,63 @@ export function ScheduleManager({
                     </div>
                 </div>
 
-                {/* Content Render Berdasarkan Tab Aktif */}
-                {activeTab === 'matrix' ? (
-                    DAYS.map(day => {
-                        const daySchedules = filteredSchedules.filter(s => s.dayOfWeek === day.value)
-                        if (daySchedules.length === 0) return null
+                {/* Content Render - Daftar Jadwal */}
+                {DAYS.map(day => {
+                    const daySchedules = groupedByDay[day.value]
+                    if (!daySchedules || daySchedules.length === 0) return null
 
-                        const slots = Array.from(new Set(daySchedules.map(s => `${s.startTime}-${s.endTime}`)))
-                            .sort((a, b) => a.localeCompare(b))
-
-                        const activeRombelsInDay = rombels.filter(r => 
-                            daySchedules.some(s => s.rombelId === r.id)
-                        )
-
-                        if (activeRombelsInDay.length === 0) return null
-
-                        return (
-                            <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
-                                <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
-                                    <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
-                                    <span className="text-[10px] font-bold opacity-70 uppercase">Jadwal Matriks</span>
-                                </div>
-                                <table className="w-full border-collapse table-auto">
-                                    <thead>
-                                        <tr className="bg-slate-100">
-                                            <th className="border-b-2 border-r-2 border-slate-900 p-2 text-[10px] font-black text-slate-900 w-24 uppercase tracking-tighter text-center">WAKTU</th>
-                                            {activeRombelsInDay.map(r => (
-                                                <th key={r.id} className="border-b-2 border-r border-slate-900 p-2 text-[9px] font-black uppercase text-slate-900 tracking-tighter leading-tight min-w-[70px] text-center">
-                                                    {r.name}
-                                                </th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {slots.map((slot, idx) => {
-                                            const [startTime, endTime] = slot.split('-')
-                                            return (
-                                                <tr key={slot} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
-                                                    <td className="border-r-2 border-b border-slate-900 p-2 text-[10px] font-black text-center text-slate-900 font-mono">
-                                                        {startTime} - {endTime}
-                                                    </td>
-                                                    {activeRombelsInDay.map(r => {
-                                                        const match = daySchedules.find(s => s.rombelId === r.id && `${s.startTime}-${s.endTime}` === slot)
-                                                        return (
-                                                            <td key={r.id} className="border-r border-b border-slate-900 p-2 text-center align-middle">
-                                                                {match ? (
-                                                                    <div className="flex flex-col gap-1">
-                                                                        <span className="text-[10px] font-black text-slate-900 leading-tight uppercase tracking-tighter">{match.subject.name}</span>
-                                                                        <div className="h-[1px] w-4 bg-indigo-200 mx-auto my-0.5"></div>
-                                                                        <span className="text-[8px] font-bold text-indigo-600 italic uppercase">
-                                                                            {match.teacher?.name.split(' ')[0]}
-                                                                        </span>
-                                                                    </div>
-                                                                ) : <span className="text-slate-100 text-[8px]">-</span>}
-                                                            </td>
-                                                        )
-                                                    })}
-                                                </tr>
-                                            )
-                                        })}
-                                    </tbody>
-                                </table>
+                    return (
+                        <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
+                            <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+                                <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
+                                <span className="text-[10px] font-bold opacity-70 uppercase">Daftar Jadwal</span>
                             </div>
-                        )
-                    })
-                ) : (
-                    // Print Mode: LIST View
-                    DAYS.map(day => {
-                        const daySchedules = groupedByDay[day.value]
-                        if (daySchedules.length === 0) return null
-
-                        return (
-                            <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
-                                <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
-                                    <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
-                                    <span className="text-[10px] font-bold opacity-70 uppercase">Daftar Jadwal</span>
-                                </div>
-                                <table className="w-full border-collapse">
-                                    <thead>
-                                        <tr className="bg-slate-100">
-                                            <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 w-32 uppercase tracking-tighter text-center">WAKTU</th>
-                                            <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter">MATA PELAJARAN</th>
-                                            <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter">GURU PENGAMPU</th>
-                                            <th className="border-b-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter text-center">ROMBEL</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {daySchedules.map((s, idx) => (
-                                            <tr key={s.id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
-                                                <td className="border-r-2 border-b border-slate-900 p-4 text-[11px] font-black text-center text-slate-900 font-mono">
-                                                    {s.startTime} - {s.endTime}
-                                                </td>
-                                                <td className="border-r-2 border-b border-slate-900 p-4">
-                                                    <div className="flex flex-col">
-                                                        <span className="text-[11px] font-black text-slate-900 uppercase">{s.subject.name}</span>
-                                                        <span className="text-[9px] font-bold text-slate-500">{s.subject.code}</span>
-                                                    </div>
-                                                </td>
-                                                <td className="border-r-2 border-b border-slate-900 p-4">
-                                                    <span className="text-[11px] font-bold text-indigo-600 uppercase italic">{s.teacher?.name || "-"}</span>
-                                                </td>
-                                                <td className="border-b border-slate-900 p-4 text-center">
-                                                    <span className="text-[10px] font-black bg-slate-900 text-white px-3 py-1 rounded-full uppercase">{s.rombel.name}</span>
+                            <table className="w-full border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-100">
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 w-32 uppercase tracking-tighter text-center">WAKTU</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter">MATA PELAJARAN</th>
+                                        <th className="border-b-2 border-r-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter">GURU PENGAMPU</th>
+                                        <th className="border-b-2 border-slate-900 p-4 text-[10px] font-black text-slate-900 uppercase tracking-tighter text-center">STATUS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {daySchedules.map((group) => (
+                                        <Fragment key={group.rombelName}>
+                                            <tr className="bg-slate-200/50">
+                                                <td colSpan={4} className="border-b border-slate-900 p-2 text-[10px] font-black text-slate-900 uppercase tracking-[0.2em] text-center">
+                                                    ROMBEL: {group.rombelName}
                                                 </td>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )
-                    })
-                )}
+                                            {group.schedules.map((s, idx) => (
+                                                <tr key={s.id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                                                    <td className="border-r-2 border-b border-slate-900 p-4 text-[11px] font-black text-center text-slate-900 font-mono">
+                                                        {s.startTime} - {s.endTime}
+                                                    </td>
+                                                    <td className="border-r-2 border-b border-slate-900 p-4">
+                                                        <div className="flex flex-col">
+                                                            <span className="text-[11px] font-black text-slate-900 uppercase">{s.subject.name}</span>
+                                                            <span className="text-[9px] font-bold text-slate-500">{s.subject.code}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="border-r-2 border-b border-slate-900 p-4">
+                                                        <span className="text-[11px] font-bold text-indigo-600 uppercase italic">{s.teacher?.name || "-"}</span>
+                                                    </td>
+                                                    <td className="border-b border-slate-900 p-4 text-center">
+                                                        <span className="text-[10px] font-black bg-slate-900 text-white px-3 py-1 rounded-full uppercase">{s.rombel.name}</span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </Fragment>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )
+                })}
 
-                {/* Footer TTD - More Spaced and Formal */}
+
+                {/* Footer TTD */}
                 <div className="mt-24 grid grid-cols-2 gap-32">
                     <div className="text-center">
                         <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">Mengetahui,<br/>Kepala Sekolah</p>
@@ -766,7 +663,7 @@ export function ScheduleManager({
                 </div>
             </div>
 
-            <style jsx global>{`
+            <style dangerouslySetInnerHTML={{ __html: `
                 @media print {
                     /* Reset Dasar */
                     html, body {
@@ -811,6 +708,7 @@ export function ScheduleManager({
                         z-index: 9999999 !important;
                         background: white !important;
                         opacity: 1 !important;
+                        padding: 2cm !important;
                     }
 
                     #schedule-print-template * {
@@ -829,7 +727,7 @@ export function ScheduleManager({
 
                     @page {
                         size: A4 landscape;
-                        margin: 0.5cm;
+                        margin: 0;
                     }
 
                     /* Border Tabel Wajib Muncul */
@@ -843,7 +741,7 @@ export function ScheduleManager({
                         color: black !important;
                     }
                 }
-            `}</style>
+            ` }} />
         </div>
     )
 }

@@ -1,6 +1,10 @@
 import { ScheduleManager } from "./ScheduleManager"
-import { getSchedules } from "./actions"
-import { getRombels, getSubjects, getTeachers } from "../../master/actions"
+import { 
+    getSchedules, 
+    getRombelsMinimal, 
+    getSubjectsMinimal, 
+    getTeachersMinimal 
+} from "./actions"
 import { getSchoolProfile } from "../../settings/actions"
 import { prisma } from "@/lib/prisma"
 import { CalendarDays } from "lucide-react"
@@ -17,9 +21,9 @@ export default async function SchedulePage() {
     
     const [schedules, rombels, subjects, teachers, schoolProfile] = await Promise.all([
         getSchedules(),
-        getRombels(),
-        getSubjects(),
-        getTeachers(),
+        getRombelsMinimal(),
+        getSubjectsMinimal(),
+        getTeachersMinimal(),
         getSchoolProfile()
     ])
 

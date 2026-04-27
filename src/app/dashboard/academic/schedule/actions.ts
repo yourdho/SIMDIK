@@ -7,6 +7,37 @@ import { ScheduleSchema } from "@/lib/schemas"
 
 export type ScheduleInput = z.infer<typeof ScheduleSchema>
 
+export async function getRombelsMinimal() {
+    return await prisma.rombel.findMany({
+        select: {
+            id: true,
+            name: true
+        },
+        orderBy: { name: 'asc' }
+    })
+}
+
+export async function getSubjectsMinimal() {
+    return await prisma.subject.findMany({
+        select: {
+            id: true,
+            name: true,
+            code: true
+        },
+        orderBy: { name: 'asc' }
+    })
+}
+
+export async function getTeachersMinimal() {
+    return await prisma.teacher.findMany({
+        select: {
+            id: true,
+            name: true
+        },
+        orderBy: { name: 'asc' }
+    })
+}
+
 export async function getSchedules(rombelId?: string) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -14,12 +45,38 @@ export async function getSchedules(rombelId?: string) {
     return await prisma.schedule.findMany({
         where: rombelId ? { rombelId } : {},
         include: {
-            rombel: true,
-            subject: true,
-            teacher: true,
+            rombel: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            subject: {
+                select: {
+                    id: true,
+                    name: true,
+                    code: true
+                }
+            },
+            teacher: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
             teacher_lesson_attendance: {
                 where: {
                     date: today
+                },
+                select: {
+                    id: true,
+                    checkIn: true,
+                    teacherId: true,
+                    teacher: {
+                        select: {
+                            name: true
+                        }
+                    }
                 },
                 take: 1
             }
@@ -143,6 +200,13 @@ export async function getScheduleDetails(scheduleId: string, date: Date = new Da
                         lte: end
                     }
                  },
+                include: {
+                    teacher: {
+                        select: {
+                            name: true
+                        }
+                    }
+                },
                 take: 1
             }
         }
