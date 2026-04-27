@@ -134,36 +134,36 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                 <RegistrationForm />
             </div>
 
-            {/* Filter Bar */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            {/* Filter Bar - single row */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+                <div className="flex flex-wrap gap-2 items-center">
                     {/* Search */}
-                    <div className="relative md:col-span-2">
+                    <div className="relative flex-1 min-w-[180px]">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                         <Input
-                            placeholder="Cari nama / no. registrasi..."
+                            placeholder="Nama / No. Reg..."
                             value={search}
                             onChange={e => setSearch(e.target.value)}
-                            className="pl-9 h-10 rounded-xl border-slate-200"
+                            className="pl-9 h-9 rounded-xl border-slate-200 text-sm"
                         />
                     </div>
 
-                    {/* Filter Asal Sekolah */}
+                    {/* Asal Sekolah */}
                     <Select value={filterSchool} onValueChange={setFilterSchool}>
-                        <SelectTrigger className="h-10 rounded-xl border-slate-200 text-sm">
+                        <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-44">
                             <SelectValue placeholder="Asal Sekolah" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="ALL">Semua Asal Sekolah</SelectItem>
+                            <SelectItem value="ALL">Semua Sekolah</SelectItem>
                             {uniqueSchools.map(s => (
                                 <SelectItem key={s} value={s}>{s}</SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
 
-                    {/* Filter Tingkatan */}
+                    {/* Tingkatan */}
                     <Select value={filterLevel} onValueChange={setFilterLevel}>
-                        <SelectTrigger className="h-10 rounded-xl border-slate-200 text-sm">
+                        <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-36">
                             <SelectValue placeholder="Tingkatan" />
                         </SelectTrigger>
                         <SelectContent>
@@ -174,9 +174,24 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                         </SelectContent>
                     </Select>
 
-                    {/* Filter Status */}
+                    {/* Jurusan */}
+                    {majors.length > 0 && (
+                        <Select value={filterMajor} onValueChange={setFilterMajor}>
+                            <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-40">
+                                <SelectValue placeholder="Jurusan" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL">Semua Jurusan</SelectItem>
+                                {majors.map((m: any) => (
+                                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+
+                    {/* Status */}
                     <Select value={filterStatus} onValueChange={setFilterStatus}>
-                        <SelectTrigger className="h-10 rounded-xl border-slate-200 text-sm">
+                        <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-36">
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -187,37 +202,14 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                             <SelectItem value="REJECTED">Ditolak</SelectItem>
                         </SelectContent>
                     </Select>
-                </div>
 
-                {/* Filter Jurusan (row 2 if majors exist) */}
-                {majors.length > 0 && (
-                    <div className="flex items-center gap-3">
-                        <Select value={filterMajor} onValueChange={setFilterMajor}>
-                            <SelectTrigger className="h-10 rounded-xl border-slate-200 text-sm w-72">
-                                <SelectValue placeholder="Jurusan" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="ALL">Semua Jurusan</SelectItem>
-                                {majors.map((m: any) => (
-                                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {hasFilter && (
-                            <Button variant="ghost" size="sm" onClick={clearFilters} className="text-slate-400 hover:text-slate-600 gap-1">
-                                <X className="h-3 w-3" /> Reset Filter
-                            </Button>
-                        )}
-                    </div>
-                )}
-
-                {!majors.length && hasFilter && (
-                    <div className="flex justify-end">
-                        <Button variant="ghost" size="sm" onClick={clearFilters} className="text-slate-400 hover:text-slate-600 gap-1">
-                            <X className="h-3 w-3" /> Reset Filter
+                    {/* Reset */}
+                    {hasFilter && (
+                        <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 px-3 text-slate-400 hover:text-slate-700 gap-1 rounded-xl">
+                            <X className="h-3.5 w-3.5" /> Reset
                         </Button>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
             {/* Table */}
