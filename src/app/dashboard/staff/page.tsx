@@ -6,22 +6,35 @@ import { StaffTable } from "./StaffTable"
 import { JabatanTable } from "./JabatanTable"
 import { Metadata } from "next"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import Link from "next/link"
+import { StaffFilters } from "./StaffFilters"
+
 
 export const metadata: Metadata = {
     title: "Kepegawaian",
 }
 
-export default async function StaffPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
-    const searchParams = await props.searchParams;
-    const tab = typeof searchParams.tab === 'string' ? searchParams.tab : "staff";
+export default async function StaffPage({
+    searchParams
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+    const params = await searchParams
+    const tab = typeof params.tab === 'string' ? params.tab : "staff"
+    const search = typeof params.search === 'string' ? params.search : undefined
+    const jabatanId = typeof params.jabatanId === 'string' ? params.jabatanId : undefined
+    const page = typeof params.page === 'string' ? parseInt(params.page) : 1
+    const pageSize = typeof params.pageSize === 'string' ? (params.pageSize === 'all' ? 1000 : parseInt(params.pageSize)) : 10
 
-    const [staffList, roles, jabatans, availableUsers, profile] = await Promise.all([
-        getStaff(),
+    const [staffData, roles, jabatans, availableUsers, profile] = await Promise.all([
+        getStaff({ search, jabatanId, page, pageSize }),
         getRoles(),
         getJabatans(),
         getAvailableUsers(),
         getSchoolProfile()
     ])
+
+    const { staff, pagination } = staffData
 
     const defaultDomain = profile?.website 
         ? (function() {
@@ -35,48 +48,70 @@ export default async function StaffPage(props: { searchParams: Promise<{ [key: s
         : "@sekolah.id";
 
     return (
-        <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700 pb-10">
-            {/* Minimal Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700 pb-10 px-4 md:px-0">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
-                        <Users className="text-primary h-8 w-8" />
+                    <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                            <Users className="h-5 w-5 text-primary" />
+                        </div>
                         Manajemen Kepegawaian
                     </h1>
-                    <p className="text-sm text-muted-foreground mt-1 font-medium">
-                        Sistem Database Guru, Staff, dan Master Jabatan Struktural
+                    <p className="text-sm text-muted-foreground mt-2 flex items-center gap-2 font-medium">
+                        <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                        Total <span className="font-bold text-foreground">{pagination.total}</span> pegawai terdaftar
                     </p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <StaffForm roles={roles} jabatans={jabatans} availableUsers={availableUsers} defaultDomain={defaultDomain} />
                 </div>
             </div>
 
-            <Tabs defaultValue={tab} className="w-full">
-                <TabsList className="flex items-center w-fit mb-6 bg-white p-2 rounded-2xl shadow-sm border border-primary/5 gap-2 h-auto">
-                    <TabsTrigger
-                        value="staff"
-                        className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
-                    >
-                        <UserCircle size={18} /> Data Pegawai
+            <Tabs defaultValue={tab} className="w-full space-y-8">
+                <TabsList className="bg-white/50 border border-border/40 p-1 rounded-2xl h-14 shadow-sm w-fit">
+                    <TabsTrigger value="staff" asChild>
+                        <Link 
+                            href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== undefined && k !== 'page')), tab: 'staff' }).toString()}`}
+                            className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20 transition-all duration-300 gap-2 flex items-center"
+                        >
+                            <UserCircle className="h-4 w-4" />
+                            Database Pegawai
+                        </Link>
                     </TabsTrigger>
-                    <TabsTrigger
-                        value="positions"
-                        className="rounded-xl px-4 md:px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2"
-                    >
-                        <Building2 size={18} /> Master Jabatan
+                    <TabsTrigger value="positions" asChild>
+                        <Link 
+                            href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== undefined && k !== 'page')), tab: 'positions' }).toString()}`}
+                            className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-indigo-500/20 transition-all duration-300 gap-2 flex items-center"
+                        >
+                            <Building2 className="h-4 w-4" />
+                            Master Jabatan
+                        </Link>
                     </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="staff" className="mt-0 focus-visible:ring-0 space-y-6">
-                    <div className="flex justify-end">
-                        <StaffForm roles={roles} jabatans={jabatans} availableUsers={availableUsers} defaultDomain={defaultDomain} />
+                <TabsContent value="staff" className="space-y-8 focus-visible:outline-none">
+                    <div className="bg-white p-5 rounded-2xl shadow-md border border-border/40">
+                        <StaffFilters jabatans={jabatans} />
                     </div>
-                    {/* Main Table Section - Clean & Focused */}
-                    <StaffTable staffList={staffList} roles={roles} jabatans={jabatans} availableUsers={availableUsers} defaultDomain={defaultDomain} schoolName={profile?.name} />
+                    
+                    <StaffTable 
+                        staff={staff} 
+                        pagination={pagination}
+                        roles={roles} 
+                        jabatans={jabatans} 
+                        availableUsers={availableUsers} 
+                        defaultDomain={defaultDomain} 
+                        schoolName={profile?.name} 
+                        params={params}
+                    />
                 </TabsContent>
 
-                <TabsContent value="positions" className="mt-0 focus-visible:ring-0">
+                <TabsContent value="positions" className="focus-visible:outline-none">
                     <JabatanTable jabatans={jabatans} />
                 </TabsContent>
             </Tabs>
         </div>
     )
 }
+

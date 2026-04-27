@@ -13,25 +13,44 @@ function getJakartaDateIso(dateInput?: string) {
     return new Date(todayStr + 'T00:00:00.000Z')
 }
 
-export async function getTeacherAttendance(date: string) {
+export async function getTeacherAttendance(date: string, filters: { search?: string, page?: number, pageSize?: number } = {}) {
+    const { search, page = 1, pageSize = 10 } = filters;
+    const skip = (page - 1) * pageSize;
     const selectedDate = getJakartaDateIso(date)
     const dayOfWeek = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay() // 1=Mon...7=Sun
     
-    // Get all teachers
-    const teachers = await prisma.teacher.findMany({
-        orderBy: { name: 'asc' },
-        select: {
-            id: true,
-            name: true,
-            nip: true,
-            phone: true
-        }
-    })
+    const where: any = {};
+    if (search) {
+        where.OR = [
+            { name: { contains: search } },
+            { nip: { contains: search } }
+        ];
+    }
 
-    // Get attendance records for the selected date
+    // Get paginated teachers
+    const [teachers, total] = await Promise.all([
+        prisma.teacher.findMany({
+            where,
+            orderBy: { name: 'asc' },
+            select: {
+                id: true,
+                name: true,
+                nip: true,
+                phone: true
+            },
+            skip,
+            take: pageSize
+        }),
+        prisma.teacher.count({ where })
+    ]);
+
+    const teacherIds = teachers.map(t => t.id);
+
+    // Get attendance records for the selected date ONLY for the current page of teachers
     const attendanceRecords = await (prisma as any).teacher_attendance.findMany({
         where: {
-            date: selectedDate
+            date: selectedDate,
+            teacherId: { in: teacherIds }
         }
     })
 
@@ -40,13 +59,17 @@ export async function getTeacherAttendance(date: string) {
         where: {
             status: 'APPROVED',
             startDate: { lte: selectedDate },
-            endDate: { gte: selectedDate }
+            endDate: { gte: selectedDate },
+            teacherId: { in: teacherIds }
         }
     })
 
-    // Get schedules for this day to see who *should* be teaching
+    // Get schedules for this day to see who *should* be teaching (limit to current page of teachers)
     const scheduledTeacherIds = await prisma.schedule.findMany({
-        where: { dayOfWeek },
+        where: { 
+            dayOfWeek,
+            teacherId: { in: teacherIds }
+        },
         select: { teacherId: true },
         distinct: ['teacherId']
     }).then(results => results.map(r => r.teacherId).filter(Boolean) as string[])
@@ -74,10 +97,30 @@ export async function getTeacherAttendance(date: string) {
         }
     })
 
-    // Calculate stats based on schedule
-    const totalScheduled = scheduledTeacherIds.length
-    const presentScheduled = list.filter(t => t.isScheduled && (t.attendance?.status === 'PRESENT' || t.attendance?.status === 'LATE')).length
-    const attendancePercentage = totalScheduled > 0 ? (presentScheduled / totalScheduled) * 100 : 0
+    // Stats are still calculated globally or for the current page? 
+    // Usually stats are global for the day. Let's get global stats efficiently.
+    const [totalTeachersCount, totalScheduledCount, presentScheduledCount] = await Promise.all([
+        prisma.teacher.count(),
+        prisma.schedule.findMany({
+            where: { dayOfWeek },
+            distinct: ['teacherId']
+        }).then(res => res.length),
+        (prisma as any).teacher_attendance.count({
+            where: {
+                date: selectedDate,
+                status: { in: ['PRESENT', 'LATE'] },
+                teacherId: {
+                    in: await prisma.schedule.findMany({
+                        where: { dayOfWeek },
+                        select: { teacherId: true },
+                        distinct: ['teacherId']
+                    }).then(res => res.map(r => r.teacherId).filter(Boolean) as string[])
+                }
+            }
+        })
+    ]);
+
+    const attendancePercentage = totalScheduledCount > 0 ? (presentScheduledCount / totalScheduledCount) * 100 : 0
 
     // Get teacherLateTime from school profile
     const schoolProfile = await (prisma as any).schoolprofile.findFirst({
@@ -87,41 +130,69 @@ export async function getTeacherAttendance(date: string) {
     return {
         list,
         teacherLateTime: schoolProfile?.teacherLateTime || null,
+        pagination: {
+            page,
+            pageSize,
+            total,
+            totalPages: Math.ceil(total / pageSize)
+        },
         stats: {
-            total: teachers.length,
-            totalScheduled,
-            presentScheduled,
+            total: totalTeachersCount,
+            totalScheduled: totalScheduledCount,
+            presentScheduled: presentScheduledCount,
             attendancePercentage: Math.round(attendancePercentage)
         }
     }
 }
 
-export async function getAttendanceRekap(startDate: string, endDate: string) {
+
+export async function getAttendanceRekap(startDate: string, endDate: string, filters: { search?: string, page?: number, pageSize?: number } = {}) {
+    const { search, page = 1, pageSize = 10 } = filters;
+    const skip = (page - 1) * pageSize;
     const start = getJakartaDateIso(startDate)
     const end = getJakartaDateIso(endDate)
 
-    const teachers = await prisma.teacher.findMany({
-        orderBy: { name: 'asc' },
-        select: { id: true, name: true, nip: true }
-    })
+    const where: any = {};
+    if (search) {
+        where.OR = [
+            { name: { contains: search } },
+            { nip: { contains: search } }
+        ];
+    }
 
-    const attendanceRecords = await (prisma as any).teacher_attendance.findMany({
-        where: {
-            date: { gte: start, lte: end }
-        },
-        select: { teacherId: true, status: true, date: true, checkIn: true }
-    })
+    const [teachers, total] = await Promise.all([
+        prisma.teacher.findMany({
+            where,
+            orderBy: { name: 'asc' },
+            select: { id: true, name: true, nip: true },
+            skip,
+            take: pageSize
+        }),
+        prisma.teacher.count({ where })
+    ]);
 
-    const leaveRecords = await (prisma as any).teacher_leave_request.findMany({
-        where: {
-            status: 'APPROVED',
-            startDate: { lte: end },
-            endDate: { gte: start }
-        },
-        select: { teacherId: true, type: true, startDate: true, endDate: true }
-    })
+    const teacherIds = teachers.map(t => t.id);
 
-    return teachers.map(teacher => {
+    const [attendanceRecords, leaveRecords] = await Promise.all([
+        (prisma as any).teacher_attendance.findMany({
+            where: {
+                date: { gte: start, lte: end },
+                teacherId: { in: teacherIds }
+            },
+            select: { teacherId: true, status: true, date: true, checkIn: true }
+        }),
+        (prisma as any).teacher_leave_request.findMany({
+            where: {
+                status: 'APPROVED',
+                startDate: { lte: end },
+                endDate: { gte: start },
+                teacherId: { in: teacherIds }
+            },
+            select: { teacherId: true, type: true, startDate: true, endDate: true }
+        })
+    ]);
+
+    const list = teachers.map(teacher => {
         const records = attendanceRecords.filter((a: any) => a.teacherId === teacher.id)
         const leaves = leaveRecords.filter((l: any) => l.teacherId === teacher.id)
 
@@ -149,8 +220,19 @@ export async function getAttendanceRekap(startDate: string, endDate: string) {
             cuti,
             totalHadir,
         }
-    })
+    });
+
+    return {
+        list,
+        pagination: {
+            page,
+            pageSize,
+            total,
+            totalPages: Math.ceil(total / pageSize)
+        }
+    };
 }
+
 
 export async function updateAttendanceStatus(teacherId: string, date: string, status: string) {
     const selectedDate = getJakartaDateIso(date)

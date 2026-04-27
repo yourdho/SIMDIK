@@ -6,29 +6,68 @@ import { z } from "zod"
 import { UserSchema } from "@/lib/schemas"
 import bcrypt from "bcryptjs"
 
-export async function getStaff() {
+export async function getStaff(filters: { 
+    search?: string, 
+    jabatanId?: string, 
+    page?: number, 
+    pageSize?: number 
+} = {}) {
     try {
-        const db = prisma as any;
-        // Fail-safe property access for Windows/Prisma sync issues
-        const Teacher = db.teacher || db.Teacher;
-        if (!Teacher) throw new Error("Database model 'teacher' not found");
+        const { search, jabatanId, page = 1, pageSize = 10 } = filters;
+        const skip = (page - 1) * pageSize;
         
-        return await Teacher.findMany({
-            include: {
-                user: {
-                    include: { role: true }
+        const db = prisma as any;
+        const Teacher = db.teacher || db.Teacher;
+        
+        const where: any = {};
+        if (search) {
+            where.OR = [
+                { name: { contains: search } },
+                { nip: { contains: search } },
+                { nik: { contains: search } },
+                { user: { username: { contains: search } } }
+            ];
+        }
+        if (jabatanId && jabatanId !== 'all') {
+            where.jabatanId = jabatanId;
+        }
+
+        const [staff, total] = await Promise.all([
+            Teacher.findMany({
+                where,
+                include: {
+                    user: {
+                        include: { role: true }
+                    },
+                    jabatan: true
                 },
-                jabatan: true
-            },
-            orderBy: {
-                name: 'asc'
+                orderBy: {
+                    name: 'asc'
+                },
+                skip,
+                take: pageSize
+            }),
+            Teacher.count({ where })
+        ]);
+
+        return {
+            staff,
+            pagination: {
+                page,
+                pageSize,
+                total,
+                totalPages: Math.ceil(total / pageSize)
             }
-        })
+        };
     } catch (error) {
-        console.error("Error fetching staff:", error)
-        return []
+        console.error("Error fetching staff:", error);
+        return {
+            staff: [],
+            pagination: { page: 1, pageSize: 10, total: 0, totalPages: 0 }
+        };
     }
 }
+
 
 export async function getJabatans() {
     try {

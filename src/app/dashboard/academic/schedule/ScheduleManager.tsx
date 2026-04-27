@@ -229,23 +229,51 @@ export function ScheduleManager({
             if (groups[s.dayOfWeek]) groups[s.dayOfWeek].push(s)
         })
         
-        const finalGroups: Record<number, { rombelName: string, schedules: any[] }[]> = {}
+        const finalGroups: Record<number, { levelName: string, rombelName: string, schedules: any[] }[]> = {}
         Object.keys(groups).forEach(dayKey => {
             const day = parseInt(dayKey)
             const daySchedules = groups[day]
-            const rombelMap: Record<string, any[]> = {}
+            
+            // Map to hold groups
+            const groupsList: { levelName: string, rombelName: string, schedules: any[] }[] = []
+            
+            // Temporary map to group by rombel
+            const rombelMap: Record<string, { levelName: string, schedules: any[] }> = {}
+            
             daySchedules.forEach(s => {
                 const rName = s.rombel.name
-                if (!rombelMap[rName]) rombelMap[rName] = []
-                rombelMap[rName].push(s)
+                const lName = (s.rombel as any).Renamedclass?.schoolLevel?.name || "Lainnya"
+                if (!rombelMap[rName]) {
+                    rombelMap[rName] = { levelName: lName, schedules: [] }
+                }
+                rombelMap[rName].schedules.push(s)
             })
-            
-            finalGroups[day] = Object.keys(rombelMap).map(rName => ({
-                rombelName: rName,
-                schedules: rombelMap[rName].sort((a, b) => a.startTime.localeCompare(b.startTime))
-            })).sort((a, b) => a.rombelName.localeCompare(b.rombelName, undefined, { numeric: true, sensitivity: 'base' }))
 
+            Object.keys(rombelMap).forEach(rName => {
+                groupsList.push({
+                    rombelName: rName,
+                    levelName: rombelMap[rName].levelName,
+                    schedules: rombelMap[rName].schedules.sort((a, b) => a.startTime.localeCompare(b.startTime))
+                })
+            })
+
+            // Sort: Level first (SMP then SMK), then Rombel naturally
+            finalGroups[day] = groupsList.sort((a, b) => {
+                // Priority for SMP
+                const aIsSMP = a.levelName.toLowerCase().includes('smp')
+                const bIsSMP = b.levelName.toLowerCase().includes('smp')
+                
+                if (aIsSMP && !bIsSMP) return -1
+                if (!aIsSMP && bIsSMP) return 1
+                
+                // If same level group, sort by level name then rombel name
+                const levelCmp = a.levelName.localeCompare(b.levelName)
+                if (levelCmp !== 0) return levelCmp
+                
+                return a.rombelName.localeCompare(b.rombelName, undefined, { numeric: true, sensitivity: 'base' })
+            })
         })
+
         
         return finalGroups
     }, [filteredSchedules])
@@ -993,23 +1021,24 @@ export function ScheduleManager({
 
 
             {/* Print Template (Hidden by default) */}
-            <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-visible font-sans">
+            <div id="schedule-print-template" className="hidden print:block bg-white p-4 overflow-visible font-sans">
                 {/* Header Sekolah */}
-                <div className="flex items-center gap-8 border-b-[4px] border-slate-900 pb-6 mb-8 relative">
+                <div className="flex items-center gap-4 border-b-[3px] border-slate-900 pb-2 mb-4 relative">
                     {schoolProfile?.logo && (
-                        <div className="p-1 bg-white">
-                            <img src={schoolProfile.logo} alt="Logo" className="w-24 h-24 object-contain" />
+                        <div className="p-0.5 bg-white">
+                            <img src={schoolProfile.logo} alt="Logo" className="w-14 h-14 object-contain" />
                         </div>
                     )}
                     <div className="flex-1">
-                        <h1 className="text-5xl font-black uppercase tracking-tighter text-slate-900 leading-none mb-3">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
-                        <h2 className="text-3xl font-black uppercase tracking-[0.2em] text-slate-700 leading-none">JADWAL PELAJARAN</h2>
+                        <h1 className="text-xl font-black uppercase tracking-tighter text-slate-900 leading-tight">{schoolProfile?.name || "NAMA SEKOLAH"}</h1>
+                        <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-slate-700 leading-none">JADWAL PELAJARAN</h2>
                     </div>
                 </div>
 
-                <div className="text-center mb-8">
-                    <div className="inline-block px-4 py-2 bg-slate-900 text-white rounded-lg">
-                        <p className="text-sm font-black uppercase tracking-widest">
+
+                <div className="text-center mb-4">
+                    <div className="inline-block px-4 py-1.5 bg-slate-900 text-white rounded-lg">
+                        <p className="text-xs font-black uppercase tracking-widest">
                             {rombelId !== "all" ? `ROMBEL: ${rombels.find(r => r.id === rombelId)?.name}` : "SELURUH ROMBONGAN BELAJAR"}
                         </p>
                     </div>
@@ -1021,7 +1050,8 @@ export function ScheduleManager({
                     if (!daySchedules || daySchedules.length === 0) return null
 
                     return (
-                        <div key={day.value} className="mb-12 break-inside-avoid shadow-sm rounded-2xl overflow-hidden border-2 border-slate-900">
+                        <div key={day.value} className="mb-6 break-inside-avoid border-2 border-slate-900">
+
                             <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
                                 <h3 className="text-xl font-black uppercase tracking-widest">{day.label}</h3>
                                 <span className="text-[10px] font-bold opacity-70 uppercase">Daftar Jadwal</span>
@@ -1072,21 +1102,22 @@ export function ScheduleManager({
 
 
                 {/* Footer TTD */}
-                <div className="mt-24 grid grid-cols-2 gap-32">
+                <div className="mt-12 grid grid-cols-2 gap-16">
                     <div className="text-center">
-                        <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">Mengetahui,<br/>Kepala Sekolah</p>
-                        <div className="w-64 border-b-2 border-slate-900 mx-auto mb-2"></div>
-                        <p className="text-[11px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
+                        <p className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-12">Mengetahui,<br/>Kepala Sekolah</p>
+                        <div className="w-48 border-b-2 border-slate-900 mx-auto mb-2"></div>
+                        <p className="text-[10px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
                     </div>
                     <div className="text-center">
-                        <p className="text-[12px] font-black text-slate-900 uppercase tracking-widest mb-24">
+                        <p className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-12">
                             {schoolProfile?.city || "Kota"}, {isMounted ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : ""}<br/>
                             Petugas Kurikulum
                         </p>
-                        <div className="w-64 border-b-2 border-slate-900 mx-auto mb-2"></div>
-                        <p className="text-[11px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
+                        <div className="w-48 border-b-2 border-slate-900 mx-auto mb-2"></div>
+                        <p className="text-[10px] font-black text-slate-900 tracking-widest uppercase">NIP. ........................................</p>
                     </div>
                 </div>
+
 
                 <div className="mt-20 pt-8 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400 italic">
                     <span>Dicetak secara otomatis oleh Sistem Informasi Akademik {schoolProfile?.name}</span>
@@ -1139,11 +1170,13 @@ export function ScheduleManager({
                         z-index: 9999999 !important;
                         background: white !important;
                         opacity: 1 !important;
-                        padding: 2cm !important;
+                        padding: 1cm !important;
                     }
 
                     #schedule-print-template * {
                         visibility: visible !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
                     }
                     
                     /* Khusus untuk elemen Flex/Grid di dalam template agar tetap berfungsi */
@@ -1157,22 +1190,27 @@ export function ScheduleManager({
                     #schedule-print-template td, #schedule-print-template th { display: table-cell !important; }
 
                     @page {
-                        size: A4 landscape;
-                        margin: 0;
+                        size: 330mm 215mm;
+                        margin: 0.5cm;
                     }
 
                     /* Border Tabel Wajib Muncul */
                     table {
                         border-collapse: collapse !important;
                         width: 100% !important;
+                        border: 2px solid black !important;
                     }
                     th, td {
                         border: 1px solid black !important;
-                        padding: 4px !important;
+                        padding: 6px 8px !important;
                         color: black !important;
+                    }
+                    th {
+                        background-color: #f1f5f9 !important;
                     }
                 }
             ` }} />
+
         </div>
     )
 }

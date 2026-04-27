@@ -53,9 +53,19 @@ export async function getSchedules(filters: { rombelId?: string, dayOfWeek?: num
             rombel: {
                 select: {
                     id: true,
-                    name: true
+                    name: true,
+                    Renamedclass: {
+                        select: {
+                            schoolLevel: {
+                                select: {
+                                    name: true
+                                }
+                            }
+                        }
+                    }
                 }
             },
+
             subject: {
                 select: {
                     id: true,
