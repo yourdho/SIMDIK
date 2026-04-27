@@ -128,6 +128,8 @@ model major {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   rombel      rombel[]
+  PpdbRegistrationDetail1 PpdbRegistrationDetail[] @relation("FirstMajor")
+  PpdbRegistrationDetail2 PpdbRegistrationDetail[] @relation("SecondMajor")
 }
 
 model permission {
@@ -281,6 +283,7 @@ model schoollevel {
   classes       Class[]
   exam_packages exam_package[]
   feedefinition feedefinition[]
+  PpdbRegistrationDetail PpdbRegistrationDetail[]
 }
 
 model schoolprofile {
@@ -894,26 +897,174 @@ enum ZiswafStatus {
   REJECTED
 }
 
-model PpdbRegistration {
+model PpdbStudent {
   id                 String   @id @default(cuid())
   registrationNumber String   @unique
-  name               String
+  fullName           String
   gender             String?
-  pob                String?
-  dob                DateTime?
-  address            String?  @db.Text
-  phone              String?
+  placeOfBirth       String?
+  dateOfBirth        DateTime?
+  religion           String?
+  citizenship        String?  @default("WNI")
+  nik                String?  @unique
+  nisn               String?  @unique
+  childOrder         Int?
+  numberOfSiblings   Int?
+  childStatus        String?
+  studentPhone       String?
+  parentPhone        String?
   email              String?
-  previousSchool     String?
-  status             String   @default("PENDING")
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
-  
-  // Info Tambahan
-  fatherName         String?
-  motherName         String?
-  parentPhone        String?
-  note               String?  @db.Text
+  createdBy          String?
+  isActive           Boolean  @default(true)
 
-  @@map("ppdb_registration")
+  address            PpdbAddress?
+  parent             PpdbParent?
+  previousSchool     PpdbPreviousSchool?
+  registrationDetail PpdbRegistrationDetail?
+  selectionScore     PpdbSelectionScore?
+  achievements       PpdbAchievement[]
+  document           PpdbDocument?
+
+  @@map("ppdb_student")
+}
+
+model PpdbAddress {
+  id               String   @id @default(cuid())
+  studentId        String   @unique
+  fullAddress      String   @db.Text
+  hamlet           String?
+  rt               String?
+  rw               String?
+  village          String?
+  subDistrict      String?
+  city             String?
+  province         String?
+  postalCode       String?
+  distanceToSchool Float?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  student          PpdbStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("ppdb_address")
+}
+
+model PpdbParent {
+  id                   String   @id @default(cuid())
+  studentId            String   @unique
+  fatherName           String?
+  fatherNik            String?
+  fatherOccupation     String?
+  fatherIncome         String?
+  fatherEducation      String?
+  motherName           String?
+  motherNik            String?
+  motherOccupation     String?
+  motherIncome         String?
+  motherEducation      String?
+  guardianName         String?
+  guardianOccupation   String?
+  guardianRelationship String?
+  guardianPhone        String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  student              PpdbStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("ppdb_parent")
+}
+
+model PpdbPreviousSchool {
+  id               String   @id @default(cuid())
+  studentId        String   @unique
+  schoolName       String
+  npsn             String?
+  schoolAddress    String?  @db.Text
+  graduationYear   String?
+  diplomaNumber    String?
+  averageScore     Float?
+  unScore          Float?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  student          PpdbStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("ppdb_previous_school")
+}
+
+model PpdbRegistrationDetail {
+  id                 String   @id @default(cuid())
+  studentId          String   @unique
+  registrationPath   String
+  majorChoiceId      String?
+  secondMajorChoiceId String?
+  batch              String?
+  registrationDate   DateTime @default(now())
+  registrationStatus String   @default("PENDING")
+  userInputBy        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  schoolLevelId      String?
+  student            PpdbStudent  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  majorChoice        major?       @relation("FirstMajor", fields: [majorChoiceId], references: [id])
+  secondMajorChoice  major?       @relation("SecondMajor", fields: [secondMajorChoiceId], references: [id])
+  schoolLevel        schoollevel? @relation(fields: [schoolLevelId], references: [id])
+
+  @@index([majorChoiceId])
+  @@index([secondMajorChoiceId])
+  @@map("ppdb_registration_detail")
+}
+
+model PpdbSelectionScore {
+  id               String   @id @default(cuid())
+  studentId        String   @unique
+  testScore        Float?
+  interviewScore   Float?
+  academicScore    Float?
+  achievementScore Float?
+  totalScore       Float?
+  ranking          Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  student          PpdbStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("ppdb_selection_score")
+}
+
+model PpdbAchievement {
+  id               String   @id @default(cuid())
+  studentId        String
+  achievementType  String
+  level            String?
+  competitionName  String
+  year             String?
+  rank             String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  student          PpdbStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("ppdb_achievement")
+}
+
+model PpdbDocument {
+  id                  String   @id @default(cuid())
+  studentId           String   @unique
+  studentPhotoUrl     String?
+  kkUrl               String?
+  birthCertificateUrl String?
+  diplomaUrl          String?
+  reportCardUrl       String?
+  otherDocumentUrl    String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  student             PpdbStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("ppdb_document")
 }

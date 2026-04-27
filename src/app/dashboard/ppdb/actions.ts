@@ -8,59 +8,162 @@ import bcrypt from "bcryptjs"
 
 export async function getRegistrations() {
     try {
-        // Coba pakai prisma client jika sudah ter-generate
-        const client = (prisma as any).ppdbRegistration
-        if (client) {
-            return await client.findMany({
-                orderBy: { createdAt: 'desc' }
-            })
-        }
-        throw new Error("Prisma client stale")
+        const results: any[] = await prisma.$queryRaw`
+            SELECT 
+                s.id, 
+                s.registrationNumber, 
+                s.fullName as name, 
+                s.gender, 
+                s.placeOfBirth as pob,
+                s.dateOfBirth as dob,
+                s.studentPhone as phone,
+                s.email,
+                p.guardianPhone as parentPhone, 
+                ps.schoolName as previousSchool, 
+                r.registrationStatus as status,
+                r.registrationPath,
+                d.kkUrl,
+                d.birthCertificateUrl,
+                d.diplomaUrl,
+                d.reportCardUrl,
+                d.otherDocumentUrl,
+                s.createdAt
+            FROM ppdb_student s
+            LEFT JOIN ppdb_parent p ON s.id = p.studentId
+            LEFT JOIN ppdb_previous_school ps ON s.id = ps.studentId
+            LEFT JOIN ppdb_registration_detail r ON s.id = r.studentId
+            LEFT JOIN ppdb_document d ON s.id = d.studentId
+            ORDER BY s.createdAt DESC
+        `
+        // reshape docs into nested object for easy access
+        return results.map(r => ({
+            ...r,
+            docs: {
+                kkUrl: r.kkUrl,
+                birthCertificateUrl: r.birthCertificateUrl,
+                diplomaUrl: r.diplomaUrl,
+                reportCardUrl: r.reportCardUrl,
+                otherDocumentUrl: r.otherDocumentUrl,
+            }
+        }))
     } catch (e) {
-        // Fallback ke Query Raw jika client belum di-generate ulang
-        console.log("Using raw fallback for getRegistrations")
-        return await prisma.$queryRaw`SELECT * FROM ppdb_registration ORDER BY createdAt DESC`
+        console.error("Error getRegistrations:", e)
+        return []
+    }
+}
+
+export async function registerPpdbAccount(data: any) {
+    try {
+        const studentId = Math.random().toString(36).substring(7)
+        
+        // Cek NIK unik
+        const existingStudent: any[] = await prisma.$queryRaw`SELECT id FROM ppdb_student WHERE nik = ${data.nik}`
+        if (existingStudent.length > 0) return { error: "NIK sudah terdaftar" }
+
+        // Pastikan Role CALON_SISWA ada
+        let roleId = ""
+        const existingRole = await prisma.role.findUnique({ where: { name: 'CALON_SISWA' } })
+        if (existingRole) {
+            roleId = existingRole.id
+        } else {
+            const newRole = await prisma.role.create({
+                data: {
+                    name: 'CALON_SISWA',
+                    description: 'Role untuk calon siswa PPDB',
+                    dashboardLayout: 'PPDB_CANDIDATE'
+                }
+            })
+            roleId = newRole.id
+        }
+
+        const hashedPassword = await bcrypt.hash(data.password, 10)
+
+        await prisma.$transaction(async (tx) => {
+            // 1. Create User
+            await tx.user.create({
+                data: {
+                    username: data.nik,
+                    password: hashedPassword,
+                    name: data.name,
+                    roleId: roleId
+                }
+            })
+
+            // 2. Insert Student Draft
+            await tx.$executeRaw`
+                INSERT INTO ppdb_student (
+                    id, registrationNumber, fullName, nik, studentPhone, email, createdAt, updatedAt
+                ) VALUES (
+                    ${studentId}, ${'REG-' + Date.now()}, ${data.name}, ${data.nik}, 
+                    ${data.phone}, ${data.email || null}, NOW(), NOW()
+                )
+            `
+
+            // 3. Insert Registration Detail (PENDING)
+            await tx.$executeRaw`
+                INSERT INTO ppdb_registration_detail (id, studentId, registrationPath, registrationStatus, createdAt, updatedAt) 
+                VALUES (${Math.random().toString(36).substring(7)}, ${studentId}, 'UMUM', 'PENDING', NOW(), NOW())
+            `
+        })
+
+        return { success: true }
+    } catch (error: any) {
+        console.error("Error in registerPpdbAccount:", error)
+        if (error.code === 'P2002' || error.message?.includes('Duplicate entry')) {
+            return { error: "NIK atau Username sudah digunakan" }
+        }
+        return { error: "Gagal membuat akun: " + error.message }
     }
 }
 
 export async function createRegistration(data: z.infer<typeof PpdbSchema>) {
     try {
-        const client = (prisma as any).ppdbRegistration
-        if (client) {
-            await client.create({
-                data: {
-                    ...data,
-                    dob: data.dob ? new Date(data.dob) : null
-                }
-            })
-        } else {
-            // Fallback Raw Insert
-            await prisma.$executeRaw`
-                INSERT INTO ppdb_registration (
-                    id, registrationNumber, name, gender, pob, dob, address, 
-                    phone, email, previousSchool, status, createdAt, updatedAt,
-                    fatherName, motherName, parentPhone, note
+        const studentId = Math.random().toString(36).substring(7)
+        
+        await prisma.$transaction(async (tx) => {
+            // 1. Insert Student
+            await tx.$executeRaw`
+                INSERT INTO ppdb_student (
+                    id, registrationNumber, fullName, gender, placeOfBirth, dateOfBirth, 
+                    studentPhone, email, createdAt, updatedAt
                 ) VALUES (
-                    ${Math.random().toString(36).substring(7)}, 
-                    ${data.registrationNumber}, 
-                    ${data.name}, 
-                    ${data.gender || null}, 
-                    ${data.pob || null}, 
-                    ${data.dob ? new Date(data.dob) : null}, 
-                    ${data.address || null}, 
-                    ${data.phone || null}, 
-                    ${data.email || null}, 
-                    ${data.previousSchool || null}, 
-                    'PENDING', 
-                    NOW(), 
-                    NOW(),
-                    ${data.fatherName || null},
-                    ${data.motherName || null},
-                    ${data.parentPhone || null},
-                    ${data.note || null}
+                    ${studentId}, ${data.registrationNumber}, ${data.name}, ${data.gender || null}, 
+                    ${data.pob || null}, ${data.dob ? new Date(data.dob) : null}, 
+                    ${data.phone || null}, ${data.email || null}, NOW(), NOW()
                 )
             `
-        }
+
+            // 2. Insert Address
+            if (data.address) {
+                await tx.$executeRaw`
+                    INSERT INTO ppdb_address (id, studentId, fullAddress, createdAt, updatedAt) 
+                    VALUES (${Math.random().toString(36).substring(7)}, ${studentId}, ${data.address}, NOW(), NOW())
+                `
+            }
+
+            // 3. Insert Parent
+            if (data.fatherName || data.motherName || data.parentPhone) {
+                await tx.$executeRaw`
+                    INSERT INTO ppdb_parent (id, studentId, fatherName, motherName, guardianPhone, createdAt, updatedAt) 
+                    VALUES (${Math.random().toString(36).substring(7)}, ${studentId}, ${data.fatherName || null}, ${data.motherName || null}, ${data.parentPhone || null}, NOW(), NOW())
+                `
+            }
+
+            // 4. Insert Previous School
+            if (data.previousSchool) {
+                await tx.$executeRaw`
+                    INSERT INTO ppdb_previous_school (id, studentId, schoolName, createdAt, updatedAt) 
+                    VALUES (${Math.random().toString(36).substring(7)}, ${studentId}, ${data.previousSchool}, NOW(), NOW())
+                `
+            }
+
+            // 5. Insert Registration Detail
+            await tx.$executeRaw`
+                INSERT INTO ppdb_registration_detail (id, studentId, registrationPath, registrationStatus, createdAt, updatedAt) 
+                VALUES (${Math.random().toString(36).substring(7)}, ${studentId}, 'ZONASI', 'PENDING', NOW(), NOW())
+            `
+        })
+
         revalidatePath("/dashboard/ppdb")
         return { success: true }
     } catch (error: any) {
@@ -71,18 +174,9 @@ export async function createRegistration(data: z.infer<typeof PpdbSchema>) {
         return { error: "Gagal membuat pendaftaran: " + error.message }
     }
 }
-
 export async function updateRegistrationStatus(id: string, status: string) {
     try {
-        const client = (prisma as any).ppdbRegistration
-        if (client) {
-            await client.update({
-                where: { id },
-                data: { status }
-            })
-        } else {
-            await prisma.$executeRaw`UPDATE ppdb_registration SET status = ${status}, updatedAt = NOW() WHERE id = ${id}`
-        }
+        await prisma.$executeRaw`UPDATE ppdb_registration_detail SET registrationStatus = ${status}, updatedAt = NOW() WHERE studentId = ${id}`
         revalidatePath("/dashboard/ppdb")
         return { success: true }
     } catch (error: any) {
@@ -92,14 +186,8 @@ export async function updateRegistrationStatus(id: string, status: string) {
 
 export async function deleteRegistration(id: string) {
     try {
-        const client = (prisma as any).ppdbRegistration
-        if (client) {
-            await client.delete({
-                where: { id }
-            })
-        } else {
-            await prisma.$executeRaw`DELETE FROM ppdb_registration WHERE id = ${id}`
-        }
+        // Menggunakan Cascade Delete pada Student akan menghapus Address, Parent, Detail otomatis
+        await prisma.$executeRaw`DELETE FROM ppdb_student WHERE id = ${id}`
         revalidatePath("/dashboard/ppdb")
         return { success: true }
     } catch (error: any) {
@@ -116,15 +204,18 @@ export async function graduateToStudent(
     }
 ) {
     try {
-        // Fetch registration data
-        let registration: any
-        const client = (prisma as any).ppdbRegistration
-        if (client) {
-            registration = await client.findUnique({ where: { id: registrationId } })
-        } else {
-            const results: any[] = await prisma.$queryRaw`SELECT * FROM ppdb_registration WHERE id = ${registrationId}`
-            registration = results[0]
-        }
+        // Fetch registration data using JOIN
+        const results: any[] = await prisma.$queryRaw`
+            SELECT 
+                s.id, s.fullName as name, s.gender, s.placeOfBirth as pob, s.dateOfBirth as dob, 
+                s.studentPhone as phone, s.email, a.fullAddress as address,
+                p.fatherName, p.motherName, p.guardianPhone as parentPhone
+            FROM ppdb_student s
+            LEFT JOIN ppdb_address a ON s.id = a.studentId
+            LEFT JOIN ppdb_parent p ON s.id = p.studentId
+            WHERE s.id = ${registrationId}
+        `
+        const registration = results[0]
 
         if (!registration) return { error: "Data pendaftaran tidak ditemukan" }
 
@@ -168,14 +259,7 @@ export async function graduateToStudent(
             })
 
             // 3. Update Registration status
-            if ((tx as any).ppdbRegistration) {
-                await (tx as any).ppdbRegistration.update({
-                    where: { id: registrationId },
-                    data: { status: 'ACCEPTED' }
-                })
-            } else {
-                await tx.$executeRaw`UPDATE ppdb_registration SET status = 'ACCEPTED', updatedAt = NOW() WHERE id = ${registrationId}`
-            }
+            await tx.$executeRaw`UPDATE ppdb_registration_detail SET registrationStatus = 'ACCEPTED', updatedAt = NOW() WHERE studentId = ${registrationId}`
 
             return student
         })

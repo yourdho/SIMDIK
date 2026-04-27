@@ -8,7 +8,8 @@ import {
     MonitorPlay,
     Smartphone,
     FileText,
-    Rocket
+    Rocket,
+    UserPlus
 } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
@@ -51,7 +52,7 @@ export default async function Home() {
                 </div>
 
                 {/* Main Options Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
                     {/* Student Portal Card */}
                     <Link href="/mobile-siswa" className="group">
                         <div className="relative h-72 bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[3rem] shadow-2xl transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-indigo-500/50 overflow-hidden">
@@ -99,6 +100,32 @@ export default async function Home() {
 
                                 <div className="flex items-center gap-2 text-purple-400 font-black text-xs uppercase tracking-widest pt-2">
                                     Dashboard Staff →
+                                </div>
+                            </div>
+                        </div>
+                    </Link>
+
+                    {/* PPDB Portal Card */}
+                    <Link href="/ppdb/info" className="group">
+                        <div className="relative h-72 bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[3rem] shadow-2xl transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-emerald-500/50 overflow-hidden">
+                            <div className="absolute -top-10 -right-10 p-10 opacity-5 group-hover:opacity-10 transition-opacity text-white rotate-12">
+                                <GraduationCap size={200} />
+                            </div>
+
+                            <div className="relative z-10 h-full flex flex-col justify-between">
+                                <div className="w-16 h-16 rounded-[1.5rem] bg-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-all duration-500 border border-emerald-500/30">
+                                    <UserPlus size={32} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <h3 className="text-3xl font-black text-white group-hover:text-emerald-300 transition-colors">PPDB Online</h3>
+                                    <p className="text-slate-400 font-medium leading-snug">
+                                        Pendaftaran siswa baru, informasi syarat, dan hasil seleksi.
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-2 text-emerald-400 font-black text-xs uppercase tracking-widest pt-2">
+                                    Info Pendaftaran →
                                 </div>
                             </div>
                         </div>

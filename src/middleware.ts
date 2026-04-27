@@ -12,9 +12,10 @@ export default auth((req) => {
     const isOnLogin = pathname.startsWith("/login") || isOnMobileStudentLogin
     const isOnRoot = pathname === "/"
 
+    const isOnPpdbDashboard = pathname.startsWith("/ppdb/dashboard")
 
     // 1. Unauthenticated -> Redirect to Login
-    if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru) && !isLoggedIn && !isOnMobileStudentLogin) {
+    if ((isOnDashboard || isOnMobileStudent || isOnMobileGuru || isOnPpdbDashboard) && !isLoggedIn && !isOnMobileStudentLogin) {
         if (isOnMobileStudent) return NextResponse.redirect(new URL("/mobile-siswa/login", req.nextUrl))
         return NextResponse.redirect(new URL("/login", req.nextUrl))
     }
@@ -30,6 +31,8 @@ export default auth((req) => {
         if (isOnLogin || isOnRoot) {
             if (role === 'SISWA' || dashboardLayout === 'MOBILE_STUDENT') {
                 return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
+            } else if (dashboardLayout === 'PPDB_CANDIDATE') {
+                return NextResponse.redirect(new URL("/ppdb/dashboard", req.nextUrl))
             } else {
                 // Employees (Admin, Staff, Guru): Mobile device goes to mobile-guru, Desktop goes to dashboard
                 if (isMobile || dashboardLayout === 'MOBILE_GURU') {
@@ -45,6 +48,11 @@ export default auth((req) => {
             // Students ONLY allowed on /mobile-siswa
             if (isOnDashboard || isOnMobileGuru || (pathname.startsWith("/mobile") && !isOnMobileStudent)) {
                 return NextResponse.redirect(new URL("/mobile-siswa", req.nextUrl))
+            }
+        } else if (dashboardLayout === 'PPDB_CANDIDATE') {
+            // PPDB Candidates ONLY allowed on /ppdb/dashboard
+            if (!pathname.startsWith("/ppdb/dashboard")) {
+                return NextResponse.redirect(new URL("/ppdb/dashboard", req.nextUrl))
             }
         } else {
             // Admin/Staff/Guru cannot access student mobile dashboards

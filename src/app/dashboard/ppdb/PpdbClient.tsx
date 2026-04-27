@@ -32,6 +32,7 @@ import { updateRegistrationStatus, deleteRegistration } from "./actions"
 import { toast } from "sonner"
 import { RegistrationForm } from "./RegistrationForm"
 import { GraduateModal } from "./GraduateModal"
+import { VerificationModal } from "./VerificationModal"
 
 interface PpdbClientProps {
     initialData: any[]
@@ -43,6 +44,7 @@ export default function PpdbClient({ initialData, rombels, academicYears }: Ppdb
     const [data, setData] = useState(initialData)
     const [selectedReg, setSelectedReg] = useState<any>(null)
     const [graduateModalOpen, setGraduateModalOpen] = useState(false)
+    const [verificationModalOpen, setVerificationModalOpen] = useState(false)
 
     async function handleStatusChange(id: string, status: string) {
         const res = await updateRegistrationStatus(id, status)
@@ -95,6 +97,7 @@ export default function PpdbClient({ initialData, rombels, academicYears }: Ppdb
                             <TableHead className="font-bold py-4">Pendaftar</TableHead>
                             <TableHead className="font-bold">Kontak</TableHead>
                             <TableHead className="font-bold">Sekolah Asal</TableHead>
+                            <TableHead className="font-bold">Berkas</TableHead>
                             <TableHead className="font-bold">Status</TableHead>
                             <TableHead className="text-right font-bold">Aksi</TableHead>
                         </TableRow>
@@ -121,6 +124,20 @@ export default function PpdbClient({ initialData, rombels, academicYears }: Ppdb
                                     </div>
                                 </TableCell>
                                 <TableCell>
+                                    {(() => {
+                                        const docs = reg.docs || {}
+                                        const count = [docs.kkUrl, docs.birthCertificateUrl, docs.diplomaUrl].filter(Boolean).length
+                                        return (
+                                            <div className="flex items-center gap-1.5">
+                                                <div className={`h-2 w-2 rounded-full ${count === 3 ? 'bg-emerald-500' : count > 0 ? 'bg-amber-400' : 'bg-slate-200'}`} />
+                                                <span className={`text-xs font-bold ${count === 3 ? 'text-emerald-600' : count > 0 ? 'text-amber-600' : 'text-slate-400'}`}>
+                                                    {count}/3 wajib
+                                                </span>
+                                            </div>
+                                        )
+                                    })()}
+                                </TableCell>
+                                <TableCell>
                                     {getStatusBadge(reg.status)}
                                 </TableCell>
                                 <TableCell className="text-right">
@@ -132,11 +149,14 @@ export default function PpdbClient({ initialData, rombels, academicYears }: Ppdb
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end" className="rounded-2xl p-2 w-56">
                                             <DropdownMenuItem 
-                                                onClick={() => handleStatusChange(reg.id, 'VERIFIED')}
-                                                className="rounded-xl gap-2 cursor-pointer"
+                                                onClick={() => {
+                                                    setSelectedReg(reg)
+                                                    setVerificationModalOpen(true)
+                                                }}
+                                                className="rounded-xl gap-2 cursor-pointer text-blue-600 font-bold"
                                             >
-                                                <UserCheck className="h-4 w-4 text-blue-500" />
-                                                Verifikasi Berkas
+                                                <UserCheck className="h-4 w-4" />
+                                                Lihat & Verifikasi Berkas
                                             </DropdownMenuItem>
                                             
                                             <DropdownMenuItem 
@@ -189,6 +209,12 @@ export default function PpdbClient({ initialData, rombels, academicYears }: Ppdb
                 academicYears={academicYears}
                 open={graduateModalOpen}
                 onOpenChange={setGraduateModalOpen}
+            />
+
+            <VerificationModal
+                registration={selectedReg}
+                open={verificationModalOpen}
+                onOpenChange={setVerificationModalOpen}
             />
         </div>
     )
