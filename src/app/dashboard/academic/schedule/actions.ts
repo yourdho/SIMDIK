@@ -245,10 +245,42 @@ export async function getScheduleDetails(scheduleId: string, date: Date = new Da
 
 export async function deleteSchedule(id: string) {
     try {
-        await prisma.schedule.delete({ where: { id } })
+        await prisma.$transaction([
+            prisma.lessonattendance.deleteMany({
+                where: { scheduleId: id }
+            }),
+            prisma.teacher_lesson_attendance.deleteMany({
+                where: { scheduleId: id }
+            }),
+            prisma.schedule.delete({ where: { id } })
+        ])
         revalidatePath("/dashboard/academic/schedule")
         return { success: true }
     } catch (error: any) {
+        console.error("Delete error:", error)
         return { success: false, error: "Gagal menghapus jadwal" }
+    }
+}
+
+export async function bulkDeleteSchedules(ids: string[]) {
+    try {
+        // Delete related records first because schema doesn't have cascade for lessonattendance
+        await prisma.$transaction([
+            prisma.lessonattendance.deleteMany({
+                where: { scheduleId: { in: ids } }
+            }),
+            prisma.teacher_lesson_attendance.deleteMany({
+                where: { scheduleId: { in: ids } }
+            }),
+            prisma.schedule.deleteMany({
+                where: { id: { in: ids } }
+            })
+        ])
+        
+        revalidatePath("/dashboard/academic/schedule")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Bulk delete error:", error)
+        return { success: false, error: "Gagal menghapus jadwal terpilih (terdapat data absensi)" }
     }
 }

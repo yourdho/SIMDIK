@@ -43,31 +43,60 @@ import { Button } from "@/components/ui/button"
 import { Metadata } from "next"
 import { SemesterStatusToggle } from "./SemesterStatusToggle"
 import { YearStatusToggle } from "./YearStatusToggle"
+import Link from "next/link"
+
 
 export const metadata: Metadata = {
     title: "Master Data Sekolah",
 }
 
-export default async function MasterDataPage() {
-    const [
-        schoolLevels,
-        classes,
-        academicYears,
-        semesters,
-        rombels,
-        teachers,
-        majors,
-        subjects
-    ] = await Promise.all([
-        getSchoolLevels(),
-        getClasses(),
-        getAcademicYears(),
-        getSemesters(),
-        getRombels(),
-        getTeachers(),
-        getMajors(),
-        getSubjects()
-    ])
+interface PageProps {
+    searchParams: Promise<{ tab?: string }>;
+}
+
+export default async function MasterDataPage({ searchParams }: PageProps) {
+    const { tab = "rombel" } = await searchParams;
+    
+    // Data variables
+    let schoolLevels: any[] = []
+    let classes: any[] = []
+    let academicYears: any[] = []
+    let semesters: any[] = []
+    let rombels: any[] = []
+    let teachers: any[] = []
+    let majors: any[] = []
+    let subjects: any[] = []
+
+    // Conditional fetching based on active tab
+    if (tab === "rombel") {
+        [rombels, classes, semesters, teachers, majors] = await Promise.all([
+            getRombels(),
+            getClasses(),
+            getSemesters(),
+            getTeachers(),
+            getMajors()
+        ])
+    } else if (tab === "kelas") {
+        [classes, schoolLevels, majors] = await Promise.all([
+            getClasses(),
+            getSchoolLevels(),
+            getMajors()
+        ])
+    } else if (tab === "jurusan") {
+        majors = await getMajors()
+    } else if (tab === "tingkat") {
+        schoolLevels = await getSchoolLevels()
+    } else if (tab === "akademik") {
+        academicYears = await getAcademicYears()
+    } else if (tab === "semester") {
+        [semesters, academicYears] = await Promise.all([
+            getSemesters(),
+            getAcademicYears()
+        ])
+    } else if (tab === "mapel") {
+        subjects = await getSubjects()
+    }
+
 
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
@@ -84,7 +113,8 @@ export default async function MasterDataPage() {
                 </div>
             </div>
 
-            <Tabs defaultValue="rombel" className="w-full">
+            <Tabs defaultValue={tab} className="w-full">
+
                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-primary/5 flex items-center mb-8">
                     <TabsList className="bg-transparent gap-2 h-auto p-0 flex-wrap">
                         <TabItem value="rombel" icon={Users2} label="Set Rombel" />
@@ -280,10 +310,14 @@ function TabItem({ value, icon: Icon, label }: { value: string, icon: any, label
     return (
         <TabsTrigger
             value={value}
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2 group"
+            asChild
+            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all flex items-center gap-2 group cursor-pointer"
         >
-            <Icon size={18} className="group-data-[state=active]:text-white text-muted-foreground" />
-            {label}
+            <Link href={`?tab=${value}`}>
+                <Icon size={18} className="group-data-[state=active]:text-white text-muted-foreground" />
+                {label}
+            </Link>
         </TabsTrigger>
+
     )
 }

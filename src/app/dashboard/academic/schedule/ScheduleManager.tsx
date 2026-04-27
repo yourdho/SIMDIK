@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { cn } from "@/lib/utils"
+
 import {
     Table,
     TableBody,
@@ -25,9 +27,11 @@ import {
     Printer,
     Edit2
 } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
 import { ScheduleForm } from "./ScheduleForm"
-import { deleteSchedule, getScheduleDetails } from "./actions"
+import { deleteSchedule, getScheduleDetails, bulkDeleteSchedules } from "./actions"
 import { toast } from "sonner"
+
 import { useSession } from "next-auth/react"
 import { Input } from "@/components/ui/input"
 import {
@@ -65,13 +69,14 @@ export function ScheduleManager({
     defaultTeacherId?: string
     schoolProfile?: any
 }) {
-    const { data: session, status } = useSession()
+    const { data: session, status: sessionStatus } = useSession()
     const isGuru = (session?.user as any)?.role === 'GURU'
+
 
     const initialTeacherId = useMemo(() => {
         if (!isGuru) return "all"
         if (defaultTeacherId) return defaultTeacherId
-        if (status === 'authenticated' && teachers?.length > 0) {
+        if (sessionStatus === 'authenticated' && teachers?.length > 0) {
             const foundById = teachers.find(t => t.userId === session?.user?.id)
             if (foundById) return foundById.id
             
@@ -82,7 +87,8 @@ export function ScheduleManager({
             }
         }
         return "all"
-    }, [isGuru, defaultTeacherId, status, session, teachers])
+    }, [isGuru, defaultTeacherId, sessionStatus, session, teachers])
+
 
     const [dayOfWeek, setDayOfWeek] = useState<string>(
         (new Date().getDay() === 0 ? 7 : new Date().getDay()).toString()
@@ -98,6 +104,9 @@ export function ScheduleManager({
     const [isMounted, setIsMounted] = useState(false)
     const [editDialogOpen, setEditDialogOpen] = useState(false)
     const [selectedSchedule, setSelectedSchedule] = useState<any>(null)
+    const [selectedIds, setSelectedIds] = useState<string[]>([])
+    const [isBulkDeleting, setIsBulkDeleting] = useState(false)
+
 
     const handlePrint = () => {
         window.print()
@@ -170,6 +179,7 @@ export function ScheduleManager({
             const result = await deleteSchedule(id)
             if (result.success) {
                 toast.success("Jadwal dihapus")
+                setSelectedIds(prev => prev.filter(selectedId => selectedId !== id))
             } else {
                 toast.error(result.error)
             }
@@ -180,7 +190,47 @@ export function ScheduleManager({
         }
     }
 
+    const handleBulkDelete = async () => {
+        if (selectedIds.length === 0) return
+        if (!confirm(`Hapus ${selectedIds.length} jadwal yang terpilih?`)) return
+        
+        setIsBulkDeleting(true)
+        try {
+            const result = await bulkDeleteSchedules(selectedIds)
+            if (result.success) {
+                toast.success(`${selectedIds.length} jadwal berhasil dihapus`)
+                setSelectedIds([])
+            } else {
+                toast.error(result.error)
+            }
+        } catch (error) {
+            toast.error("Gagal menghapus jadwal")
+        } finally {
+            setIsBulkDeleting(false)
+        }
+    }
+
+    const toggleSelect = (id: string) => {
+        setSelectedIds(prev => 
+            prev.includes(id) 
+                ? prev.filter(i => i !== id) 
+                : [...prev, id]
+        )
+    }
+
+    const toggleSelectDay = (daySchedules: any[]) => {
+        const dayIds = daySchedules.flatMap(g => g.schedules.map((s: any) => s.id))
+        const allSelected = dayIds.every(id => selectedIds.includes(id))
+        
+        if (allSelected) {
+            setSelectedIds(prev => prev.filter(id => !dayIds.includes(id)))
+        } else {
+            setSelectedIds(prev => [...new Set([...prev, ...dayIds])])
+        }
+    }
+
     const getStatus = (startTime: string, endTime: string, dayVal: number) => {
+
         const now = new Date();
         const currentDay = now.getDay() === 0 ? 7 : now.getDay();
         if (currentDay !== dayVal) return null;
@@ -267,7 +317,21 @@ export function ScheduleManager({
                         <Printer size={18} />
                     </Button>
 
+                    {selectedIds.length > 0 && (
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={handleBulkDelete}
+                            disabled={isBulkDeleting}
+                            className="rounded-xl px-4 font-bold animate-in zoom-in duration-300"
+                        >
+                            <Trash2 size={14} className="mr-2" />
+                            Hapus {selectedIds.length}
+                        </Button>
+                    )}
+
                     {!isGuru && (
+
                         <ScheduleForm
                             mode="create"
                             rombels={rombels}
@@ -303,7 +367,16 @@ export function ScheduleManager({
                                 <Table>
                                     <TableHeader className="bg-slate-50/50">
                                         <TableRow className="hover:bg-transparent border-none">
-                                            <TableHead className="font-bold py-4 pl-8">Waktu</TableHead>
+                                            <TableHead className="w-12 pl-8">
+                                                {!isGuru && (
+                                                    <Checkbox 
+                                                        checked={dayGroups.flatMap(g => g.schedules.map((s: any) => s.id)).every(id => selectedIds.includes(id))}
+                                                        onCheckedChange={() => toggleSelectDay(dayGroups)}
+                                                        className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                                    />
+                                                )}
+                                            </TableHead>
+                                            <TableHead className="font-bold py-4">Waktu</TableHead>
                                             <TableHead className="font-bold">Mata Pelajaran</TableHead>
                                             <TableHead className="font-bold">Guru Pengampu</TableHead>
                                             <TableHead className="font-bold">Status</TableHead>
@@ -311,14 +384,30 @@ export function ScheduleManager({
                                             <TableHead className="font-bold text-right pr-8">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
+
                                     <TableBody>
                                         {dayGroups.map((group) => (
                                             <Fragment key={group.rombelName}>
                                                 <TableRow className="bg-slate-900 hover:bg-slate-800 border-none group">
-                                                    <TableCell colSpan={6} className="py-4 pl-8">
+                                                    <TableCell colSpan={7} className="py-4 pl-8">
                                                         <div className="flex items-center justify-between">
                                                             <div className="flex items-center gap-4">
-                                                                <div className="w-2 h-10 bg-primary rounded-full shadow-lg shadow-primary/40" />
+                                                                {!isGuru && (
+                                                                    <Checkbox 
+                                                                        checked={group.schedules.every((s: any) => selectedIds.includes(s.id))}
+                                                                        onCheckedChange={() => {
+                                                                            const classIds = group.schedules.map((s: any) => s.id)
+                                                                            const allSelected = classIds.every(id => selectedIds.includes(id))
+                                                                            if (allSelected) {
+                                                                                setSelectedIds(prev => prev.filter(id => !classIds.includes(id)))
+                                                                            } else {
+                                                                                setSelectedIds(prev => [...new Set([...prev, ...classIds])])
+                                                                            }
+                                                                        }}
+                                                                        className="border-slate-500 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                                                    />
+                                                                )}
+                                                                <div className="w-1.5 h-10 bg-primary rounded-full shadow-lg shadow-primary/40" />
                                                                 <div>
                                                                     <span className="font-black text-lg text-white uppercase tracking-widest block leading-none">KELAS: {group.rombelName}</span>
                                                                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em] mt-1 block">Rombongan Belajar Terdaftar</span>
@@ -337,10 +426,22 @@ export function ScheduleManager({
                                                     return (
                                                         <TableRow 
                                                             key={s.id} 
-                                                            className="group hover:bg-primary/5 border-primary/5 transition-all duration-300 cursor-pointer"
+                                                            className={cn(
+                                                                "group transition-all duration-300 cursor-pointer",
+                                                                selectedIds.includes(s.id) ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-primary/5 border-primary/5"
+                                                            )}
                                                             onClick={() => handleCellClick(s.id)}
                                                         >
-                                                            <TableCell className="py-5 pl-8">
+                                                            <TableCell className="pl-8" onClick={(e) => e.stopPropagation()}>
+                                                                {!isGuru && (
+                                                                    <Checkbox 
+                                                                        checked={selectedIds.includes(s.id)}
+                                                                        onCheckedChange={() => toggleSelect(s.id)}
+                                                                        className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                                                    />
+                                                                )}
+                                                            </TableCell>
+                                                            <TableCell className="py-5">
                                                                 <div className="flex items-center gap-2 font-mono font-bold text-primary">
                                                                     <Clock size={14} />
                                                                     {s.startTime} - {s.endTime}

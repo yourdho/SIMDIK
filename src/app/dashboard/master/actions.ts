@@ -32,6 +32,12 @@ const normalizeGradeName = (name: string) => {
 // --- Subject Actions ---
 export async function getSubjects() {
     return await prisma.subject.findMany({
+        select: {
+            id: true,
+            name: true,
+            code: true,
+            description: true
+        },
         orderBy: { name: 'asc' }
     })
 }
@@ -261,6 +267,11 @@ export async function createRombel(data: z.infer<typeof RombelSchema>) {
 
 export async function getTeachers() {
     return await prisma.teacher.findMany({
+        select: {
+            id: true,
+            name: true,
+            userId: true
+        },
         orderBy: { name: 'asc' }
     })
 }
