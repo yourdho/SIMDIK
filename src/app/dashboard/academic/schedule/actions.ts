@@ -88,8 +88,10 @@ export async function getSchedules(filters: { rombelId?: string, dayOfWeek?: num
         },
         orderBy: [
             { dayOfWeek: 'asc' },
+            { rombel: { name: 'asc' } },
             { startTime: 'asc' }
         ]
+
     })
 }
 
@@ -288,5 +290,72 @@ export async function bulkDeleteSchedules(ids: string[]) {
     } catch (error: any) {
         console.error("Bulk delete error:", error)
         return { success: false, error: "Gagal menghapus jadwal terpilih (terdapat data absensi)" }
+    }
+}
+export async function bulkCopySchedules({
+    ids,
+    targetRombelIds,
+    targetDays,
+    includeTeacher = true
+}: {
+    ids: string[],
+    targetRombelIds: string[],
+    targetDays: number[],
+    includeTeacher?: boolean
+}) {
+    try {
+        const sourceSchedules = await prisma.schedule.findMany({
+            where: { id: { in: ids } }
+        });
+
+        if (sourceSchedules.length === 0) return { success: false, error: "Tidak ada jadwal yang dipilih" };
+
+        let createdCount = 0;
+        let skippedCount = 0;
+
+        await prisma.$transaction(async (tx) => {
+            for (const rombelId of targetRombelIds) {
+                for (const day of targetDays) {
+                    for (const source of sourceSchedules) {
+                        // Check overlap in target
+                        const conflict = await tx.schedule.findFirst({
+                            where: {
+                                rombelId: rombelId,
+                                dayOfWeek: day,
+                                startTime: { lt: source.endTime },
+                                endTime: { gt: source.startTime }
+                            }
+                        });
+
+                        if (conflict) {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        await tx.schedule.create({
+                            data: {
+                                rombelId: rombelId,
+                                subjectId: source.subjectId,
+                                dayOfWeek: day,
+                                startTime: source.startTime,
+                                endTime: source.endTime,
+                                teacherId: includeTeacher ? source.teacherId : null
+                            }
+                        });
+                        createdCount++;
+                    }
+                }
+            }
+        });
+
+
+        revalidatePath("/dashboard/academic/schedule");
+        return { 
+            success: true, 
+            message: `Berhasil menyalin ${createdCount} jadwal. ${skippedCount > 0 ? `(${skippedCount} dilewati karena bentrok)` : ""}` 
+        };
+    } catch (error: any) {
+        console.error("Bulk copy error:", error);
+        return { success: false, error: "Gagal menyalin jadwal: " + (error.message || "Unknown error") };
     }
 }

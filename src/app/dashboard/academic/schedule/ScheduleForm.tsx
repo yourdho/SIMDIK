@@ -29,8 +29,16 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { toast } from "sonner"
-import { Plus, Loader2, Edit2 } from "lucide-react"
+import { Plus, Loader2, Edit2, Search, Check, ChevronsUpDown } from "lucide-react"
+import { cn } from "@/lib/utils"
+
 
 interface ScheduleFormProps {
     rombels: any[]
@@ -63,6 +71,12 @@ export function ScheduleForm({
 }: ScheduleFormProps) {
     const [internalOpen, setInternalOpen] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [searchSubject, setSearchSubject] = useState("")
+    const [searchTeacher, setSearchTeacher] = useState("")
+    const [activeIndexSubject, setActiveIndexSubject] = useState(0)
+    const [activeIndexTeacher, setActiveIndexTeacher] = useState(0)
+
+
 
     const open = externalOpen !== undefined ? externalOpen : internalOpen
     const setOpen = (val: boolean) => {
@@ -193,48 +207,210 @@ export function ScheduleForm({
                         control={form.control}
                         name="subjectId"
                         render={({ field }) => (
-                            <FormItem>
+                            <FormItem className="flex flex-col">
                                 <FormLabel className="font-bold">Mata Pelajaran</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger className="rounded-xl h-11">
-                                            <SelectValue placeholder="Pilih Mata Pelajaran" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {subjects.map(s => (
-                                            <SelectItem key={s.id} value={s.id}>{s.name} ({s.code})</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                                variant="outline"
+                                                role="combobox"
+                                                className={cn(
+                                                    "w-full justify-between rounded-xl h-11 px-3 font-medium",
+                                                    !field.value && "text-muted-foreground"
+                                                )}
+                                            >
+                                                {field.value
+                                                    ? subjects.find((s) => s.id === field.value)?.name + ` (${subjects.find((s) => s.id === field.value)?.code})`
+                                                    : "Pilih Mata Pelajaran"}
+                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-[450px] p-0 rounded-2xl border-none shadow-2xl overflow-hidden" align="start">
+                                        <div className="flex items-center border-b px-3 bg-slate-50/50">
+                                            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+                                            <input
+                                                className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                                placeholder="Cari mata pelajaran atau kode..."
+                                                value={searchSubject}
+                                                onChange={(e) => {
+                                                    setSearchSubject(e.target.value)
+                                                    setActiveIndexSubject(0)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    const filtered = subjects.filter(s => 
+                                                        s.name.toLowerCase().includes(searchSubject.toLowerCase()) || 
+                                                        s.code.toLowerCase().includes(searchSubject.toLowerCase())
+                                                    )
+                                                    if (e.key === "ArrowDown") {
+                                                        e.preventDefault()
+                                                        setActiveIndexSubject(prev => (prev + 1) % filtered.length)
+                                                    } else if (e.key === "ArrowUp") {
+                                                        e.preventDefault()
+                                                        setActiveIndexSubject(prev => (prev - 1 + filtered.length) % filtered.length)
+                                                    } else if (e.key === "Enter") {
+                                                        e.preventDefault()
+                                                        if (filtered[activeIndexSubject]) {
+                                                            form.setValue("subjectId", filtered[activeIndexSubject].id)
+                                                            setSearchSubject("")
+                                                        }
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        <ScrollArea className="h-[300px]">
+                                            <div className="p-1">
+                                                {subjects
+                                                    .filter(s => 
+                                                        s.name.toLowerCase().includes(searchSubject.toLowerCase()) || 
+                                                        s.code.toLowerCase().includes(searchSubject.toLowerCase())
+                                                    )
+                                                    .map((s, index) => (
+                                                        <div
+                                                            key={s.id}
+                                                            className={cn(
+                                                                "relative flex cursor-default select-none items-center rounded-lg px-2 py-2.5 text-sm outline-none transition-colors",
+                                                                (field.value === s.id || activeIndexSubject === index) && "bg-primary/5 text-primary font-bold",
+                                                                activeIndexSubject === index && "ring-1 ring-primary/20 bg-primary/10"
+                                                            )}
+                                                            onClick={() => {
+                                                                form.setValue("subjectId", s.id)
+                                                                setSearchSubject("")
+                                                            }}
+                                                            onMouseEnter={() => setActiveIndexSubject(index)}
+                                                        >
+                                                            <Check
+                                                                className={cn(
+                                                                    "mr-2 h-4 w-4",
+                                                                    field.value === s.id ? "opacity-100" : "opacity-0"
+                                                                )}
+                                                            />
+                                                            <div className="flex flex-col">
+                                                                <span>{s.name}</span>
+                                                                <span className="text-[10px] opacity-60 font-medium">Kode: {s.code}</span>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                {subjects.filter(s => 
+                                                    s.name.toLowerCase().includes(searchSubject.toLowerCase()) || 
+                                                    s.code.toLowerCase().includes(searchSubject.toLowerCase())
+                                                ).length === 0 && (
+                                                    <div className="py-6 text-center text-sm text-muted-foreground">
+                                                        Mata pelajaran tidak ditemukan.
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </ScrollArea>
+                                    </PopoverContent>
+
+                                </Popover>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
 
+
                     <FormField
                         control={form.control}
                         name="teacherId"
                         render={({ field }) => (
-                            <FormItem>
+                            <FormItem className="flex flex-col">
                                 <FormLabel className="font-bold">Guru Pengampu</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value || "none"}>
-                                    <FormControl>
-                                        <SelectTrigger className="rounded-xl h-11">
-                                            <SelectValue placeholder="Pilih Guru (Opsional)" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        <SelectItem value="none">Pilih Guru (Opsional)</SelectItem>
-                                        {teachers.map(t => (
-                                            <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                                variant="outline"
+                                                role="combobox"
+                                                className={cn(
+                                                    "w-full justify-between rounded-xl h-11 px-3 font-medium",
+                                                    !field.value && "text-muted-foreground"
+                                                )}
+                                            >
+                                                {field.value && field.value !== "none"
+                                                    ? teachers.find((t) => t.id === field.value)?.name
+                                                    : "Pilih Guru (Opsional)"}
+                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-[450px] p-0 rounded-2xl border-none shadow-2xl overflow-hidden" align="start">
+                                        <div className="flex items-center border-b px-3 bg-slate-50/50">
+                                            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+                                            <input
+                                                className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                                placeholder="Cari guru..."
+                                                value={searchTeacher}
+                                                onChange={(e) => {
+                                                    setSearchTeacher(e.target.value)
+                                                    setActiveIndexTeacher(0)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    const filtered = teachers.filter(t => t.name.toLowerCase().includes(searchTeacher.toLowerCase()))
+                                                    const allOptions = [{ id: "none", name: "Pilih Guru (Opsional)" }, ...filtered]
+                                                    
+                                                    if (e.key === "ArrowDown") {
+                                                        e.preventDefault()
+                                                        setActiveIndexTeacher(prev => (prev + 1) % allOptions.length)
+                                                    } else if (e.key === "ArrowUp") {
+                                                        e.preventDefault()
+                                                        setActiveIndexTeacher(prev => (prev - 1 + allOptions.length) % allOptions.length)
+                                                    } else if (e.key === "Enter") {
+                                                        e.preventDefault()
+                                                        if (allOptions[activeIndexTeacher]) {
+                                                            form.setValue("teacherId", allOptions[activeIndexTeacher].id)
+                                                            setSearchTeacher("")
+                                                        }
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        <ScrollArea className="h-[300px]">
+                                            <div className="p-1">
+                                                {(() => {
+                                                    const filtered = teachers.filter(t => t.name.toLowerCase().includes(searchTeacher.toLowerCase()))
+                                                    const allOptions = [{ id: "none", name: "Pilih Guru (Opsional)" }, ...filtered]
+                                                    
+                                                    return allOptions.map((t, index) => (
+                                                        <div
+                                                            key={t.id}
+                                                            className={cn(
+                                                                "relative flex cursor-default select-none items-center rounded-lg px-2 py-2.5 text-sm outline-none transition-colors",
+                                                                ((field.value === t.id || (t.id === "none" && !field.value)) || activeIndexTeacher === index) && "bg-primary/5 text-primary font-bold",
+                                                                activeIndexTeacher === index && "ring-1 ring-primary/20 bg-primary/10"
+                                                            )}
+                                                            onClick={() => {
+                                                                form.setValue("teacherId", t.id)
+                                                                setSearchTeacher("")
+                                                            }}
+                                                            onMouseEnter={() => setActiveIndexTeacher(index)}
+                                                        >
+                                                            <Check
+                                                                className={cn(
+                                                                    "mr-2 h-4 w-4",
+                                                                    (field.value === t.id || (t.id === "none" && !field.value)) ? "opacity-100" : "opacity-0"
+                                                                )}
+                                                            />
+                                                            {t.name}
+                                                        </div>
+                                                    ))
+                                                })()}
+                                                {teachers.filter(t => t.name.toLowerCase().includes(searchTeacher.toLowerCase())).length === 0 && searchTeacher !== "" && (
+                                                    <div className="py-6 text-center text-sm text-muted-foreground">
+                                                        Guru tidak ditemukan.
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </ScrollArea>
+                                    </PopoverContent>
+
+                                </Popover>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
+
 
                     <div className="grid grid-cols-2 gap-4">
                         <FormField

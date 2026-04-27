@@ -25,12 +25,16 @@ import {
     Users,
     X,
     Printer,
-    Edit2
+    Edit2,
+    Loader2
 } from "lucide-react"
+
 import { Checkbox } from "@/components/ui/checkbox"
 import { ScheduleForm } from "./ScheduleForm"
-import { deleteSchedule, getScheduleDetails, bulkDeleteSchedules } from "./actions"
+import { deleteSchedule, getScheduleDetails, bulkDeleteSchedules, bulkCopySchedules } from "./actions"
 import { toast } from "sonner"
+import { Copy } from "lucide-react"
+
 
 import { useSession } from "next-auth/react"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
@@ -45,6 +49,11 @@ import {
 } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
 import { Info, UserCheck, UserMinus, AlertCircle } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+
+
 
 const DAYS = [
     { label: "Senin", value: 1 },
@@ -125,6 +134,45 @@ export function ScheduleManager({
     const [selectedSchedule, setSelectedSchedule] = useState<any>(null)
     const [selectedIds, setSelectedIds] = useState<string[]>([])
     const [isBulkDeleting, setIsBulkDeleting] = useState(false)
+    const [copyDialogOpen, setCopyDialogOpen] = useState(false)
+    const [targetRombelIds, setTargetRombelIds] = useState<string[]>([])
+    const [targetDays, setTargetDays] = useState<number[]>([])
+    const [includeTeacher, setIncludeTeacher] = useState(true)
+    const [isCopying, setIsCopying] = useState(false)
+    
+    const handleBulkCopy = async () => {
+        if (selectedIds.length === 0) return
+        if (targetRombelIds.length === 0 && targetDays.length === 0) {
+            toast.error("Pilih setidaknya satu target Kelas atau Hari")
+            return
+        }
+
+        setIsCopying(true)
+        try {
+            const result = await bulkCopySchedules({
+                ids: selectedIds,
+                targetRombelIds,
+                targetDays,
+                includeTeacher
+            })
+            if (result.success) {
+                toast.success(result.message)
+                setCopyDialogOpen(false)
+                setSelectedIds([])
+                setTargetRombelIds([])
+                setTargetDays([])
+                setIncludeTeacher(true)
+            } else {
+                toast.error(result.error)
+            }
+        } catch (error) {
+            toast.error("Gagal menyalin jadwal")
+        } finally {
+            setIsCopying(false)
+        }
+    }
+
+
 
 
     const handlePrint = () => {
@@ -184,7 +232,8 @@ export function ScheduleManager({
             finalGroups[day] = Object.keys(rombelMap).map(rName => ({
                 rombelName: rName,
                 schedules: rombelMap[rName].sort((a, b) => a.startTime.localeCompare(b.startTime))
-            })).sort((a, b) => a.rombelName.localeCompare(b.rombelName))
+            })).sort((a, b) => a.rombelName.localeCompare(b.rombelName, undefined, { numeric: true, sensitivity: 'base' }))
+
         })
         
         return finalGroups
@@ -339,17 +388,29 @@ export function ScheduleManager({
                     </Button>
 
                     {selectedIds.length > 0 && (
-                        <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={handleBulkDelete}
-                            disabled={isBulkDeleting}
-                            className="rounded-xl px-4 font-bold animate-in zoom-in duration-300"
-                        >
-                            <Trash2 size={14} className="mr-2" />
-                            Hapus {selectedIds.length}
-                        </Button>
+                        <>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setCopyDialogOpen(true)}
+                                className="rounded-xl px-4 font-bold border-primary text-primary hover:bg-primary/5 animate-in zoom-in duration-300"
+                            >
+                                <Copy size={14} className="mr-2" />
+                                Salin {selectedIds.length}
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={handleBulkDelete}
+                                disabled={isBulkDeleting}
+                                className="rounded-xl px-4 font-bold animate-in zoom-in duration-300"
+                            >
+                                <Trash2 size={14} className="mr-2" />
+                                Hapus {selectedIds.length}
+                            </Button>
+                        </>
                     )}
+
 
                     {!isGuru && (
 
@@ -688,6 +749,110 @@ export function ScheduleManager({
                     </div>
                 </DialogContent>
             </Dialog>
+            
+            <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
+                <DialogContent className="sm:max-w-[600px] rounded-[2rem] border-none shadow-2xl p-0 overflow-hidden">
+                    <DialogHeader className="p-8 bg-primary text-white">
+                        <DialogTitle className="text-2xl font-black">Salin Jadwal</DialogTitle>
+                        <DialogDescription className="text-primary-foreground/70 font-medium">
+                            Gandakan {selectedIds.length} jadwal yang dipilih ke hari atau kelas lain
+                        </DialogDescription>
+                    </DialogHeader>
+                    
+                    <div className="p-8 space-y-8">
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                                <h4 className="font-black text-slate-900 uppercase tracking-widest text-xs">Pilih Hari Target</h4>
+                                <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    onClick={() => setTargetDays(targetDays.length === DAYS.length ? [] : DAYS.map(d => d.value))}
+                                    className="text-[10px] font-bold h-7"
+                                >
+                                    {targetDays.length === DAYS.length ? "Hapus Semua" : "Pilih Semua"}
+                                </Button>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {DAYS.map(day => (
+                                    <Badge
+                                        key={day.value}
+                                        onClick={() => setTargetDays(prev => prev.includes(day.value) ? prev.filter(v => v !== day.value) : [...prev, day.value])}
+                                        className={cn(
+                                            "cursor-pointer px-4 py-2 rounded-xl border-2 transition-all",
+                                            targetDays.includes(day.value) 
+                                                ? "bg-primary text-white border-primary" 
+                                                : "bg-white text-slate-400 border-slate-100 hover:border-primary/30"
+                                        )}
+                                    >
+                                        {day.label}
+                                    </Badge>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                                <h4 className="font-black text-slate-900 uppercase tracking-widest text-xs">Pilih Rombel Target</h4>
+                                <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    onClick={() => setTargetRombelIds(targetRombelIds.length === rombels.length ? [] : rombels.map(r => r.id))}
+                                    className="text-[10px] font-bold h-7"
+                                >
+                                    {targetRombelIds.length === rombels.length ? "Hapus Semua" : "Pilih Semua"}
+                                </Button>
+                            </div>
+                            <ScrollArea className="h-[200px] pr-4">
+                                <div className="grid grid-cols-2 gap-2">
+                                    {rombels.map(rombel => (
+                                        <div 
+                                            key={rombel.id}
+                                            onClick={() => setTargetRombelIds(prev => prev.includes(rombel.id) ? prev.filter(id => id !== rombel.id) : [...prev, rombel.id])}
+                                            className={cn(
+                                                "flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all",
+                                                targetRombelIds.includes(rombel.id)
+                                                    ? "border-primary bg-primary/5"
+                                                    : "border-slate-50 hover:border-slate-200"
+                                            )}
+                                        >
+                                            <Checkbox checked={targetRombelIds.includes(rombel.id)} />
+                                            <span className={cn("text-sm font-bold", targetRombelIds.includes(rombel.id) ? "text-primary" : "text-slate-600")}>
+                                                {rombel.name}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </ScrollArea>
+                        </div>
+
+                        <div className="p-4 bg-slate-50 rounded-3xl flex items-center justify-between">
+                            <div className="space-y-0.5">
+                                <Label className="text-sm font-black text-slate-900">Sertakan Guru Pengampu</Label>
+                                <p className="text-[10px] text-slate-500 font-medium">Salin pengajar asli ke target baru</p>
+                            </div>
+                            <Switch 
+                                checked={includeTeacher} 
+                                onCheckedChange={setIncludeTeacher}
+                                className="data-[state=checked]:bg-primary"
+                            />
+                        </div>
+
+                        <div className="pt-4 flex justify-end gap-3">
+                            <Button variant="ghost" onClick={() => setCopyDialogOpen(false)} className="rounded-xl">Batal</Button>
+                            <Button 
+                                onClick={handleBulkCopy} 
+                                disabled={isCopying || (targetRombelIds.length === 0 && targetDays.length === 0)}
+                                className="rounded-xl px-8 font-black shadow-lg shadow-primary/20"
+                            >
+                                {isCopying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Salin Sekarang
+                            </Button>
+                        </div>
+
+                    </div>
+                </DialogContent>
+            </Dialog>
+
 
             {/* Print Template (Hidden by default) */}
             <div id="schedule-print-template" className="hidden print:block bg-white p-12 overflow-visible font-sans">
