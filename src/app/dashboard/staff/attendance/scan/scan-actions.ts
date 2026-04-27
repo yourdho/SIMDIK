@@ -44,8 +44,48 @@ export async function submitTeacherAttendanceScan(nip: string) {
         // 2. Get Today's Date (Jakarta ISO)
         const today = getJakartaDateIso()
         const now = new Date()
+        const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay()
 
-        // 3. Find existing attendance for today
+        // 3. Get School Profile for default times
+        const profile = await (prisma as any).schoolprofile.findFirst()
+
+        // 4. Get Today's Schedules for the teacher
+        const schedules = await (prisma as any).schedule.findMany({
+            where: {
+                teacherId: teacher.id,
+                dayOfWeek: dayOfWeek
+            },
+            orderBy: { startTime: 'asc' }
+        })
+
+        // 5. Determine thresholds
+        let lateThresholdStr = profile?.teacherLateTime || "07:00"
+        let checkoutThresholdStr = profile?.teacherCheckOutTime || "15:30"
+        const hasSchedule = schedules.length > 0
+        let firstLessonStart = ""
+        let lastLessonEnd = ""
+
+        if (hasSchedule) {
+            firstLessonStart = schedules[0].startTime
+            lastLessonEnd = schedules[schedules.length - 1].endTime
+            
+            // Calculate lateThreshold: 15 minutes before firstLessonStart
+            const [h, m] = firstLessonStart.split(':').map(Number)
+            let totalMinutes = h * 60 + m - 15
+            const lateH = Math.floor(totalMinutes / 60)
+            const lateM = totalMinutes % 60
+            lateThresholdStr = `${String(lateH).padStart(2, '0')}:${String(lateM).padStart(2, '0')}`
+            
+            checkoutThresholdStr = lastLessonEnd
+        }
+
+        // Current Time in Jakarta (HH:mm)
+        const jakartaTimeStr = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(now)
+
+        // 6. Find existing attendance for today
         const existingAttendance = await (prisma as any).teacher_attendance.findFirst({
             where: {
                 teacherId: teacher.id,
@@ -55,20 +95,26 @@ export async function submitTeacherAttendanceScan(nip: string) {
 
         let type = "MASUK"
         let status = "PRESENT"
-        
-        // Late Logic: if after 07:30
-        const jakartaTimeStr = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Asia/Jakarta',
-            hour: '2-digit', minute: '2-digit', hour12: false
-        }).format(now)
-        const [hours, minutes] = jakartaTimeStr.split(':').map(Number);
-        
-        if (hours > 7 || (hours === 7 && minutes > 30)) {
-            status = "LATE"
-        }
 
         if (existingAttendance) {
             if (existingAttendance.checkIn && !existingAttendance.checkOut) {
+                // Check if checkout is allowed
+                if (jakartaTimeStr < checkoutThresholdStr) {
+                    const message = hasSchedule 
+                        ? `Gagal: Belum waktunya pulang. Jam terakhir Anda selesai pukul ${lastLessonEnd}.`
+                        : `Gagal: Belum waktunya pulang. Jam pulang pegawai adalah pukul ${checkoutThresholdStr}.`
+                    
+                    return {
+                        success: false,
+                        message,
+                        teacherName: teacher.name,
+                        jabatan: teacher.jabatan?.name,
+                        type: "BELUM_WAKTUNYA_PULANG",
+                        photo: teacher.photo,
+                        voiceCommand: `Gagal. Halo ${teacher.name}, Anda belum bisa absen pulang sebelum jam ${checkoutThresholdStr}.`
+                    }
+                }
+
                 // Already checked in, now check out
                 await (prisma as any).teacher_attendance.update({
                     where: { id: existingAttendance.id },
@@ -89,7 +135,11 @@ export async function submitTeacherAttendanceScan(nip: string) {
                 }
             }
         } else {
-            // New check in
+            // New check in - Determine if LATE
+            if (jakartaTimeStr > lateThresholdStr) {
+                status = "LATE"
+            }
+
             await (prisma as any).teacher_attendance.create({
                 data: {
                     teacherId: teacher.id,
@@ -104,8 +154,8 @@ export async function submitTeacherAttendanceScan(nip: string) {
         revalidatePath("/dashboard/staff/attendance")
         
         const voiceMessage = type === "MASUK" 
-            ? `Absensi ${status === 'LATE' ? 'Terlambat' : 'Berhasil'}. Selamat pagi Bapak Ibu ${teacher.name}.` 
-            : `Hati-hati di jalan Bapak Ibu ${teacher.name}. Sampai jumpa besok.`
+            ? `Absensi ${status === 'LATE' ? 'Terlambat' : 'Berhasil'}. Selamat pagi ${teacher.name}.` 
+            : `Hati-hati di jalan ${teacher.name}. Sampai jumpa besok.`
 
         return {
             success: true,
