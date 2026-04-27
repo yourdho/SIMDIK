@@ -6,47 +6,127 @@ import { z } from "zod"
 import { PpdbSchema } from "@/lib/schemas"
 import bcrypt from "bcryptjs"
 
-export async function getRegistrations() {
+export async function getRegistrations({
+    search,
+    status,
+    school,
+    level,
+    major,
+    page = 1,
+    pageSize = 10
+}: {
+    search?: string
+    status?: string
+    school?: string
+    level?: string
+    major?: string
+    page?: number
+    pageSize?: number
+} = {}) {
     try {
-        // Main query - core student + registration data
-        const results: any[] = await prisma.$queryRaw`
-            SELECT 
-                s.id, 
-                s.registrationNumber, 
-                s.fullName as name, 
-                s.gender, 
-                s.placeOfBirth as pob,
-                s.dateOfBirth as dob,
-                s.studentPhone as phone,
-                s.email,
-                p.guardianPhone as parentPhone, 
-                ps.schoolName as previousSchool, 
-                r.registrationStatus as status,
-                r.registrationPath,
-                s.createdAt
-            FROM ppdb_student s
-            LEFT JOIN ppdb_parent p ON s.id = p.studentId
-            LEFT JOIN ppdb_previous_school ps ON s.id = ps.studentId
-            LEFT JOIN ppdb_registration_detail r ON s.id = r.studentId
-            ORDER BY s.createdAt DESC
-        `
+        const skip = (page - 1) * pageSize
 
-        // Document query - separate so it doesn't break the main list
-        // even if ppdb_document table doesn't exist yet (e.g. before prisma db push)
-        let docMap: Record<string, any> = {}
-        try {
-            const docs: any[] = await prisma.$queryRaw`
-                SELECT studentId, kkUrl, birthCertificateUrl, diplomaUrl, reportCardUrl, otherDocumentUrl
-                FROM ppdb_document
-            `
-            docs.forEach(d => { docMap[d.studentId] = d })
-        } catch (_) {
-            // Table might not exist on server yet — safe to ignore
+        const where: any = {}
+
+        if (search) {
+            where.OR = [
+                { fullName: { contains: search } },
+                { registrationNumber: { contains: search } },
+            ]
         }
 
-        return results.map(r => ({
-            ...r,
-            docs: docMap[r.id] || {
+        if (status && status !== 'ALL') {
+            where.registrationDetail = {
+                ...where.registrationDetail,
+                registrationStatus: status
+            }
+        }
+
+        if (level && level !== 'ALL') {
+            where.registrationDetail = {
+                ...where.registrationDetail,
+                schoolLevelId: level
+            }
+        }
+
+        if (major && major !== 'ALL') {
+            where.registrationDetail = {
+                ...where.registrationDetail,
+                majorChoiceId: major
+            }
+        }
+
+        if (school && school !== 'ALL') {
+            where.previousSchool = {
+                schoolName: school
+            }
+        }
+
+        const [results, total, pending, verified, accepted, rejected] = await Promise.all([
+            prisma.ppdbStudent.findMany({
+                where,
+                select: {
+                    id: true,
+                    registrationNumber: true,
+                    fullName: true,
+                    gender: true,
+                    placeOfBirth: true,
+                    dateOfBirth: true,
+                    studentPhone: true,
+                    email: true,
+                    createdAt: true,
+                    parent: {
+                        select: { guardianPhone: true }
+                    },
+                    previousSchool: {
+                        select: { schoolName: true }
+                    },
+                    registrationDetail: {
+                        select: {
+                            registrationStatus: true,
+                            registrationPath: true,
+                            schoolLevelId: true,
+                            majorChoiceId: true,
+                        }
+                    },
+                    document: {
+                        select: {
+                            kkUrl: true,
+                            birthCertificateUrl: true,
+                            diplomaUrl: true,
+                            reportCardUrl: true,
+                            otherDocumentUrl: true,
+                        }
+                    }
+                },
+                orderBy: { createdAt: 'desc' },
+                skip,
+                take: pageSize
+            }),
+            prisma.ppdbStudent.count({ where }),
+            prisma.ppdbRegistrationDetail.count({ where: { registrationStatus: 'PENDING' } }),
+            prisma.ppdbRegistrationDetail.count({ where: { registrationStatus: 'VERIFIED' } }),
+            prisma.ppdbRegistrationDetail.count({ where: { registrationStatus: 'ACCEPTED' } }),
+            prisma.ppdbRegistrationDetail.count({ where: { registrationStatus: 'REJECTED' } }),
+        ])
+
+        const data = results.map(r => ({
+            id: r.id,
+            registrationNumber: r.registrationNumber,
+            name: r.fullName,
+            gender: r.gender,
+            pob: r.placeOfBirth,
+            dob: r.dateOfBirth,
+            phone: r.studentPhone,
+            email: r.email,
+            parentPhone: r.parent?.guardianPhone,
+            previousSchool: r.previousSchool?.schoolName,
+            status: r.registrationDetail?.registrationStatus,
+            registrationPath: r.registrationDetail?.registrationPath,
+            schoolLevelId: r.registrationDetail?.schoolLevelId,
+            majorChoiceId: r.registrationDetail?.majorChoiceId,
+            createdAt: r.createdAt,
+            docs: r.document || {
                 kkUrl: null,
                 birthCertificateUrl: null,
                 diplomaUrl: null,
@@ -54,11 +134,33 @@ export async function getRegistrations() {
                 otherDocumentUrl: null,
             }
         }))
+
+        return {
+            data,
+            pagination: {
+                total,
+                page,
+                pageSize,
+                totalPages: Math.ceil(total / pageSize)
+            },
+            stats: {
+                total,
+                pending,
+                verified,
+                accepted,
+                rejected
+            }
+        }
+
     } catch (e) {
         console.error("Error getRegistrations:", e)
-        return []
+        return {
+            data: [],
+            pagination: { total: 0, page: 1, pageSize: 10, totalPages: 0 }
+        }
     }
 }
+
 
 export async function registerPpdbAccount(data: any) {
     try {

@@ -12,10 +12,16 @@ import {
     User,
     ArrowLeft,
     Monitor,
-    RefreshCw
+    RefreshCw,
+    Keyboard,
+    X
 } from "lucide-react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+
 
 interface ScanResult {
     success: boolean
@@ -39,7 +45,11 @@ export function ScannerClient() {
     const [currentTime, setCurrentTime] = useState<Date | null>(null)
     const [isMounted, setIsMounted] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
+    const [manualNip, setManualNip] = useState("")
+    const [isManualOpen, setIsManualOpen] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
+    const router = useRouter()
+
 
     // Handle mounting to prevent hydration errors
     useEffect(() => {
@@ -113,7 +123,39 @@ export function ScannerClient() {
         window.speechSynthesis.speak(utterance)
     }
 
+    const handleManualSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!manualNip.trim() || isScanning) return
+
+        setIsManualOpen(false)
+        const nip = manualNip.trim()
+        setManualNip("")
+        
+        setIsScanning(true)
+        const result = await submitTeacherAttendanceScan(nip)
+        
+        const newScan: ScanResult = {
+            success: result.success || false,
+            message: result.message || "Terjadi kesalahan",
+            teacherName: result.teacherName,
+            status: result.status,
+            jabatan: result.jabatan,
+            type: result.type,
+            photo: result.photo,
+            timestamp: new Date()
+        }
+
+        setLastResult(newScan)
+        setHistory(prev => [newScan, ...prev].slice(0, 10))
+        setIsScanning(false)
+
+        if (result.voiceCommand) {
+            playVoice(String(result.voiceCommand))
+        }
+    }
+
     const handleScan = async (e: React.FormEvent) => {
+
         e.preventDefault()
         if (!scannedText.trim() || isScanning) return
 
@@ -168,10 +210,14 @@ export function ScannerClient() {
             <div className="flex justify-between items-start mb-8 no-print">
                 <div className="flex items-center gap-6">
                     {!isFullscreen && (
-                        <Link href="/dashboard/staff/attendance" className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5">
+                        <button 
+                            onClick={() => router.push("/dashboard/staff/attendance")} 
+                            className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5 cursor-pointer"
+                        >
                             <ArrowLeft className="w-6 h-6 text-slate-400" />
-                        </Link>
+                        </button>
                     )}
+
                     <div>
                         <h1 className={cn(
                             "font-black tracking-tight flex items-center gap-4 transition-all duration-500",
@@ -216,10 +262,65 @@ export function ScannerClient() {
                                 <Monitor className="w-4 h-4" />
                                 {isFullscreen ? "Exit Kiosk" : "Kiosk Mode"}
                             </button>
+
+                            <button 
+                                onClick={() => setIsManualOpen(true)}
+                                className="p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 transition-all flex items-center gap-3 font-black text-[10px] uppercase tracking-[0.15em]"
+                            >
+                                <Keyboard className="w-4 h-4" />
+                                Input Manual
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {/* Custom Manual Input Overlay (Works in Fullscreen) */}
+            {isManualOpen && (
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-6 animate-in fade-in duration-300">
+                    <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsManualOpen(false)} />
+                    <div className="bg-[#0f1115] border border-white/5 p-10 rounded-[4rem] w-full max-w-2xl relative z-10 shadow-[0_40px_100px_rgba(0,0,0,0.8)] animate-in zoom-in-95 duration-300">
+                        <button 
+                            onClick={() => setIsManualOpen(false)}
+                            className="absolute top-8 right-8 p-3 text-slate-500 hover:text-white hover:bg-white/5 rounded-2xl transition-all"
+                        >
+                            <X size={28} />
+                        </button>
+
+                        <div className="space-y-10">
+                            <div className="flex items-center gap-6">
+                                <div className="w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center shadow-xl shadow-indigo-500/20">
+                                    <Keyboard className="w-10 h-10 text-white" />
+                                </div>
+                                <div>
+                                    <h2 className="text-4xl font-black tracking-tight text-white">Presensi Manual</h2>
+                                    <p className="text-slate-500 font-bold uppercase tracking-[0.4em] text-[10px] mt-2 opacity-80">Masukkan NIP / ID Pegawai</p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={handleManualSubmit} className="space-y-8">
+                                <div className="space-y-4">
+                                    <Input 
+                                        value={manualNip}
+                                        onChange={(e) => setManualNip(e.target.value)}
+                                        placeholder="Ketik NIP / ID..."
+                                        className="bg-black/40 border-white/5 text-white h-24 text-5xl font-black text-center rounded-[2.5rem] focus:ring-4 focus:ring-indigo-500/20 border-2 transition-all placeholder:text-slate-800"
+                                        autoFocus
+                                    />
+                                </div>
+                                <Button 
+                                    type="submit" 
+                                    className="w-full h-24 rounded-[2.5rem] bg-indigo-600 hover:bg-indigo-500 text-white font-black text-2xl shadow-2xl shadow-indigo-600/30 transition-all active:scale-95 flex items-center justify-center gap-4"
+                                    disabled={!manualNip.trim() || isScanning}
+                                >
+                                    KONFIRMASI KEHADIRAN
+                                </Button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
+
 
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <div className={cn(

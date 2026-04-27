@@ -11,10 +11,17 @@ import {
     Clock, 
     User,
     ArrowLeft,
-    Monitor
+    Monitor,
+    Keyboard,
+    X
 } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+
+
 
 interface ScanResult {
     success: boolean
@@ -36,7 +43,11 @@ export function ScannerClient() {
     const [currentTime, setCurrentTime] = useState<Date | null>(null)
     const [isMounted, setIsMounted] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
+    const [manualNis, setManualNis] = useState("")
+    const [isManualOpen, setIsManualOpen] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
+    const router = useRouter()
+
 
     // Handle mounting to prevent hydration errors
     useEffect(() => {
@@ -110,7 +121,37 @@ export function ScannerClient() {
         window.speechSynthesis.speak(utterance)
     }
 
+    const handleManualSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!manualNis.trim() || isScanning) return
+
+        setIsManualOpen(false)
+        const nis = manualNis.trim()
+        setManualNis("")
+        
+        setIsScanning(true)
+        const result = await submitAttendanceScan(nis)
+        
+        const newScan: ScanResult = {
+            success: result.success || false,
+            message: result.message || "Terjadi kesalahan",
+            studentName: result.studentName,
+            rombel: result.rombel,
+            type: result.type,
+            timestamp: new Date()
+        }
+
+        setLastResult(newScan)
+        setHistory(prev => [newScan, ...prev].slice(0, 10))
+        setIsScanning(false)
+
+        if (result.voiceCommand) {
+            playVoice(String(result.voiceCommand))
+        }
+    }
+
     const handleScan = async (e: React.FormEvent) => {
+
         e.preventDefault()
         if (!scannedText.trim() || isScanning) return
 
@@ -163,10 +204,14 @@ export function ScannerClient() {
             <div className="flex justify-between items-start mb-12 no-print">
                 <div className="flex items-center gap-6">
                     {!isFullscreen && (
-                        <Link href="/dashboard/academic/attendance" className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5">
+                        <button 
+                            onClick={() => router.push("/dashboard/academic/attendance")} 
+                            className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5 cursor-pointer"
+                        >
                             <ArrowLeft className="w-6 h-6" />
-                        </Link>
+                        </button>
                     )}
+
                     <div>
                         <h1 className={cn(
                             "font-black tracking-tight flex items-center gap-4 transition-all duration-500",
@@ -213,12 +258,68 @@ export function ScannerClient() {
                                 <Monitor className="w-4 h-4" />
                                 {isFullscreen ? "Keluar" : "Fillscreen"}
                             </button>
+
+                            <button 
+                                onClick={() => setIsManualOpen(true)}
+                                className="p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 transition-all flex items-center gap-3 font-black text-[10px] uppercase tracking-[0.15em]"
+                            >
+                                <Keyboard className="w-4 h-4" />
+                                Input Manual
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
+            {/* Custom Manual Input Overlay (Works in Fullscreen) */}
+            {isManualOpen && (
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-6 animate-in fade-in duration-300">
+                    <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md" onClick={() => setIsManualOpen(false)} />
+                    <div className="bg-slate-900 border border-white/10 p-8 rounded-[3rem] w-full max-w-xl relative z-10 shadow-2xl shadow-black/50 animate-in zoom-in-95 duration-300">
+                        <button 
+                            onClick={() => setIsManualOpen(false)}
+                            className="absolute top-6 right-6 p-2 text-slate-500 hover:text-white transition-colors"
+                        >
+                            <X size={24} />
+                        </button>
+
+                        <div className="space-y-8">
+                            <div className="flex items-center gap-4">
+                                <div className="p-4 bg-indigo-600 rounded-3xl shadow-lg shadow-indigo-500/20">
+                                    <Keyboard className="w-8 h-8 text-white" />
+                                </div>
+                                <div>
+                                    <h2 className="text-3xl font-black tracking-tight text-white">Input NIS Manual</h2>
+                                    <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mt-1">Gunakan keyboard jika scan gagal</p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={handleManualSubmit} className="space-y-6">
+                                <div className="space-y-3">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-2">Nomor Induk Siswa</label>
+                                    <Input 
+                                        value={manualNis}
+                                        onChange={(e) => setManualNis(e.target.value)}
+                                        placeholder="Ketik NIS di sini..."
+                                        className="bg-white/5 border-white/10 text-white h-20 text-4xl font-black text-center rounded-3xl focus:ring-indigo-500/50 border-2"
+                                        autoFocus
+                                    />
+                                </div>
+                                <Button 
+                                    type="submit" 
+                                    className="w-full h-20 rounded-3xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-2xl shadow-xl shadow-indigo-600/30 transition-all active:scale-95"
+                                    disabled={!manualNis.trim() || isScanning}
+                                >
+                                    PROSES KEHADIRAN
+                                </Button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
                 {/* Scanner Area */}
                 <div className={cn(
                     "lg:col-span-12 flex flex-col items-center justify-center space-y-12 transition-all duration-700",

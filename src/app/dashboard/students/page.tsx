@@ -44,14 +44,26 @@ export default async function StudentsPage({
     const userRole = session?.user?.role
     const currentUserId = session?.user?.id
 
-    const [rombelsData, semesters, academicYears, teachersData, onlineStudents, activities] = await Promise.all([
+    const params = await searchParams
+    const activeTab = typeof params.tab === 'string' ? params.tab : 'database'
+
+    // Essential data for filters and student list
+    const [rombelsData, semesters, academicYears, teachersData] = await Promise.all([
         getRombels(),
         getSemesters(),
         getAcademicYears(),
-        getTeachers(),
-        getOnlineStudents(),
-        getRecentActivities()
+        getTeachers()
     ])
+
+    // Conditional data based on tab
+    let onlineStudents: any[] = []
+    let activities: any[] = []
+
+    if (activeTab === 'online') {
+        onlineStudents = await getOnlineStudents()
+    } else if (activeTab === 'activities') {
+        activities = await getRecentActivities()
+    }
 
     let rombels = rombelsData
     let teachers = teachersData
@@ -67,14 +79,15 @@ export default async function StudentsPage({
     const activeYear = academicYears.find(y => y.isActive)
     const activeSemester = semesters.find(s => s.isActive)
 
-    const params = await searchParams
     const search = typeof params.search === 'string' ? params.search : undefined
     const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
     const academicYearId = typeof params.academicYearId === 'string' ? params.academicYearId : (activeYear?.id || undefined)
     const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
     const page = typeof params.page === 'string' ? parseInt(params.page) : 1
     const pageSizeParam = typeof params.pageSize === 'string' ? params.pageSize : '10'
-    const pageSize = pageSizeParam === 'all' ? 10000 : parseInt(pageSizeParam)
+    const pageSize = pageSizeParam === 'all' ? 100 : parseInt(pageSizeParam) // Limit 'all' to 100 for safety
+
+
 
     const { students, pagination } = await getStudents({
         search,
@@ -106,29 +119,47 @@ export default async function StudentsPage({
                 </div>
             </div>
 
-            <Tabs defaultValue="database" className="w-full space-y-8">
+            <Tabs defaultValue={activeTab} className="w-full space-y-8">
                 <TabsList className="bg-white/50 border border-border/40 p-1 rounded-2xl h-14 shadow-sm w-fit">
-                    <TabsTrigger value="database" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20 transition-all duration-300 gap-2">
-                        <Users className="h-4 w-4" />
-                        Database Siswa
+                    <TabsTrigger value="database" asChild>
+                        <Link 
+                            href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== undefined && k !== 'page')), tab: 'database' }).toString()}`}
+                            className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20 transition-all duration-300 gap-2 flex items-center"
+                        >
+                            <Users className="h-4 w-4" />
+                            Database Siswa
+                        </Link>
                     </TabsTrigger>
-                    <TabsTrigger value="online" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-emerald-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-500/20 transition-all duration-300 gap-2">
-                        <div className="relative">
-                            <Circle className="h-4 w-4 fill-current" />
-                            <span className="absolute -top-1 -right-1 h-2 w-2 bg-white rounded-full animate-ping" />
-                        </div>
-                        Siswa Online
-                        <Badge variant="secondary" className="ml-1 bg-white/20 text-current border-none h-5 px-1.5 min-w-[20px] justify-center font-black">
-                            {onlineStudents.length}
-                        </Badge>
+                    <TabsTrigger value="online" asChild>
+                        <Link 
+                            href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== undefined && k !== 'page')), tab: 'online' }).toString()}`}
+                            className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-emerald-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-500/20 transition-all duration-300 gap-2 flex items-center"
+                        >
+                            <div className="relative">
+                                <Circle className="h-4 w-4 fill-current" />
+                                <span className="absolute -top-1 -right-1 h-2 w-2 bg-white rounded-full animate-ping" />
+                            </div>
+                            Siswa Online
+                            {onlineStudents.length > 0 && (
+                                <Badge variant="secondary" className="ml-1 bg-white/20 text-current border-none h-5 px-1.5 min-w-[20px] justify-center font-black">
+                                    {onlineStudents.length}
+                                </Badge>
+                            )}
+                        </Link>
                     </TabsTrigger>
                     {['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(userRole || '') && (
-                        <TabsTrigger value="activities" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-indigo-500/20 transition-all duration-300 gap-2">
-                            <Activity className="h-4 w-4" />
-                            Aktivitas Terbaru
+                        <TabsTrigger value="activities" asChild>
+                            <Link 
+                                href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== undefined && k !== 'page')), tab: 'activities' }).toString()}`}
+                                className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-indigo-500/20 transition-all duration-300 gap-2 flex items-center"
+                            >
+                                <Activity className="h-4 w-4" />
+                                Aktivitas Terbaru
+                            </Link>
                         </TabsTrigger>
                     )}
                 </TabsList>
+
 
                 <TabsContent value="database" className="space-y-8 focus-visible:outline-none">
                     {/* Filter Section Container */}
@@ -271,7 +302,8 @@ export default async function StudentsPage({
                             disabled={pagination.page <= 1}
                             asChild
                         >
-                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: '1' }).toString()}`}>
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), tab: activeTab, page: '1' }).toString()}`}>
+
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>
                             </Link>
                         </Button>
@@ -284,7 +316,8 @@ export default async function StudentsPage({
                             disabled={pagination.page <= 1}
                             asChild
                         >
-                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (pagination.page - 1).toString() }).toString()}`}>
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), tab: activeTab, page: (pagination.page - 1).toString() }).toString()}`}>
+
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                             </Link>
                         </Button>
@@ -316,7 +349,8 @@ export default async function StudentsPage({
                                         {isActive ? (
                                             <span>{pageNum}</span>
                                         ) : (
-                                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pageNum.toString() }).toString()}`}>
+                                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), tab: activeTab, page: pageNum.toString() }).toString()}`}>
+
                                                 {pageNum}
                                             </Link>
                                         )}
@@ -333,7 +367,8 @@ export default async function StudentsPage({
                             disabled={pagination.page >= pagination.totalPages}
                             asChild
                         >
-                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: (pagination.page + 1).toString() }).toString()}`}>
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), tab: activeTab, page: (pagination.page + 1).toString() }).toString()}`}>
+
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
                             </Link>
                         </Button>
@@ -346,7 +381,8 @@ export default async function StudentsPage({
                             disabled={pagination.page >= pagination.totalPages}
                             asChild
                         >
-                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), page: pagination.totalPages.toString() }).toString()}`}>
+                            <Link href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)), tab: activeTab, page: pagination.totalPages.toString() }).toString()}`}>
+
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 17 5-5-5-5" /><path d="m6 17 5-5-5-5" /></svg>
                             </Link>
                         </Button>

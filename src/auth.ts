@@ -3,17 +3,10 @@ import Credentials from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
-import fs from "fs"
-import path from "path"
-
 function logAuth(message: string) {
-    try {
-        const logPath = path.join(process.cwd(), "tmp", "auth_debug.log")
-        const timestamp = new Date().toISOString()
-        fs.appendFileSync(logPath, `[${timestamp}] ${message}\n`)
-    } catch (e) {}
     console.log(`[AUTH_DEBUG] ${message}`)
 }
+
 
 async function getUser(username: string) {
     try {

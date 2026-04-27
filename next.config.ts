@@ -15,6 +15,7 @@ const withPWA = require("@ducanh2912/next-pwa").default({
 });
 
 const nextConfig: NextConfig = {
+  turbopack: {},
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',
@@ -22,4 +23,7 @@ const nextConfig: NextConfig = {
   },
 };
 
+
 export default withPWA(nextConfig);
+
+

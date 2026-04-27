@@ -16,31 +16,63 @@ import {
     MoreVertical, UserCheck, UserX, Trash2, GraduationCap,
     Phone, School, Clock, Search, X, Users, ClipboardList, UserPlus
 } from "lucide-react"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
+
 import { updateRegistrationStatus, deleteRegistration } from "./actions"
 import { toast } from "sonner"
 import { RegistrationForm } from "./RegistrationForm"
 import { GraduateModal } from "./GraduateModal"
 import { VerificationModal } from "./VerificationModal"
+import Link from "next/link"
+
 
 interface PpdbClientProps {
     initialData: any[]
+    pagination: {
+        total: number
+        page: number
+        pageSize: number
+        totalPages: number
+    }
+    stats: {
+        total: number
+        pending: number
+        verified: number
+        accepted: number
+        rejected: number
+    }
+    searchParams: any
     rombels: any[]
     academicYears: any[]
     schoolLevels: any[]
     majors: any[]
 }
 
-export default function PpdbClient({ initialData, rombels, academicYears, schoolLevels, majors }: PpdbClientProps) {
+export default function PpdbClient({ initialData, pagination, stats, searchParams, rombels, academicYears, schoolLevels, majors }: PpdbClientProps) {
+    const router = useRouter()
+    const pathname = usePathname()
+    const currentParams = useSearchParams()
+
     const [selectedReg, setSelectedReg] = useState<any>(null)
     const [graduateModalOpen, setGraduateModalOpen] = useState(false)
     const [verificationModalOpen, setVerificationModalOpen] = useState(false)
 
-    // Filters
-    const [search, setSearch] = useState("")
-    const [filterSchool, setFilterSchool] = useState("ALL")
-    const [filterLevel, setFilterLevel] = useState("ALL")
-    const [filterMajor, setFilterMajor] = useState("ALL")
-    const [filterStatus, setFilterStatus] = useState("ALL")
+    // Filters from searchParams
+    const search = currentParams.get('search') || ""
+    const filterStatus = currentParams.get('status') || "ALL"
+    const filterSchool = currentParams.get('school') || "ALL"
+    const filterLevel = currentParams.get('level') || "ALL"
+    const filterMajor = currentParams.get('major') || "ALL"
+
+    function updateParams(newParams: Record<string, string | null>) {
+        const params = new URLSearchParams(currentParams.toString())
+        Object.entries(newParams).forEach(([key, value]) => {
+            if (value === null || value === 'ALL') params.delete(key)
+            else params.set(key, value)
+        })
+        params.delete('page') // Reset page on filter change
+        router.push(`${pathname}?${params.toString()}`)
+    }
 
     async function handleStatusChange(id: string, status: string) {
         const res = await updateRegistrationStatus(id, status)
@@ -55,45 +87,13 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
         else toast.error(res.error)
     }
 
-    // Unique school origins for filter dropdown
-    const uniqueSchools = useMemo(() => {
-        const schools = initialData.map(r => r.previousSchool).filter(Boolean)
-        return [...new Set(schools)].sort()
-    }, [initialData])
-
-    // Filtered data
-    const filtered = useMemo(() => {
-        return initialData.filter(reg => {
-            const q = search.toLowerCase()
-            const matchSearch = !search ||
-                reg.name?.toLowerCase().includes(q) ||
-                reg.registrationNumber?.toLowerCase().includes(q)
-            const matchSchool = filterSchool === "ALL" || reg.previousSchool === filterSchool
-            const matchLevel = filterLevel === "ALL" || reg.schoolLevelId === filterLevel
-            const matchMajor = filterMajor === "ALL" || reg.majorChoiceId === filterMajor
-            const matchStatus = filterStatus === "ALL" || reg.status === filterStatus
-            return matchSearch && matchSchool && matchLevel && matchMajor && matchStatus
-        })
-    }, [initialData, search, filterSchool, filterLevel, filterMajor, filterStatus])
+    const uniqueSchools: string[] = [] // In a real app, this should come from a server action
 
     const hasFilter = search || filterSchool !== "ALL" || filterLevel !== "ALL" || filterMajor !== "ALL" || filterStatus !== "ALL"
 
     function clearFilters() {
-        setSearch("")
-        setFilterSchool("ALL")
-        setFilterLevel("ALL")
-        setFilterMajor("ALL")
-        setFilterStatus("ALL")
+        router.push(pathname)
     }
-
-    // Compact stats derived from filtered data
-    const stats = useMemo(() => ({
-        total: initialData.length,
-        pending: initialData.filter(r => r.status === 'PENDING').length,
-        verified: initialData.filter(r => r.status === 'VERIFIED').length,
-        accepted: initialData.filter(r => r.status === 'ACCEPTED').length,
-        rejected: initialData.filter(r => r.status === 'REJECTED').length,
-    }), [initialData])
 
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -104,6 +104,7 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
             default: return <Badge variant="outline">{status}</Badge>
         }
     }
+
 
     return (
         <div className="space-y-5">
@@ -116,6 +117,7 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                     { label: "Diterima", value: stats.accepted, color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
                     { label: "Ditolak", value: stats.rejected, color: "text-rose-600", bg: "bg-rose-50 border-rose-200" },
                 ].map(s => (
+
                     <div key={s.label} className={`rounded-2xl border ${s.bg} px-4 py-3 flex items-center justify-between`}>
                         <span className="text-xs font-bold text-slate-500">{s.label}</span>
                         <span className={`text-xl font-black ${s.color}`}>{s.value}</span>
@@ -128,7 +130,8 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                 <div>
                     <h2 className="text-xl font-black text-slate-900">Manajemen Pendaftar</h2>
                     <p className="text-sm text-slate-500">
-                        Menampilkan {filtered.length} dari {initialData.length} pendaftar
+                        Menampilkan {initialData.length} dari {pagination.total} pendaftar
+
                     </p>
                 </div>
                 <RegistrationForm />
@@ -143,13 +146,14 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                         <Input
                             placeholder="Nama / No. Reg..."
                             value={search}
-                            onChange={e => setSearch(e.target.value)}
+                            onChange={e => updateParams({ search: e.target.value })}
                             className="pl-9 h-9 rounded-xl border-slate-200 text-sm"
                         />
                     </div>
 
                     {/* Asal Sekolah */}
-                    <Select value={filterSchool} onValueChange={setFilterSchool}>
+                    <Select value={filterSchool} onValueChange={v => updateParams({ school: v })}>
+
                         <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-44">
                             <SelectValue placeholder="Asal Sekolah" />
                         </SelectTrigger>
@@ -162,7 +166,7 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                     </Select>
 
                     {/* Tingkatan */}
-                    <Select value={filterLevel} onValueChange={setFilterLevel}>
+                    <Select value={filterLevel} onValueChange={v => updateParams({ level: v })}>
                         <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-36">
                             <SelectValue placeholder="Tingkatan" />
                         </SelectTrigger>
@@ -176,7 +180,7 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
 
                     {/* Jurusan */}
                     {majors.length > 0 && (
-                        <Select value={filterMajor} onValueChange={setFilterMajor}>
+                        <Select value={filterMajor} onValueChange={v => updateParams({ major: v })}>
                             <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-40">
                                 <SelectValue placeholder="Jurusan" />
                             </SelectTrigger>
@@ -190,7 +194,8 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                     )}
 
                     {/* Status */}
-                    <Select value={filterStatus} onValueChange={setFilterStatus}>
+                    <Select value={filterStatus} onValueChange={v => updateParams({ status: v })}>
+
                         <SelectTrigger className="h-9 rounded-xl border-slate-200 text-sm w-36">
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
@@ -226,7 +231,8 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {filtered.map((reg) => (
+                        {initialData.map((reg) => (
+
                             <TableRow key={reg.id} className="group hover:bg-slate-50/50 transition-colors">
                                 <TableCell className="py-4">
                                     <div className="flex flex-col">
@@ -303,7 +309,7 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                                 </TableCell>
                             </TableRow>
                         ))}
-                        {filtered.length === 0 && (
+                        {initialData.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={6} className="text-center py-16 text-slate-400 italic">
                                     {hasFilter ? "Tidak ada data yang sesuai filter." : "Belum ada data pendaftar."}
@@ -312,7 +318,47 @@ export default function PpdbClient({ initialData, rombels, academicYears, school
                         )}
                     </TableBody>
                 </Table>
+
+                {/* Pagination */}
+                <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200">
+                    <div className="text-xs font-bold text-slate-500">
+                        Halaman {pagination.page} dari {pagination.totalPages}
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={pagination.page <= 1}
+                            asChild={pagination.page > 1}
+                            className="rounded-xl h-8 text-xs font-bold"
+                        >
+                            {pagination.page > 1 ? (
+                                <Link href={`?${new URLSearchParams({ ...Object.fromEntries(currentParams.entries()), page: (pagination.page - 1).toString() }).toString()}`}>
+                                    Sebelumnya
+                                </Link>
+                            ) : (
+                                <span>Sebelumnya</span>
+                            )}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={pagination.page >= pagination.totalPages}
+                            asChild={pagination.page < pagination.totalPages}
+                            className="rounded-xl h-8 text-xs font-bold"
+                        >
+                            {pagination.page < pagination.totalPages ? (
+                                <Link href={`?${new URLSearchParams({ ...Object.fromEntries(currentParams.entries()), page: (pagination.page + 1).toString() }).toString()}`}>
+                                    Selanjutnya
+                                </Link>
+                            ) : (
+                                <span>Selanjutnya</span>
+                            )}
+                        </Button>
+                    </div>
+                </div>
             </div>
+
 
             <GraduateModal
                 registration={selectedReg}

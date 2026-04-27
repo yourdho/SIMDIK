@@ -33,7 +33,9 @@ import { deleteSchedule, getScheduleDetails, bulkDeleteSchedules } from "./actio
 import { toast } from "sonner"
 
 import { useSession } from "next-auth/react"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { Input } from "@/components/ui/input"
+
 import {
     Dialog,
     DialogContent,
@@ -60,7 +62,9 @@ export function ScheduleManager({
     subjects,
     teachers,
     defaultTeacherId,
-    schoolProfile
+    schoolProfile,
+    searchParams
+
 }: {
     initialSchedules: any[]
     rombels: any[]
@@ -68,9 +72,15 @@ export function ScheduleManager({
     teachers: any[]
     defaultTeacherId?: string
     schoolProfile?: any
+    searchParams: any
 }) {
+    const router = useRouter()
+    const pathname = usePathname()
+    const currentParams = useSearchParams()
+
     const { data: session, status: sessionStatus } = useSession()
     const isGuru = (session?.user as any)?.role === 'GURU'
+
 
 
     const initialTeacherId = useMemo(() => {
@@ -90,13 +100,22 @@ export function ScheduleManager({
     }, [isGuru, defaultTeacherId, sessionStatus, session, teachers])
 
 
-    const [dayOfWeek, setDayOfWeek] = useState<string>(
-        (new Date().getDay() === 0 ? 7 : new Date().getDay()).toString()
-    )
-    const [rombelId, setRombelId] = useState<string>("all")
-    const [teacherId, setTeacherId] = useState<string>(initialTeacherId)
+    const dayOfWeek = currentParams.get('day') || (new Date().getDay() === 0 ? 7 : new Date().getDay()).toString()
+    const rombelId = currentParams.get('rombelId') || "all"
+    const teacherId = currentParams.get('teacherId') || initialTeacherId
     const [searchTerm, setSearchTerm] = useState("")
+
+    function updateParams(newParams: Record<string, string | null>) {
+        const params = new URLSearchParams(currentParams.toString())
+        Object.entries(newParams).forEach(([key, value]) => {
+            if (value === null || value === 'all') params.delete(key)
+            else params.set(key, value)
+        })
+        router.push(`${pathname}?${params.toString()}`)
+    }
+
     const [loading, setLoading] = useState(false)
+
     const [selectedScheduleId, setSelectedScheduleId] = useState<string | null>(null)
     const [details, setDetails] = useState<any>(null)
     const [detailsLoading, setDetailsLoading] = useState(false)
@@ -129,21 +148,20 @@ export function ScheduleManager({
     useEffect(() => {
         setIsMounted(true)
         if (isGuru && teacherId === "all" && initialTeacherId !== "all") {
-            setTeacherId(initialTeacherId)
+            updateParams({ teacherId: initialTeacherId })
         }
+
     }, [initialTeacherId, isGuru, teacherId])
 
     const filteredSchedules = useMemo(() => {
         return initialSchedules.filter(s => {
-            const matchesDay = dayOfWeek === "all" || s.dayOfWeek.toString() === dayOfWeek
-            const matchesRombel = rombelId === "all" || s.rombelId === rombelId
-            const matchesTeacher = teacherId === "all" || s.teacherId === teacherId
             const matchesSearch = s.subject.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 s.teacher?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 s.rombel.name.toLowerCase().includes(searchTerm.toLowerCase())
-            return matchesDay && matchesRombel && matchesTeacher && matchesSearch
+            return matchesSearch
         })
-    }, [initialSchedules, dayOfWeek, rombelId, teacherId, searchTerm])
+    }, [initialSchedules, searchTerm])
+
 
     const groupedByDay = useMemo(() => {
         const groups: Record<number, any[]> = {}
@@ -263,7 +281,8 @@ export function ScheduleManager({
                         />
                     </div>
                     
-                    <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
+                    <Select value={dayOfWeek} onValueChange={(v) => updateParams({ day: v })}>
+
                         <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
                             <CalendarDays size={14} className="mr-1.5 text-primary" />
                             <SelectValue placeholder="Hari" />
@@ -277,7 +296,8 @@ export function ScheduleManager({
                     </Select>
 
                     {!isGuru && (
-                        <Select value={rombelId} onValueChange={setRombelId}>
+                        <Select value={rombelId} onValueChange={(v) => updateParams({ rombelId: v })}>
+
                             <SelectTrigger className="w-[120px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
                                 <Users size={14} className="mr-1.5 text-primary" />
                                 <SelectValue placeholder="Rombel" />
@@ -292,7 +312,8 @@ export function ScheduleManager({
                     )}
 
                     {!isGuru && (
-                        <Select value={teacherId} onValueChange={setTeacherId}>
+                        <Select value={teacherId} onValueChange={(v) => updateParams({ teacherId: v })}>
+
                             <SelectTrigger className="w-[150px] rounded-xl border-none bg-slate-50 font-bold text-xs h-9">
                                 <BookOpen size={14} className="mr-1.5 text-primary" />
                                 <SelectValue placeholder="Guru" />
@@ -423,15 +444,21 @@ export function ScheduleManager({
                                                 </TableRow>
                                                 {group.schedules.map((s) => {
                                                     const status = getStatus(s.startTime, s.endTime, day.value)
+                                                    const isSpecial = ["upacara", "shalat", "duha", "zuhur", "dhuhur", "istirahat", "pramuka", "senam"].some(kw => 
+                                                        s.subject.name.toLowerCase().includes(kw) || 
+                                                        (s.subject.code && s.subject.code.toLowerCase().includes(kw))
+                                                    )
                                                     return (
                                                         <TableRow 
                                                             key={s.id} 
                                                             className={cn(
                                                                 "group transition-all duration-300 cursor-pointer",
-                                                                selectedIds.includes(s.id) ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-primary/5 border-primary/5"
+                                                                isSpecial ? "bg-slate-50/80 hover:bg-slate-100/80 border-l-4 border-l-indigo-400" : "hover:bg-primary/5 border-primary/5",
+                                                                selectedIds.includes(s.id) && "bg-primary/10 hover:bg-primary/15"
                                                             )}
                                                             onClick={() => handleCellClick(s.id)}
                                                         >
+
                                                             <TableCell className="pl-8" onClick={(e) => e.stopPropagation()}>
                                                                 {!isGuru && (
                                                                     <Checkbox 

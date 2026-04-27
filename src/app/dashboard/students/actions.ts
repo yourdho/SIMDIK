@@ -121,15 +121,30 @@ export async function getStudents({
     const [studentsData, total] = await Promise.all([
         prisma.student.findMany({
             where,
-            include: {
+            select: {
+                id: true,
+                name: true,
+                nis: true,
+                photo: true,
+                rombelId: true,
                 rombel: {
-                    include: {
-                        Renamedclass: true,
-                        semester: true,
-                        homeroomTeacher: true
+                    select: {
+                        id: true,
+                        name: true,
+                        Renamedclass: {
+                            select: { name: true }
+                        },
+                        semester: {
+                            select: { name: true }
+                        },
+                        homeroomTeacher: {
+                            select: { name: true }
+                        }
                     }
                 },
-                academicyear: true
+                academicyear: {
+                    select: { name: true }
+                }
             },
             skip,
             take: pageSize,
@@ -146,6 +161,7 @@ export async function getStudents({
         }),
         prisma.student.count({ where })
     ])
+
 
     // Map the results to match expected frontend structure
     const students = studentsData.map((s: any) => ({
@@ -171,13 +187,23 @@ export async function getStudents({
 
 export async function getRombels() {
     const rombels = await prisma.rombel.findMany({
-        include: {
-            Renamedclass: true,
-            semester: true,
-            homeroomTeacher: true
+        select: {
+            id: true,
+            name: true,
+            homeroomTeacherId: true,
+            Renamedclass: {
+                select: { id: true, name: true }
+            },
+            semester: {
+                select: { id: true, name: true }
+            },
+            homeroomTeacher: {
+                select: { id: true, name: true }
+            }
         },
         orderBy: { name: 'asc' }
     })
+
 
     return rombels.map((r: any) => ({
         ...r,
@@ -282,8 +308,14 @@ export async function createStudent(data: z.infer<typeof StudentSchema>) {
 
 export async function getTeachers() {
     return await prisma.teacher.findMany({
+        select: {
+            id: true,
+            name: true,
+            userId: true
+        },
         orderBy: { name: 'asc' }
     })
+
 }
 
 export async function deleteStudent(id: string) {
@@ -627,15 +659,24 @@ export async function getOnlineStudents() {
                 }
             ]
         },
-        include: {
+        select: {
+            id: true,
+            lastActive: true,
             student: {
-                include: {
-                    rombel: true,
+                select: {
+                    id: true,
+                    name: true,
+                    nis: true,
+                    photo: true,
+                    rombel: {
+                        select: { name: true }
+                    },
                     exam_participation: {
                         where: {
                             lastActive: { gte: fiveMinutesAgo },
                             status: 'STARTED'
                         },
+                        select: { lastActive: true },
                         orderBy: { lastActive: 'desc' },
                         take: 1
                     }
@@ -644,6 +685,7 @@ export async function getOnlineStudents() {
         },
         orderBy: { lastActive: 'desc' }
     })
+
 
     return onlineUsers.map((u: any) => {
         // Use the latest activity between global lastActive and exam lastActive

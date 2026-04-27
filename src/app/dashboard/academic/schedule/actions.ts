@@ -38,12 +38,17 @@ export async function getTeachersMinimal() {
     })
 }
 
-export async function getSchedules(rombelId?: string) {
+export async function getSchedules(filters: { rombelId?: string, dayOfWeek?: number, teacherId?: string } = {}) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    const where: any = {}
+    if (filters.rombelId && filters.rombelId !== 'all') where.rombelId = filters.rombelId
+    if (filters.dayOfWeek && filters.dayOfWeek !== 0) where.dayOfWeek = filters.dayOfWeek
+    if (filters.teacherId && filters.teacherId !== 'all') where.teacherId = filters.teacherId
+
     return await prisma.schedule.findMany({
-        where: rombelId ? { rombelId } : {},
+        where,
         include: {
             rombel: {
                 select: {
@@ -87,6 +92,7 @@ export async function getSchedules(rombelId?: string) {
         ]
     })
 }
+
 
 async function checkScheduleOverlap(data: ScheduleInput, excludeId?: string) {
     // 1. Check Rombel Overlap

@@ -16,16 +16,28 @@ export const metadata: Metadata = {
 
 import { auth } from "@/auth"
 
-export default async function SchedulePage() {
+export default async function SchedulePage({
+    searchParams
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+    const params = await searchParams
     const session = await auth()
-    
+
+    const rombelId = typeof params.rombelId === 'string' ? params.rombelId : undefined
+    const teacherId = typeof params.teacherId === 'string' ? params.teacherId : undefined
+    // Default to today if no day or "all" is specified
+    const currentDay = new Date().getDay() === 0 ? 7 : new Date().getDay()
+    const dayOfWeek = params.day === 'all' ? undefined : (typeof params.day === 'string' ? parseInt(params.day) : currentDay)
+
     const [schedules, rombels, subjects, teachers, schoolProfile] = await Promise.all([
-        getSchedules(),
+        getSchedules({ rombelId, dayOfWeek, teacherId }),
         getRombelsMinimal(),
         getSubjectsMinimal(),
         getTeachersMinimal(),
         getSchoolProfile()
     ])
+
 
     // Ambil data guru langsung dari DB berdasarkan userId yang login
     const teacherProfile = session?.user?.id ? await prisma.teacher.findUnique({
@@ -54,7 +66,9 @@ export default async function SchedulePage() {
                 teachers={teachers}
                 defaultTeacherId={teacherProfile?.id}
                 schoolProfile={schoolProfile}
+                searchParams={params}
             />
+
         </div>
     )
 }

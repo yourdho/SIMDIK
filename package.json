@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "next dev",
     "whatsapp:server": "tsx wa-server.ts",
     "dev:all": "concurrently \"npm run dev\" \"npm run whatsapp:server\"",
-    "build": "next build --webpack",
+    "build": "next build",
+
     "start": "next start",
     "lint": "eslint"
   },
