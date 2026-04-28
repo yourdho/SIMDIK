@@ -13,7 +13,9 @@ export async function getStaff(filters: {
     pageSize?: number 
 } = {}) {
     try {
-        const { search, jabatanId, page = 1, pageSize = 10 } = filters;
+        const { search, jabatanId } = filters;
+        const page = Math.max(1, filters.page || 1);
+        const pageSize = Math.max(1, filters.pageSize || 10);
         const skip = (page - 1) * pageSize;
         
         const db = prisma as any;

@@ -10,7 +10,7 @@ import { getStudents, getRombels, getAcademicYears, getSemesters, getTeachers, g
 import { StudentForm } from "@/components/students/StudentForm"
 import { Metadata } from "next"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Activity, Circle, ExternalLink, MessageSquare, MapPin, Clock, Bell, Fingerprint, LayoutDashboard, Camera, MoreVertical, GraduationCap, User, Users, CheckCircle, Settings, Trash2, BellOff, ShieldAlert } from "lucide-react"
+import { Activity, Circle, ExternalLink, MessageSquare, MapPin, Clock, Bell, Fingerprint, LayoutDashboard, Camera, MoreVertical, GraduationCap, User, Users, CheckCircle, Settings, Trash2, BellOff, ShieldAlert, Key, FileDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatDistanceToNowStrict, isToday } from "date-fns"
 import { id } from "date-fns/locale"
@@ -137,6 +137,17 @@ export default async function StudentsPage({
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
+                    <Button variant="outline" className="rounded-xl font-bold gap-2 border-primary/20 hover:bg-primary/5 text-primary" asChild>
+                        <a href={`/api/students/export-logins-pdf?${new URLSearchParams({
+                            rombelId: typeof params.rombelId === 'string' ? params.rombelId : '',
+                            academicYearId: typeof params.academicYearId === 'string' ? params.academicYearId : '',
+                            search: typeof params.search === 'string' ? params.search : '',
+                            teacherId: typeof params.teacherId === 'string' ? params.teacherId : ''
+                        }).toString()}`}>
+                            <FileDown className="h-4 w-4" />
+                            Cetak Info Login (PDF)
+                        </a>
+                    </Button>
                     <StudentForm rombels={rombels} academicYears={academicYears} />
                 </div>
             </div>

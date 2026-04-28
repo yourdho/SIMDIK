@@ -2253,7 +2253,8 @@ function AssessmentDashContent({
                                     <th className="border border-black p-2 text-center w-12">NO</th>
                                     <th className="border border-black p-2">NIS / USERNAME</th>
                                     <th className="border border-black p-2">NAMA SISWA</th>
-                                    <th className="border border-black p-2 text-center">NO. PESERTA</th>
+                                    <th className="border border-black p-2 text-center">KELAS</th>
+                                    <th className="border border-black p-2 text-center">JURUSAN</th>
                                     <th className="border border-black p-2 text-center">PASSWORD</th>
                                 </tr>
                             </thead>
@@ -2263,7 +2264,8 @@ function AssessmentDashContent({
                                         <td className="border border-black p-2 text-center">{i + 1}</td>
                                         <td className="border border-black p-2">{s.nis}</td>
                                         <td className="border border-black p-2 uppercase font-bold">{s.name}</td>
-                                        <td className="border border-black p-2 text-center">{s.nis}</td>
+                                        <td className="border border-black p-2 text-center">{s.rombel?.Renamedclass?.name || "-"}</td>
+                                        <td className="border border-black p-2 text-center">{s.rombel?.major?.name || "Umum"}</td>
                                         <td className="border border-black p-2 text-center font-mono font-bold">{s.nis}</td>
                                     </tr>
                                 ))}
