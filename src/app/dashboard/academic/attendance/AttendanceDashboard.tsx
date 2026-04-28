@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
-import { getAttendanceData, getRombels, markDailyAttendance, markLessonAttendance, getStudentAttendanceRecap } from "./actions"
+import { getAttendanceData, getRombels, markDailyAttendance, markLessonAttendance, getStudentAttendanceRecap, getDailyAttendanceData, getLessonAttendanceData, getAttendanceSummary } from "./actions"
 import { cn } from "@/lib/utils"
 import {
     Table,
@@ -76,6 +76,10 @@ export function AttendanceDashboard({
     const [activeTab, setActiveTab] = useState("daily")
     const [isMounted, setIsMounted] = useState(false)
 
+    // Track which tabs have been loaded for current filter state
+    const [lessonLoaded, setLessonLoaded] = useState(false)
+    const [recapLoaded, setRecapLoaded] = useState(false)
+
     useEffect(() => {
         setIsMounted(true)
     }, [])
@@ -84,47 +88,75 @@ export function AttendanceDashboard({
         window.print()
     }
 
-    // Reset page on search or filter change
+    // Helper: build common args
+    const getCommonArgs = () => ({
+        date: new Date(date),
+        rombelId: rombelId === "all" ? undefined : rombelId,
+        userId: isGuru ? session?.user?.id : undefined,
+        userName: isGuru ? (session?.user?.name || undefined) : undefined,
+        dayOfWeek,
+        selectedTeacherId: teacherId === "all" ? undefined : teacherId
+    })
+
+    // Reset page & lazy-load flags on filter change
     useEffect(() => {
         setPageDaily(1)
         setPageLesson(1)
         setPageRecap(1)
+        setLessonLoaded(false)
+        setRecapLoaded(false)
     }, [searchTerm, rombelId, date, dayOfWeek, teacherId])
 
+    // Fetch only daily data + rombels when filters change (fast initial load)
     useEffect(() => {
         const refreshData = async () => {
             setLoading(true)
-            const [newData, newRombels, newRecap] = await Promise.all([
-                getAttendanceData(
-                    new Date(date),
-                    rombelId === "all" ? undefined : rombelId,
-                    isGuru ? session?.user?.id : undefined,
-                    isGuru ? (session?.user?.name || undefined) : undefined,
-                    dayOfWeek,
-                    teacherId === "all" ? undefined : teacherId
-                ),
-                getRombels(
-                    isGuru ? session?.user?.id : undefined,
-                    isGuru ? (session?.user?.name || undefined) : undefined,
-                    dayOfWeek,
-                    teacherId === "all" ? undefined : teacherId
-                ),
-                getStudentAttendanceRecap(
-                    rombelId === "all" ? undefined : rombelId,
-                    isGuru ? session?.user?.id : undefined,
-                    isGuru ? (session?.user?.name || undefined) : undefined,
-                    teacherId === "all" ? undefined : teacherId,
-                    dayOfWeek
-                )
+            const args = getCommonArgs()
+            const [newData, newRombels] = await Promise.all([
+                getDailyAttendanceData(args.date, args.rombelId, args.userId, args.userName, args.dayOfWeek, args.selectedTeacherId),
+                getRombels(args.userId, args.userName, args.dayOfWeek, args.selectedTeacherId),
             ])
-            setData(newData)
+            setData({ summary: newData.summary, dailyRecords: newData.dailyRecords, lessonRecords: data.lessonRecords })
             setRombels(newRombels)
-            setRecapData(newRecap)
+            setLessonLoaded(false)
+            setRecapLoaded(false)
             setLoading(false)
         }
         refreshData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [date, rombelId, session, dayOfWeek, isGuru, teacherId])
+
+    // Lazy-load lesson data when switching to that tab
+    useEffect(() => {
+        if (activeTab === 'lesson' && !lessonLoaded) {
+            const loadLessons = async () => {
+                setLoading(true)
+                const args = getCommonArgs()
+                const result = await getLessonAttendanceData(args.date, args.rombelId, args.userId, args.userName, args.dayOfWeek, args.selectedTeacherId)
+                setData((prev: any) => ({ ...prev, lessonRecords: result.lessonRecords }))
+                setLessonLoaded(true)
+                setLoading(false)
+            }
+            loadLessons()
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTab, lessonLoaded])
+
+    // Lazy-load recap data when switching to that tab
+    useEffect(() => {
+        if (activeTab === 'recap' && !recapLoaded) {
+            const loadRecap = async () => {
+                setLoading(true)
+                const args = getCommonArgs()
+                const result = await getStudentAttendanceRecap(args.rombelId, args.userId, args.userName, args.selectedTeacherId, args.dayOfWeek)
+                setRecapData(result)
+                setRecapLoaded(true)
+                setLoading(false)
+            }
+            loadRecap()
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTab, recapLoaded])
 
     const handleMarkDaily = async (studentId: string, status: string) => {
         setLoading(true)
@@ -133,15 +165,11 @@ export function AttendanceDashboard({
             toast.success("Berhasil", {
                 description: "Status absensi harian berhasil diubah."
             })
-            // Force refresh 
-            const [newData, newRombels, newRecap] = await Promise.all([
-                getAttendanceData(new Date(date), rombelId === "all" ? undefined : rombelId, isGuru ? session?.user?.id : undefined, isGuru ? (session?.user?.name || undefined) : undefined, dayOfWeek, teacherId === "all" ? undefined : teacherId),
-                getRombels(isGuru ? session?.user?.id : undefined, isGuru ? (session?.user?.name || undefined) : undefined, dayOfWeek, teacherId === "all" ? undefined : teacherId),
-                getStudentAttendanceRecap(rombelId === "all" ? undefined : rombelId, isGuru ? session?.user?.id : undefined, isGuru ? (session?.user?.name || undefined) : undefined, teacherId === "all" ? undefined : teacherId, dayOfWeek)
-            ])
-            setData(newData)
-            setRombels(newRombels)
-            setRecapData(newRecap)
+            // Refresh only daily data (not all tabs)
+            const args = getCommonArgs()
+            const newData = await getDailyAttendanceData(args.date, args.rombelId, args.userId, args.userName, args.dayOfWeek, args.selectedTeacherId)
+            setData((prev: any) => ({ ...prev, summary: newData.summary, dailyRecords: newData.dailyRecords }))
+            setRecapLoaded(false) // Invalidate recap cache
         } catch (error) {
             toast.error("Gagal", {
                 description: "Terjadi kesalahan saat mengubah absensi.",
@@ -158,15 +186,11 @@ export function AttendanceDashboard({
             toast.success("Berhasil", {
                 description: "Status absensi KBM berhasil diubah."
             })
-            // Force refresh
-            const [newData, newRombels, newRecap] = await Promise.all([
-                getAttendanceData(new Date(date), rombelId === "all" ? undefined : rombelId, isGuru ? session?.user?.id : undefined, isGuru ? (session?.user?.name || undefined) : undefined, dayOfWeek, teacherId === "all" ? undefined : teacherId),
-                getRombels(isGuru ? session?.user?.id : undefined, isGuru ? (session?.user?.name || undefined) : undefined, dayOfWeek, teacherId === "all" ? undefined : teacherId),
-                getStudentAttendanceRecap(rombelId === "all" ? undefined : rombelId, isGuru ? session?.user?.id : undefined, isGuru ? (session?.user?.name || undefined) : undefined, teacherId === "all" ? undefined : teacherId, dayOfWeek)
-            ])
-            setData(newData)
-            setRombels(newRombels)
-            setRecapData(newRecap)
+            // Refresh only lesson data
+            const args = getCommonArgs()
+            const result = await getLessonAttendanceData(args.date, args.rombelId, args.userId, args.userName, args.dayOfWeek, args.selectedTeacherId)
+            setData((prev: any) => ({ ...prev, lessonRecords: result.lessonRecords }))
+            setRecapLoaded(false) // Invalidate recap cache
         } catch (error) {
             toast.error("Gagal", {
                 description: "Terjadi kesalahan saat mengubah absensi.",
@@ -184,7 +208,7 @@ export function AttendanceDashboard({
     const totalDailyPages = limitDaily === "all" ? 1 : Math.ceil(filteredDaily.length / parseInt(limitDaily))
     const paginatedDaily = limitDaily === "all" ? filteredDaily : filteredDaily.slice((pageDaily - 1) * parseInt(limitDaily), pageDaily * parseInt(limitDaily))
 
-    const filteredLessons = data.lessonRecords.filter((r: any) =>
+    const filteredLessons = (data.lessonRecords || []).filter((r: any) =>
         (r.student?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         r.schedule?.subject?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
     )
@@ -200,18 +224,7 @@ export function AttendanceDashboard({
     const paginatedRecap = limitRecap === "all" ? filteredRecap : filteredRecap.slice((pageRecap - 1) * parseInt(limitRecap), pageRecap * parseInt(limitRecap))
 
     return (
-        <div className="space-y-6">
-            {/* Header with Print Button */}
-            <div className="flex justify-end no-print">
-                <Button 
-                    onClick={handlePrint}
-                    variant="outline" 
-                    className="rounded-2xl h-12 border-primary/20 hover:bg-primary/5 text-primary text-sm font-bold px-6 shadow-sm"
-                >
-                    <Printer size={18} className="mr-2" />
-                    Cetak Laporan
-                </Button>
-            </div>
+        <div className="space-y-8">
             {/* Stats Summary */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Card className="rounded-[2rem] border-none shadow-sm bg-indigo-50/50">
@@ -272,107 +285,119 @@ export function AttendanceDashboard({
             </div>
 
             {/* Filters */}
-            <Card className="rounded-[2rem] border-none shadow-sm">
-                <CardContent className="p-6">
-                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                        <div className="flex flex-wrap gap-4 items-center w-full md:w-auto">
-                            <div className="relative w-full md:w-64">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                                <Input
-                                    placeholder="Cari nama atau rombel..."
-                                    className="pl-10 rounded-xl"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                            </div>
+            <div className="bg-white p-5 rounded-2xl shadow-md border border-border/40">
+                <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div className="flex flex-wrap gap-4 items-center w-full md:w-auto">
+                        <div className="relative w-full md:w-64">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                            <Input
+                                placeholder="Cari nama atau rombel..."
+                                className="pl-10 rounded-xl"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
 
-                            <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
-                                <SelectTrigger className="w-full md:w-[150px] rounded-xl">
-                                    <SelectValue placeholder="Pilih Hari" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Semua Hari</SelectItem>
-                                    <SelectItem value="1">Senin</SelectItem>
-                                    <SelectItem value="2">Selasa</SelectItem>
-                                    <SelectItem value="3">Rabu</SelectItem>
-                                    <SelectItem value="4">Kamis</SelectItem>
-                                    <SelectItem value="5">Jumat</SelectItem>
-                                    <SelectItem value="6">Sabtu</SelectItem>
-                                    <SelectItem value="7">Minggu</SelectItem>
-                                </SelectContent>
-                            </Select>
+                        <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
+                            <SelectTrigger className="w-full md:w-[150px] rounded-xl">
+                                <SelectValue placeholder="Pilih Hari" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Semua Hari</SelectItem>
+                                <SelectItem value="1">Senin</SelectItem>
+                                <SelectItem value="2">Selasa</SelectItem>
+                                <SelectItem value="3">Rabu</SelectItem>
+                                <SelectItem value="4">Kamis</SelectItem>
+                                <SelectItem value="5">Jumat</SelectItem>
+                                <SelectItem value="6">Sabtu</SelectItem>
+                                <SelectItem value="7">Minggu</SelectItem>
+                            </SelectContent>
+                        </Select>
 
-                            <Select value={rombelId} onValueChange={setRombelId}>
+                        <Select value={rombelId} onValueChange={setRombelId}>
+                            <SelectTrigger className="w-full md:w-[200px] rounded-xl">
+                                <SelectValue placeholder="Pilih Rombel" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Semua Rombel</SelectItem>
+                                {rombels.map((r) => (
+                                    <SelectItem key={r?.id} value={r?.id || ""}>{r?.name || "-"}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        {!isGuru && (
+                            <Select value={teacherId} onValueChange={setTeacherId}>
                                 <SelectTrigger className="w-full md:w-[200px] rounded-xl">
-                                    <SelectValue placeholder="Pilih Rombel" />
+                                    <SelectValue placeholder="Semua Guru" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">Semua Rombel</SelectItem>
-                                    {rombels.map((r) => (
-                                        <SelectItem key={r?.id} value={r?.id || ""}>{r?.name || "-"}</SelectItem>
+                                    <SelectItem value="all">Semua Guru</SelectItem>
+                                    {teachers.map((teacher: any) => (
+                                        <SelectItem key={teacher?.id} value={teacher?.id || ""}>{teacher?.name || "-"}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
+                        )}
 
-                            {!isGuru && (
-                                <Select value={teacherId} onValueChange={setTeacherId}>
-                                    <SelectTrigger className="w-full md:w-[200px] rounded-xl">
-                                        <SelectValue placeholder="Semua Guru" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">Semua Guru</SelectItem>
-                                        {teachers.map((teacher: any) => (
-                                            <SelectItem key={teacher?.id} value={teacher?.id || ""}>{teacher?.name || "-"}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-
-                            <div className="relative w-full md:w-auto">
-                                <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
-                                <Input
-                                    type="date"
-                                    value={date}
-                                    onChange={(e) => setDate(e.target.value)}
-                                    className="pl-10 rounded-xl w-full md:w-auto"
-                                />
-                            </div>
+                        <div className="relative w-full md:w-auto">
+                            <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
+                            <Input
+                                type="date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                                className="pl-10 rounded-xl w-full md:w-auto"
+                            />
                         </div>
+                    </div>
 
+                    <div className="flex items-center gap-3">
                         <div className="text-sm font-bold text-muted-foreground bg-muted/30 px-4 py-2 rounded-xl">
                             {isMounted && date && !isNaN(new Date(date).getTime()) ? format(new Date(date), "EEEE, dd MMMM yyyy", { locale: id }) : "-"}
                         </div>
+                        <Button 
+                            onClick={handlePrint}
+                            variant="outline" 
+                            className="rounded-xl font-bold gap-2 border-primary/20 hover:bg-primary/5 text-primary no-print"
+                        >
+                            <Printer size={16} />
+                            Cetak
+                        </Button>
                     </div>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
 
             {/* Main Content Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="bg-white p-1 rounded-2xl shadow-sm border mb-4 no-print">
-                    <TabsTrigger value="daily" className="rounded-xl px-4 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-sm md:px-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
+                <TabsList className="bg-white/50 border border-border/40 p-1 rounded-2xl h-14 shadow-sm w-fit no-print">
+                    <TabsTrigger value="daily" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20 transition-all duration-300 gap-2">
+                        <Users className="h-4 w-4" />
                         Absensi Harian
                     </TabsTrigger>
-                    <TabsTrigger value="lesson" className="rounded-xl px-4 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-sm md:px-6">
+                    <TabsTrigger value="lesson" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-indigo-500/20 transition-all duration-300 gap-2">
+                        <BookOpen className="h-4 w-4" />
                         Absensi KBM (Per Jam)
                     </TabsTrigger>
-                    <TabsTrigger value="recap" className="rounded-xl px-4 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-sm md:px-6">
+                    <TabsTrigger value="recap" className="rounded-xl px-6 h-11 font-bold data-[state=active]:bg-emerald-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-500/20 transition-all duration-300 gap-2">
+                        <CheckCircle2 className="h-4 w-4" />
                         Rekap Kehadiran
                     </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="daily">
-                    <Card className="rounded-[2rem] border-none shadow-sm overflow-hidden">
+                <TabsContent value="daily" className="space-y-8 focus-visible:outline-none">
+                    <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden">
+                        <div className="overflow-x-auto">
                         <Table>
-                            <TableHeader className="bg-muted/30">
-                                <TableRow>
-                                    <TableHead className="font-bold py-4 w-12 text-center">#</TableHead>
-                                    <TableHead className="font-bold">Siswa</TableHead>
-                                    <TableHead className="font-bold">Rombel</TableHead>
-                                    <TableHead className="font-bold">Jam Masuk</TableHead>
-                                    <TableHead className="font-bold">Jam Pulang</TableHead>
-                                    <TableHead className="font-bold">Status</TableHead>
-                                    <TableHead className="font-bold text-center">Bukti</TableHead>
-                                    <TableHead className="font-bold text-center">Aksi</TableHead>
+                            <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
+                                <TableRow className="hover:bg-transparent border-none">
+                                    <TableHead className="w-[60px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">#</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Siswa</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Rombel</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Jam Masuk</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Jam Pulang</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Status</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Bukti</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Aksi</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -382,12 +407,16 @@ export function AttendanceDashboard({
                                     <TableRow><TableCell colSpan={7} className="text-center py-10 opacity-50">Tidak ada data absensi hari ini</TableCell></TableRow>
                                 ) : (
                                     paginatedDaily.map((record: any, index: number) => (
-                                        <TableRow key={record.id} className="hover:bg-muted/10">
-                                            <TableCell className="text-center font-medium text-muted-foreground w-12">
+                                        <TableRow key={record.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
+                                            <TableCell className="text-center py-4 px-6 font-bold text-muted-foreground/60 text-xs">
                                                 {(pageDaily - 1) * (limitDaily === "all" ? filteredDaily.length : parseInt(limitDaily)) + index + 1}
                                             </TableCell>
-                                            <TableCell className="font-bold">{record.student?.name || "-"}</TableCell>
-                                            <TableCell>{record.student?.rombel?.name || "-"}</TableCell>
+                                            <TableCell className="py-4 px-6 font-bold">{record.student?.name || "-"}</TableCell>
+                                            <TableCell className="py-4 px-6">
+                                                <Badge variant="secondary" className="w-fit rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-100/50 px-2.5 py-1 text-[11px] font-black shadow-sm">
+                                                    {record.student?.rombel?.name || "-"}
+                                                </Badge>
+                                            </TableCell>
                                             <TableCell>
                                                 {record.checkIn && !isNaN(new Date(record.checkIn).getTime()) ? (
                                                     <div className="flex items-center gap-2">
@@ -456,7 +485,8 @@ export function AttendanceDashboard({
                                 )}
                             </TableBody>
                         </Table>
-                    </Card>
+                        </div>
+                    </div>
 
                     {filteredDaily.length > 0 && (
                         <div className="flex items-center justify-between mt-4">
@@ -506,19 +536,20 @@ export function AttendanceDashboard({
                     )}
                 </TabsContent>
 
-                <TabsContent value="lesson">
-                    <Card className="rounded-[2rem] border-none shadow-sm overflow-hidden">
+                <TabsContent value="lesson" className="space-y-8 focus-visible:outline-none">
+                    <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden">
+                        <div className="overflow-x-auto">
                         <Table>
-                            <TableHeader className="bg-muted/30">
-                                <TableRow>
-                                    <TableHead className="font-bold py-4 w-12 text-center">#</TableHead>
-                                    <TableHead className="font-bold">Siswa</TableHead>
-                                    <TableHead className="font-bold">Kelas</TableHead>
-                                    <TableHead className="font-bold">Mata Pelajaran</TableHead>
-                                    <TableHead className="font-bold">Guru</TableHead>
-                                    <TableHead className="font-bold">Waktu Absen</TableHead>
-                                    <TableHead className="font-bold">Status</TableHead>
-                                    <TableHead className="font-bold text-center">Aksi</TableHead>
+                            <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
+                                <TableRow className="hover:bg-transparent border-none">
+                                    <TableHead className="w-[60px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">#</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Siswa</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Kelas</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Mata Pelajaran</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Guru</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Waktu Absen</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Status</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Aksi</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -528,11 +559,11 @@ export function AttendanceDashboard({
                                     <TableRow><TableCell colSpan={7} className="text-center py-10 opacity-50">Tidak ada data absensi KBM hari ini</TableCell></TableRow>
                                 ) : (
                                     paginatedLessons.map((record: any, index: number) => (
-                                        <TableRow key={record.id} className="hover:bg-muted/10">
-                                            <TableCell className="text-center font-medium text-muted-foreground w-12">
+                                        <TableRow key={record.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
+                                            <TableCell className="text-center py-4 px-6 font-bold text-muted-foreground/60 text-xs">
                                                 {(pageLesson - 1) * (limitLesson === "all" ? filteredLessons.length : parseInt(limitLesson)) + index + 1}
                                             </TableCell>
-                                            <TableCell className="font-bold">{record.student?.name || "-"}</TableCell>
+                                            <TableCell className="py-4 px-6 font-bold">{record.student?.name || "-"}</TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className="rounded-lg bg-indigo-50 text-indigo-700 border-indigo-100 font-bold whitespace-nowrap">
                                                     {record.student?.rombel?.name || record.schedule?.rombel?.name || '-'}
@@ -587,7 +618,8 @@ export function AttendanceDashboard({
                                 )}
                             </TableBody>
                         </Table>
-                    </Card>
+                        </div>
+                    </div>
 
                     {filteredLessons.length > 0 && (
                         <div className="flex items-center justify-between mt-4">
@@ -636,20 +668,21 @@ export function AttendanceDashboard({
                         </div>
                     )}
                 </TabsContent>
-                <TabsContent value="recap">
-                    <Card className="rounded-[2rem] border-none shadow-sm overflow-hidden">
+                <TabsContent value="recap" className="space-y-8 focus-visible:outline-none">
+                    <div className="bg-white rounded-2xl shadow-md border border-border/40 overflow-hidden">
+                        <div className="overflow-x-auto">
                         <Table>
-                            <TableHeader className="bg-muted/30">
-                                <TableRow>
-                                    <TableHead className="font-bold py-4 w-12 text-center">#</TableHead>
-                                    <TableHead className="font-bold">Siswa</TableHead>
-                                    <TableHead className="font-bold">Rombel</TableHead>
-                                    <TableHead className="font-bold text-center">Hadir (H)</TableHead>
-                                    <TableHead className="font-bold text-center">Telat (T)</TableHead>
-                                    <TableHead className="font-bold text-center">Sakit (S)</TableHead>
-                                    <TableHead className="font-bold text-center">Izin (I)</TableHead>
-                                    <TableHead className="font-bold text-center">Alpa (A)</TableHead>
-                                    <TableHead className="font-bold text-center">Persentase</TableHead>
+                            <TableHeader className="bg-slate-900 border-b-2 border-primary/20">
+                                <TableRow className="hover:bg-transparent border-none">
+                                    <TableHead className="w-[60px] py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">#</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Siswa</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em]">Rombel</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Hadir (H)</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Telat (T)</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Sakit (S)</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Izin (I)</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Alpa (A)</TableHead>
+                                    <TableHead className="py-4 px-6 font-black text-white uppercase text-[10px] tracking-[0.2em] text-center">Persentase</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -659,8 +692,8 @@ export function AttendanceDashboard({
                                     <TableRow><TableCell colSpan={9} className="text-center py-10 opacity-50">Tidak ada data rekap kehadiran</TableCell></TableRow>
                                 ) : (
                                     paginatedRecap.map((record: any, index: number) => (
-                                        <TableRow key={record.student.id} className="hover:bg-muted/10">
-                                            <TableCell className="text-center font-medium text-muted-foreground w-12">
+                                <TableRow key={record.student.id} className="group hover:bg-primary/[0.02] border-primary/5 transition-all duration-200">
+                                            <TableCell className="text-center py-4 px-6 font-bold text-muted-foreground/60 text-xs">
                                                 {(pageRecap - 1) * (limitRecap === "all" ? filteredRecap.length : parseInt(limitRecap)) + index + 1}
                                             </TableCell>
                                             <TableCell className="font-bold">{record.student?.name || "-"}</TableCell>
@@ -685,7 +718,8 @@ export function AttendanceDashboard({
                                 )}
                             </TableBody>
                         </Table>
-                    </Card>
+                        </div>
+                    </div>
 
                     {filteredRecap.length > 0 && (
                         <div className="flex items-center justify-between mt-4">

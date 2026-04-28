@@ -95,23 +95,23 @@ function labelStatus(status: string) {
     return status
 }
 
-export function AttendanceManager() {
+export function AttendanceManager({ initialData }: { initialData?: any }) {
     const [activeTab, setActiveTab] = useState<'harian' | 'rekap'>('harian')
     const [selectedDate, setSelectedDate] = useState(format(new Date(), "yyyy-MM-dd"))
-    const [attendanceData, setAttendanceData] = useState<any[]>([])
-    const [teacherLateTime, setTeacherLateTime] = useState<string | null>(null)
-    const [loading, setLoading] = useState(true)
+    const [attendanceData, setAttendanceData] = useState<any[]>(initialData?.list || [])
+    const [teacherLateTime, setTeacherLateTime] = useState<string | null>(initialData?.teacherLateTime || null)
+    const [loading, setLoading] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedDetail, setSelectedDetail] = useState<any>(null)
     const [quickLeaveStaff, setQuickLeaveStaff] = useState<{id: string, name: string} | null>(null)
     const [leaveForm, setLeaveForm] = useState({ startDate: format(new Date(), 'yyyy-MM-dd'), endDate: format(new Date(), 'yyyy-MM-dd'), reason: '', type: 'CUTI' })
     const [isSavingLeave, setIsSavingLeave] = useState(false)
-    const [statsData, setStatsData] = useState<any>({ total: 0, totalScheduled: 0, presentScheduled: 0, attendancePercentage: 0 })
+    const [statsData, setStatsData] = useState<any>(initialData?.stats || { total: 0, totalScheduled: 0, presentScheduled: 0, attendancePercentage: 0 })
 
     // Pagination states
     const [page, setPage] = useState(1)
     const [pageSize, setPageSize] = useState(10)
-    const [pagination, setPagination] = useState({ total: 0, totalPages: 0, page: 1 })
+    const [pagination, setPagination] = useState(initialData?.pagination || { total: 0, totalPages: 0, page: 1 })
 
     // Rekap state
     const [rekapData, setRekapData] = useState<any[]>([])

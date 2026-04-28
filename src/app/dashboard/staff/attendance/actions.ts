@@ -70,41 +70,57 @@ export async function getTeacherAttendance(date: string, filters: { search?: str
 
     const teacherIds = teachers.map(t => t.id);
 
-    // Get attendance records for the selected date ONLY for the current page of teachers
-    const attendanceRecords = await (prisma as any).teacher_attendance.findMany({
-        where: {
-            date: selectedDate,
-            teacherId: { in: teacherIds }
-        }
-    })
+    // Parallel: attendance + leaves + page schedules + global stats + school profile + global present
+    const [attendanceRecords, leaves, pageScheduledTeachers, globalScheduledTeachers, totalTeachersCount, schoolProfile, globalPresentAttendance] = await Promise.all([
+        (prisma as any).teacher_attendance.findMany({
+            where: {
+                date: selectedDate,
+                teacherId: { in: teacherIds }
+            }
+        }),
+        (prisma as any).teacher_leave_request.findMany({
+            where: {
+                status: 'APPROVED',
+                startDate: { lte: selectedDate },
+                endDate: { gte: selectedDate },
+                teacherId: { in: teacherIds }
+            }
+        }),
+        prisma.schedule.findMany({
+            where: { dayOfWeek, teacherId: { in: teacherIds } },
+            select: { teacherId: true },
+            distinct: ['teacherId']
+        }),
+        prisma.schedule.findMany({
+            where: { dayOfWeek },
+            select: { teacherId: true },
+            distinct: ['teacherId']
+        }),
+        prisma.teacher.count(),
+        (prisma as any).schoolprofile.findFirst({ select: { teacherLateTime: true } }),
+        // Fetch all present/late attendance for today (for stats calculation, no sequential await)
+        (prisma as any).teacher_attendance.findMany({
+            where: {
+                date: selectedDate,
+                status: { in: ['PRESENT', 'LATE'] }
+            },
+            select: { teacherId: true }
+        })
+    ]);
 
-    // Get leaves for the selected date
-    const leaves = await (prisma as any).teacher_leave_request.findMany({
-        where: {
-            status: 'APPROVED',
-            startDate: { lte: selectedDate },
-            endDate: { gte: selectedDate },
-            teacherId: { in: teacherIds }
-        }
-    })
+    // Build Maps for O(1) lookups
+    const attendanceMap = new Map<string, any>()
+    for (const a of attendanceRecords) attendanceMap.set(a.teacherId, a)
+    const leaveMap = new Map<string, any>()
+    for (const l of leaves) leaveMap.set(l.teacherId, l)
+    const scheduledSet = new Set(pageScheduledTeachers.map((r: any) => r.teacherId).filter(Boolean))
 
-    // Get schedules for this day to see who *should* be teaching (limit to current page of teachers)
-    const scheduledTeacherIds = await prisma.schedule.findMany({
-        where: { 
-            dayOfWeek,
-            teacherId: { in: teacherIds }
-        },
-        select: { teacherId: true },
-        distinct: ['teacherId']
-    }).then(results => results.map(r => r.teacherId).filter(Boolean) as string[])
-
-    // Combine data
     const list = teachers.map(teacher => {
-        const attendance = attendanceRecords.find((a: any) => a.teacherId === teacher.id)
-        const leave = leaves.find((l: any) => l.teacherId === teacher.id)
-        const isScheduled = scheduledTeacherIds.includes(teacher.id)
-        
-        let finalAttendance = attendance || null
+        const attendance = attendanceMap.get(teacher.id) || null
+        const leave = leaveMap.get(teacher.id)
+        const isScheduled = scheduledSet.has(teacher.id)
+
+        let finalAttendance = attendance
         if (!finalAttendance && leave) {
             finalAttendance = {
                 status: leave.type,
@@ -114,42 +130,20 @@ export async function getTeacherAttendance(date: string, filters: { search?: str
             }
         }
 
-        return {
-            ...teacher,
-            isScheduled,
-            attendance: finalAttendance
-        }
+        return { ...teacher, isScheduled, attendance: finalAttendance }
     })
 
-    // Stats are still calculated globally or for the current page? 
-    // Usually stats are global for the day. Let's get global stats efficiently.
-    const [totalTeachersCount, totalScheduledCount, presentScheduledCount] = await Promise.all([
-        prisma.teacher.count(),
-        prisma.schedule.findMany({
-            where: { dayOfWeek },
-            distinct: ['teacherId']
-        }).then(res => res.length),
-        (prisma as any).teacher_attendance.count({
-            where: {
-                date: selectedDate,
-                status: { in: ['PRESENT', 'LATE'] },
-                teacherId: {
-                    in: await prisma.schedule.findMany({
-                        where: { dayOfWeek },
-                        select: { teacherId: true },
-                        distinct: ['teacherId']
-                    }).then(res => res.map(r => r.teacherId).filter(Boolean) as string[])
-                }
-            }
-        })
-    ]);
+    // Stats: compute from already-fetched data (no extra DB query)
+    const globalScheduledIds = new Set(globalScheduledTeachers.map((r: any) => r.teacherId).filter(Boolean))
+    const totalScheduledCount = globalScheduledIds.size
+
+    // Count present among scheduled teachers using the already-fetched global attendance
+    let presentScheduledCount = 0
+    for (const a of globalPresentAttendance) {
+        if (globalScheduledIds.has(a.teacherId)) presentScheduledCount++
+    }
 
     const attendancePercentage = totalScheduledCount > 0 ? (presentScheduledCount / totalScheduledCount) * 100 : 0
-
-    // Get teacherLateTime from school profile
-    const schoolProfile = await (prisma as any).schoolprofile.findFirst({
-        select: { teacherLateTime: true }
-    })
 
     return {
         list,
@@ -238,14 +232,32 @@ export async function getAttendanceRekap(startDate: string, endDate: string, fil
         })
     ]);
 
-    const list = teachers.map(teacher => {
-        const records = attendanceRecords.filter((a: any) => a.teacherId === teacher.id)
-        const leaves = leaveRecords.filter((l: any) => l.teacherId === teacher.id)
+    // Build Maps for O(1) lookups instead of O(n) .filter()
+    const attByTeacher = new Map<string, any[]>()
+    for (const a of attendanceRecords) {
+        const list = attByTeacher.get(a.teacherId) || []
+        list.push(a)
+        attByTeacher.set(a.teacherId, list)
+    }
+    const leaveByTeacher = new Map<string, any[]>()
+    for (const l of leaveRecords) {
+        const list = leaveByTeacher.get(l.teacherId) || []
+        list.push(l)
+        leaveByTeacher.set(l.teacherId, list)
+    }
 
-        const hadir = records.filter((r: any) => r.status === 'PRESENT').length
-        const terlambat = records.filter((r: any) => r.status === 'LATE').length
-        const sakit = records.filter((r: any) => r.status === 'SAKIT').length
-        const izin = records.filter((r: any) => r.status === 'IJIN').length
+    const list = teachers.map(teacher => {
+        const records = attByTeacher.get(teacher.id) || []
+        const leaves = leaveByTeacher.get(teacher.id) || []
+
+        let hadir = 0, terlambat = 0, sakit = 0, izin = 0
+        for (const r of records) {
+            if (r.status === 'PRESENT') hadir++
+            else if (r.status === 'LATE') terlambat++
+            else if (r.status === 'SAKIT') sakit++
+            else if (r.status === 'IJIN') izin++
+        }
+
         const cuti = leaves.length > 0
             ? leaves.reduce((acc: number, l: any) => {
                 const s = Math.max(l.startDate.getTime(), start.getTime())

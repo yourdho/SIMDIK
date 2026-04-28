@@ -50,6 +50,7 @@ model attendance {
   student     student   @relation(fields: [studentId], references: [id], map: "Attendance_studentId_fkey")
 
   @@unique([studentId, date], map: "Attendance_studentId_date_key")
+  @@index([date], map: "Attendance_date_idx")
 }
 
 model bill {
@@ -118,6 +119,7 @@ model lessonattendance {
 
   @@unique([scheduleId, studentId, date], map: "LessonAttendance_scheduleId_studentId_date_key")
   @@index([studentId], map: "LessonAttendance_studentId_fkey")
+  @@index([date, studentId], map: "LessonAttendance_date_studentId_idx")
 }
 
 model major {
@@ -273,6 +275,7 @@ model schedule {
   @@index([rombelId], map: "Schedule_rombelId_fkey")
   @@index([subjectId], map: "Schedule_subjectId_fkey")
   @@index([teacherId], map: "Schedule_teacherId_fkey")
+  @@index([dayOfWeek, rombelId], map: "Schedule_dayOfWeek_rombelId_idx")
 }
 
 model schoollevel {

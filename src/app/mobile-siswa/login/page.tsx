@@ -48,26 +48,24 @@ export default function MobileStudentLoginPage() {
 
             if (res?.error) {
                 if (res.error === "DEVICE_LOCKED") {
-                    setError("Gagal: Akun ini sudah terikat di HP lain.")
+                    setError("Akun kamu sudah terdaftar di HP lain. Minta guru atau admin untuk mereset perangkat.")
                 } else if (res.error === "DEVICE_OWNED_BY_OTHER") {
-                    setError("Gagal: HP ini sudah terkunci untuk akun siswa lain.")
+                    setError("HP ini sudah dipakai akun siswa lain. Satu HP hanya bisa untuk satu siswa.")
                 } else if (res.error === "DEVICE_ID_NOT_FOUND") {
-                    setError("Gagal mendeteksi identitas HP (Device ID kosong).")
+                    setError("HP kamu tidak terdeteksi. Coba buka ulang halaman ini.")
                 } else if (res.error === "CredentialsSignin") {
-                    setError("NIS atau password salah. Silakan coba lagi.")
+                    setError("NIS atau password salah. Periksa kembali dan coba lagi.")
+                } else if (res.error === "Configuration") {
+                    setError("Akun kamu terikat di HP lain. Hubungi guru atau admin untuk mereset.")
                 } else {
-                    // Jika res.error adalah 'Configuration', hampir pasti itu dari throw DEVICE_LOCKED/OWNED di auth.ts
-                    const msg = (res.error === "Configuration") 
-                        ? "Gagal: Akun sudah terikat di HP lain. Silakan hubungi Admin untuk reset." 
-                        : (res.error || "NIS atau password salah");
-                    setError(msg)
+                    setError("Terjadi gangguan. Silakan coba beberapa saat lagi.")
                 }
             } else {
                 router.push('/mobile-siswa')
                 router.refresh()
             }
         } catch (err: any) {
-            setError(`Terjadi kesalahan: ${err.message || "Gagal masuk"}`)
+            setError("Terjadi kesalahan. Periksa koneksi internet dan coba lagi.")
         } finally {
             setLoading(false)
         }

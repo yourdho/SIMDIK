@@ -70,17 +70,17 @@ export default function LoginPage() {
 
         if (res?.error) {
             if (res.error === "USER_ALREADY_LOGGED_IN") {
-                setError("Anda masih login di perangkat lain. Silakan logout terlebih dahulu atau tunggu 2 menit.")
+                setError("Akun Anda sedang aktif di perangkat lain. Silakan logout dulu di perangkat tersebut, atau tunggu beberapa menit.")
             } else if (res.error === "DEVICE_LOCKED") {
-                setError("Akun Anda terkunci pada perangkat lain. Silakan hubungi admin untuk melakukan RESET PERANGKAT.")
+                setError("Akun ini hanya bisa digunakan di satu perangkat. Hubungi Admin sekolah untuk mereset perangkat.")
             } else if (res.error === "DEVICE_OWNED_BY_OTHER") {
-                setError("Perangkat ini sudah digunakan oleh akun lain. Satu perangkat hanya untuk satu siswa.")
+                setError("Perangkat ini sudah terdaftar untuk akun lain. Satu perangkat hanya bisa digunakan oleh satu pengguna.")
             } else if (res.error === "DEVICE_ID_NOT_FOUND") {
-                setError("Perangkat tidak dikenali. Pastikan JavaScript di browser aktif.")
+                setError("Perangkat tidak dapat dikenali. Pastikan browser Anda mendukung dan JavaScript aktif.")
             } else if (res.error === "CredentialsSignin") {
-                setError("Login Gagal: Username atau password tidak ditemukan atau salah.")
+                setError("Username atau password salah. Periksa kembali dan coba lagi.")
             } else {
-                setError(`Gagal masuk: ${res.error === "OAuthSignin" ? "Gagal masuk via OAuth" : (res.error || "Terjadi kesalahan sistem")}`)
+                setError("Terjadi gangguan pada sistem. Silakan coba beberapa saat lagi.")
             }
             setIsLoading(false)
         } else {

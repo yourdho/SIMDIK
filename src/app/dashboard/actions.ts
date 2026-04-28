@@ -114,70 +114,72 @@ export async function getDashboardData() {
 
 export async function getTeacherDashboardData(userId: string) {
     try {
+        // Use select + _count instead of including all student records
         const teacher = await prisma.teacher.findFirst({
             where: { userId },
-            include: {
+            select: {
+                id: true,
+                name: true,
                 schedule: {
-                    include: {
-                        subject: true,
+                    select: {
+                        id: true,
+                        dayOfWeek: true,
+                        startTime: true,
+                        endTime: true,
+                        rombelId: true,
+                        subject: { select: { name: true } },
                         rombel: {
-                            include: {
-                                student: true
+                            select: {
+                                name: true,
+                                _count: { select: { student: true } }
                             }
                         }
                     }
                 },
-                packages: true
+                _count: { select: { packages: true } }
             }
         })
 
         if (!teacher) return null;
 
-        // Today's schedule with attendance status
         const now = new Date();
         const jakartaDayStr = new Intl.DateTimeFormat('en-US', { timeZone: (process.env.NEXT_PUBLIC_TIMEZONE || (process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Jakarta')), weekday: 'long' }).format(now)
         const dayMap: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 }
         const dayOfWeek = dayMap[jakartaDayStr] ?? now.getDay()
-        const todayDate = new Date(now.toLocaleDateString('en-CA')) // YYYY-MM-DD in local
+        const todayDate = new Date(now.toLocaleDateString('en-CA'))
 
         const schedulesToday = teacher.schedule
             .filter(s => s.dayOfWeek === dayOfWeek)
             .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-        // Fetch attendance for these schedules today
         const attendanceToday = await prisma.teacher_lesson_attendance.findMany({
-            where: {
-                teacherId: teacher.id,
-                date: todayDate
-            }
+            where: { teacherId: teacher.id, date: todayDate },
+            select: { scheduleId: true }
         })
+        const attendedSet = new Set(attendanceToday.map(a => a.scheduleId))
 
-        const detailedSchedule = schedulesToday.map(s => {
-            const hasAttended = attendanceToday.some(att => att.scheduleId === s.id)
-            return {
-                id: s.id,
-                subject: s.subject.name,
-                rombel: s.rombel.name,
-                startTime: s.startTime,
-                endTime: s.endTime,
-                hasAttended,
-                studentCount: s.rombel.student.length
-            }
+        const detailedSchedule = schedulesToday.map(s => ({
+            id: s.id,
+            subject: s.subject.name,
+            rombel: s.rombel.name,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            hasAttended: attendedSet.has(s.id),
+            studentCount: s.rombel._count.student
+        }))
+
+        // Use _count and Set for stats (no student records loaded)
+        const rombelSet = new Set(teacher.schedule.map(s => s.rombelId))
+        // Count unique students across all rombels via a single count query
+        const totalStudents = await prisma.student.count({
+            where: { rombelId: { in: [...rombelSet] } }
         })
-
-        // General Stats
-        const allStudentsSet = new Set();
-        const rombelSet = new Set();
-        teacher.schedule.forEach(s => {
-            rombelSet.add(s.rombelId);
-            s.rombel.student.forEach(student => allStudentsSet.add(student.id));
-        });
 
         return {
             stats: {
                 totalRombel: rombelSet.size,
-                totalStudents: allStudentsSet.size,
-                totalPackages: teacher.packages.length,
+                totalStudents,
+                totalPackages: teacher._count.packages,
                 schedulesTodayCount: schedulesToday.length,
                 pendingAttendance: schedulesToday.length - attendanceToday.length
             },
@@ -306,13 +308,18 @@ export async function getAcademicInsights() {
             .slice(0, 5)
 
         // 5. Punctual Teachers (Accuracy calculation per semester)
+        // Use select instead of include to avoid loading full teacher objects
         const recentTeacherAtts = await prisma.teacher_lesson_attendance.findMany({
             where: { 
                 schedule: {
                     rombel: { semesterId: activeSemester.id }
                 }
             },
-            include: { teacher: true }
+            select: {
+                teacherId: true,
+                checkIn: true,
+                teacher: { select: { name: true } }
+            }
         })
 
         const desktopTeacherStats: Record<string, { name: string, onTime: number, total: number, ratio: number }> = {}
@@ -347,15 +354,18 @@ export async function getAcademicInsights() {
         const studentDistribution = Object.entries(gradeDistribution).map(([name, value]) => ({ name, value }))
 
         // 7. Diligent & Truant Students (Lesson Attendance per semester)
+        // Use select for minimal data instead of full include
         const lessonAtts = await prisma.lessonattendance.findMany({
             where: {
                 schedule: {
                     rombel: { semesterId: activeSemester.id }
                 }
             },
-            include: {
+            select: {
+                studentId: true,
+                status: true,
                 student: {
-                    include: { rombel: true }
+                    select: { name: true, rombel: { select: { name: true } } }
                 }
             }
         })
@@ -455,7 +465,8 @@ export async function getAcademicInsights() {
                 avgScore: avgExamScore.toFixed(1),
                 activeStudents: await prisma.student.count(),
                 totalTeachers: await prisma.teacher.count()
-            }
+            },
+            _cached: Date.now() // marker for debug
         }
     } catch (error) {
         console.error("Academic Insights Error:", error)
@@ -609,8 +620,11 @@ export async function getStudentDesktopDashboardData(userId: string) {
 
 export async function getExecutiveDashboardData() {
     try {
-        const finance = await getDashboardData()
-        const academic = await getAcademicInsights()
+        // Parallelize finance + academic (they are independent)
+        const [finance, academic] = await Promise.all([
+            getDashboardData(),
+            getAcademicInsights()
+        ])
 
         return {
             finance: finance?.stats,

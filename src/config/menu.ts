@@ -108,6 +108,58 @@ export const allGroups: MenuGroup[] = [
         ]
     },
     {
+        groupLabel: "Kepegawaian",
+        items: [
+            {
+                label: "Data Guru & Staff",
+                icon: UserCog,
+                href: "/dashboard/staff",
+                permission: "Menu Data Guru & Staff"
+            },
+            {
+                label: "Absensi Pegawai",
+                icon: Briefcase,
+                href: "/dashboard/staff/attendance",
+                permission: "Menu Absensi Pegawai"
+            },
+            {
+                label: "Persetujuan Cuti",
+                icon: CalendarDays,
+                href: "/dashboard/staff/leaves",
+                permission: "Menu Persetujuan Cuti"
+            }
+        ]
+    },
+    {
+        groupLabel: "Ujian & CBT",
+        items: [
+            {
+                label: "Bank Soal",
+                icon: LibraryBig,
+                href: "/dashboard/academic/assessment?tab=packages",
+                permission: "Menu Bank Soal"
+            },
+            {
+                label: "Sesi Ujian",
+                icon: Timer,
+                href: "/dashboard/academic/assessment?tab=sessions",
+                permission: "Menu Sesi Ujian"
+            },
+            {
+                label: "Monitoring Live",
+                icon: MonitorDot,
+                href: "/dashboard/academic/assessment?tab=monitoring",
+                permission: "Menu Monitoring Live"
+            },
+            {
+                label: "Hasil Ujian",
+                icon: BookCheck,
+                href: "/dashboard/academic/assessment?tab=results",
+                permission: "Menu Hasil Ujian"
+            }
+        ]
+    },
+    {
         groupLabel: "Keuangan",
         items: [
             {
@@ -161,29 +213,6 @@ export const allGroups: MenuGroup[] = [
         ]
     },
     {
-        groupLabel: "Kepegawaian",
-        items: [
-            {
-                label: "Data Guru & Staff",
-                icon: UserCog,
-                href: "/dashboard/staff",
-                permission: "Menu Data Guru & Staff"
-            },
-            {
-                label: "Absensi Pegawai",
-                icon: Briefcase,
-                href: "/dashboard/staff/attendance",
-                permission: "Menu Absensi Pegawai"
-            },
-            {
-                label: "Persetujuan Cuti",
-                icon: CalendarDays,
-                href: "/dashboard/staff/leaves",
-                permission: "Menu Persetujuan Cuti"
-            }
-        ]
-    },
-    {
         groupLabel: "Unit Usaha",
         items: [
             {
@@ -203,35 +232,6 @@ export const allGroups: MenuGroup[] = [
                 icon: BarChart3,
                 href: "/dashboard/sales/reports",
                 permission: "Menu Kantin / Toko"
-            }
-        ]
-    },
-    {
-        groupLabel: "Ujian & CBT",
-        items: [
-            {
-                label: "Bank Soal",
-                icon: LibraryBig,
-                href: "/dashboard/academic/assessment?tab=packages",
-                permission: "Menu Bank Soal"
-            },
-            {
-                label: "Sesi Ujian",
-                icon: Timer,
-                href: "/dashboard/academic/assessment?tab=sessions",
-                permission: "Menu Sesi Ujian"
-            },
-            {
-                label: "Monitoring Live",
-                icon: MonitorDot,
-                href: "/dashboard/academic/assessment?tab=monitoring",
-                permission: "Menu Monitoring Live"
-            },
-            {
-                label: "Hasil Ujian",
-                icon: BookCheck,
-                href: "/dashboard/academic/assessment?tab=results",
-                permission: "Menu Hasil Ujian"
             }
         ]
     },

@@ -456,17 +456,7 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
 
     }, [activeTab, selectedAttendanceDate])
 
-    // Auto-refresh activities occasionally for "real-time" feels
-    useEffect(() => {
-        if (activeTab === 'aktivitas') {
-            const interval = setInterval(() => {
-                getAllStudentActivities().then(res => {
-                    if (res.success && res.activities) setAllActivities(res.activities)
-                });
-            }, 30000); // 30 seconds
-            return () => clearInterval(interval);
-        }
-    }, [activeTab]);
+    // Activities load on tab switch (line ~450), no polling needed
 
     const handleDeleteActivity = async (id: string, type: 'POST' | 'STORY' = 'POST') => {
         showConfirm(
@@ -518,21 +508,12 @@ export function MobileDashboard({ student, initialAttendance, user, initialSchoo
         }
     };
 
-    // EXAM LOCK CHECK
+    // EXAM CHECK: fetch once on mount, no polling
     useEffect(() => {
-        const checkActiveExam = async () => {
-            try {
-                const sessionsData = await getAvailableSessions();
-                setSessions(sessionsData);
-
-                // Removed auto-redirect to allow access to other menus
-            } catch (e) { }
-        }
-
-        checkActiveExam();
-        const interval = setInterval(checkActiveExam, 30000); // Check every 30s
-        return () => clearInterval(interval);
-    }, [router]);
+        getAvailableSessions()
+            .then(data => setSessions(data))
+            .catch(() => {})
+    }, []);
 
     const handleMenuClick = async (menuName: string, tabToSet?: string, path?: string) => {
         // Record activity
