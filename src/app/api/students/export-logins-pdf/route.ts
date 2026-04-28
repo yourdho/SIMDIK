@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import jsPDF from "jspdf"
-import "jspdf-autotable"
+import autoTable from "jspdf-autotable"
 
 export async function GET(req: NextRequest) {
     const session = await auth()
@@ -75,7 +75,7 @@ export async function GET(req: NextRequest) {
             s.user ? "AKTIF" : "BELUM DIBUAT"
         ])
 
-        ;(doc as any).autoTable({
+        autoTable(doc, {
             startY: 35,
             head: [['NO', 'NAMA LENGKAP', 'NIS', 'ROMBEL', 'USERNAME', 'PASSWORD', 'STATUS']],
             body: tableData,
