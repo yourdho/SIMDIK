@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import fs from 'fs';
 import path from 'path';
 
-const WA_SERVER_URL = process.env.NEXT_PUBLIC_WA_SERVER_URL || "http://127.0.0.1:3202";
+const WA_SERVER_URL = process.env.NEXT_PUBLIC_WA_SERVER_URL || "http://127.0.0.1:3302";
 const SID = process.env.NEXT_PUBLIC_SCHOOL_ID || "SYSTEM";
 
 function logToFile(msg: string) {

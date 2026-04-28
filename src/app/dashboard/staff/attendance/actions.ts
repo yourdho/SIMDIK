@@ -14,8 +14,8 @@ function getJakartaDateIso(dateInput?: string) {
     return new Date(todayStr + 'T00:00:00.000Z')
 }
 
-export async function getTeacherAttendance(date: string, filters: { search?: string, page?: number, pageSize?: number } = {}) {
-    const { search, page = 1, pageSize = 10 } = filters;
+export async function getTeacherAttendance(date: string, filters: { search?: string, page?: number, pageSize?: number, scheduledOnly?: boolean } = {}) {
+    const { search, page = 1, pageSize = 10, scheduledOnly = false } = filters;
     const skip = (page - 1) * pageSize;
     const selectedDate = getJakartaDateIso(date)
     const dayOfWeek = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay() // 1=Mon...7=Sun
@@ -48,6 +48,29 @@ export async function getTeacherAttendance(date: string, filters: { search?: str
                 pagination: { page, pageSize, total: 0, totalPages: 0 },
                 stats: { total: 0, totalScheduled: 0, presentScheduled: 0, attendancePercentage: 0 }
             }
+        }
+    }
+
+    // If scheduledOnly, restrict to teachers who have a schedule on this day
+    if (scheduledOnly) {
+        const scheduledTeachers = await prisma.schedule.findMany({
+            where: { dayOfWeek },
+            select: { teacherId: true },
+            distinct: ['teacherId']
+        })
+        const scheduledIds = scheduledTeachers.map(s => s.teacherId).filter(Boolean) as string[]
+        if (where.id) {
+            // If already filtered to a single teacher, check if they're scheduled
+            if (!scheduledIds.includes(where.id)) {
+                return {
+                    list: [],
+                    teacherLateTime: null,
+                    pagination: { page, pageSize, total: 0, totalPages: 0 },
+                    stats: { total: 0, totalScheduled: 0, presentScheduled: 0, attendancePercentage: 0 }
+                }
+            }
+        } else {
+            where.id = { in: scheduledIds }
         }
     }
 

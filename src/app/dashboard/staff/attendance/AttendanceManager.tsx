@@ -96,7 +96,7 @@ function labelStatus(status: string) {
 }
 
 export function AttendanceManager({ initialData }: { initialData?: any }) {
-    const [activeTab, setActiveTab] = useState<'harian' | 'rekap'>('harian')
+    const [activeTab, setActiveTab] = useState<'harian' | 'wajib' | 'rekap'>('harian')
     const [selectedDate, setSelectedDate] = useState(format(new Date(), "yyyy-MM-dd"))
     const [attendanceData, setAttendanceData] = useState<any[]>(initialData?.list || [])
     const [teacherLateTime, setTeacherLateTime] = useState<string | null>(initialData?.teacherLateTime || null)
@@ -129,7 +129,8 @@ export function AttendanceManager({ initialData }: { initialData?: any }) {
             const response = await getTeacherAttendance(selectedDate, { 
                 search: searchQuery, 
                 page, 
-                pageSize 
+                pageSize,
+                scheduledOnly: activeTab === 'wajib'
             })
             setAttendanceData(response.list)
             setStatsData(response.stats)
@@ -162,13 +163,13 @@ export function AttendanceManager({ initialData }: { initialData?: any }) {
     // Debounced search for harian
     useEffect(() => {
         const timer = setTimeout(() => {
-            if (activeTab === 'harian') {
+            if (activeTab === 'harian' || activeTab === 'wajib') {
                 setPage(1)
                 fetchAttendance()
             }
         }, 500)
         return () => clearTimeout(timer)
-    }, [searchQuery])
+    }, [searchQuery, activeTab])
 
     // Debounced search for rekap
     useEffect(() => {
@@ -182,8 +183,8 @@ export function AttendanceManager({ initialData }: { initialData?: any }) {
     }, [rekapSearch])
 
     useEffect(() => {
-        if (activeTab === 'harian') fetchAttendance()
-    }, [selectedDate, page, pageSize])
+        if (activeTab === 'harian' || activeTab === 'wajib') fetchAttendance()
+    }, [selectedDate, page, pageSize, activeTab])
 
     useEffect(() => {
         if (activeTab === 'rekap') fetchRekap()
@@ -299,7 +300,7 @@ export function AttendanceManager({ initialData }: { initialData?: any }) {
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-2 bg-white p-1.5 rounded-2xl w-fit shadow-sm border border-primary/5">
+            <div className="flex gap-2 bg-white p-1.5 rounded-2xl w-fit shadow-sm border border-primary/5 flex-wrap">
                 <button
                     onClick={() => setActiveTab('harian')}
                     className={`px-6 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-[0.15em] transition-all duration-300 flex items-center gap-2 ${
@@ -309,7 +310,18 @@ export function AttendanceManager({ initialData }: { initialData?: any }) {
                     }`}
                 >
                     <CalendarDays className="w-4 h-4" />
-                    Absensi Harian
+                    Semua Pegawai
+                </button>
+                <button
+                    onClick={() => { setActiveTab('wajib'); setPage(1); }}
+                    className={`px-6 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-[0.15em] transition-all duration-300 flex items-center gap-2 ${
+                        activeTab === 'wajib' 
+                            ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/20' 
+                            : 'text-slate-500 hover:bg-emerald-500/5 hover:text-emerald-600'
+                    }`}
+                >
+                    <CheckCircle2 className="w-4 h-4" />
+                    Wajib Mengajar
                 </button>
                 <button
                     onClick={() => setActiveTab('rekap')}
@@ -324,8 +336,8 @@ export function AttendanceManager({ initialData }: { initialData?: any }) {
                 </button>
             </div>
 
-            {/* ======== TAB: HARIAN ======== */}
-            {activeTab === 'harian' && (
+            {/* ======== TAB: HARIAN / WAJIB ======== */}
+            {(activeTab === 'harian' || activeTab === 'wajib') && (
                 <>
                     {/* Stats Section */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

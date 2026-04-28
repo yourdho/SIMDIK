@@ -6,7 +6,7 @@ module.exports = {
       args: 'start',
       env: {
         NODE_ENV: 'production',
-        PORT: 3201
+        PORT: 3301
       }
     },
     {
@@ -18,7 +18,7 @@ module.exports = {
       ignore_watch: ['wa_sessions', 'node_modules', '.git'],
       env: {
         NODE_ENV: 'production',
-        PORT: 3202
+        PORT: 3302
       }
     }
   ]
